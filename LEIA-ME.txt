@@ -1,0 +1,6 @@
+MotoFreela — Marca final
+Símbolo: 12b · Traço refinado (arco + pílula inclinada + ponto), grid 48 × 48, traço 7, pontas arredondadas.
+Wordmark: "moto" Plus Jakarta Sans ExtraBold 800 + "freela" Regular 400, espaçamento -0,04em.
+Cores: verde-limão #CBFA38 · grafite #131713 · branco #FFFFFF · fundo #F5F5F5.
+Regras: sobre branco, símbolo grafite (ponto grafite). Sobre grafite, símbolo branco com ponto verde-limão. Sobre verde-limão, sempre grafite.
+Antes de produção, converta o texto dos arquivos horizontais e verticais em contornos.

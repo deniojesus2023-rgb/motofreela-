@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<style>body{margin:0;background:#E4E6E1;-webkit-font-smoothing:antialiased} a{color:#131713;text-decoration:none} a:hover{color:#4d5c00} input,button{font-family:inherit} input::placeholder{color:#9CA09C} *{scrollbar-width:none} *::-webkit-scrollbar{display:none}</style>
+</helmet>
+<section style="padding:64px; font-family:'Inter',sans-serif; color:#131713; display:flex; flex-direction:column; gap:40px; width:max-content">
+  <header style="display:flex; flex-direction:column; gap:10px">
+    <div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:#5e625e; text-transform:uppercase; letter-spacing:.08em">Cadastro e login</div>
+    <h1 style="margin:0; font-family:'Plus Jakarta Sans',sans-serif; font-size:48px; font-weight:700; letter-spacing:-0.03em">Criar conta e entrar</h1>
+    <div style="font-size:17px; color:#474b47">Um único app para cliente e empresa, um app para o motoboy e o painel admin. Os campos, as escolhas e o código funcionam.</div>
+  </header>
+  <sc-for list="{{ rows }}" as="row" hint-placeholder-count="3">
+    <div style="display:flex; flex-direction:column; gap:20px">
+      <div style="display:flex; align-items:baseline; gap:14px; border-bottom:1px solid #C9CEC6; padding-bottom:12px"><div style="font-family:'JetBrains Mono',monospace; font-size:14px; color:#5e625e">{{ row.k }}</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:28px; font-weight:700; letter-spacing:-0.02em">{{ row.t }}</div></div>
+      <div style="display:flex; gap:36px; align-items:flex-start">
+        <sc-for list="{{ row.screens }}" as="s" hint-placeholder-count="4">
+          <div style="display:flex; flex-direction:column; gap:14px; width:410px">
+            <div style="display:flex; flex-direction:column; gap:3px; min-height:46px"><div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#5e625e">{{ s.code }}</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:19px; font-weight:700">{{ s.label }}</div></div>
+            <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:{{ s.bg }}; color:{{ s.fg }}; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(19,23,19,.08)">
+              <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+              <sc-if value="{{ s.back }}" hint-placeholder-val="{{ true }}">
+                <div style="flex:none; display:flex; align-items:center; gap:10px; padding:4px 20px 8px">
+                  <button style="width:42px; height:42px; border-radius:13px; border:1px solid #E3E7E0; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:19px; color:#131713; cursor:pointer">{{ I.back }}</button>
+                  <div style="flex:1"></div>
+                  <sc-if value="{{ s.step }}" hint-placeholder-val="{{ false }}"><div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#747974">{{ s.step }}</div></sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{ s.prog }}" hint-placeholder-val="{{ false }}"><div style="flex:none; display:flex; gap:4px; padding:0 22px 6px"><sc-for list="{{ s.prog }}" as="p" hint-placeholder-count="0"><div style="flex:1; height:4px; border-radius:999px; background:{{ p }}"></div></sc-for></div></sc-if>
+              <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:22px; padding:{{ s.pad }}">
+                <sc-if value="{{ s.hero }}" hint-placeholder-val="{{ false }}"><div style="flex:none; display:flex; flex-direction:column; gap:22px; padding-top:40px">{{ s.heroEl }}</div></sc-if>
+                <sc-if value="{{ s.icon }}" hint-placeholder-val="{{ false }}"><div style="flex:none; width:60px; height:60px; border-radius:19px; background:{{ s.ibg }}; color:{{ s.ifg }}; display:flex; align-items:center; justify-content:center; font-size:28px">{{ s.icon }}</div></sc-if>
+                <div style="display:flex; flex-direction:column; gap:8px">
+                  <h2 style="margin:0; font-family:'Plus Jakarta Sans',sans-serif; font-size:{{ s.ts }}; font-weight:700; letter-spacing:-0.03em; line-height:1.12">{{ s.title }}</h2>
+                  <sc-if value="{{ s.sub }}" hint-placeholder-val="{{ true }}"><div style="font-size:15px; line-height:1.5; color:{{ s.subc }}">{{ s.sub }}</div></sc-if>
+                </div>
+                <sc-if value="{{ s.opts }}" hint-placeholder-val="{{ false }}"><div style="flex:none; display:flex; flex-direction:column; gap:8px"><sc-for list="{{ s.opts }}" as="o" hint-placeholder-count="0"><button onClick="{{ o.onClick }}" style="display:flex; align-items:center; gap:14px; padding:16px; border-radius:18px; border:1.5px solid {{ o.bd }}; background:{{ o.bg }}; text-align:left; cursor:pointer; color:#131713"><div style="width:44px; height:44px; flex:none; border-radius:14px; background:{{ o.ibg }}; display:flex; align-items:center; justify-content:center; font-size:20px">{{ o.icon }}</div><div style="flex:1; display:flex; flex-direction:column; gap:2px"><div style="font-size:16px; font-weight:600">{{ o.t }}</div><div style="font-size:13px; color:#747974; line-height:1.35">{{ o.d }}</div></div><div style="width:22px; height:22px; flex:none; border-radius:999px; border:2px solid {{ o.bd }}; display:flex; align-items:center; justify-content:center"><div style="width:10px; height:10px; border-radius:999px; background:{{ o.dot }}"></div></div></button></sc-for></div></sc-if>
+                <sc-if value="{{ s.fields }}" hint-placeholder-val="{{ false }}"><div style="flex:none; display:flex; flex-direction:column; gap:10px"><sc-for list="{{ s.fields }}" as="f" hint-placeholder-count="0"><div style="display:flex; flex-direction:column; gap:4px; padding:10px 14px; border-radius:16px; background:#FFFFFF; border:1.5px solid {{ f.bd }}"><div style="display:flex; justify-content:space-between; font-size:12px; color:#747974"><span>{{ f.label }}</span><span style="color:{{ f.hc }}">{{ f.hint }}</span></div><input value="{{ f.val }}" onChange="{{ f.onChange }}" placeholder="{{ f.ph }}" type="{{ f.type }}" style="border:none; outline:none; padding:0; font-size:16px; font-weight:500; color:#131713; background:transparent; width:100%"></div></sc-for></div></sc-if>
+                <sc-if value="{{ s.code }}" hint-placeholder-val="{{ false }}">
+                  <div style="flex:none; display:flex; flex-direction:column; gap:14px">
+                    <div style="display:grid; grid-template-columns:repeat(6,1fr); gap:8px"><sc-for list="{{ otp }}" as="b" hint-placeholder-count="6"><div style="height:56px; border-radius:14px; background:#FFFFFF; border:1.5px solid {{ b.bd }}; display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans',sans-serif; font-size:24px; font-weight:700">{{ b.v }}</div></sc-for></div>
+                    <div style="font-size:14px; color:{{ otpMsgC }}; font-weight:500">{{ otpMsg }}</div>
+                    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px"><sc-for list="{{ keys }}" as="k" hint-placeholder-count="12"><button onClick="{{ k.onClick }}" style="height:52px; border-radius:14px; border:none; background:{{ k.bg }}; font-family:'Plus Jakarta Sans',sans-serif; font-size:21px; font-weight:600; color:#131713; cursor:pointer; display:flex; align-items:center; justify-content:center">{{ k.t }}</button></sc-for></div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ s.list }}" hint-placeholder-val="{{ false }}"><div style="flex:none; display:flex; flex-direction:column; border-radius:18px; background:#FFFFFF; padding:0 14px"><sc-for list="{{ s.list }}" as="l" hint-placeholder-count="0"><div style="display:flex; align-items:center; gap:12px; padding:14px 0; border-top:{{ l.bt }}"><div style="width:36px; height:36px; flex:none; border-radius:11px; background:{{ l.ibg }}; color:{{ l.ifg }}; display:flex; align-items:center; justify-content:center; font-size:17px">{{ l.icon }}</div><div style="flex:1; display:flex; flex-direction:column; gap:1px"><div style="font-size:15px; font-weight:600">{{ l.t }}</div><div style="font-size:12px; color:#747974">{{ l.d }}</div></div><sc-if value="{{ l.pill }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px; font-weight:600; padding:3px 8px; border-radius:7px; background:{{ l.pbg }}; color:{{ l.pfg }}">{{ l.pill }}</span></sc-if></div></sc-for></div></sc-if>
+                <sc-if value="{{ s.slots }}" hint-placeholder-val="{{ false }}"><div style="flex:none; display:grid; grid-template-columns:1fr 1fr; gap:8px"><sc-for list="{{ s.slots }}" as="u" hint-placeholder-count="0"><button onClick="{{ u.onClick }}" style="height:118px; border-radius:16px; border:1.5px {{ u.bs }} {{ u.bd }}; background:{{ u.bg }}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; cursor:pointer; color:#131713; font-size:13px; font-weight:600"><span style="font-size:22px; color:{{ u.ic }}">{{ u.icon }}</span>{{ u.t }}<span style="font-size:11px; font-weight:500; color:#747974">{{ u.d }}</span></button></sc-for></div></sc-if>
+                <sc-if value="{{ s.terms }}" hint-placeholder-val="{{ false }}"><button onClick="{{ toggleTerms }}" style="display:flex; gap:10px; align-items:flex-start; padding:0; border:none; background:transparent; text-align:left; cursor:pointer; color:#3d413d; font-size:13px; line-height:1.45"><div style="width:22px; height:22px; flex:none; border-radius:7px; border:1.5px solid #131713; background:{{ termsBg }}; color:#CBFA38; display:flex; align-items:center; justify-content:center; font-size:14px">{{ I.check }}</div>Li e aceito os Termos de Uso e a Política de Privacidade da MotoFreela.</button></sc-if>
+              </div>
+              <div style="flex:none; display:flex; flex-direction:column; gap:10px; padding:12px 20px 30px">
+                <sc-if value="{{ s.err }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px; font-weight:500; color:#DC2626; display:flex; gap:6px; align-items:center"><span style="font-size:15px">{{ I.alert }}</span>{{ s.err }}</div></sc-if>
+                <sc-if value="{{ s.primary }}" hint-placeholder-val="{{ true }}"><button onClick="{{ s.onPrimary }}" style="height:56px; border-radius:18px; border:none; background:{{ s.pbg }}; color:{{ s.pfg }}; font-size:16px; font-weight:600; cursor:pointer">{{ s.primary }}</button></sc-if>
+                <sc-for list="{{ s.alts }}" as="a" hint-placeholder-count="0"><button style="height:52px; border-radius:16px; border:1px solid {{ a.bd }}; background:{{ a.bg }}; color:{{ a.fg }}; font-size:15px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px"><span style="font-size:18px">{{ a.icon }}</span>{{ a.t }}</button></sc-for>
+                <sc-if value="{{ s.link }}" hint-placeholder-val="{{ false }}"><div style="text-align:center; font-size:14px; color:{{ s.linkc }}">{{ s.link }}</div></sc-if>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+
+  <div style="display:flex; flex-direction:column; gap:20px">
+    <div style="display:flex; align-items:baseline; gap:14px; border-bottom:1px solid #C9CEC6; padding-bottom:12px"><div style="font-family:'JetBrains Mono',monospace; font-size:14px; color:#5e625e">D</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:28px; font-weight:700; letter-spacing:-0.02em">Painel admin · acesso da equipe</div></div>
+    <div style="width:1200px; height:700px; border-radius:20px; overflow:hidden; display:grid; grid-template-columns:1fr 1fr; background:#FFFFFF; box-shadow:0 20px 40px rgba(19,23,19,.08)">
+      <div style="background:#131713; color:#FFFFFF; padding:56px; display:flex; flex-direction:column; justify-content:space-between">
+        <div style="display:flex; align-items:center; gap:10px">{{ logoW }}<span style="font-size:12px; font-weight:600; background:#CBFA38; color:#131713; padding:3px 8px; border-radius:6px">Admin</span></div>
+        <div style="display:flex; flex-direction:column; gap:14px"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:40px; font-weight:700; letter-spacing:-0.03em; line-height:1.1">Conectando pessoas.<br>Movimentando cidades.</div><div style="font-size:15px; color:#A9ADA9">Acesso restrito à equipe MotoFreela.</div></div>
+        <div style="font-size:12px; color:#747974">Mateus Leme, MG · v1.0</div>
+      </div>
+      <div style="padding:72px 64px; display:flex; flex-direction:column; justify-content:center; gap:22px">
+        <div style="display:flex; flex-direction:column; gap:6px"><h2 style="margin:0; font-family:'Plus Jakarta Sans',sans-serif; font-size:30px; font-weight:700; letter-spacing:-0.025em">Entrar no painel</h2><div style="font-size:15px; color:#747974">Use seu e-mail corporativo.</div></div>
+        <div style="display:flex; flex-direction:column; gap:4px; padding:10px 14px; border-radius:14px; border:1.5px solid #E3E7E0"><span style="font-size:12px; color:#747974">E-mail</span><input value="{{ adminEmail }}" onChange="{{ onAdminEmail }}" style="border:none; outline:none; padding:0; font-size:16px; font-weight:500; color:#131713"></div>
+        <div style="display:flex; flex-direction:column; gap:4px; padding:10px 14px; border-radius:14px; border:1.5px solid #E3E7E0"><span style="font-size:12px; color:#747974">Senha</span><input type="password" value="motofreela" style="border:none; outline:none; padding:0; font-size:16px; font-weight:500; color:#131713"></div>
+        <div style="display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:14px; background:#F5F5F5; font-size:13px; color:#3d413d"><span style="font-size:17px">{{ I.shield }}</span>Depois da senha, pedimos o código do seu app autenticador.</div>
+        <button style="height:52px; border-radius:14px; border:none; background:#CBFA38; color:#131713; font-size:15px; font-weight:600; cursor:pointer">Entrar</button>
+        <div style="font-size:13px; color:#747974">Esqueceu a senha? <a href="#" style="text-decoration:underline; font-weight:600">Fale com um administrador</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const KEY = 'mf-acesso-v1';
+class Component extends DCLogic {
+  state = Object.assign({ role: 'cliente', phone: '(31) 99812-', code: '', terms: false, f: {}, slots: ['cnhF'], adminEmail: 'lucas@motofreela.com.br' },
+    (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })(), { ready: false });
+  componentDidMount() { const t = () => { if (window.lucide && window.lucide.icons) this.setState({ ready: true }); else this._p = setTimeout(t, 120); }; t(); }
+  componentDidUpdate() { const { ready, ...s } = this.state; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  componentWillUnmount() { clearTimeout(this._p); }
+  renderVals() {
+    const h = React.createElement, s = this.state, G = '#131713', L = '#CBFA38', W = '#FFFFFF', BD = '#E3E7E0';
+    const LU = window.lucide && window.lucide.icons;
+    const ic = n => { let node = LU && LU[n]; if (!node) return h('span', { style: { display: 'block', width: '1em', height: '1em' } }); if (node[0] === 'svg') node = node[2];
+      return h('svg', { width: '1em', height: '1em', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', style: { display: 'block', flex: 'none' } }, node.map(([t, a], i) => h(t, Object.assign({}, a, { key: i })))); };
+    const I = { signal: ic('Signal'), wifi: ic('Wifi'), bat: ic('BatteryFull'), back: ic('ArrowLeft'), check: ic('Check'), alert: ic('CircleAlert'), shield: ic('ShieldCheck') };
+    const sym = (c, dot, size) => h('svg', { viewBox: '0 0 48 48', width: size, height: size, style: { display: 'block', flex: 'none' } },
+      h('path', { d: 'M8 25 C8 16 12 11 18 11 L26.5 36', fill: 'none', stroke: c, strokeWidth: 7, strokeLinecap: 'round', strokeLinejoin: 'round' }),
+      h('path', { d: 'M31.5 11 L40 36', fill: 'none', stroke: c, strokeWidth: 7, strokeLinecap: 'round' }), h('circle', { cx: 8, cy: 37, r: 4, fill: dot }));
+    const logo = (c, dot, size) => h('div', { style: { display: 'flex', alignItems: 'center', gap: size * 0.28 } }, sym(c, dot, size),
+      h('div', { style: { display: 'flex', fontFamily: "'Plus Jakarta Sans',sans-serif", fontSize: size * 0.72, letterSpacing: '-0.04em', color: c, lineHeight: 1 } }, h('span', { style: { fontWeight: 800 } }, 'moto'), h('span', { style: { fontWeight: 400 } }, 'freela')));
+    const fv = k => s.f[k] !== undefined ? s.f[k] : '';
+    const setF = k => e => this.setState({ f: Object.assign({}, s.f, { [k]: e.target.value }) });
+    const field = (k, label, ph, def, type, valid) => { const v = s.f[k] !== undefined ? s.f[k] : def; const ok = valid ? valid(v) : v.length > 0;
+      return { label, ph, val: v, type: type || 'text', onChange: setF(k), bd: v && !ok ? '#DC2626' : BD, hint: v ? (ok ? '✓' : 'Confira') : '', hc: ok ? '#16A34A' : '#DC2626', _ok: ok }; };
+    const cpfOk = v => v.replace(/\D/g, '').length === 11, cnpjOk = v => v.replace(/\D/g, '').length === 14, mailOk = v => /.+@.+\..+/.test(v);
+    const base = { bg: '#F7F7F5', fg: G, back: true, step: '', prog: null, pad: '8px 22px 16px', hero: false, heroEl: null, icon: null, ibg: '', ifg: '', ts: '28px', sub: '', subc: '#474b47', opts: null, fields: null, code: false, list: null, slots: null, terms: false, err: '', primary: '', pbg: L, pfg: G, onPrimary: null, alts: [], link: '', linkc: '#474b47' };
+    const S = o => Object.assign({}, base, o);
+    const prim = ok => ({ pbg: ok ? L : BD, pfg: ok ? G : '#747974' });
+
+    const ROLES = [['cliente', 'Quero enviar e receber', 'Entregas avulsas e agendadas para mim', 'Package'], ['empresa', 'Tenho uma empresa', 'Entregas recorrentes e motoboys por turno', 'Building2'], ['motoboy', 'Sou motoboy', 'Receber oportunidades e trabalhar livre', 'Bike']];
+    const cli = [field('cn', 'Nome completo', 'Como está no documento', 'Juliana Silva'), field('cc', 'CPF', '000.000.000-00', '123.456.789-09', 'text', cpfOk), field('ce', 'E-mail', 'voce@email.com', 'juliana@email.com', 'email', mailOk)];
+    const cliOk = cli.every(f => f._ok) && s.terms;
+    const emp = [field('ej', 'CNPJ', '00.000.000/0000-00', '12.345.678/0001-90', 'text', cnpjOk), field('er', 'Razão social', '', 'Padaria Leme Ltda.'), field('ef', 'Nome fantasia', '', 'Padaria Leme'), field('ea', 'Endereço principal', 'Rua, número, bairro', 'R. Coronel Bento, 88 — Centro')];
+    const empOk = emp.every(f => f._ok);
+    const otpOk = s.code === '482731';
+    const SLOTS = [['cnhF', 'CNH · frente'], ['cnhV', 'CNH · verso'], ['crlv', 'CRLV da moto'], ['selfie', 'Selfie com a CNH']];
+    const nSent = s.slots.length;
+
+    const rows = [
+      { k: 'A', t: 'Entrada comum · cliente e empresa', screens: [
+        S({ code: 'A1', label: 'Boas-vindas', back: false, pad: '8px 26px 16px', hero: true, heroEl: logo(G, G, 40), ts: '34px', title: 'Entregas e motoboys quando você precisar.', sub: 'Mande um objeto, retire uma compra ou contrate um motoboy por turno em Mateus Leme.', primary: 'Criar conta', onPrimary: () => {}, alts: [{ t: 'Já tenho conta', icon: null, bd: G, bg: 'transparent', fg: G }], link: 'É motoboy? Baixe o app MotoFreela Parceiro.' }),
+        S({ code: 'A2', label: 'Escolha do perfil', step: '1 de 3', title: 'Como você vai usar a MotoFreela?', sub: 'Dá para mudar depois nas configurações.', opts: ROLES.map(([k, t, d, i]) => { const on = s.role === k; return { t, d, icon: ic(i), bd: on ? G : BD, bg: on ? '#F7FDE6' : W, ibg: on ? L : '#F3F4F1', dot: on ? G : 'transparent', onClick: () => this.setState({ role: k }) }; }), primary: 'Continuar', onPrimary: () => {} }),
+        S({ code: 'A3', label: 'Entrar com telefone', step: '2 de 3', title: 'Qual é o seu celular?', sub: 'Enviamos um código por SMS para confirmar que é você.', fields: [field('ph', 'Celular com DDD', '(31) 90000-0000', '(31) 99812-4410', 'tel', v => v.replace(/\D/g, '').length >= 10)], primary: 'Receber código', onPrimary: () => {},
+          alts: [{ t: 'Continuar com Google', icon: ic('Chrome'), bd: BD, bg: W, fg: G }, { t: 'Continuar com Apple', icon: ic('Apple'), bd: G, bg: G, fg: W }], link: 'Prefiro entrar com e-mail e senha' }),
+        S({ code: 'A4', label: 'Código de verificação', step: '2 de 3', title: 'Digite o código', sub: 'Enviado para (31) 99812-4410. Teste com 482731.', code: true, primary: otpOk ? 'Confirmar' : '', ...prim(otpOk), onPrimary: () => {}, link: 'Reenviar código em 0:42' }),
+      ] },
+      { k: 'B', t: 'Cadastro · cliente e empresa', screens: [
+        S({ code: 'B1', label: 'Cadastro de cliente', step: '3 de 3', title: 'Seus dados', sub: 'Usamos o CPF só para emitir recibos.', fields: cli, terms: true, primary: 'Criar minha conta', ...prim(cliOk), err: cliOk ? '' : (!s.terms ? 'Aceite os termos para continuar.' : 'Confira os campos marcados.') }),
+        S({ code: 'B2', label: 'Conta criada', back: false, pad: '80px 26px 16px', icon: ic('PartyPopper'), ibg: L, ifg: G, ts: '32px', title: 'Tudo pronto, ' + ((fv('cn') || 'Juliana Silva').split(' ')[0]) + '!', sub: 'Sua conta está ativa. Que tal fazer a primeira entrega? A coleta costuma levar menos de 10 minutos.', primary: 'Fazer primeira entrega', alts: [{ t: 'Explorar o app', icon: null, bd: BD, bg: W, fg: G }] }),
+        S({ code: 'B3', label: 'Cadastro de empresa · dados', step: '3 de 4', title: 'Dados da empresa', sub: 'Preenchemos o resto a partir do CNPJ.', fields: emp, primary: 'Continuar', ...prim(empOk), err: empOk ? '' : 'Confira os campos marcados.' }),
+        S({ code: 'B4', label: 'Cadastro de empresa · equipe', step: '4 de 4', title: 'Quem pode pedir pela empresa?', sub: 'Convide colaboradores agora ou depois. Cada um usa o próprio login.',
+          list: [['Juliana Silva', 'Administradora · você', 'UserCheck', 'Admin', L], ['Carlos Pereira', 'carlos@padarialeme.com.br', 'Mail', 'Convite enviado', '#FEF3C7'], ['Adicionar colaborador', 'Por e-mail ou WhatsApp', 'UserPlus', '', '']].map(([t, d, i, p, pb], n) => ({ t, d, icon: ic(i), ibg: n === 2 ? '#F3F4F1' : '#EDF8D2', ifg: G, pill: p, pbg: pb, pfg: G, bt: n ? '1px solid #F0F2EE' : 'none' })),
+          fields: [field('lim', 'Limite mensal por colaborador', 'R$ 0,00', 'R$ 1.500,00')], primary: 'Concluir cadastro', alts: [{ t: 'Pular por enquanto', icon: null, bd: 'transparent', bg: 'transparent', fg: G }] }),
+      ] },
+      { k: 'C', t: 'Cadastro · motoboy parceiro (app MotoFreela Parceiro)', screens: [
+        S({ code: 'C1', label: 'Boas-vindas parceiro', back: false, bg: G, fg: W, subc: '#A9ADA9', pad: '8px 26px 16px', hero: true, heroEl: logo(W, L, 40), ts: '34px', title: 'Trabalhe quando quiser. Receba no Pix.', sub: 'Cadastro gratuito. Você define seus preços e horários.', primary: 'Quero ser parceiro', alts: [{ t: 'Já tenho cadastro', icon: null, bd: '#474b47', bg: 'transparent', fg: W }], link: 'Leva cerca de 5 minutos.', linkc: '#A9ADA9' }),
+        S({ code: 'C2', label: 'Etapas do cadastro', title: 'Falta pouco, Thiago', sub: 'Complete as etapas para ficar online.', prog: [G, G, nSent >= 4 ? G : L, BD, BD],
+          list: [['Seus dados', 'Nome, CPF e celular', 'User', 'Feito', 'ok'], ['Sua moto', 'Honda CG 160 · QPT3F47', 'Bike', 'Feito', 'ok'], ['Documentos', nSent + ' de 4 enviados', 'FileText', nSent >= 4 ? 'Feito' : 'Pendente', nSent >= 4 ? 'ok' : 'warn'], ['Chave Pix', 'Para receber seus ganhos', 'KeyRound', '', ''], ['Preços e horários', 'Você pode ajustar depois', 'SlidersHorizontal', '', '']]
+            .map(([t, d, i, p, k], n) => ({ t, d, icon: ic(k === 'ok' ? 'Check' : i), ibg: k === 'ok' ? G : '#F3F4F1', ifg: k === 'ok' ? L : G, pill: p, pbg: k === 'ok' ? '#DCFCE7' : '#FEF3C7', pfg: k === 'ok' ? '#166534' : '#92400E', bt: n ? '1px solid #F0F2EE' : 'none' })), primary: 'Continuar' }),
+        S({ code: 'C3', label: 'Envio de documentos', step: 'Etapa 3 de 5', prog: [G, G, L, BD, BD], title: 'Fotografe seus documentos', sub: 'Toque em cada quadro para enviar. Boa luz e sem reflexo.',
+          slots: SLOTS.map(([k, t]) => { const on = s.slots.includes(k); return { t, d: on ? 'Enviado' : 'Toque para fotografar', icon: ic(on ? 'CircleCheck' : 'Camera'), ic: on ? '#16A34A' : G, bd: on ? '#16A34A' : '#9CA09C', bs: on ? 'solid' : 'dashed', bg: on ? '#F0FDF4' : W, onClick: () => this.setState({ slots: on ? s.slots.filter(x => x !== k) : s.slots.concat(k) }) }; }),
+          primary: nSent >= 4 ? 'Enviar para análise' : 'Envie os ' + (4 - nSent) + ' que faltam', ...prim(nSent >= 4) }),
+        S({ code: 'C4', label: 'Em análise', back: false, pad: '80px 26px 16px', icon: ic('Hourglass'), ibg: '#FEF3C7', ifg: '#B45309', ts: '30px', title: 'Recebemos tudo!', sub: 'Vamos conferir seus documentos em até 24 horas. Avisamos por WhatsApp e notificação.',
+          list: [['Dados e moto', 'Conferidos', 'Check', 'ok'], ['Documentos', 'Em análise', 'Hourglass', 'warn'], ['Liberação para ficar online', 'Depois da análise', 'Power', 'neu']].map(([t, d, i, k], n) => ({ t, d, icon: ic(i), ibg: k === 'ok' ? '#DCFCE7' : k === 'warn' ? '#FEF3C7' : '#F3F4F1', ifg: G, pill: '', bt: n ? '1px solid #F0F2EE' : 'none' })),
+          primary: 'Configurar meus preços', alts: [{ t: 'Falar com o suporte', icon: null, bd: BD, bg: W, fg: G }] }),
+      ] },
+    ];
+    return { I, rows, logoW: logo(W, L, 28),
+      otp: [0, 1, 2, 3, 4, 5].map(i => ({ v: s.code[i] || '', bd: s.code.length === 6 && !otpOk ? '#DC2626' : (i === s.code.length ? G : BD) })),
+      otpMsg: s.code.length < 6 ? 'Digite os 6 números.' : otpOk ? 'Código confirmado.' : 'Código incorreto. Tente de novo.', otpMsgC: s.code.length < 6 ? '#747974' : otpOk ? '#16A34A' : '#DC2626',
+      keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map(k => ({ t: k === 'del' ? ic('Delete') : k, bg: k ? '#ECEEEA' : 'transparent', onClick: () => { if (!k) return; this.setState(st => ({ code: k === 'del' ? st.code.slice(0, -1) : (st.code.length >= 6 ? k : st.code + k) })); } })),
+      toggleTerms: () => this.setState({ terms: !s.terms }), termsBg: s.terms ? G : W,
+      adminEmail: s.adminEmail, onAdminEmail: e => this.setState({ adminEmail: e.target.value }) };
+  }
+}
+</script>
+</body>
+</html>

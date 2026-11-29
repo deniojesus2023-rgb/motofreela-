@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<style>body{margin:0;background:#F7F7F5;-webkit-font-smoothing:antialiased} a{color:#131713;text-decoration:none} a:hover{color:#4d5c00} button{font-family:inherit} @keyframes mfPulse{0%{transform:scale(.5);opacity:.6}100%{transform:scale(2.6);opacity:0}}</style>
+</helmet>
+<div style="width:1440px; min-height:960px; display:flex; font-family:'Inter',sans-serif; color:#131713; background:#F7F7F5">
+  <aside style="width:248px; flex:none; display:flex; flex-direction:column; gap:22px; padding:22px 16px; background:#FFFFFF; border-right:1px solid #ECEEEA; position:sticky; top:0; height:100vh; min-height:960px; box-sizing:border-box">
+    <div style="display:flex; align-items:center; gap:8px; padding:0 8px">
+      <svg viewBox="0 0 48 48" width="26" height="26"><path d="M8 25 C8 16 12 11 18 11 L26.5 36" fill="none" stroke="#131713" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path><path d="M31.5 11 L40 36" fill="none" stroke="#131713" stroke-width="7" stroke-linecap="round"></path><circle cx="8" cy="37" r="4" fill="#131713"></circle></svg>
+      <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:19px; letter-spacing:-0.04em; display:flex"><span style="font-weight:800">moto</span><span style="font-weight:400">freela</span></div>
+      <span style="margin-left:auto; font-size:11px; font-weight:600; background:#131713; color:#CBFA38; padding:3px 7px; border-radius:6px">Admin</span>
+    </div>
+    <button style="display:flex; align-items:center; gap:8px; height:42px; padding:0 12px; border-radius:12px; border:1px solid #ECEEEA; background:#F7F7F5; font-size:14px; font-weight:500; color:#131713; cursor:pointer"><span style="font-size:16px">{{ I.pin }}</span><span style="flex:1; text-align:left">Mateus Leme, MG</span><span style="font-size:15px; color:#747974">{{ I.down }}</span></button>
+    <nav style="display:flex; flex-direction:column; gap:2px">
+      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="9">
+        <button onClick="{{ n.onClick }}" style="display:flex; align-items:center; gap:10px; height:40px; padding:0 12px; border:none; border-radius:12px; background:{{ n.bg }}; color:#131713; font-size:14px; font-weight:{{ n.w }}; cursor:pointer; text-align:left" style-hover="background:#F0F2EE"><span style="font-size:17px; color:{{ n.ic }}">{{ n.icon }}</span><span style="flex:1">{{ n.t }}</span><sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span style="min-width:20px; height:20px; padding:0 6px; box-sizing:border-box; border-radius:999px; background:{{ n.bbg }}; font-size:11px; font-weight:600; display:flex; align-items:center; justify-content:center">{{ n.badge }}</span></sc-if></button>
+      </sc-for>
+    </nav>
+    <div style="flex:1"></div>
+    <div style="display:flex; align-items:center; gap:10px; padding:10px 8px; border-top:1px solid #ECEEEA">
+      <div style="width:36px; height:36px; border-radius:11px; background:#EDF8D2; display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:13px">LC</div>
+      <div style="flex:1; display:flex; flex-direction:column"><div style="font-size:13px; font-weight:600">Lucas Carvalho</div><div style="font-size:12px; color:#747974">Administrador</div></div>
+      <span style="font-size:16px; color:#747974">{{ I.logout }}</span>
+    </div>
+  </aside>
+
+  <main style="flex:1; min-width:0; display:flex; flex-direction:column; gap:22px; padding:24px 32px 48px">
+    <div style="display:flex; align-items:center; gap:16px">
+      <div style="flex:1; display:flex; flex-direction:column; gap:4px">
+        <h1 style="margin:0; font-family:'Plus Jakarta Sans',sans-serif; font-size:26px; font-weight:700; letter-spacing:-0.025em">{{ pg.title }}</h1>
+        <div style="font-size:14px; color:#747974">{{ pg.sub }}</div>
+      </div>
+      <sc-if value="{{ pg.periods }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex; gap:2px; padding:3px; border-radius:12px; background:#FFFFFF; border:1px solid #ECEEEA"><sc-for list="{{ periods }}" as="p" hint-placeholder-count="3"><button onClick="{{ p.onClick }}" style="height:34px; padding:0 14px; border:none; border-radius:9px; background:{{ p.bg }}; color:#131713; font-size:13px; font-weight:{{ p.w }}; cursor:pointer">{{ p.t }}</button></sc-for></div>
+      </sc-if>
+      <div style="width:260px; height:40px; border-radius:12px; background:#FFFFFF; border:1px solid #ECEEEA; display:flex; align-items:center; gap:8px; padding:0 12px; font-size:14px; color:#9CA09C"><span style="font-size:16px; color:#131713">{{ I.search }}</span>Buscar pedido, pessoa ou empresa</div>
+      <button style="position:relative; width:40px; height:40px; border-radius:12px; border:1px solid #ECEEEA; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:18px; color:#131713; cursor:pointer">{{ I.bell }}<span style="position:absolute; top:9px; right:10px; width:7px; height:7px; border-radius:999px; background:#DC2626"></span></button>
+      <sc-if value="{{ pg.cta }}" hint-placeholder-val="{{ false }}"><button onClick="{{ pg.onCta }}" style="height:40px; padding:0 16px; border:none; border-radius:12px; background:#CBFA38; color:#131713; font-size:14px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:6px"><span style="font-size:16px">{{ pg.ctaIcon }}</span>{{ pg.cta }}</button></sc-if>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); gap:16px; align-items:start">
+      <sc-for list="{{ sections }}" as="s" hint-placeholder-count="4">
+        <div style="grid-column:span {{ s.span }}; min-width:0; background:{{ s.bg }}; border-radius:20px; padding:{{ s.pad }}; display:flex; flex-direction:column; gap:16px">
+          <sc-if value="{{ s.title }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; align-items:center; gap:12px">
+              <div style="flex:1; display:flex; flex-direction:column; gap:2px"><div style="font-size:15px; font-weight:600">{{ s.title }}</div><sc-if value="{{ s.sub }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px; color:#747974">{{ s.sub }}</div></sc-if></div>
+              <sc-if value="{{ s.live }}" hint-placeholder-val="{{ false }}"><span style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:#16A34A"><span style="width:7px; height:7px; border-radius:999px; background:#16A34A"></span>Ao vivo</span></sc-if>
+              <div style="display:flex; gap:2px; padding:3px; border-radius:11px; background:#F3F4F1"><sc-for list="{{ s.tabs }}" as="t" hint-placeholder-count="0"><button onClick="{{ t.onClick }}" style="height:30px; padding:0 12px; border:none; border-radius:8px; background:{{ t.bg }}; color:#131713; font-size:12px; font-weight:{{ t.w }}; cursor:pointer; display:flex; align-items:center; gap:6px; box-shadow:{{ t.sh }}">{{ t.t }}<sc-if value="{{ t.n }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px; color:#747974">{{ t.n }}</span></sc-if></button></sc-for></div>
+              <sc-if value="{{ s.link }}" hint-placeholder-val="{{ false }}"><button onClick="{{ s.onLink }}" style="border:none; background:transparent; padding:0; font-size:13px; font-weight:600; color:#131713; cursor:pointer; text-decoration:underline; text-underline-offset:3px">{{ s.link }}</button></sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ s.isKpi }}" hint-placeholder-val="{{ false }}">
+            <div style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:16px">
+              <sc-for list="{{ s.items }}" as="k" hint-placeholder-count="4">
+                <div style="display:flex; flex-direction:column; gap:10px; padding:18px; border-radius:18px; background:{{ k.bg }}">
+                  <div style="display:flex; align-items:center; justify-content:space-between"><div style="font-size:13px; color:{{ k.lc }}">{{ k.t }}</div><span style="font-size:16px; color:{{ k.lc }}">{{ k.icon }}</span></div>
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:26px; font-weight:700; letter-spacing:-0.025em; color:{{ k.vc }}">{{ k.v }}</div>
+                  <div style="display:flex; align-items:center; gap:6px; font-size:12px"><span style="font-weight:600; padding:2px 6px; border-radius:6px; background:{{ k.dbg }}; color:{{ k.dc }}">{{ k.d }}</span><span style="color:{{ k.lc }}">{{ k.dl }}</span></div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ s.isChart }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:10px">
+              <div style="display:flex; align-items:baseline; gap:10px"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:700; letter-spacing:-0.02em">{{ s.total }}</div><div style="font-size:13px; color:#747974">{{ s.totalSub }}</div></div>
+              <div style="display:flex; align-items:flex-end; gap:5px; height:200px; padding-top:8px; border-bottom:1px solid #ECEEEA">
+                <sc-for list="{{ s.bars }}" as="b" hint-placeholder-count="30"><div title="{{ b.tip }}" style="flex:1; min-width:0; height:{{ b.h }}; border-radius:6px 6px 2px 2px; background:{{ b.c }}"></div></sc-for>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:11px; color:#747974"><sc-for list="{{ s.labels }}" as="l" hint-placeholder-count="5"><span>{{ l }}</span></sc-for></div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ s.isMap }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:14px">
+              <div style="height:196px; border-radius:16px; overflow:hidden">{{ s.map }}</div>
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px"><sc-for list="{{ s.stats }}" as="m" hint-placeholder-count="3"><div style="display:flex; flex-direction:column; gap:2px"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:20px; font-weight:700">{{ m.v }}</div><div style="font-size:12px; color:#747974">{{ m.t }}</div></div></sc-for></div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ s.isHbars }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:14px">
+              <div style="display:flex; height:10px; border-radius:999px; overflow:hidden; gap:2px"><sc-for list="{{ s.items }}" as="b" hint-placeholder-count="3"><div style="width:{{ b.w }}; background:{{ b.c }}"></div></sc-for></div>
+              <sc-for list="{{ s.items }}" as="b" hint-placeholder-count="3"><div style="display:flex; align-items:center; gap:10px; font-size:14px"><span style="width:10px; height:10px; border-radius:3px; background:{{ b.c }}"></span><span style="flex:1">{{ b.t }}</span><span style="color:#747974">{{ b.p }}</span><span style="width:96px; text-align:right; font-weight:600">{{ b.v }}</span></div></sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ s.isAlerts }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column">
+              <sc-for list="{{ s.items }}" as="a" hint-placeholder-count="4">
+                <button onClick="{{ a.onClick }}" style="display:flex; align-items:center; gap:12px; padding:11px 0; border:none; border-top:{{ a.bt }}; background:transparent; text-align:left; cursor:pointer; color:#131713">
+                  <div style="width:34px; height:34px; flex:none; border-radius:10px; background:{{ a.ibg }}; color:{{ a.ifg }}; display:flex; align-items:center; justify-content:center; font-size:16px">{{ a.icon }}</div>
+                  <div style="flex:1; display:flex; flex-direction:column; gap:1px"><div style="font-size:14px; font-weight:600">{{ a.t }}</div><div style="font-size:12px; color:#747974">{{ a.d }}</div></div>
+                  <span style="font-size:16px; color:#A9ADA9">{{ I.right }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ s.isTable }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column">
+              <div style="display:grid; grid-template-columns:{{ s.cols }}; gap:14px; padding:0 8px 10px; font-size:12px; color:#747974; font-weight:500; border-bottom:1px solid #ECEEEA"><sc-for list="{{ s.head }}" as="hd" hint-placeholder-count="5"><div style="text-align:{{ hd.al }}">{{ hd.t }}</div></sc-for></div>
+              <sc-if value="{{ s.empty }}" hint-placeholder-val="{{ false }}"><div style="padding:36px 0; text-align:center; font-size:14px; color:#747974">{{ s.empty }}</div></sc-if>
+              <sc-for list="{{ s.rows }}" as="r" hint-placeholder-count="6">
+                <div onClick="{{ r.onClick }}" style="display:grid; grid-template-columns:{{ r.cols }}; gap:14px; align-items:center; padding:11px 8px; border-bottom:1px solid #F0F2EE; border-radius:{{ r.rad }}; background:{{ r.bg }}; cursor:{{ r.cur }}" style-hover="background:#F7F7F5">
+                  <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="5">
+                    <div style="min-width:0; display:flex; align-items:center; gap:10px; justify-content:{{ c.jc }}">
+                      <sc-if value="{{ c.av }}" hint-placeholder-val="{{ false }}"><div style="width:34px; height:34px; flex:none; border-radius:10px; background:{{ c.avbg }}; color:{{ c.avfg }}; display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:12px">{{ c.av }}</div></sc-if>
+                      <sc-if value="{{ c.t }}" hint-placeholder-val="{{ true }}"><div style="min-width:0; display:flex; flex-direction:column; gap:2px; align-items:{{ c.ai }}"><div style="max-width:100%; font-size:14px; font-weight:{{ c.w }}; color:{{ c.fc }}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ c.t }}</div><sc-if value="{{ c.sub }}" hint-placeholder-val="{{ false }}"><div style="max-width:100%; font-size:12px; color:#747974; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ c.sub }}</div></sc-if></div></sc-if>
+                      <sc-if value="{{ c.pill }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px; font-weight:600; padding:3px 9px; border-radius:7px; background:{{ c.pbg }}; color:{{ c.pfg }}; white-space:nowrap">{{ c.pill }}</span></sc-if>
+                      <sc-if value="{{ c.btn }}" hint-placeholder-val="{{ false }}"><button onClick="{{ c.onBtn }}" style="height:32px; padding:0 12px; border-radius:9px; border:{{ c.bbd }}; background:{{ c.bbg }}; color:#131713; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap">{{ c.btn }}</button></sc-if>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ s.isCities }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:6px"><sc-for list="{{ s.items }}" as="c" hint-placeholder-count="4"><button onClick="{{ c.onClick }}" style="display:flex; align-items:center; gap:10px; height:52px; padding:0 12px; border-radius:14px; border:1.5px solid {{ c.bd }}; background:{{ c.bg }}; text-align:left; cursor:pointer; color:#131713"><span style="font-size:17px">{{ I.pin }}</span><div style="flex:1; display:flex; flex-direction:column; gap:1px"><div style="font-size:14px; font-weight:600">{{ c.t }}</div><div style="font-size:12px; color:#747974">{{ c.d }}</div></div><span style="font-size:11px; font-weight:600; padding:3px 8px; border-radius:7px; background:{{ c.pbg }}; color:{{ c.pfg }}">{{ c.pill }}</span></button></sc-for></div>
+          </sc-if>
+
+          <sc-if value="{{ s.isForm }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column">
+              <sc-for list="{{ s.items }}" as="f" hint-placeholder-count="6">
+                <div style="display:flex; align-items:center; gap:14px; padding:14px 0; border-top:{{ f.bt }}">
+                  <div style="flex:1; display:flex; flex-direction:column; gap:2px"><div style="font-size:14px; font-weight:600">{{ f.t }}</div><div style="font-size:12px; color:#747974">{{ f.d }}</div></div>
+                  <button onClick="{{ f.dec }}" style="width:36px; height:36px; border-radius:10px; border:1px solid #E3E7E0; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:16px; color:#131713; cursor:pointer">{{ I.minus }}</button>
+                  <div style="width:96px; text-align:center; font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:700">{{ f.v }}</div>
+                  <button onClick="{{ f.inc }}" style="width:36px; height:36px; border-radius:10px; border:none; background:#131713; display:flex; align-items:center; justify-content:center; font-size:16px; color:#CBFA38; cursor:pointer">{{ I.plus }}</button>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ s.isPreview }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:14px">
+              <sc-for list="{{ s.items }}" as="p" hint-placeholder-count="3"><div style="display:flex; justify-content:space-between; align-items:baseline; padding-bottom:12px; border-bottom:1px solid #ECEEEA"><span style="font-size:13px; color:#474b47">{{ p.t }}</span><span style="font-family:'Plus Jakarta Sans',sans-serif; font-size:{{ p.fs }}; font-weight:700">{{ p.v }}</span></div></sc-for>
+              <div style="font-size:12px; color:#747974; line-height:1.45">{{ s.note }}</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ s.isDetail }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:16px">
+              <div style="display:flex; gap:6px; flex-wrap:wrap"><sc-for list="{{ s.pills }}" as="p" hint-placeholder-count="2"><span style="font-size:12px; font-weight:600; padding:3px 9px; border-radius:7px; background:{{ p.bg }}; color:{{ p.fg }}">{{ p.t }}</span></sc-for></div>
+              <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:19px; font-weight:700; letter-spacing:-0.02em; line-height:1.25">{{ s.head }}</div>
+              <div style="font-size:14px; line-height:1.55; color:#3d413d; padding:14px; border-radius:14px; background:#F7F7F5">{{ s.text }}</div>
+              <div style="display:flex; flex-direction:column"><sc-for list="{{ s.meta }}" as="m" hint-placeholder-count="3"><div style="display:flex; justify-content:space-between; padding:9px 0; font-size:13px; border-top:1px solid #F0F2EE"><span style="color:#747974">{{ m.t }}</span><b style="font-weight:600">{{ m.v }}</b></div></sc-for></div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap"><sc-for list="{{ s.actions }}" as="a" hint-placeholder-count="2"><button onClick="{{ a.onClick }}" style="height:40px; padding:0 14px; border-radius:11px; border:{{ a.bd }}; background:{{ a.bg }}; color:{{ a.fg }}; font-size:13px; font-weight:600; cursor:pointer">{{ a.t }}</button></sc-for></div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ s.isMatrix }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column">
+              <div style="display:grid; grid-template-columns:2fr repeat(4, 1fr); gap:12px; padding:0 8px 10px; font-size:12px; color:#747974; font-weight:500; border-bottom:1px solid #ECEEEA"><span>Permissão</span><sc-for list="{{ s.roles }}" as="r" hint-placeholder-count="4"><span style="text-align:center">{{ r }}</span></sc-for></div>
+              <sc-for list="{{ s.rows }}" as="r" hint-placeholder-count="6">
+                <div style="display:grid; grid-template-columns:2fr repeat(4, 1fr); gap:12px; align-items:center; padding:10px 8px; border-bottom:1px solid #F0F2EE">
+                  <div style="display:flex; flex-direction:column; gap:1px"><span style="font-size:14px; font-weight:500">{{ r.t }}</span><span style="font-size:12px; color:#747974">{{ r.d }}</span></div>
+                  <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="4"><div style="display:flex; justify-content:center"><button onClick="{{ c.onClick }}" style="width:40px; height:24px; border-radius:999px; border:none; background:{{ c.bg }}; position:relative; cursor:{{ c.cur }}; padding:0; opacity:{{ c.op }}"><span style="position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:999px; background:#FFFFFF; transform:translateX({{ c.x }}); transition:transform .15s"></span></button></div></sc-for>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ s.isReport }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:14px">
+              <div style="width:42px; height:42px; border-radius:12px; background:#F3F4F1; display:flex; align-items:center; justify-content:center; font-size:19px">{{ s.icon }}</div>
+              <div style="display:flex; flex-direction:column; gap:4px"><div style="font-size:15px; font-weight:600">{{ s.rt }}</div><div style="font-size:13px; color:#747974; line-height:1.45">{{ s.rd }}</div></div>
+              <div style="display:flex; gap:8px"><button onClick="{{ s.onCsv }}" style="flex:1; height:38px; border-radius:11px; border:1px solid #E3E7E0; background:#FFFFFF; font-size:13px; font-weight:600; color:#131713; cursor:pointer">Exportar CSV</button><button onClick="{{ s.onPdf }}" style="flex:1; height:38px; border-radius:11px; border:none; background:#131713; font-size:13px; font-weight:600; color:#CBFA38; cursor:pointer">Gerar PDF</button></div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </main>
+
+  <sc-if value="{{ drawer }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeDrawer }}" style="position:fixed; inset:0; background:rgba(19,23,19,.32); z-index:20"></div>
+    <div style="position:fixed; top:0; right:0; bottom:0; width:440px; background:#FFFFFF; z-index:21; display:flex; flex-direction:column; box-shadow:-12px 0 40px rgba(19,23,19,.12)">
+      <div style="display:flex; align-items:center; gap:12px; padding:22px 24px; border-bottom:1px solid #ECEEEA">
+        <div style="width:48px; height:48px; border-radius:15px; background:#131713; color:#CBFA38; display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:16px">{{ dr.i }}</div>
+        <div style="flex:1; display:flex; flex-direction:column; gap:2px"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:18px; font-weight:700">{{ dr.n }}</div><div style="font-size:13px; color:#747974">{{ dr.sub }}</div></div>
+        <button onClick="{{ closeDrawer }}" style="width:36px; height:36px; border-radius:10px; border:1px solid #ECEEEA; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:17px; color:#131713; cursor:pointer">{{ I.x }}</button>
+      </div>
+      <div style="flex:1; overflow-y:auto; padding:22px 24px; display:flex; flex-direction:column; gap:20px">
+        <div style="display:flex; gap:6px"><span style="font-size:12px; font-weight:600; padding:3px 9px; border-radius:7px; background:{{ dr.sbg }}; color:{{ dr.sfg }}">{{ dr.status }}</span></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px"><sc-for list="{{ dr.stats }}" as="m" hint-placeholder-count="3"><div style="padding:12px; border-radius:14px; background:#F7F7F5; display:flex; flex-direction:column; gap:2px"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:18px; font-weight:700">{{ m.v }}</div><div style="font-size:12px; color:#747974">{{ m.t }}</div></div></sc-for></div>
+        <div style="display:flex; flex-direction:column; gap:8px"><div style="font-size:13px; font-weight:600; color:#747974; text-transform:uppercase; letter-spacing:.05em">Documentos</div>
+          <sc-for list="{{ dr.docs }}" as="d" hint-placeholder-count="4"><div style="display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid #F0F2EE"><div style="width:52px; height:38px; flex:none; border-radius:8px; background:repeating-linear-gradient(135deg,#EEF0EC 0 6px,#F7F8F6 6px 12px); border:1px solid #E3E7E0"></div><div style="flex:1; display:flex; flex-direction:column; gap:1px"><div style="font-size:14px; font-weight:500">{{ d.t }}</div><div style="font-size:12px; color:#747974">{{ d.d }}</div></div><span style="font-size:11px; font-weight:600; padding:3px 8px; border-radius:7px; background:{{ d.bg }}; color:{{ d.fg }}">{{ d.s }}</span></div></sc-for>
+        </div>
+        <div style="display:flex; flex-direction:column"><div style="font-size:13px; font-weight:600; color:#747974; text-transform:uppercase; letter-spacing:.05em; padding-bottom:6px">Dados</div><sc-for list="{{ dr.meta }}" as="m" hint-placeholder-count="4"><div style="display:flex; justify-content:space-between; padding:9px 0; font-size:13px; border-top:1px solid #F0F2EE"><span style="color:#747974">{{ m.t }}</span><b style="font-weight:600">{{ m.v }}</b></div></sc-for></div>
+      </div>
+      <div style="display:flex; gap:8px; padding:16px 24px 24px; border-top:1px solid #ECEEEA"><sc-for list="{{ dr.actions }}" as="a" hint-placeholder-count="2"><button onClick="{{ a.onClick }}" style="flex:1; height:46px; border-radius:13px; border:{{ a.bd }}; background:{{ a.bg }}; color:{{ a.fg }}; font-size:14px; font-weight:600; cursor:pointer">{{ a.t }}</button></sc-for></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed; left:50%; bottom:28px; transform:translateX(-50%); z-index:30; height:46px; padding:0 18px; border-radius:14px; background:#131713; color:#FFFFFF; display:flex; align-items:center; gap:8px; font-size:14px; font-weight:500; box-shadow:0 10px 30px rgba(19,23,19,.2)"><span style="font-size:17px; color:#CBFA38">{{ I.checkc }}</span>{{ toast }}</div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:960}}">
+const KEY = 'mf-admin-v1';
+class Component extends DCLogic {
+  state = Object.assign({ page: 'visao', period: '30d', metric: 'gmv', mbTab: 'todos', mbSt: {}, cliTab: 'empresas', payFix: [], city: 'ml', cityPrices: {}, tkTab: 'abertos', tkSel: 't1', tkSt: {}, repSt: {}, roles: {}, perms: {} },
+    (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })(), { ready: false, drawer: null, toast: '' });
+  componentDidMount() { const t = () => { if (window.lucide && window.lucide.icons) this.setState({ ready: true }); else this._p = setTimeout(t, 120); }; t(); }
+  componentDidUpdate() { const { ready, drawer, toast, ...s } = this.state; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  componentWillUnmount() { clearTimeout(this._p); clearTimeout(this._t); }
+  renderVals() {
+    const h = React.createElement, s = this.state, G = '#131713', L = '#CBFA38', W = '#FFFFFF', BD = '#E3E7E0';
+    const LU = window.lucide && window.lucide.icons;
+    const ic = (n) => { let node = LU && LU[n]; if (!node) return h('span', { style: { display: 'block', width: '1em', height: '1em' } }); if (node[0] === 'svg') node = node[2];
+      return h('svg', { width: '1em', height: '1em', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round', style: { display: 'block', flex: 'none' } }, node.map(([t, a], i) => h(t, Object.assign({}, a, { key: i })))); };
+    const I = { pin: ic('MapPin'), down: ic('ChevronDown'), search: ic('Search'), bell: ic('Bell'), right: ic('ChevronRight'), minus: ic('Minus'), plus: ic('Plus'), x: ic('X'), checkc: ic('CircleCheck'), logout: ic('LogOut') };
+    const brl = (v, d = 2) => 'R$ ' + v.toFixed(d).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const num = v => Math.round(v).toLocaleString('pt-BR');
+    const go = p => this.setState({ page: p, drawer: null });
+    const toast = t => { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2400); };
+    const pill = (t, k) => { const P = { ok: ['#DCFCE7', '#166534'], warn: ['#FEF3C7', '#92400E'], bad: ['#FEE2E2', '#991B1B'], neu: ['#F0F2EE', G], lime: ['#EDF8D2', G], dark: [G, L] }[k] || ['#F0F2EE', G]; return { pill: t, pbg: P[0], pfg: P[1] }; };
+    const cell = (o) => Object.assign({ t: '', sub: '', av: '', avbg: G, avfg: L, pill: '', pbg: '', pfg: '', btn: '', bbg: W, bbd: '1px solid ' + BD, onBtn: null, w: 500, fc: G, jc: 'flex-start', ai: 'flex-start' }, o);
+    const R = (o) => Object.assign({ span: 12, bg: W, pad: '20px', title: '', sub: '', tabs: [], link: '', onLink: null, live: false, isKpi: false, isChart: false, isMap: false, isHbars: false, isAlerts: false, isTable: false, isCities: false, isForm: false, isPreview: false, isDetail: false, isMatrix: false, isReport: false, items: [], rows: [], head: [], cols: '', empty: '' }, o);
+    const tabs = (list, cur, key) => list.map(([k, t, n]) => { const on = cur === k; return { t, n: n || '', bg: on ? W : 'transparent', w: on ? 600 : 500, sh: on ? '0 1px 2px rgba(19,23,19,.1)' : 'none', onClick: () => this.setState({ [key]: k }) }; });
+    const table = (o) => { const rows = o.rows.map(r => Object.assign({ cols: o.cols, bg: 'transparent', rad: '0', cur: 'default', onClick: null }, r)); return R(Object.assign({}, o, { isTable: true, rows, head: o.head.map(x => typeof x === 'string' ? { t: x, al: 'left' } : x) })); };
+
+    // ---------- data
+    const MB = [
+      { id: 'm1', i: 'RS', n: 'Rafael Souza', b: 'Centro', st: 'ativo', r: 4.9, j: 1284, docs: 4, since: 'mar/2025', earn: 2918.3 },
+      { id: 'm2', i: 'PM', n: 'Paulo Mendes', b: 'Vila Vitória', st: 'ativo', r: 5.0, j: 2031, docs: 4, since: 'jan/2025', earn: 3410.8 },
+      { id: 'm3', i: 'BF', n: 'Bruna Faria', b: 'Serra Azul', st: 'ativo', r: 4.9, j: 877, docs: 4, since: 'jun/2025', earn: 2204.1 },
+      { id: 'm4', i: 'TG', n: 'Thiago Gomes', b: 'Bom Jesus', st: 'aguardando', r: 0, j: 0, docs: 3, since: 'hoje', earn: 0 },
+      { id: 'm5', i: 'LA', n: 'Larissa Alves', b: 'Centro', st: 'aguardando', r: 0, j: 0, docs: 4, since: 'ontem', earn: 0 },
+      { id: 'm6', i: 'DS', n: 'Diego Santos', b: 'Azurita', st: 'aguardando', r: 0, j: 0, docs: 2, since: '27/11', earn: 0 },
+      { id: 'm7', i: 'AL', n: 'Aline Lopes', b: 'Vila Vitória', st: 'ativo', r: 4.8, j: 612, docs: 4, since: 'ago/2025', earn: 1688.4 },
+      { id: 'm8', i: 'JC', n: 'Júlio Costa', b: 'Juatuba', st: 'suspenso', r: 4.1, j: 301, docs: 4, since: 'set/2025', earn: 0 },
+    ].map(m => Object.assign(m, { st: s.mbSt[m.id] || m.st }));
+    const MBS = { ativo: ['Ativo', 'ok'], aguardando: ['Aguardando aprovação', 'warn'], suspenso: ['Suspenso', 'bad'], reprovado: ['Reprovado', 'neu'] };
+    const nWait = MB.filter(m => m.st === 'aguardando').length;
+    const TK = [
+      { id: 't1', pr: 'alta', st: 'aberto', who: 'Juliana Silva', role: 'Cliente', t: 'Pedido entregue com caixa amassada', d: 'O motoboy entregou a encomenda #MF-20488 com a caixa amassada. O produto (um vaso) chegou com uma rachadura. Fotos em anexo.', ped: '#MF-20488', ago: '12 min' },
+      { id: 't2', pr: 'alta', st: 'aberto', who: 'Rafael Souza', role: 'Motoboy', t: 'Cliente não informou o código', d: 'Cheguei no destino e o cliente não sabe o código de entrega. Estou esperando há 10 minutos.', ped: '#MF-20513', ago: '4 min' },
+      { id: 't3', pr: 'media', st: 'aberto', who: 'Padaria Leme', role: 'Empresa', t: 'Motoboy do turno não apareceu', d: 'O turno de sábado 06h–11h ficou sem profissional. Precisamos de substituição e reembolso.', ped: 'Turno #T-0912', ago: '1 h' },
+      { id: 't4', pr: 'baixa', st: 'andamento', who: 'Bruna Faria', role: 'Motoboy', t: 'Dúvida sobre o repasse de sexta', d: 'O Pix de sexta veio com R$ 12,40 a menos.', ped: '—', ago: '3 h' },
+      { id: 't5', pr: 'baixa', st: 'resolvido', who: 'Carlos Pereira', role: 'Empresa', t: 'Alterar e-mail da nota fiscal', d: 'Pediu para trocar o e-mail de envio das notas.', ped: '—', ago: 'ontem' },
+    ].map(t => Object.assign(t, { st: s.tkSt[t.id] || t.st }));
+    const TKS = { aberto: ['Aberto', 'warn'], andamento: ['Em andamento', 'lime'], resolvido: ['Resolvido', 'ok'] };
+    const PRS = { alta: ['Alta', 'bad'], media: ['Média', 'warn'], baixa: ['Baixa', 'neu'] };
+    const nOpen = TK.filter(t => t.st === 'aberto').length;
+    const REP = [
+      { id: 'r1', i: 'MV', n: 'Marcos V.', about: 'Bruna Faria', t: 'Motoboy foi grosseiro na entrega', when: 'hoje' },
+      { id: 'r2', i: 'PL', n: 'Padaria Leme', about: 'Júlio Costa', t: 'Faltou ao turno sem avisar (2ª vez)', when: 'ontem' },
+      { id: 'r3', i: 'RS', n: 'Rafael Souza', about: 'Cliente · Av. Brasil', t: 'Cliente pediu para levar passageiro', when: '27/11' },
+      { id: 'r4', i: 'AL', n: 'Aline Lopes', about: 'Bella Pizza', t: 'Estabelecimento atrasou 40 min a coleta', when: '26/11' },
+    ].map(r => Object.assign(r, { st: s.repSt[r.id] || 'aberta' }));
+    const nRep = REP.filter(r => r.st === 'aberta').length;
+    const PAY = [
+      { id: 'p1', i: 'RS', n: 'Rafael Souza', v: 312.6, k: 'CPF •••.412', d: 'Hoje, 17:30', st: 'pago' },
+      { id: 'p2', i: 'PM', n: 'Paulo Mendes', v: 486.2, k: 'Celular ••• 4410', d: 'Hoje, 17:30', st: 'pago' },
+      { id: 'p3', i: 'BF', n: 'Bruna Faria', v: 204.8, k: 'E-mail b•••@gmail', d: 'Hoje, 17:30', st: 'falhou' },
+      { id: 'p4', i: 'AL', n: 'Aline Lopes', v: 158.4, k: 'CPF •••.087', d: 'Hoje, 17:30', st: 'falhou' },
+      { id: 'p5', i: 'RS', n: 'Rafael Souza', v: 400, k: 'CPF •••.412', d: 'Sex, 27/11', st: 'pago' },
+      { id: 'p6', i: 'PM', n: 'Paulo Mendes', v: 522.9, k: 'Celular ••• 4410', d: 'Amanhã, 08:00', st: 'agendado' },
+    ].map(p => Object.assign(p, { st: s.payFix.includes(p.id) ? 'pago' : p.st }));
+    const nFail = PAY.filter(p => p.st === 'falhou').length;
+
+    const NAV = [['visao', 'Visão geral', 'LayoutDashboard'], ['motoboys', 'Motoboys', 'Bike', nWait, '#FEF3C7'], ['clientes', 'Clientes e empresas', 'Building2'], ['financeiro', 'Financeiro', 'Wallet', nFail, '#FEE2E2'], ['precos', 'Preços e regras', 'SlidersHorizontal'], ['suporte', 'Suporte', 'LifeBuoy', nOpen, '#FEF3C7'], ['avaliacoes', 'Avaliações e denúncias', 'Star', nRep, '#F0F2EE'], ['relatorios', 'Relatórios', 'FileBarChart'], ['config', 'Configurações', 'Settings']];
+
+    const PF = { hoje: { f: 1 / 30, lab: 'hoje', cmp: 'vs. ontem', n: 24 }, '7d': { f: 7 / 30, lab: 'últimos 7 dias', cmp: 'vs. 7 dias anteriores', n: 7 }, '30d': { f: 1, lab: 'últimos 30 dias', cmp: 'vs. 30 dias anteriores', n: 30 } };
+    const per = PF[s.period] || PF['30d'];
+    const GMV = 48920 * per.f, REV = GMV * 0.15, ORD = 3412 * per.f;
+    const series = Array.from({ length: per.n }, (_, i) => { const base = per.n === 24 ? (i < 7 ? 0.15 : i < 11 ? 0.7 : i < 14 ? 1.1 : i < 17 ? 0.8 : i < 22 ? 1.4 : 0.4) : (0.75 + 0.25 * Math.sin(i * 0.9) + i / per.n * 0.35 + ((i % 7) >= 5 ? 0.25 : 0)); return base; });
+    const ssum = series.reduce((a, b) => a + b, 0);
+    const mval = s.metric === 'gmv' ? GMV : s.metric === 'rev' ? REV : ORD;
+    const vals = series.map(x => x / ssum * mval), vmax = Math.max(...vals);
+    const fmtM = v => s.metric === 'ped' ? num(v) + ' pedidos' : brl(v, 0);
+    const chartLabels = per.n === 24 ? ['00h', '06h', '12h', '18h', '23h'] : per.n === 7 ? ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'] : ['31/10', '07/11', '14/11', '21/11', '29/11'];
+
+    const map = h('svg', { viewBox: '0 0 400 200', preserveAspectRatio: 'xMidYMid slice', width: '100%', height: '100%', style: { display: 'block', background: '#ECEEEA' } },
+      [['M-10 50 L410 80', 12], ['M-10 160 L410 130', 12], ['M90 -10 L120 210', 10], ['M260 -10 L240 210', 10], ['M-10 110 L410 100', 6], ['M340 -10 L370 210', 6]].map(([d, w], i) => h('path', { key: i, d, stroke: W, strokeWidth: w, fill: 'none', strokeLinecap: 'round' })),
+      [[60, 40], [150, 70], [110, 120], [200, 150], [250, 90], [300, 50], [330, 150], [180, 30], [40, 170], [370, 110], [220, 120], [130, 175]].map(([x, y], i) => h('rect', { key: 'r' + i, x: x - 6, y: y - 6, width: 12, height: 12, rx: 4, fill: i < 4 ? L : G, stroke: i < 4 ? G : 'none', strokeWidth: 2 })),
+      [[150, 70], [250, 90]].map(([x, y], i) => h('circle', { key: 'p' + i, cx: x, cy: y, r: 10, fill: L, opacity: .6, style: { transformBox: 'fill-box', transformOrigin: 'center', animation: 'mfPulse 2s ease-out infinite' } })));
+
+    // ---------- pages
+    let pg = { title: '', sub: '', periods: false, cta: '', ctaIcon: null, onCta: null }, sections = [];
+    const kpi = (t, v, d, up, icon, dark) => ({ t, v, d, dl: per.cmp, icon: ic(icon), bg: dark ? G : W, vc: dark ? W : G, lc: dark ? '#A9ADA9' : '#747974', dbg: dark ? '#2C312C' : (up ? '#DCFCE7' : '#FEE2E2'), dc: dark ? L : (up ? '#166534' : '#991B1B') });
+
+    if (s.page === 'visao') {
+      pg = { title: 'Visão geral', sub: 'Mateus Leme · ' + per.lab, periods: true, cta: '', ctaIcon: null, onCta: null };
+      sections = [
+        R({ bg: 'transparent', pad: '0', isKpi: true, items: [kpi('Faturamento bruto (GMV)', brl(GMV, 0), '+18,4%', true, 'TrendingUp', true), kpi('Receita MotoFreela', brl(REV, 0), '+21,0%', true, 'Coins'), kpi('Pedidos', num(ORD), '+12,7%', true, 'Package'), kpi('Ticket médio', brl(GMV / ORD), '+5,1%', true, 'Receipt')] }),
+        R({ span: 8, title: 'Faturamento', sub: 'Por ' + (per.n === 24 ? 'hora' : 'dia'), tabs: tabs([['gmv', 'GMV'], ['rev', 'Receita'], ['ped', 'Pedidos']], s.metric, 'metric'), isChart: true, total: fmtM(mval), totalSub: 'no período · ' + per.cmp.replace('vs.', 'comparado a'),
+          bars: vals.map((v, i) => ({ h: Math.max(3, Math.round(v / vmax * 186)) + 'px', c: i === vals.length - 1 ? L : '#131713', tip: fmtM(v) })), labels: chartLabels }),
+        R({ span: 4, title: 'Operação agora', live: true, isMap: true, map, stats: [{ v: '38', t: 'motoboys online' }, { v: '12', t: 'em andamento' }, { v: '6 min', t: 'coleta média' }] }),
+        R({ span: 4, title: 'Receita por modalidade', isHbars: true, items: [['Express', 0.52, G], ['Empresas', 0.31, L], ['Turnos', 0.17, '#A9ADA9']].map(([t, p, c]) => ({ t, c, w: (p * 100) + '%', p: Math.round(p * 100) + '%', v: brl(REV * p, 0) })) }),
+        table({ span: 5, title: 'Empresas que mais gastam', link: 'Ver todas', onLink: () => go('clientes'), cols: '2fr 1fr 1fr', head: ['Empresa', { t: 'Pedidos', al: 'right' }, { t: 'Gasto', al: 'right' }],
+          rows: [['PL', 'Padaria Leme', 148, 2184.6], ['BP', 'Bella Pizza', 121, 1840.2], ['FL', 'Farmácia Leme', 96, 1122.8], ['AM', 'Autopeças Mineira', 41, 1017.6], ['CV', 'Clínica Vida', 22, 836]].map(([i, n, p, g]) => ({ cells: [cell({ av: i, t: n, w: 600 }), cell({ t: num(p * per.f), jc: 'flex-end', ai: 'flex-end' }), cell({ t: brl(g * per.f, 0), w: 600, jc: 'flex-end', ai: 'flex-end' })] })) }),
+        R({ span: 3, title: 'Precisa de atenção', isAlerts: true, items: [
+          [nWait + ' motoboys aguardando', 'Aprovar documentos', 'UserCheck', '#FEF3C7', '#B45309', 'motoboys'],
+          [nOpen + ' chamados abertos', '2 com prioridade alta', 'LifeBuoy', '#FEE2E2', '#DC2626', 'suporte'],
+          [nFail + ' repasses falharam', 'Chave Pix inválida', 'CircleAlert', '#FEE2E2', '#DC2626', 'financeiro'],
+          [nRep + ' denúncias abertas', 'Revisar e decidir', 'Flag', '#F0F2EE', G, 'avaliacoes']].map(([t, d, i, ibg, ifg, p], n) => ({ t, d, icon: ic(i), ibg, ifg, bt: n ? '1px solid #F0F2EE' : 'none', onClick: () => go(p) })) }),
+      ];
+    }
+
+    if (s.page === 'motoboys') {
+      pg = { title: 'Motoboys', sub: MB.length + ' cadastrados · ' + nWait + ' aguardando aprovação', periods: false, cta: 'Convidar motoboy', ctaIcon: ic('UserPlus'), onCta: () => toast('Link de convite copiado') };
+      const list = MB.filter(m => s.mbTab === 'todos' || m.st === s.mbTab);
+      sections = [
+        R({ bg: 'transparent', pad: '0', isKpi: true, items: [kpi('Ativos', String(MB.filter(m => m.st === 'ativo').length), '+3', true, 'Bike'), kpi('Aguardando aprovação', String(nWait), 'média 6h', true, 'Hourglass'), kpi('Taxa de comparecimento', '96,8%', '+1,2 p.p.', true, 'CalendarCheck'), kpi('Nota média', '4,8', '0,0', true, 'Star')].map(k => Object.assign(k, { dl: 'no mês' })) }),
+        table({ title: 'Profissionais', tabs: tabs([['todos', 'Todos', MB.length], ['aguardando', 'Aguardando', nWait], ['ativo', 'Ativos'], ['suspenso', 'Suspensos']], s.mbTab, 'mbTab'), cols: '2.2fr 1.6fr 0.8fr 1fr 0.9fr 1fr 1fr', empty: list.length ? '' : 'Nenhum profissional neste filtro.',
+          head: ['Nome', 'Status', 'Nota', 'Serviços', 'Docs', 'Cadastro', { t: '', al: 'right' }],
+          rows: list.map(m => { const st = MBS[m.st]; return { cur: 'pointer', onClick: () => this.setState({ drawer: m.id }), cells: [cell({ av: m.i, t: m.n, sub: m.b + ' · Mateus Leme', w: 600 }), cell(pill(st[0], st[1])), cell({ t: m.r ? m.r.toFixed(1).replace('.', ',') : '—' }), cell({ t: m.j ? num(m.j) : '—' }), cell(Object.assign({}, pill(m.docs + '/4', m.docs === 4 ? 'ok' : 'warn'))), cell({ t: m.since }), cell({ btn: m.st === 'aguardando' ? 'Revisar' : 'Abrir', bbg: m.st === 'aguardando' ? L : W, bbd: m.st === 'aguardando' ? 'none' : '1px solid ' + BD, jc: 'flex-end', onBtn: e => { e.stopPropagation(); this.setState({ drawer: m.id }); } })] }; }) }),
+      ];
+    }
+
+    if (s.page === 'clientes') {
+      const emp = s.cliTab === 'empresas';
+      pg = { title: 'Clientes e empresas', sub: '1.284 pessoas · 46 empresas', periods: false, cta: '', ctaIcon: null, onCta: null };
+      const ROWS = emp ? [['PL', 'Padaria Leme', 'Juliana Silva · 3 colaboradores', 148, 2184.6, 'Hoje', 'Ativa'], ['BP', 'Bella Pizza', 'Marcelo Rocha · 2 colaboradores', 121, 1840.2, 'Hoje', 'Ativa'], ['FL', 'Farmácia Leme', 'Ana Prado · 1 colaborador', 96, 1122.8, 'Ontem', 'Ativa'], ['AM', 'Autopeças Mineira', 'Sérgio Lima · 2 colaboradores', 41, 1017.6, '27/11', 'Ativa'], ['CV', 'Clínica Vida', 'Bruno Reis · 1 colaborador', 22, 836, '26/11', 'Ativa'], ['MS', 'Mercearia São José', 'Marta Dias · 1 colaborador', 18, 396, '25/11', 'Pagamento pendente']]
+        : [['JS', 'Juliana Silva', 'juliana@email.com', 34, 512.4, 'Hoje', 'Ativa'], ['MM', 'Marcos Lima', 'marcos.l@email.com', 12, 168.2, 'Ontem', 'Ativa'], ['CM', 'Carla Mendes', 'carla.m@email.com', 9, 131.6, '27/11', 'Ativa'], ['JR', 'João Ribeiro', 'joaor@email.com', 4, 56.8, '20/11', 'Ativa'], ['FT', 'Fábio Teixeira', 'fabio.t@email.com', 1, 12.4, '02/11', 'Bloqueada']];
+      sections = [
+        R({ bg: 'transparent', pad: '0', isKpi: true, items: [kpi('Clientes ativos no mês', '612', '+9,4%', true, 'Users'), kpi('Empresas ativas', '46', '+6', true, 'Building2'), kpi('Recompra em 30 dias', '58%', '+4 p.p.', true, 'Repeat'), kpi('Novos cadastros', '87', '−3,1%', false, 'UserPlus')].map(k => Object.assign(k, { dl: 'vs. outubro' })) }),
+        table({ title: emp ? 'Empresas' : 'Pessoas', tabs: tabs([['empresas', 'Empresas', 46], ['pessoas', 'Pessoas', '1.284']], s.cliTab, 'cliTab'), cols: '2.4fr 1fr 1.2fr 1fr 1.4fr', head: ['Nome', { t: 'Pedidos', al: 'right' }, { t: 'Gasto total', al: 'right' }, 'Último pedido', 'Situação'],
+          rows: ROWS.map(([i, n, sub, p, g, last, st]) => ({ cells: [cell({ av: i, avbg: emp ? G : '#EDF8D2', avfg: emp ? L : G, t: n, sub, w: 600 }), cell({ t: num(p), jc: 'flex-end', ai: 'flex-end' }), cell({ t: brl(g), w: 600, jc: 'flex-end', ai: 'flex-end' }), cell({ t: last }), cell(pill(st, st === 'Ativa' ? 'ok' : st === 'Bloqueada' ? 'bad' : 'warn'))] })) }),
+      ];
+    }
+
+    if (s.page === 'financeiro') {
+      pg = { title: 'Financeiro', sub: 'Repasses via Pix, taxas e estornos', periods: true, cta: 'Exportar extrato', ctaIcon: ic('Download'), onCta: () => toast('Extrato exportado (simulação)') };
+      sections = [
+        R({ bg: 'transparent', pad: '0', isKpi: true, items: [kpi('A repassar hoje', brl(3214.8), '42 motoboys', true, 'Send', true), kpi('Repassado', brl(GMV * 0.82, 0), '+17,9%', true, 'ArrowUpRight'), kpi('Receita líquida', brl(REV * 0.94, 0), '+20,3%', true, 'Coins'), kpi('Estornos', brl(312 * per.f * 3, 0), '−8,0%', true, 'Undo2')] }),
+        table({ span: 8, title: 'Repasses', sub: nFail ? nFail + ' com falha · reprocesse depois de confirmar a chave' : 'Todos os repasses em dia', cols: '2fr 1fr 1.5fr 1.2fr 1fr 1fr', head: ['Motoboy', { t: 'Valor', al: 'right' }, 'Chave Pix', 'Data', 'Status', { t: '', al: 'right' }],
+          rows: PAY.map(p => ({ cells: [cell({ av: p.i, t: p.n, w: 600 }), cell({ t: brl(p.v), w: 600, jc: 'flex-end', ai: 'flex-end' }), cell({ t: p.k, fc: '#474b47' }), cell({ t: p.d }), cell(pill(p.st === 'pago' ? 'Pago' : p.st === 'falhou' ? 'Falhou' : 'Agendado', p.st === 'pago' ? 'ok' : p.st === 'falhou' ? 'bad' : 'neu')), cell({ btn: p.st === 'falhou' ? 'Reprocessar' : '', bbg: L, bbd: 'none', jc: 'flex-end', onBtn: () => { this.setState({ payFix: s.payFix.concat(p.id) }); toast('Pix reenviado para ' + p.n); } })] })) }),
+        R({ span: 4, title: 'Taxas da plataforma', isPreview: true, items: [['Comissão em entregas', '15%'], ['Comissão em turnos', '8%'], ['Taxa de serviço ao cliente', 'R$ 1,50'], ['Taxa de saque Pix', 'Grátis']].map(([t, v]) => ({ t, v, fs: '17px' })), note: 'Valores de Mateus Leme. Altere em Preços e regras.', link: 'Editar', onLink: () => go('precos') }),
+      ];
+    }
+
+    if (s.page === 'precos') {
+      const CITIES = [['ml', 'Mateus Leme', 'Ativa desde out/2025', 'Ativa', 'ok'], ['jt', 'Juatuba', 'Lançamento previsto: jan/2026', 'Em breve', 'warn'], ['bt', 'Betim', 'Lançamento previsto: mar/2026', 'Em breve', 'warn'], ['pm', 'Pará de Minas', 'Em estudo', 'Planejada', 'neu']];
+      const city = CITIES.find(c => c[0] === s.city) || CITIES[0];
+      const DEF = { base: 6, km: 1.8, serv: 1.5, com: 15, comT: 8, desl: 5, min: 9.9 };
+      const cp = Object.assign({}, DEF, s.cityPrices[s.city] || {});
+      const setCp = (k, v) => this.setState(st => ({ cityPrices: Object.assign({}, st.cityPrices, { [st.city]: Object.assign({}, DEF, st.cityPrices[st.city] || {}, { [k]: Math.round(v * 100) / 100 }) }) }));
+      const F = [['base', 'Tarifa base', 'Cobrada em toda entrega avulsa', 0.5, 'brl'], ['km', 'Preço por km', 'Multiplicado pela distância da rota', 0.1, 'brl'], ['min', 'Preço mínimo por entrega', 'Nenhuma entrega sai por menos', 0.5, 'brl'], ['serv', 'Taxa de serviço ao cliente', 'Fixa, por pedido', 0.25, 'brl'], ['com', 'Comissão em entregas', 'Retida do valor do motoboy', 1, 'pct'], ['comT', 'Comissão em turnos', 'Retida do valor do turno', 1, 'pct'], ['desl', 'Taxa de deslocamento', 'Paga ao motoboy se o cliente cancelar a caminho', 0.5, 'brl']];
+      const corrida = Math.max(cp.min, cp.base + cp.km * 3.2), cli = corrida + cp.serv, mot = corrida * (1 - cp.com / 100), mf = cli - mot;
+      pg = { title: 'Preços e regras por cidade', sub: city[1] + ' · as mudanças valem para novos pedidos', periods: false, cta: 'Salvar alterações', ctaIcon: ic('Check'), onCta: () => toast('Preços de ' + city[1] + ' salvos') };
+      sections = [
+        R({ span: 3, title: 'Cidades', isCities: true, items: CITIES.map(([k, t, d, p, kk]) => Object.assign({ t, d, bd: s.city === k ? G : 'transparent', bg: s.city === k ? W : '#F7F7F5', onClick: () => this.setState({ city: k }) }, pill(p, kk))) }),
+        R({ span: 6, title: 'Tarifas de ' + city[1], sub: 'Use − e + para ajustar', isForm: true, items: F.map(([k, t, d, step, fmt], n) => ({ t, d, bt: n ? '1px solid #F0F2EE' : 'none', v: fmt === 'pct' ? cp[k] + '%' : brl(cp[k]), dec: () => setCp(k, Math.max(0, cp[k] - step)), inc: () => setCp(k, cp[k] + step) })) }),
+        R({ span: 3, title: 'Simulação', sub: 'Entrega de 3,2 km', isPreview: true, items: [{ t: 'Cliente paga', v: brl(cli), fs: '22px' }, { t: 'Motoboy recebe', v: brl(mot), fs: '17px' }, { t: 'MotoFreela fica com', v: brl(mf) + ' (' + Math.round(mf / cli * 100) + '%)', fs: '17px' }], note: 'Cálculo: maior valor entre o mínimo e (tarifa base + km × distância), mais a taxa de serviço.' }),
+      ];
+    }
+
+    if (s.page === 'suporte') {
+      pg = { title: 'Suporte e ocorrências', sub: nOpen + ' abertos · tempo médio de primeira resposta: 6 min', periods: false, cta: '', ctaIcon: null, onCta: null };
+      const list = TK.filter(t => s.tkTab === 'todos' || (s.tkTab === 'abertos' ? t.st === 'aberto' : s.tkTab === 'andamento' ? t.st === 'andamento' : t.st === 'resolvido'));
+      const sel = TK.find(t => t.id === s.tkSel) || TK[0];
+      const setTk = (st, msg) => { this.setState({ tkSt: Object.assign({}, s.tkSt, { [sel.id]: st }) }); toast(msg); };
+      sections = [
+        table({ span: 7, title: 'Chamados', tabs: tabs([['abertos', 'Abertos', nOpen], ['andamento', 'Em andamento'], ['resolvidos', 'Resolvidos'], ['todos', 'Todos']], s.tkTab, 'tkTab'), cols: '0.8fr 2.6fr 1.1fr 0.8fr', empty: list.length ? '' : 'Nenhum chamado aqui.',
+          head: ['Prioridade', 'Assunto', 'Status', { t: 'Aberto há', al: 'right' }],
+          rows: list.map(t => ({ cur: 'pointer', bg: t.id === sel.id ? '#F3F4F1' : 'transparent', rad: '12px', onClick: () => this.setState({ tkSel: t.id }), cells: [cell(pill(PRS[t.pr][0], PRS[t.pr][1])), cell({ t: t.t, sub: t.who + ' · ' + t.role, w: 600 }), cell(pill(TKS[t.st][0], TKS[t.st][1])), cell({ t: t.ago, jc: 'flex-end', ai: 'flex-end', fc: '#474b47' })] })) }),
+        R({ span: 5, title: 'Chamado ' + sel.id.toUpperCase().replace('T', '#C-10'), isDetail: true, pills: [PRS[sel.pr], TKS[sel.st]].map(([t, k]) => { const p = pill(t, k); return { t, bg: p.pbg, fg: p.pfg }; }), head: sel.t, text: sel.d,
+          meta: [['Aberto por', sel.who + ' · ' + sel.role], ['Pedido', sel.ped], ['Aberto há', sel.ago]].map(([t, v]) => ({ t, v })),
+          actions: sel.st === 'resolvido' ? [{ t: 'Reabrir', bd: '1px solid ' + BD, bg: W, fg: G, onClick: () => setTk('aberto', 'Chamado reaberto') }] : [
+            { t: sel.st === 'aberto' ? 'Assumir chamado' : 'Responder', bd: 'none', bg: G, fg: L, onClick: () => setTk('andamento', 'Chamado atribuído a você') },
+            { t: 'Reembolsar cliente', bd: '1px solid ' + BD, bg: W, fg: G, onClick: () => toast('Reembolso enviado (simulação)') },
+            { t: 'Marcar como resolvido', bd: 'none', bg: L, fg: G, onClick: () => setTk('resolvido', 'Chamado resolvido') }] }),
+      ];
+    }
+
+    if (s.page === 'avaliacoes') {
+      pg = { title: 'Avaliações e denúncias', sub: 'Qualidade da rede em Mateus Leme', periods: true, cta: '', ctaIcon: null, onCta: null };
+      const setRep = (id, st, msg) => { this.setState({ repSt: Object.assign({}, s.repSt, { [id]: st }) }); toast(msg); };
+      const RS = { aberta: ['Aberta', 'warn'], arquivada: ['Arquivada', 'neu'], advertido: ['Advertência enviada', 'lime'], suspenso: ['Conta suspensa', 'bad'] };
+      sections = [
+        R({ bg: 'transparent', pad: '0', isKpi: true, items: [kpi('Nota dos motoboys', '4,8', '+0,1', true, 'Star'), kpi('Nota dos clientes', '4,9', '0,0', true, 'Smile'), kpi('Avaliações recebidas', num(2104 * per.f), '+11%', true, 'MessageSquare'), kpi('Denúncias abertas', String(nRep), '−2', true, 'Flag')] }),
+        table({ span: 8, title: 'Denúncias', cols: '1.6fr 2.4fr 1.4fr 2fr', head: ['Denunciante', 'Motivo', 'Situação', { t: 'Ação', al: 'right' }],
+          rows: REP.map(r => ({ cells: [cell({ av: r.i, avbg: '#F0F2EE', avfg: G, t: r.n, sub: r.when, w: 600 }), cell({ t: r.t, sub: 'Sobre: ' + r.about, w: 500 }), cell(pill(RS[r.st][0], RS[r.st][1])),
+            cell(r.st === 'aberta' ? { btn: 'Advertir', bbg: W, jc: 'flex-end', onBtn: () => setRep(r.id, 'advertido', 'Advertência enviada para ' + r.about) } : { t: '', jc: 'flex-end' })] })) }),
+        R({ span: 4, title: 'Distribuição das notas', isHbars: true, items: [['5 estrelas', 0.82, G], ['4 estrelas', 0.12, '#474b47'], ['3 estrelas', 0.04, '#A9ADA9'], ['1–2 estrelas', 0.02, '#DC2626']].map(([t, p, c]) => ({ t, c, w: (p * 100) + '%', p: Math.round(p * 100) + '%', v: num(2104 * per.f * p) })) }),
+      ];
+    }
+
+    if (s.page === 'relatorios') {
+      pg = { title: 'Relatórios', sub: 'Exportações para contabilidade e gestão', periods: true, cta: '', ctaIcon: null, onCta: null };
+      sections = [['Faturamento e receita', 'GMV, receita, comissões e taxas por dia e por modalidade.', 'TrendingUp'], ['Repasses aos motoboys', 'Valores pagos via Pix por profissional, com chave e status.', 'Send'], ['Pedidos detalhados', 'Todos os pedidos com origem, destino, tempos e valores.', 'Package'], ['Turnos contratados', 'Turnos por empresa, comparecimento e horas extras.', 'CalendarClock'], ['Clientes e recompra', 'Novos clientes, ativos, recompra e ticket médio.', 'Users'], ['Qualidade e ocorrências', 'Notas, denúncias, chamados e tempo de resposta.', 'ShieldCheck']]
+        .map(([rt, rd, i]) => R({ span: 4, isReport: true, rt, rd, icon: ic(i), onCsv: () => toast(rt + ' · CSV gerado (simulação)'), onPdf: () => toast(rt + ' · PDF gerado (simulação)') }));
+    }
+
+    if (s.page === 'config') {
+      pg = { title: 'Configurações e permissões', sub: 'Equipe interna MotoFreela', periods: false, cta: 'Convidar pessoa', ctaIcon: ic('UserPlus'), onCta: () => toast('Convite enviado (simulação)') };
+      const ROLES = ['Admin', 'Operação', 'Financeiro', 'Suporte'];
+      const TEAM = [['lc', 'LC', 'Lucas Carvalho', 'lucas@motofreela.com.br', 'Admin', 'Agora'], ['mf', 'MF', 'Mariana Freitas', 'mariana@motofreela.com.br', 'Operação', 'há 12 min'], ['ro', 'RO', 'Renato Oliveira', 'renato@motofreela.com.br', 'Financeiro', 'há 2 h'], ['ps', 'PS', 'Paula Simões', 'paula@motofreela.com.br', 'Suporte', 'ontem']];
+      const PERM = [['dash', 'Ver visão geral e números', 'KPIs, faturamento e mapa', [1, 1, 1, 1]], ['mb', 'Aprovar e suspender motoboys', 'Documentos e status', [1, 1, 0, 0]], ['fin', 'Ver e reprocessar repasses', 'Pix e extratos', [1, 0, 1, 0]], ['price', 'Alterar preços e regras', 'Por cidade', [1, 0, 0, 0]], ['sup', 'Atender chamados e reembolsar', 'Até R$ 100 sem aprovação', [1, 1, 0, 1]], ['rep', 'Exportar relatórios', 'CSV e PDF', [1, 1, 1, 0]]];
+      sections = [
+        table({ span: 12, title: 'Equipe', cols: '2.4fr 2.4fr 1.4fr 1fr', head: ['Pessoa', 'E-mail', 'Papel', { t: 'Último acesso', al: 'right' }],
+          rows: TEAM.map(([id, i, n, e, r0, last]) => { const r = s.roles[id] || r0; return { cells: [cell({ av: i, avbg: '#EDF8D2', avfg: G, t: n, w: 600 }), cell({ t: e, fc: '#474b47' }), cell({ btn: r + '  ▾', bbg: W, onBtn: () => { if (id === 'lc') return; this.setState({ roles: Object.assign({}, s.roles, { [id]: ROLES[(ROLES.indexOf(r) + 1) % 4] }) }); } }), cell({ t: last, jc: 'flex-end', ai: 'flex-end', fc: '#474b47' })] }; }) }),
+        R({ span: 12, title: 'Permissões por papel', sub: 'Admin tem acesso total e não pode ser alterado', isMatrix: true, roles: ROLES,
+          rows: PERM.map(([k, t, d, def]) => ({ t, d, cells: ROLES.map((r, ri) => { const key = k + '-' + ri; const on = ri === 0 ? true : (key in s.perms ? s.perms[key] : !!def[ri]); return { bg: on ? G : '#D5D9D2', x: on ? '16px' : '0px', op: ri === 0 ? 0.5 : 1, cur: ri === 0 ? 'not-allowed' : 'pointer', onClick: () => { if (ri) this.setState({ perms: Object.assign({}, s.perms, { [key]: !on }) }); } }; }) })) }),
+      ];
+    }
+
+    // drawer
+    const dm = MB.find(m => m.id === s.drawer);
+    let dr = { i: '', n: '', sub: '', status: '', sbg: '', sfg: '', stats: [], docs: [], meta: [], actions: [] };
+    if (dm) {
+      const st = MBS[dm.st], p = pill(st[0], st[1]);
+      const setMb = (v, msg) => { this.setState({ mbSt: Object.assign({}, s.mbSt, { [dm.id]: v }), drawer: null }); toast(msg); };
+      const docOk = n => dm.docs > n;
+      dr = { i: dm.i, n: dm.n, sub: dm.b + ' · Mateus Leme · cadastro ' + dm.since, status: st[0], sbg: p.pbg, sfg: p.pfg,
+        stats: [{ v: dm.r ? dm.r.toFixed(1).replace('.', ',') : '—', t: 'nota' }, { v: dm.j ? num(dm.j) : '0', t: 'serviços' }, { v: dm.earn ? brl(dm.earn, 0) : '—', t: 'ganhos no mês' }],
+        docs: [['CNH · categoria A', 'Validade 08/2029'], ['CRLV da moto', 'Honda CG 160 · 2021'], ['Selfie com documento', 'Biometria facial'], ['Antecedentes criminais', 'Consulta automática']].map(([t, d], n) => { const ok = docOk(n); return { t, d, s: ok ? 'Conferido' : 'Faltando', bg: ok ? '#DCFCE7' : '#FEE2E2', fg: ok ? '#166534' : '#991B1B' }; }),
+        meta: [['CPF', '•••.412.876-••'], ['Telefone', '(31) 9 ••••-4410'], ['Moto', 'Honda CG 160 · QPT3F47'], ['Chave Pix', 'CPF']].map(([t, v]) => ({ t, v })),
+        actions: dm.st === 'aguardando' ? [{ t: 'Reprovar', bd: '1px solid ' + BD, bg: W, fg: '#DC2626', onClick: () => setMb('reprovado', dm.n + ' reprovado') }, { t: dm.docs < 4 ? 'Pedir documento' : 'Aprovar cadastro', bd: 'none', bg: L, fg: G, onClick: () => dm.docs < 4 ? toast('Pedido de documento enviado a ' + dm.n) : setMb('ativo', dm.n + ' aprovado e já pode ficar online') }]
+          : dm.st === 'suspenso' ? [{ t: 'Reativar conta', bd: 'none', bg: L, fg: G, onClick: () => setMb('ativo', 'Conta de ' + dm.n + ' reativada') }]
+          : [{ t: 'Enviar mensagem', bd: '1px solid ' + BD, bg: W, fg: G, onClick: () => toast('Mensagem enviada (simulação)') }, { t: 'Suspender', bd: 'none', bg: '#FEE2E2', fg: '#991B1B', onClick: () => setMb('suspenso', 'Conta de ' + dm.n + ' suspensa') }] };
+    }
+
+    return {
+      I, pg, sections, dr, drawer: !!dm, closeDrawer: () => this.setState({ drawer: null }), toast: s.toast,
+      nav: NAV.map(([k, t, i, b, bbg]) => { const on = s.page === k; return { t, icon: ic(i), badge: b || 0, bbg: bbg || '#F0F2EE', bg: on ? L : 'transparent', w: on ? 600 : 500, ic: on ? G : '#5e625e', onClick: () => go(k) }; }),
+      periods: [['hoje', 'Hoje'], ['7d', '7 dias'], ['30d', '30 dias']].map(([k, t]) => { const on = s.period === k; return { t, bg: on ? '#F0F2EE' : 'transparent', w: on ? 600 : 500, onClick: () => this.setState({ period: k }) }; }),
+    };
+  }
+}
+</script>
+</body>
+</html>

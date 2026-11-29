@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<style>body{margin:0;background:#E4E6E1;-webkit-font-smoothing:antialiased} a{color:#131713;text-decoration:none} a:hover{color:#4d5c00} input,textarea,button{font-family:inherit} input::placeholder,textarea::placeholder{color:#9CA09C} *{scrollbar-width:none} *::-webkit-scrollbar{display:none} @keyframes mfPulse{0%{transform:scale(.4);opacity:.7}100%{transform:scale(2.6);opacity:0}} @keyframes mfShimmer{0%{opacity:.55}50%{opacity:1}100%{opacity:.55}}</style>
+</helmet>
+<section style="padding:64px; font-family:'Inter',sans-serif; color:#131713; display:flex; flex-direction:column; gap:72px; width:max-content">
+  <header style="display:flex; align-items:flex-end; justify-content:space-between; gap:40px; width:3600px">
+    <div style="display:flex; flex-direction:column; gap:12px">
+      <div style="display:flex; align-items:center; gap:10px">
+        <svg viewBox="0 0 48 48" width="34" height="34"><path d="M8 25 C8 16 12 11 18 11 L26.5 36" fill="none" stroke="#131713" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path><path d="M31.5 11 L40 36" fill="none" stroke="#131713" stroke-width="7" stroke-linecap="round"></path><circle cx="8" cy="37" r="4" fill="#131713"></circle></svg>
+        <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:26px; letter-spacing:-0.04em; display:flex"><span style="font-weight:800">moto</span><span style="font-weight:400">freela</span></div>
+      </div>
+      <h1 style="margin:0; font-family:'Plus Jakarta Sans',sans-serif; font-size:56px; font-weight:700; letter-spacing:-0.04em; line-height:1">App do Cliente · estilo leve</h1>
+      <div style="font-size:18px; color:#474b47">Estilo leve + barra 2a. 24 telas em 5 fluxos. Formulários, filtros, favoritos e avaliações funcionam e ficam salvos no navegador.</div>
+    </div>
+    <div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:#5e625e; text-align:right; line-height:1.6">390 × 844 · Mateus Leme, MG<br>Dados fictícios · nenhuma ação é real</div>
+  </header>
+
+  <div data-screen-label="Fluxo A · Entrega" style="display:flex; flex-direction:column; gap:28px">
+    <div style="display:flex; align-items:baseline; gap:16px; border-bottom:1px solid #C9CEC6; padding-bottom:14px; width:3600px"><div style="font-family:'JetBrains Mono',monospace; font-size:14px; color:#5e625e">A</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:32px; font-weight:700; letter-spacing:-0.03em">Pedir uma entrega</div></div>
+    <div style="display:flex; gap:40px; align-items:flex-start">
+
+      <div data-screen-label="01 Início" style="display:flex; flex-direction:column; gap:16px; width:410px">
+        <div style="display:flex; flex-direction:column; gap:4px; min-height:70px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:#5e625e">01</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Início</div></div>
+        <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:#F7F7F5; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 24px 48px rgba(19,23,19,.10)">
+          <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+          <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:28px; padding:8px 20px 120px">
+            <div style="display:flex; align-items:center; justify-content:space-between">
+              <div style="display:flex; align-items:center; gap:8px">
+                <svg viewBox="0 0 48 48" width="26" height="26"><path d="M8 25 C8 16 12 11 18 11 L26.5 36" fill="none" stroke="#131713" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path><path d="M31.5 11 L40 36" fill="none" stroke="#131713" stroke-width="7" stroke-linecap="round"></path><circle cx="8" cy="37" r="4" fill="#131713"></circle></svg>
+                <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:19px; letter-spacing:-0.04em; display:flex"><span style="font-weight:800">moto</span><span style="font-weight:400">freela</span></div>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px">
+                <button style="position:relative; width:44px; height:44px; border-radius:14px; border:none; background:transparent; display:flex; align-items:center; justify-content:center; font-size:21px; color:#131713; cursor:pointer" style-hover="background:#ECEEEA">{{ I.bell }}<span style="position:absolute; top:11px; right:12px; width:8px; height:8px; border-radius:999px; background:#DC2626; border:2px solid #F7F7F5"></span></button>
+                <div style="width:40px; height:40px; border-radius:13px; background:#131713; color:#CBFA38; display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:14px">JS</div>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px">
+              <button style="align-self:flex-start; border:none; background:transparent; padding:0; display:flex; align-items:center; gap:6px; font-size:14px; font-weight:500; color:#474b47; cursor:pointer"><span style="font-size:15px; color:#131713">{{ I.pin }}</span>Mateus Leme, MG<span style="font-size:15px">{{ I.down }}</span></button>
+              <h2 style="margin:0; font-family:'Plus Jakarta Sans',sans-serif; font-size:30px; font-weight:600; letter-spacing:-0.035em; line-height:1.12; text-wrap:balance">Boa tarde, Juliana. O que vamos entregar hoje?</h2>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px">
+              <button style="display:flex; align-items:center; gap:14px; padding:18px 16px 18px 18px; border:none; border-radius:22px; background:#CBFA38; color:#131713; text-align:left; cursor:pointer" style-hover="background:#C2F22E">
+                <div style="flex:1; display:flex; flex-direction:column; gap:4px"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:19px; font-weight:700; letter-spacing:-0.02em">Enviar objeto</div><div style="font-size:14px">Coleta em cerca de 6 min</div></div>
+                <div style="width:48px; height:48px; border-radius:16px; background:#131713; color:#CBFA38; display:flex; align-items:center; justify-content:center; font-size:22px">{{ I.arrow }}</div>
+              </button>
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px">
+                <sc-for list="{{ secondary }}" as="a" hint-placeholder-count="3">
+                  <button style="display:flex; flex-direction:column; align-items:flex-start; gap:14px; padding:14px 12px; border-radius:20px; border:1px solid #EEF0EC; background:#FFFFFF; text-align:left; cursor:pointer; color:#131713" style-hover="border-color:#131713">
+                    <div style="width:38px; height:38px; border-radius:12px; background:#F7F7F5; display:flex; align-items:center; justify-content:center; font-size:19px">{{ a.icon }}</div>
+                    <div style="font-size:14px; font-weight:600; line-height:1.25">{{ a.t }}</div>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px">
+              <div style="display:flex; align-items:baseline; justify-content:space-between"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:700; letter-spacing:-0.02em">Perto de você</div><div style="font-size:13px; color:#747974"><b style="color:#131713">12</b> motoboys disponíveis</div></div>
+              <div style="height:150px; border-radius:22px; overflow:hidden">{{ mapHome }}</div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px">
+              <div style="display:flex; align-items:baseline; justify-content:space-between"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:700; letter-spacing:-0.02em">Endereços favoritos</div><a href="#" style="font-size:14px; font-weight:600">Editar</a></div>
+              <div style="display:flex; gap:8px; overflow-x:auto; margin:0 -20px; padding:0 20px">
+                <sc-for list="{{ favAddr }}" as="f" hint-placeholder-count="4">
+                  <button style="flex:none; height:44px; display:flex; align-items:center; gap:8px; padding:0 14px 0 12px; border-radius:14px; border:1px solid #EEF0EC; background:#FFFFFF; cursor:pointer; color:#131713; font-size:14px; font-weight:500"><span style="font-size:17px">{{ f.icon }}</span>{{ f.t }}</button>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:4px">
+              <div style="display:flex; align-items:baseline; justify-content:space-between; padding-bottom:6px"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:700; letter-spacing:-0.02em">Entregas recentes</div><a href="#" style="font-size:14px; font-weight:600">Ver tudo</a></div>
+              <sc-for list="{{ recents }}" as="r" hint-placeholder-count="3">
+                <div style="display:flex; align-items:center; gap:12px; padding:12px 0; border-top:{{ r.bt }}">
+                  <div style="width:42px; height:42px; flex:none; border-radius:13px; background:#FFFFFF; border:1px solid #EEF0EC; display:flex; align-items:center; justify-content:center; font-size:18px">{{ r.icon }}</div>
+                  <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:3px"><div style="font-size:15px; font-weight:600">{{ r.t }}</div><div style="font-size:13px; color:#747974; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ r.d }}</div></div>
+                  <button title="Repetir" style="width:40px; height:40px; flex:none; border-radius:13px; border:1.5px solid #131713; background:transparent; display:flex; align-items:center; justify-content:center; font-size:17px; color:#131713; cursor:pointer" style-hover="background:#CBFA38; border-color:#CBFA38">{{ I.repeat }}</button>
+                </div>
+              </sc-for>
+            </div>
+            <button style="display:flex; align-items:center; gap:12px; padding:0; border:none; background:transparent; text-align:left; cursor:pointer; color:#131713">
+              <div style="width:42px; height:42px; flex:none; border-radius:13px; background:#131713; color:#CBFA38; display:flex; align-items:center; justify-content:center; font-size:18px">{{ I.building }}</div>
+              <div style="flex:1; display:flex; flex-direction:column; gap:2px"><div style="font-size:15px; font-weight:600">Tem um negócio?</div><div style="font-size:13px; color:#747974">Entregas recorrentes e motoboys por turno</div></div>
+              <span style="font-size:18px; color:#747974">{{ I.right }}</span>
+            </button>
+          </div>
+          <div style="position:absolute; left:20px; right:20px; bottom:24px; height:58px; border-radius:999px; background:rgba(255,255,255,.94); border:1px solid #EEF0EC; backdrop-filter:blur(14px); display:flex; align-items:center; justify-content:space-between; padding:0 6px; box-shadow:0 6px 20px rgba(19,23,19,.07)">
+            <sc-for list="{{ navHome }}" as="n" hint-placeholder-count="4">
+              <button style="position:relative; height:46px; min-width:46px; padding:{{ n.pad }}; border:none; border-radius:999px; background:{{ n.bg }}; color:{{ n.fg }}; display:flex; align-items:center; justify-content:center; gap:7px; font-size:13px; font-weight:600; cursor:pointer; transition:all .25s cubic-bezier(.2,.7,.2,1)"><span style="position:relative; font-size:20px">{{ n.icon }}<sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute; top:-1px; right:-2px; width:8px; height:8px; border-radius:999px; background:#DC2626; border:2px solid #FFFFFF"></span></sc-if></span><sc-if value="{{ n.on }}" hint-placeholder-val="{{ false }}">{{ n.t }}</sc-if></button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div data-screen-label="02 Solicitação 1" style="display:flex; flex-direction:column; gap:16px; width:410px">
+        <div style="display:flex; flex-direction:column; gap:4px; min-height:70px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:#5e625e">02 · Etapa 1 de 2</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Solicitação · O quê e para onde</div></div>
+        <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:#F7F7F5; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 24px 48px rgba(19,23,19,.10)">
+          <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+          <div style="flex:none; padding:4px 20px 12px; display:flex; flex-direction:column; gap:14px">
+            <div style="display:flex; align-items:center; gap:10px">
+              <button style="width:44px; height:44px; border-radius:14px; border:1px solid #EEF0EC; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:20px; color:#131713; cursor:pointer">{{ I.back }}</button>
+              <div style="flex:1; font-family:'Plus Jakarta Sans',sans-serif; font-size:18px; font-weight:700; letter-spacing:-0.02em">Enviar objeto</div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#747974">1/2</div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px"><div style="height:4px; border-radius:999px; background:#131713"></div><div style="height:4px; border-radius:999px; background:#E3E7E0"></div></div>
+          </div>
+          <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:24px; padding:4px 20px 24px">
+            <div style="background:#FFFFFF; border:1px solid #EEF0EC; border-radius:22px; padding:6px 14px; position:relative">
+              <div style="display:flex; align-items:center; gap:12px; padding:8px 0">
+                <div style="width:14px; height:14px; flex:none; border-radius:999px; border:4px solid #131713; box-sizing:border-box"></div>
+                <div style="flex:1; display:flex; flex-direction:column; gap:2px"><label style="font-size:12px; color:#747974">Retirada</label><input value="{{ pickup }}" onChange="{{ onPickup }}" placeholder="Endereço de retirada" style="border:none; outline:none; padding:0; font-size:15px; font-weight:500; color:#131713; background:transparent; width:100%"></div>
+              </div>
+              <div style="height:1px; background:#E3E7E0; margin-left:26px; margin-right:52px"></div>
+              <div style="display:flex; align-items:center; gap:12px; padding:8px 0">
+                <div style="width:14px; height:14px; flex:none; border-radius:4px; background:#CBFA38; border:3px solid #131713; box-sizing:border-box"></div>
+                <div style="flex:1; display:flex; flex-direction:column; gap:2px"><label style="font-size:12px; color:#747974">Destino</label><input value="{{ dropoff }}" onChange="{{ onDropoff }}" placeholder="Para onde vai?" style="border:none; outline:none; padding:0; font-size:15px; font-weight:500; color:#131713; background:transparent; width:100%"></div>
+              </div>
+              <button onClick="{{ swap }}" title="Inverter endereços" style="position:absolute; right:12px; top:50%; transform:translateY(-50%); width:38px; height:38px; border-radius:12px; border:1px solid #EEF0EC; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:16px; color:#131713; cursor:pointer" style-hover="border-color:#131713">{{ I.swap }}</button>
+            </div>
+            <div style="height:128px; border-radius:22px; overflow:hidden; position:relative">{{ mapRoute }}<div style="position:absolute; right:10px; bottom:10px; background:#FFFFFF; border-radius:10px; padding:6px 10px; font-size:13px; font-weight:600">3,2 km · ~14 min</div></div>
+            <div style="display:flex; flex-direction:column; gap:12px">
+              <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:700; letter-spacing:-0.02em">O que vai ser entregue?</div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px">
+                <sc-for list="{{ cats }}" as="c" hint-placeholder-count="5">
+                  <button onClick="{{ c.onClick }}" style="height:42px; padding:0 14px 0 12px; border-radius:14px; border:1px solid {{ c.bd }}; background:{{ c.bg }}; color:{{ c.fg }}; display:flex; align-items:center; gap:8px; font-size:14px; font-weight:500; cursor:pointer; transition:all .15s"><span style="font-size:17px">{{ c.icon }}</span>{{ c.t }}</button>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px">
+              <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:700; letter-spacing:-0.02em">Tamanho e peso</div>
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px">
+                <sc-for list="{{ sizes }}" as="z" hint-placeholder-count="3">
+                  <button onClick="{{ z.onClick }}" style="display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:14px 12px; border-radius:20px; border:1.5px solid {{ z.bd }}; background:{{ z.bg }}; text-align:left; cursor:pointer; color:#131713; transition:all .15s">
+                    <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:800; letter-spacing:-0.03em; line-height:1">{{ z.k }}</div>
+                    <div style="display:flex; flex-direction:column; gap:2px"><div style="font-size:13px; font-weight:600">{{ z.d }}</div><div style="font-size:12px; color:#747974">{{ z.add }}</div></div>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px">
+              <label style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:700; letter-spacing:-0.02em">Observações <span style="font-family:'Inter',sans-serif; font-weight:400; font-size:13px; color:#747974; letter-spacing:0">opcional</span></label>
+              <textarea value="{{ notes }}" onChange="{{ onNotes }}" rows="2" placeholder="Ex.: frágil, tocar o interfone 12" style="resize:none; border:1px solid #EEF0EC; border-radius:16px; padding:12px 14px; font-size:15px; color:#131713; background:#FFFFFF; outline:none; line-height:1.4" style-focus="border-color:#131713"></textarea>
+            </div>
+          </div>
+          <div style="flex:none; background:#FFFFFF; border-top:1px solid #EEF0EC; padding:14px 20px 28px; display:flex; align-items:center; gap:14px">
+            <div style="flex:1; display:flex; flex-direction:column"><div style="font-size:12px; color:#747974">Total estimado</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:800; letter-spacing:-0.02em">{{ totalFmt }}</div></div>
+            <button style="height:54px; padding:0 8px 0 20px; border:none; border-radius:18px; background:#CBFA38; color:#131713; font-size:16px; font-weight:700; display:flex; align-items:center; gap:12px; cursor:pointer" style-hover="background:#C2F22E">Continuar<span style="width:38px; height:38px; border-radius:12px; background:#131713; color:#CBFA38; display:flex; align-items:center; justify-content:center; font-size:18px">{{ I.arrowR }}</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div data-screen-label="02 Solicitação 2" style="display:flex; flex-direction:column; gap:16px; width:410px">
+        <div style="display:flex; flex-direction:column; gap:4px; min-height:70px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:#5e625e">02 · Etapa 2 de 2</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Revisar e pagar</div></div>
+        <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:#F7F7F5; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 24px 48px rgba(19,23,19,.10)">
+          <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+          <div style="flex:none; padding:4px 20px 12px; display:flex; flex-direction:column; gap:14px">
+            <div style="display:flex; align-items:center; gap:10px">
+              <button style="width:44px; height:44px; border-radius:14px; border:1px solid #EEF0EC; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:20px; color:#131713; cursor:pointer">{{ I.back }}</button>
+              <div style="flex:1; font-family:'Plus Jakarta Sans',sans-serif; font-size:18px; font-weight:700; letter-spacing:-0.02em">Revisar e pagar</div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:#747974">2/2</div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px"><div style="height:4px; border-radius:999px; background:#131713"></div><div style="height:4px; border-radius:999px; background:#131713"></div></div>
+          </div>
+          <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:24px; padding:4px 20px 24px">
+            <div style="display:flex; flex-direction:column; gap:10px">
+              <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:700; letter-spacing:-0.02em">Quem vai receber?</div>
+              <button onClick="{{ toggleSelf }}" style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-radius:16px; border:1px solid #EEF0EC; background:#FFFFFF; cursor:pointer; color:#131713; font-size:15px; font-weight:500">Eu mesma vou receber<div style="width:46px; height:28px; border-radius:999px; background:{{ swBg }}; position:relative; transition:background .2s"><div style="position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:999px; background:#FFFFFF; transform:translateX({{ swX }}); transition:transform .2s"></div></div></button>
+              <sc-if value="{{ notSelf }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex; flex-direction:column; gap:8px">
+                  <div style="display:flex; flex-direction:column; gap:4px; padding:10px 14px; border-radius:16px; border:1px solid {{ nameBd }}; background:#FFFFFF"><label style="font-size:12px; color:#747974">Nome do destinatário</label><input value="{{ rName }}" onChange="{{ onRName }}" placeholder="Nome completo" style="border:none; outline:none; padding:0; font-size:15px; font-weight:500; color:#131713; background:transparent"></div>
+                  <div style="display:flex; flex-direction:column; gap:4px; padding:10px 14px; border-radius:16px; border:1px solid {{ phoneBd }}; background:#FFFFFF"><label style="font-size:12px; color:#747974">WhatsApp do destinatário</label><input value="{{ rPhone }}" onChange="{{ onRPhone }}" inputmode="tel" placeholder="(31) 90000-0000" style="border:none; outline:none; padding:0; font-size:15px; font-weight:500; color:#131713; background:transparent"></div>
+                  <div style="font-size:12px; color:#747974; display:flex; gap:6px; align-items:center"><span style="font-size:14px">{{ I.info }}</span>Ele recebe o link de acompanhamento e o código de entrega.</div>
+                </div>
+              </sc-if>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px">
+              <div style="display:flex; gap:10px; align-items:flex-start"><div style="width:12px; height:12px; flex:none; margin-top:4px; border-radius:999px; border:3px solid #131713; box-sizing:border-box"></div><div style="font-size:14px; line-height:1.4">{{ pickup }}</div></div>
+              <div style="display:flex; gap:10px; align-items:flex-start"><div style="width:12px; height:12px; flex:none; margin-top:4px; border-radius:3px; background:#CBFA38; border:2.5px solid #131713; box-sizing:border-box"></div><div style="font-size:14px; line-height:1.4">{{ dropoff }}</div></div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; padding-left:22px"><div style="font-size:12px; font-weight:600; background:#FFFFFF; border:1px solid #EEF0EC; padding:4px 10px; border-radius:8px">{{ catLabel }}</div><div style="font-size:12px; font-weight:600; background:#FFFFFF; border:1px solid #EEF0EC; padding:4px 10px; border-radius:8px">{{ sizeLabel }}</div><div style="font-size:12px; font-weight:600; background:#FFFFFF; border:1px solid #EEF0EC; padding:4px 10px; border-radius:8px">3,2 km</div></div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:4px">
+              <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:700; letter-spacing:-0.02em; padding-bottom:4px">Preço</div>
+              <sc-for list="{{ priceRows }}" as="p" hint-placeholder-count="4">
+                <div style="display:flex; justify-content:space-between; padding:7px 0; font-size:14px"><span style="color:#474b47">{{ p.t }}</span><span style="font-weight:500">{{ p.v }}</span></div>
+              </sc-for>
+              <div style="display:flex; justify-content:space-between; align-items:baseline; padding-top:12px; margin-top:4px; border-top:1px dashed #C9CEC6"><span style="font-size:15px; font-weight:700">Total</span><span style="font-family:'Plus Jakarta Sans',sans-serif; font-size:24px; font-weight:800; letter-spacing:-0.02em">{{ totalFmt }}</span></div>
+              <div style="font-size:12px; color:#747974; display:flex; gap:6px; align-items:center; padding-top:6px"><span style="font-size:14px">{{ I.shield }}</span>Valor fechado. Só muda se você alterar o pedido.</div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px">
+              <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:700; letter-spacing:-0.02em">Pagamento</div>
+              <sc-for list="{{ pays }}" as="p" hint-placeholder-count="3">
+                <button onClick="{{ p.onClick }}" style="display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:18px; border:1.5px solid {{ p.bd }}; background:#FFFFFF; text-align:left; cursor:pointer; color:#131713; transition:all .15s">
+                  <div style="width:40px; height:40px; flex:none; border-radius:12px; background:#F7F7F5; display:flex; align-items:center; justify-content:center; font-size:18px">{{ p.icon }}</div>
+                  <div style="flex:1; display:flex; flex-direction:column; gap:2px"><div style="font-size:15px; font-weight:600">{{ p.t }}</div><div style="font-size:13px; color:#747974">{{ p.d }}</div></div>
+                  <div style="width:22px; height:22px; flex:none; border-radius:7px; background:{{ p.dot }}; border:1.5px solid {{ p.bd }}; color:#CBFA38; display:flex; align-items:center; justify-content:center; font-size:14px">{{ I.check }}</div>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="flex:none; background:#FFFFFF; border-top:1px solid #EEF0EC; padding:12px 20px 28px; display:flex; flex-direction:column; gap:8px">
+            <sc-if value="{{ formError }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px; color:#DC2626; font-weight:500; display:flex; gap:6px; align-items:center"><span style="font-size:15px">{{ I.alert }}</span>{{ formError }}</div></sc-if>
+            <button onClick="{{ confirm }}" style="height:56px; border:none; border-radius:18px; background:{{ ctaBg }}; color:{{ ctaFg }}; font-size:16px; font-weight:700; display:flex; align-items:center; justify-content:space-between; padding:0 8px 0 20px; cursor:pointer; transition:background .15s">Chamar motoboy<span style="height:40px; padding:0 12px; border-radius:12px; background:#131713; color:#CBFA38; display:flex; align-items:center; font-size:15px">{{ totalFmt }}</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div data-screen-label="03 Comprovante" style="display:flex; flex-direction:column; gap:16px; width:410px">
+        <div style="display:flex; flex-direction:column; gap:4px; min-height:70px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:#5e625e">03 · Final</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Comprovante e avaliação</div></div>
+        <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:#F7F7F5; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 24px 48px rgba(19,23,19,.10)">
+          <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+          <div style="flex:none; padding:4px 20px 6px; display:flex; justify-content:space-between"><button style="height:44px; padding:0 14px; border-radius:14px; border:1px solid #EEF0EC; background:#FFFFFF; display:flex; align-items:center; gap:6px; font-size:14px; font-weight:600; color:#131713; cursor:pointer"><span style="font-size:16px">{{ I.share }}</span>Compartilhar</button><button style="width:44px; height:44px; border-radius:14px; border:1px solid #EEF0EC; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:20px; color:#131713; cursor:pointer">{{ I.x }}</button></div>
+          <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:24px; padding:8px 20px 28px">
+            <div style="display:flex; flex-direction:column; gap:12px">
+              <div style="width:56px; height:56px; border-radius:18px; background:#16A34A; color:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:28px">{{ I.check }}</div>
+              <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:28px; font-weight:600; letter-spacing:-0.035em; line-height:1.1">Entrega concluída</div>
+              <div style="font-size:15px; color:#747974">Entregue para {{ receiver }} às 14:24.</div>
+            </div>
+            <div style="display:flex; flex-direction:column">
+              <div style="display:flex; justify-content:space-between; padding:11px 0; font-size:14px; border-bottom:1px solid #EEF0EC"><span style="color:#747974">Pedido</span><span style="font-weight:600; font-family:'JetBrains Mono',monospace; font-size:13px">#MF-20481</span></div>
+              <div style="display:flex; justify-content:space-between; padding:11px 0; font-size:14px; border-bottom:1px solid #EEF0EC"><span style="color:#747974">Código de entrega</span><span style="font-weight:600; color:#16A34A; display:flex; align-items:center; gap:4px"><span style="font-size:15px">{{ I.checkc }}</span>4827 confirmado</span></div>
+              <div style="display:flex; justify-content:space-between; padding:11px 0; font-size:14px; border-bottom:1px solid #EEF0EC"><span style="color:#747974">Data e hora</span><span style="font-weight:600">29/11/2026 · 14:24</span></div>
+              <div style="display:flex; justify-content:space-between; padding:11px 0; font-size:14px"><span style="color:#747974">Pago com {{ payLabel }}</span><span style="font-weight:600">{{ totalFmt }}</span></div>
+            </div>
+            <div style="height:120px; border-radius:20px; border:1px solid #EEF0EC; background:repeating-linear-gradient(135deg,#EEF0EC 0 10px,#F7F8F6 10px 20px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; color:#5e625e"><span style="font-size:22px">{{ I.camera }}</span><span style="font-family:'JetBrains Mono',monospace; font-size:12px">foto da entrega · enviada pelo motoboy</span></div>
+            <sc-if value="{{ notSent }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex; flex-direction:column; gap:14px">
+                <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:18px; font-weight:700; letter-spacing:-0.02em">Como foi com o Rafael?</div>
+                <div style="display:flex; gap:4px">
+                  <sc-for list="{{ stars }}" as="s" hint-placeholder-count="5"><button onClick="{{ s.onClick }}" style="width:48px; height:48px; border:none; background:transparent; font-size:34px; color:{{ s.c }}; cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; transition:color .15s, transform .15s" style-active="transform:scale(.88)">{{ I.star }}</button></sc-for>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px">
+                  <sc-for list="{{ tagList }}" as="t" hint-placeholder-count="5"><button onClick="{{ t.onClick }}" style="height:36px; padding:0 12px; border-radius:12px; border:1px solid {{ t.bd }}; background:{{ t.bg }}; color:#131713; font-size:13px; font-weight:500; cursor:pointer">{{ t.t }}</button></sc-for>
+                </div>
+                <button onClick="{{ sendRating }}" style="height:56px; border:none; border-radius:18px; background:{{ rateBg }}; color:{{ rateFg }}; font-size:16px; font-weight:700; cursor:pointer">Enviar avaliação</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#EDF8D2; border-radius:20px; padding:18px; display:flex; flex-direction:column; gap:10px">
+                <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:700">Obrigado pela avaliação!</div>
+                <div style="font-size:14px; color:#3d413d; line-height:1.45">Suas estrelas ajudam bons profissionais a receber mais chamados.</div>
+                <button onClick="{{ resetRating }}" style="align-self:flex-start; height:40px; padding:0 14px; border-radius:12px; border:1.5px solid #131713; background:transparent; font-size:13px; font-weight:600; color:#131713; cursor:pointer">Editar avaliação</button>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div data-screen-label="Fluxo B · Acompanhamento e estados" style="display:flex; flex-direction:column; gap:28px">
+    <div style="display:flex; align-items:baseline; gap:16px; border-bottom:1px solid #C9CEC6; padding-bottom:14px; width:3600px"><div style="font-family:'JetBrains Mono',monospace; font-size:14px; color:#5e625e">B</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:32px; font-weight:700; letter-spacing:-0.03em">Acompanhamento e estados</div><div style="font-size:16px; color:#5e625e">03 + 04 · do pedido enviado à entrega, incluindo cancelamento e falta de profissionais</div></div>
+    <div style="display:flex; gap:40px; align-items:flex-start">
+      <sc-for list="{{ states }}" as="s" hint-placeholder-count="8">
+        <div style="display:flex; flex-direction:column; gap:16px; width:410px">
+          <div style="display:flex; flex-direction:column; gap:4px; min-height:70px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:#5e625e">{{ s.code }}</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">{{ s.label }}</div></div>
+          <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:#E8EBE4; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 24px 48px rgba(19,23,19,.10)">
+            <div style="position:absolute; inset:0 0 auto 0; height:380px">{{ s.map }}</div>
+            <div style="position:relative; height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+            <div style="position:relative; flex:none; padding:4px 20px; display:flex; align-items:center; justify-content:space-between">
+              <button style="width:44px; height:44px; border-radius:14px; border:none; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:20px; color:#131713; cursor:pointer">{{ I.back }}</button>
+              <div style="height:36px; padding:0 12px; border-radius:12px; background:#FFFFFF; display:flex; align-items:center; font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:500">#MF-20481</div>
+            </div>
+            <div style="flex:1"></div>
+            <div style="position:relative; flex:none; height:500px; background:#FFFFFF; border-radius:30px 30px 0 0; display:flex; flex-direction:column">
+              <div style="width:40px; height:5px; border-radius:999px; background:#E3E7E0; margin:10px auto 0; flex:none"></div>
+              <div style="flex:1; overflow-y:auto; padding:16px 20px 28px; display:flex; flex-direction:column; gap:18px">
+                <div style="display:flex; flex-direction:column; gap:12px">
+                  <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px">
+                    <div style="display:flex; flex-direction:column; gap:4px">
+                      <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:23px; font-weight:600; letter-spacing:-0.03em">{{ s.t }}</div>
+                      <div style="font-size:14px; color:#747974; line-height:1.4">{{ s.d }}</div>
+                    </div>
+                    <sc-if value="{{ s.eta }}" hint-placeholder-val="{{ false }}"><div style="flex:none; display:flex; flex-direction:column; align-items:center; background:#CBFA38; border-radius:14px; padding:8px 12px"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:20px; font-weight:800; line-height:1">{{ s.eta }}</div><div style="font-size:11px; font-weight:600">min</div></div></sc-if>
+                    <sc-if value="{{ s.badgeIcon }}" hint-placeholder-val="{{ false }}"><div style="flex:none; width:48px; height:48px; border-radius:15px; background:{{ s.badgeBg }}; color:{{ s.badgeFg }}; display:flex; align-items:center; justify-content:center; font-size:24px">{{ s.badgeIcon }}</div></sc-if>
+                  </div>
+                  <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:4px">
+                    <sc-for list="{{ s.segs }}" as="g" hint-placeholder-count="5"><div style="height:5px; border-radius:999px; background:{{ g }}"></div></sc-for>
+                  </div>
+                </div>
+                <sc-if value="{{ s.searching }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex; flex-direction:column; gap:14px">
+                    {{ skeleton }}
+                    <div style="font-size:13px; color:#747974; line-height:1.45">Normalmente alguém aceita em menos de 1 minuto. Você só paga depois que um motoboy aceitar.</div>
+                    <button style="height:48px; border-radius:16px; border:1px solid #EEF0EC; background:#FFFFFF; font-size:15px; font-weight:600; color:#DC2626; cursor:pointer">Cancelar pedido</button>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ s.rider }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex; flex-direction:column; gap:14px">
+                    <div style="display:flex; align-items:center; gap:12px">
+                      <div style="position:relative; width:54px; height:54px; flex:none; border-radius:17px; background:#131713; color:#CBFA38; display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:17px">RS<div style="position:absolute; right:-4px; bottom:-4px; width:20px; height:20px; border-radius:7px; background:#CBFA38; color:#131713; border:2px solid #FFFFFF; display:flex; align-items:center; justify-content:center; font-size:11px">{{ I.check }}</div></div>
+                      <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:3px">
+                        <div style="font-size:16px; font-weight:700">Rafael Souza</div>
+                        <div style="font-size:13px; color:#474b47; display:flex; align-items:center; gap:4px"><span style="font-size:13px; color:#F59E0B">{{ I.star }}</span>4,9 · 1.284 entregas</div>
+                        <div style="display:flex; align-items:center; gap:6px; font-size:12px; color:#747974">Honda CG 160 preta<span style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500; color:#131713; border:1.5px solid #131713; border-radius:5px; padding:1px 5px">QPT3F47</span></div>
+                      </div>
+                      <button style="width:44px; height:44px; flex:none; border-radius:14px; border:1.5px solid #131713; background:transparent; display:flex; align-items:center; justify-content:center; font-size:18px; color:#131713; cursor:pointer">{{ I.msg }}</button>
+                      <button style="width:44px; height:44px; flex:none; border-radius:14px; border:none; background:#131713; display:flex; align-items:center; justify-content:center; font-size:18px; color:#CBFA38; cursor:pointer">{{ I.phone }}</button>
+                    </div>
+                    <sc-if value="{{ s.code4 }}" hint-placeholder-val="{{ false }}">
+                      <div style="background:#EDF8D2; border-radius:20px; padding:16px; display:flex; flex-direction:column; gap:12px">
+                        <div style="display:flex; align-items:center; justify-content:space-between"><div style="display:flex; align-items:center; gap:8px; font-size:14px; font-weight:700"><span style="font-size:18px">{{ I.shield }}</span>Código de entrega</div><div style="font-size:12px; color:#474b47">Destinatário também recebeu</div></div>
+                        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px">
+                          <sc-for list="{{ codeDigits }}" as="n" hint-placeholder-count="4"><div style="height:58px; border-radius:14px; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans',sans-serif; font-size:28px; font-weight:800">{{ n }}</div></sc-for>
+                        </div>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{ s.done }}" hint-placeholder-val="{{ false }}">
+                      <button style="height:56px; border:none; border-radius:18px; background:#CBFA38; color:#131713; font-size:16px; font-weight:700; cursor:pointer">Ver comprovante e avaliar</button>
+                    </sc-if>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ s.cancelled }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex; flex-direction:column; gap:14px">
+                    <div style="display:flex; flex-direction:column">
+                      <div style="display:flex; justify-content:space-between; padding:10px 0; font-size:14px; border-bottom:1px solid #EEF0EC"><span style="color:#747974">Motivo</span><span style="font-weight:600">Cancelado por você</span></div>
+                      <div style="display:flex; justify-content:space-between; padding:10px 0; font-size:14px"><span style="color:#747974">Estorno Pix</span><span style="font-weight:600; color:#16A34A">R$ 15,26 · em até 1h</span></div>
+                    </div>
+                    <button style="height:56px; border:none; border-radius:18px; background:#CBFA38; color:#131713; font-size:16px; font-weight:700; cursor:pointer">Pedir de novo</button>
+                    <button style="height:48px; border-radius:16px; border:1px solid #EEF0EC; background:#FFFFFF; font-size:15px; font-weight:600; color:#131713; cursor:pointer">Falar com o suporte</button>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ s.none }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex; flex-direction:column; gap:8px">
+                    <sc-for list="{{ noneOpts }}" as="o" hint-placeholder-count="3">
+                      <button onClick="{{ o.onClick }}" style="display:flex; align-items:center; gap:12px; padding:14px; border-radius:18px; border:1.5px solid {{ o.bd }}; background:{{ o.bg }}; text-align:left; cursor:pointer; color:#131713">
+                        <div style="width:40px; height:40px; flex:none; border-radius:12px; background:{{ o.ibg }}; color:{{ o.ifg }}; display:flex; align-items:center; justify-content:center; font-size:18px">{{ o.icon }}</div>
+                        <div style="flex:1; display:flex; flex-direction:column; gap:2px"><div style="font-size:15px; font-weight:600">{{ o.t }}</div><div style="font-size:13px; color:#474b47">{{ o.d }}</div></div>
+                      </button>
+                    </sc-for>
+                    <sc-if value="{{ boostOpen }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex; gap:8px; padding-top:4px">
+                        <sc-for list="{{ boosts }}" as="b" hint-placeholder-count="3"><button onClick="{{ b.onClick }}" style="flex:1; height:44px; border-radius:14px; border:1.5px solid {{ b.bd }}; background:{{ b.bg }}; font-size:14px; font-weight:600; color:#131713; cursor:pointer">{{ b.t }}</button></sc-for>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-if>
+                <div style="display:flex; flex-direction:column; gap:10px; padding-top:14px; border-top:1px solid #EEF0EC">
+                  <div style="display:flex; gap:10px; align-items:flex-start"><div style="width:12px; height:12px; flex:none; margin-top:4px; border-radius:999px; border:3px solid #131713; box-sizing:border-box"></div><div style="font-size:14px; line-height:1.4">{{ pickup }}</div></div>
+                  <div style="display:flex; gap:10px; align-items:flex-start"><div style="width:12px; height:12px; flex:none; margin-top:4px; border-radius:3px; background:#CBFA38; border:2.5px solid #131713; box-sizing:border-box"></div><div style="font-size:14px; line-height:1.4">{{ dropoff }}</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div data-screen-label="Fluxo C · Atividade" style="display:flex; flex-direction:column; gap:28px">
+    <div style="display:flex; align-items:baseline; gap:16px; border-bottom:1px solid #C9CEC6; padding-bottom:14px; width:3600px"><div style="font-family:'JetBrains Mono',monospace; font-size:14px; color:#5e625e">C</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:32px; font-weight:700; letter-spacing:-0.03em">Atividade</div><div style="font-size:16px; color:#5e625e">05 · toque em um item da lista para abrir o detalhe ao lado</div></div>
+    <div style="display:flex; gap:40px; align-items:flex-start">
+
+      <div data-screen-label="05 Atividade" style="display:flex; flex-direction:column; gap:16px; width:410px">
+        <div style="display:flex; flex-direction:column; gap:4px; min-height:70px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:#5e625e">05</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Histórico</div></div>
+        <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:#F7F7F5; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 24px 48px rgba(19,23,19,.10)">
+          <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+          <div style="flex:none; padding:8px 20px 0; display:flex; flex-direction:column; gap:16px">
+            <div style="display:flex; align-items:center; justify-content:space-between"><h2 style="margin:0; font-family:'Plus Jakarta Sans',sans-serif; font-size:30px; font-weight:600; letter-spacing:-0.035em">Atividade</h2><button style="width:44px; height:44px; border-radius:14px; border:1px solid #EEF0EC; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:19px; color:#131713; cursor:pointer">{{ I.search }}</button></div>
+            <div style="display:flex; gap:8px; overflow-x:auto; margin:0 -20px; padding:0 20px 4px">
+              <sc-for list="{{ actFilters }}" as="f" hint-placeholder-count="5"><button onClick="{{ f.onClick }}" style="flex:none; height:38px; padding:0 14px; border-radius:12px; border:1px solid {{ f.bd }}; background:{{ f.bg }}; color:{{ f.fg }}; font-size:14px; font-weight:500; cursor:pointer; display:flex; align-items:center; gap:6px">{{ f.t }}<span style="font-size:12px; opacity:.7">{{ f.n }}</span></button></sc-for>
+            </div>
+          </div>
+          <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; padding:8px 20px 120px">
+            <sc-if value="{{ actEmpty }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex; flex-direction:column; align-items:center; gap:10px; padding:60px 20px; text-align:center">
+                <div style="width:56px; height:56px; border-radius:18px; background:#FFFFFF; border:1px solid #EEF0EC; display:flex; align-items:center; justify-content:center; font-size:24px">{{ I.inbox }}</div>
+                <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:700">Nada por aqui</div>
+                <div style="font-size:14px; color:#747974">Nenhum serviço neste filtro.</div>
+              </div>
+            </sc-if>
+            <sc-for list="{{ actList }}" as="a" hint-placeholder-count="6">
+              <button onClick="{{ a.onClick }}" style="display:flex; align-items:center; gap:12px; padding:14px 10px; margin:0 -10px; border:none; border-top:{{ a.bt }}; border-radius:{{ a.rad }}; background:{{ a.bg }}; text-align:left; cursor:pointer; color:#131713">
+                <div style="width:42px; height:42px; flex:none; border-radius:13px; background:#FFFFFF; border:1px solid #EEF0EC; display:flex; align-items:center; justify-content:center; font-size:18px">{{ a.icon }}</div>
+                <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:4px">
+                  <div style="display:flex; justify-content:space-between; gap:8px"><div style="font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ a.t }}</div><div style="font-size:14px; font-weight:600; flex:none">{{ a.price }}</div></div>
+                  <div style="display:flex; justify-content:space-between; gap:8px; align-items:center"><div style="font-size:13px; color:#747974">{{ a.when }}</div><div style="font-size:11px; font-weight:600; padding:3px 8px; border-radius:7px; background:{{ a.sbg }}; color:{{ a.sfg }}">{{ a.sl }}</div></div>
+                </div>
+              </button>
+            </sc-for>
+          </div>
+          <div style="position:absolute; left:20px; right:20px; bottom:24px; height:58px; border-radius:999px; background:rgba(255,255,255,.94); border:1px solid #EEF0EC; backdrop-filter:blur(14px); display:flex; align-items:center; justify-content:space-between; padding:0 6px; box-shadow:0 6px 20px rgba(19,23,19,.07)">
+            <sc-for list="{{ navAct }}" as="n" hint-placeholder-count="4">
+              <button style="position:relative; height:46px; min-width:46px; padding:{{ n.pad }}; border:none; border-radius:999px; background:{{ n.bg }}; color:{{ n.fg }}; display:flex; align-items:center; justify-content:center; gap:7px; font-size:13px; font-weight:600; cursor:pointer; transition:all .25s cubic-bezier(.2,.7,.2,1)"><span style="position:relative; font-size:20px">{{ n.icon }}<sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute; top:-1px; right:-2px; width:8px; height:8px; border-radius:999px; background:#DC2626; border:2px solid #FFFFFF"></span></sc-if></span><sc-if value="{{ n.on }}" hint-placeholder-val="{{ false }}">{{ n.t }}</sc-if></button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div data-screen-label="05 Detalhe" style="display:flex; flex-direction:column; gap:16px; width:410px">
+        <div style="display:flex; flex-direction:column; gap:4px; min-height:70px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:#5e625e">05 · Detalhe</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Detalhe do serviço</div></div>
+        <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:#F7F7F5; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 24px 48px rgba(19,23,19,.10)">
+          <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+          <div style="flex:none; padding:4px 20px 8px; display:flex; align-items:center; gap:10px">
+            <button style="width:44px; height:44px; border-radius:14px; border:1px solid #EEF0EC; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:20px; color:#131713; cursor:pointer">{{ I.back }}</button>
+            <div style="flex:1; font-family:'JetBrains Mono',monospace; font-size:13px; color:#474b47">{{ sel.code }}</div>
+            <button style="height:44px; padding:0 14px; border-radius:14px; border:1px solid #EEF0EC; background:#FFFFFF; display:flex; align-items:center; gap:6px; font-size:14px; font-weight:600; color:#131713; cursor:pointer"><span style="font-size:16px">{{ I.help }}</span>Ajuda</button>
+          </div>
+          <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:22px; padding:8px 20px 28px">
+            <div style="display:flex; flex-direction:column; gap:10px">
+              <div style="align-self:flex-start; font-size:12px; font-weight:600; padding:4px 10px; border-radius:8px; background:{{ sel.sbg }}; color:{{ sel.sfg }}">{{ sel.sl }}</div>
+              <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:26px; font-weight:600; letter-spacing:-0.035em; line-height:1.15">{{ sel.t }}</div>
+              <div style="font-size:14px; color:#747974">{{ sel.type }} · {{ sel.when }}</div>
+            </div>
+            <div style="height:120px; border-radius:20px; overflow:hidden">{{ mapRoute }}</div>
+            <div style="display:flex; flex-direction:column">
+              <sc-for list="{{ sel.steps }}" as="p" hint-placeholder-count="4">
+                <div style="display:flex; gap:12px">
+                  <div style="display:flex; flex-direction:column; align-items:center; width:14px"><div style="width:12px; height:12px; border-radius:4px; margin-top:4px; background:{{ p.dot }}; border:2px solid {{ p.ring }}"></div><div style="flex:1; width:2px; background:{{ p.line }}"></div></div>
+                  <div style="flex:1; display:flex; justify-content:space-between; padding-bottom:16px; font-size:14px"><span style="font-weight:{{ p.w }}; color:{{ p.c }}">{{ p.t }}</span><span style="color:#747974; font-family:'JetBrains Mono',monospace; font-size:12px">{{ p.h }}</span></div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex; flex-direction:column">
+              <div style="display:flex; justify-content:space-between; padding:11px 0; font-size:14px; border-bottom:1px solid #EEF0EC"><span style="color:#747974">Profissional</span><span style="font-weight:600">{{ sel.rider }}</span></div>
+              <div style="display:flex; justify-content:space-between; padding:11px 0; font-size:14px; border-bottom:1px solid #EEF0EC"><span style="color:#747974">Pagamento</span><span style="font-weight:600">{{ sel.pay }}</span></div>
+              <div style="display:flex; justify-content:space-between; padding:11px 0; font-size:15px"><span style="font-weight:700">Total</span><span style="font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:18px">{{ sel.price }}</span></div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px">
+              <button style="height:52px; border-radius:16px; border:1.5px solid #131713; background:transparent; display:flex; align-items:center; justify-content:center; gap:8px; font-size:15px; font-weight:600; color:#131713; cursor:pointer"><span style="font-size:17px">{{ I.file }}</span>Comprovante</button>
+              <button style="height:52px; border-radius:16px; border:none; background:#CBFA38; display:flex; align-items:center; justify-content:center; gap:8px; font-size:15px; font-weight:700; color:#131713; cursor:pointer"><span style="font-size:17px">{{ I.repeat }}</span>Repetir</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div data-screen-label="Fluxo D · Empresa" style="display:flex; flex-direction:column; gap:28px">
+    <div style="display:flex; align-items:baseline; gap:16px; border-bottom:1px solid #C9CEC6; padding-bottom:14px; width:3600px"><div style="font-family:'JetBrains Mono',monospace; font-size:14px; color:#5e625e">D</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:32px; font-weight:700; letter-spacing:-0.03em">Modo empresa</div><div style="font-size:16px; color:#5e625e">06 · a mesma estrutura do app, com painel e cadastros do negócio</div></div>
+    <div style="display:flex; gap:40px; align-items:flex-start">
+
+      <div data-screen-label="06 Dashboard" style="display:flex; flex-direction:column; gap:16px; width:410px">
+        <div style="display:flex; flex-direction:column; gap:4px; min-height:70px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:#5e625e">06</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Painel da empresa</div></div>
+        <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:#F7F7F5; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 24px 48px rgba(19,23,19,.10)">
+          <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+          <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:26px; padding:8px 20px 120px">
+            <div style="display:flex; align-items:center; justify-content:space-between">
+              <button style="display:flex; align-items:center; gap:10px; border:none; background:transparent; padding:0; cursor:pointer; color:#131713; text-align:left">
+                <div style="width:42px; height:42px; border-radius:13px; background:#131713; color:#CBFA38; display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans',sans-serif; font-weight:800; font-size:15px">PL</div>
+                <div style="display:flex; flex-direction:column; gap:1px"><div style="font-size:15px; font-weight:700; display:flex; align-items:center; gap:4px">Padaria Leme<span style="font-size:15px">{{ I.down }}</span></div><div style="font-size:12px; color:#747974">Conta empresa · 3 colaboradores</div></div>
+              </button>
+              <button style="position:relative; width:44px; height:44px; border-radius:14px; border:none; background:transparent; display:flex; align-items:center; justify-content:center; font-size:21px; color:#131713; cursor:pointer">{{ I.bell }}<span style="position:absolute; top:11px; right:12px; width:8px; height:8px; border-radius:999px; background:#DC2626; border:2px solid #F7F7F5"></span></button>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px">
+              <div style="font-size:14px; color:#747974">Domingo, 29 de novembro</div>
+              <div style="display:flex; align-items:baseline; gap:10px"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:44px; font-weight:800; letter-spacing:-0.04em; line-height:1">14</div><div style="font-size:15px; color:#474b47">entregas hoje · <b style="color:#131713">3 em andamento</b></div></div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px">
+              <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+                <div style="display:flex; flex-direction:column; gap:10px; padding:14px; border-radius:20px; background:#FFFFFF; border:1px solid #EEF0EC">
+                  <div style="display:flex; align-items:center; justify-content:space-between"><div style="font-size:13px; color:#747974">{{ k.t }}</div><span style="font-size:16px; color:{{ k.ic }}">{{ k.icon }}</span></div>
+                  <div style="display:flex; flex-direction:column; gap:2px"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">{{ k.v }}</div><div style="font-size:12px; color:#747974">{{ k.d }}</div></div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px">
+              <button style="display:flex; align-items:center; gap:14px; padding:16px 14px 16px 18px; border:none; border-radius:22px; background:#CBFA38; color:#131713; text-align:left; cursor:pointer">
+                <div style="flex:1; display:flex; flex-direction:column; gap:3px"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:18px; font-weight:700; letter-spacing:-0.02em">Solicitar entrega</div><div style="font-size:13px">Usa os endereços e o pagamento da empresa</div></div>
+                <div style="width:46px; height:46px; border-radius:15px; background:#131713; color:#CBFA38; display:flex; align-items:center; justify-content:center; font-size:21px">{{ I.arrow }}</div>
+              </button>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px">
+                <sc-for list="{{ bizActions }}" as="a" hint-placeholder-count="4">
+                  <button style="display:flex; align-items:center; gap:10px; padding:12px; border-radius:18px; border:1px solid #EEF0EC; background:#FFFFFF; text-align:left; cursor:pointer; color:#131713" style-hover="border-color:#131713">
+                    <div style="width:36px; height:36px; flex:none; border-radius:11px; background:#F7F7F5; display:flex; align-items:center; justify-content:center; font-size:17px">{{ a.icon }}</div>
+                    <div style="font-size:13px; font-weight:600; line-height:1.25">{{ a.t }}</div>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:4px">
+              <div style="display:flex; align-items:baseline; justify-content:space-between; padding-bottom:6px"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:700; letter-spacing:-0.02em">Próximas contratações</div><a href="#" style="font-size:14px; font-weight:600">Agenda</a></div>
+              <sc-for list="{{ upcoming }}" as="u" hint-placeholder-count="3">
+                <div style="display:flex; align-items:center; gap:12px; padding:12px 0; border-top:{{ u.bt }}">
+                  <div style="width:46px; flex:none; display:flex; flex-direction:column; align-items:center; padding:6px 0; border-radius:12px; background:#FFFFFF; border:1px solid #EEF0EC"><div style="font-size:10px; font-weight:600; color:#747974; text-transform:uppercase">{{ u.wd }}</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:800; line-height:1.1">{{ u.d }}</div></div>
+                  <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:3px"><div style="font-size:15px; font-weight:600">{{ u.t }}</div><div style="font-size:13px; color:#747974">{{ u.s }}</div></div>
+                  <div style="font-size:11px; font-weight:600; padding:3px 8px; border-radius:7px; background:{{ u.sbg }}; color:{{ u.sfg }}">{{ u.sl }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px">
+              <div style="display:flex; align-items:baseline; justify-content:space-between"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:700; letter-spacing:-0.02em">Profissionais favoritos</div><a href="#" style="font-size:14px; font-weight:600">Ver todos</a></div>
+              <div style="display:flex; gap:14px">
+                <sc-for list="{{ favPros }}" as="p" hint-placeholder-count="4">
+                  <div style="display:flex; flex-direction:column; align-items:center; gap:6px; width:62px">
+                    <div style="position:relative; width:54px; height:54px; border-radius:17px; background:#131713; color:#CBFA38; display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:16px">{{ p.i }}<span style="position:absolute; right:-3px; bottom:-3px; width:14px; height:14px; border-radius:999px; background:{{ p.dot }}; border:2.5px solid #F7F7F5"></span></div>
+                    <div style="font-size:12px; font-weight:600; text-align:center">{{ p.n }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+          <div style="position:absolute; left:20px; right:20px; bottom:24px; height:58px; border-radius:999px; background:rgba(255,255,255,.94); border:1px solid #EEF0EC; backdrop-filter:blur(14px); display:flex; align-items:center; justify-content:space-between; padding:0 6px; box-shadow:0 6px 20px rgba(19,23,19,.07)">
+            <sc-for list="{{ navHome }}" as="n" hint-placeholder-count="4">
+              <button style="position:relative; height:46px; min-width:46px; padding:{{ n.pad }}; border:none; border-radius:999px; background:{{ n.bg }}; color:{{ n.fg }}; display:flex; align-items:center; justify-content:center; gap:7px; font-size:13px; font-weight:600; cursor:pointer; transition:all .25s cubic-bezier(.2,.7,.2,1)"><span style="position:relative; font-size:20px">{{ n.icon }}<sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute; top:-1px; right:-2px; width:8px; height:8px; border-radius:999px; background:#DC2626; border:2px solid #FFFFFF"></span></sc-if></span><sc-if value="{{ n.on }}" hint-placeholder-val="{{ false }}">{{ n.t }}</sc-if></button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div data-screen-label="06 Cadastros" style="display:flex; flex-direction:column; gap:16px; width:410px">
+        <div style="display:flex; flex-direction:column; gap:4px; min-height:70px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:#5e625e">06 · Cadastros</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Endereços, destinatários e equipe</div></div>
+        <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:#F7F7F5; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 24px 48px rgba(19,23,19,.10)">
+          <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+          <div style="flex:none; padding:4px 20px 0; display:flex; flex-direction:column; gap:16px">
+            <div style="display:flex; align-items:center; gap:10px">
+              <button style="width:44px; height:44px; border-radius:14px; border:1px solid #EEF0EC; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:20px; color:#131713; cursor:pointer">{{ I.back }}</button>
+              <div style="flex:1; font-family:'Plus Jakarta Sans',sans-serif; font-size:18px; font-weight:700; letter-spacing:-0.02em">Cadastros</div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:4px; border-radius:16px; background:#ECEEEA">
+              <sc-for list="{{ bizTabs }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.onClick }}" style="height:38px; border:none; border-radius:12px; background:{{ t.bg }}; color:#131713; font-size:13px; font-weight:{{ t.w }}; cursor:pointer; box-shadow:{{ t.sh }}; transition:all .15s">{{ t.t }}</button></sc-for>
+            </div>
+          </div>
+          <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; padding:12px 20px 28px">
+            <sc-for list="{{ bizRows }}" as="r" hint-placeholder-count="4">
+              <div style="display:flex; align-items:center; gap:12px; padding:14px 0; border-top:{{ r.bt }}">
+                <div style="width:42px; height:42px; flex:none; border-radius:13px; background:{{ r.ibg }}; color:{{ r.ifg }}; border:1px solid #EEF0EC; display:flex; align-items:center; justify-content:center; font-size:17px; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700">{{ r.icon }}</div>
+                <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:3px"><div style="font-size:15px; font-weight:600">{{ r.t }}</div><div style="font-size:13px; color:#747974; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ r.d }}</div></div>
+                <sc-if value="{{ r.tag }}" hint-placeholder-val="{{ false }}"><div style="font-size:11px; font-weight:600; padding:3px 8px; border-radius:7px; background:#EDF8D2">{{ r.tag }}</div></sc-if>
+                <span style="font-size:18px; color:#9CA09C">{{ I.more }}</span>
+              </div>
+            </sc-for>
+            <button style="margin-top:12px; height:52px; border-radius:16px; border:1.5px dashed #9CA09C; background:transparent; display:flex; align-items:center; justify-content:center; gap:8px; font-size:15px; font-weight:600; color:#131713; cursor:pointer" style-hover="border-color:#131713"><span style="font-size:18px">{{ I.plus }}</span>{{ bizAdd }}</button>
+            <sc-if value="{{ bizIsTeam }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:16px; font-size:13px; color:#747974; line-height:1.45; display:flex; gap:8px"><span style="font-size:15px; flex:none; margin-top:1px">{{ I.info }}</span>Colaboradores autorizados pedem entregas e contratam turnos usando o pagamento da empresa, dentro do limite mensal definido.</div>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div data-screen-label="Fluxo E · Contratar motoboy" style="display:flex; flex-direction:column; gap:28px">
+    <div style="display:flex; align-items:baseline; gap:16px; border-bottom:1px solid #C9CEC6; padding-bottom:14px; width:3600px"><div style="font-family:'JetBrains Mono',monospace; font-size:14px; color:#5e625e">E</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:32px; font-weight:700; letter-spacing:-0.03em">Contratar motoboy por turno</div><div style="font-size:16px; color:#5e625e">07 → 08 → 09 · catálogo, perfil, contratação, confirmação e agenda</div></div>
+    <div style="display:flex; gap:40px; align-items:flex-start">
+
+      <div data-screen-label="07 Catálogo" style="display:flex; flex-direction:column; gap:16px; width:410px">
+        <div style="display:flex; flex-direction:column; gap:4px; min-height:70px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:#5e625e">07</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Catálogo de motoboys</div></div>
+        <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:#F7F7F5; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 24px 48px rgba(19,23,19,.10)">
+          <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+          <div style="flex:none; padding:4px 20px 0; display:flex; flex-direction:column; gap:14px">
+            <div style="display:flex; align-items:center; gap:10px">
+              <button style="width:44px; height:44px; border-radius:14px; border:1px solid #EEF0EC; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:20px; color:#131713; cursor:pointer">{{ I.back }}</button>
+              <div style="flex:1; display:flex; flex-direction:column"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:18px; font-weight:700; letter-spacing:-0.02em">Contratar motoboy</div><div style="font-size:12px; color:#747974">{{ proCount }}</div></div>
+              <button style="width:44px; height:44px; border-radius:14px; border:none; background:#131713; display:flex; align-items:center; justify-content:center; font-size:19px; color:#CBFA38; cursor:pointer">{{ I.sliders }}</button>
+            </div>
+            <div style="display:flex; gap:8px; overflow-x:auto; margin:0 -20px; padding:0 20px 6px">
+              <sc-for list="{{ proFilters }}" as="f" hint-placeholder-count="6"><button onClick="{{ f.onClick }}" style="flex:none; height:38px; padding:0 12px; border-radius:12px; border:1px solid {{ f.bd }}; background:{{ f.bg }}; color:{{ f.fg }}; font-size:13px; font-weight:500; cursor:pointer; display:flex; align-items:center; gap:6px"><span style="font-size:14px">{{ f.icon }}</span>{{ f.t }}</button></sc-for>
+            </div>
+          </div>
+          <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding:8px 20px 28px">
+            <sc-if value="{{ proEmpty }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex; flex-direction:column; align-items:center; gap:10px; padding:60px 20px; text-align:center">
+                <div style="width:56px; height:56px; border-radius:18px; background:#FFFFFF; border:1px solid #EEF0EC; display:flex; align-items:center; justify-content:center; font-size:24px">{{ I.users }}</div>
+                <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:700">Ninguém com todos esses filtros</div>
+                <button onClick="{{ clearProFilters }}" style="height:42px; padding:0 16px; border-radius:14px; border:1.5px solid #131713; background:transparent; font-size:14px; font-weight:600; color:#131713; cursor:pointer">Limpar filtros</button>
+              </div>
+            </sc-if>
+            <sc-for list="{{ pros }}" as="p" hint-placeholder-count="4">
+              <div style="display:flex; flex-direction:column; gap:12px; padding:14px; border-radius:22px; background:#FFFFFF; border:1px solid #EEF0EC">
+                <div style="display:flex; gap:12px; align-items:flex-start">
+                  <div style="width:52px; height:52px; flex:none; border-radius:16px; background:{{ p.bg }}; color:{{ p.fg }}; display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:16px">{{ p.i }}</div>
+                  <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:3px">
+                    <div style="display:flex; align-items:center; gap:5px; font-size:15px; font-weight:700">{{ p.n }}<span style="font-size:15px; color:#16A34A">{{ I.verified }}</span></div>
+                    <div style="font-size:13px; color:#474b47; display:flex; align-items:center; gap:4px"><span style="font-size:12px; color:#F59E0B">{{ I.star }}</span>{{ p.r }} · {{ p.jobs }} serviços · {{ p.dist }}</div>
+                  </div>
+                  <button onClick="{{ p.onFav }}" title="Favoritar" style="width:38px; height:38px; flex:none; border-radius:12px; border:1px solid #EEF0EC; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:17px; color:{{ p.favC }}; cursor:pointer">{{ p.heart }}</button>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px">
+                  <div style="padding:8px 10px; border-radius:12px; background:#F7F7F5; display:flex; flex-direction:column; gap:2px"><div style="font-size:11px; color:#747974">Comparece</div><div style="font-size:14px; font-weight:700">{{ p.att }}</div></div>
+                  <div style="padding:8px 10px; border-radius:12px; background:#F7F7F5; display:flex; flex-direction:column; gap:2px"><div style="font-size:11px; color:#747974">Experiência</div><div style="font-size:14px; font-weight:700">{{ p.yrs }}</div></div>
+                  <div style="padding:8px 10px; border-radius:12px; background:#F7F7F5; display:flex; flex-direction:column; gap:2px"><div style="font-size:11px; color:#747974">Turno 5h</div><div style="font-size:14px; font-weight:700">{{ p.price }}</div></div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px">
+                  <div style="flex:1; display:flex; align-items:center; gap:6px; font-size:13px; font-weight:500"><span style="width:8px; height:8px; border-radius:999px; background:{{ p.dot }}"></span>{{ p.avail }}</div>
+                  <button style="height:38px; padding:0 14px; border-radius:12px; border:1.5px solid #131713; background:transparent; font-size:13px; font-weight:600; color:#131713; cursor:pointer" style-hover="background:#CBFA38; border-color:#CBFA38">Ver perfil</button>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <div data-screen-label="08 Perfil profissional" style="display:flex; flex-direction:column; gap:16px; width:410px">
+        <div style="display:flex; flex-direction:column; gap:4px; min-height:70px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:#5e625e">08</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Perfil profissional</div></div>
+        <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:#F7F7F5; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 24px 48px rgba(19,23,19,.10)">
+          <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+          <div style="flex:none; padding:4px 20px 8px; display:flex; align-items:center; justify-content:space-between">
+            <button style="width:44px; height:44px; border-radius:14px; border:1px solid #EEF0EC; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:20px; color:#131713; cursor:pointer">{{ I.back }}</button>
+            <button onClick="{{ favRafael }}" style="width:44px; height:44px; border-radius:14px; border:1px solid #EEF0EC; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:19px; color:{{ rafaelFavC }}; cursor:pointer">{{ rafaelHeart }}</button>
+          </div>
+          <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:24px; padding:8px 20px 28px">
+            <div style="display:flex; gap:14px; align-items:center">
+              <div style="width:76px; height:76px; flex:none; border-radius:24px; background:#131713; color:#CBFA38; display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:24px">RS</div>
+              <div style="display:flex; flex-direction:column; gap:4px">
+                <div style="display:flex; align-items:center; gap:6px; font-family:'Plus Jakarta Sans',sans-serif; font-size:23px; font-weight:600; letter-spacing:-0.03em">Rafael Souza<span style="font-size:18px; color:#16A34A">{{ I.verified }}</span></div>
+                <div style="font-size:13px; color:#747974">Mateus Leme · na MotoFreela desde mar/2025</div>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid #EEF0EC; border-bottom:1px solid #EEF0EC">
+              <sc-for list="{{ proStats }}" as="s" hint-placeholder-count="4"><div style="display:flex; flex-direction:column; gap:2px; padding:12px 0; border-left:{{ s.bl }}; padding-left:{{ s.pl }}"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:18px; font-weight:800">{{ s.v }}</div><div style="font-size:11px; color:#747974">{{ s.t }}</div></div></sc-for>
+            </div>
+            <div style="font-size:15px; line-height:1.55; color:#3d413d; text-wrap:pretty">Faço entregas em Mateus Leme, Juatuba e Betim há 4 anos. Experiência com padarias, farmácias e autopeças. Pontual e cuidadoso com itens frágeis.</div>
+            <div style="display:flex; flex-direction:column; gap:10px">
+              <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:700; letter-spacing:-0.02em">Equipamentos</div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px">
+                <sc-for list="{{ equip }}" as="e" hint-placeholder-count="4"><div style="height:36px; padding:0 12px; border-radius:12px; background:#FFFFFF; border:1px solid #EEF0EC; display:flex; align-items:center; gap:6px; font-size:13px; font-weight:500"><span style="font-size:15px">{{ e.icon }}</span>{{ e.t }}</div></sc-for>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px">
+              <div style="display:flex; justify-content:space-between; align-items:baseline"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:700; letter-spacing:-0.02em">Disponibilidade</div><div style="font-size:13px; color:#747974">dezembro</div></div>
+              <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:6px">
+                <sc-for list="{{ week }}" as="d" hint-placeholder-count="7"><div style="display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 0; border-radius:12px; background:{{ d.bg }}; border:1px solid {{ d.bd }}; color:{{ d.fg }}"><div style="font-size:10px; font-weight:600; text-transform:uppercase">{{ d.w }}</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:16px; font-weight:700">{{ d.n }}</div><div style="width:5px; height:5px; border-radius:999px; background:{{ d.dot }}"></div></div></sc-for>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column">
+              <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:700; letter-spacing:-0.02em; padding-bottom:6px">Preços</div>
+              <sc-for list="{{ proPrices }}" as="p" hint-placeholder-count="3"><div style="display:flex; justify-content:space-between; padding:10px 0; border-top:{{ p.bt }}; font-size:14px"><span style="color:#474b47">{{ p.t }}</span><span style="font-weight:700">{{ p.v }}</span></div></sc-for>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:12px">
+              <div style="display:flex; justify-content:space-between; align-items:baseline"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:700; letter-spacing:-0.02em">Avaliações</div><a href="#" style="font-size:14px; font-weight:600">Ver 412</a></div>
+              <sc-for list="{{ reviews }}" as="r" hint-placeholder-count="2">
+                <div style="display:flex; flex-direction:column; gap:6px; padding:14px; border-radius:18px; background:#FFFFFF; border:1px solid #EEF0EC">
+                  <div style="display:flex; justify-content:space-between; font-size:13px"><b>{{ r.n }}</b><span style="color:#747974">{{ r.w }}</span></div>
+                  <div style="font-size:14px; line-height:1.45; color:#3d413d">{{ r.t }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="flex:none; background:#FFFFFF; border-top:1px solid #EEF0EC; padding:14px 20px 28px; display:flex; align-items:center; gap:14px">
+            <div style="flex:1; display:flex; flex-direction:column"><div style="font-size:12px; color:#747974">Turno de 5h</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:800; letter-spacing:-0.02em">R$ 140,00</div></div>
+            <button style="height:54px; padding:0 8px 0 20px; border:none; border-radius:18px; background:#CBFA38; color:#131713; font-size:16px; font-weight:700; display:flex; align-items:center; gap:12px; cursor:pointer">Contratar turno<span style="width:38px; height:38px; border-radius:12px; background:#131713; color:#CBFA38; display:flex; align-items:center; justify-content:center; font-size:18px">{{ I.arrowR }}</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div data-screen-label="09 Contratação por turno" style="display:flex; flex-direction:column; gap:16px; width:410px">
+        <div style="display:flex; flex-direction:column; gap:4px; min-height:70px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:#5e625e">09</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Contratação por turno</div></div>
+        <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:#F7F7F5; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 24px 48px rgba(19,23,19,.10)">
+          <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+          <div style="flex:none; padding:4px 20px 8px; display:flex; align-items:center; gap:10px">
+            <button style="width:44px; height:44px; border-radius:14px; border:1px solid #EEF0EC; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:20px; color:#131713; cursor:pointer">{{ I.back }}</button>
+            <div style="flex:1; font-family:'Plus Jakarta Sans',sans-serif; font-size:18px; font-weight:700; letter-spacing:-0.02em">Contratar turno</div>
+          </div>
+          <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:22px; padding:8px 20px 24px">
+            <div style="display:flex; align-items:center; gap:12px; padding:12px; border-radius:18px; background:#FFFFFF; border:1px solid #EEF0EC">
+              <div style="width:44px; height:44px; flex:none; border-radius:14px; background:#131713; color:#CBFA38; display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:15px">RS</div>
+              <div style="flex:1; display:flex; flex-direction:column; gap:2px"><div style="font-size:15px; font-weight:700; display:flex; align-items:center; gap:4px">Rafael Souza<span style="font-size:14px; color:#16A34A">{{ I.verified }}</span></div><div style="font-size:13px; color:#747974">R$ 28,00/h · 98% de comparecimento</div></div>
+              <a href="#" style="font-size:13px; font-weight:600">Trocar</a>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px">
+              <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:16px; font-weight:700; letter-spacing:-0.02em">Data</div>
+              <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:6px">
+                <sc-for list="{{ tDays }}" as="d" hint-placeholder-count="5"><button onClick="{{ d.onClick }}" style="display:flex; flex-direction:column; align-items:center; gap:2px; padding:9px 0; border-radius:14px; border:1.5px solid {{ d.bd }}; background:{{ d.bg }}; color:{{ d.fg }}; cursor:pointer"><span style="font-size:11px; font-weight:600; text-transform:uppercase">{{ d.w }}</span><span style="font-family:'Plus Jakarta Sans',sans-serif; font-size:18px; font-weight:700">{{ d.n }}</span></button></sc-for>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px">
+              <sc-for list="{{ tTimes }}" as="t" hint-placeholder-count="2">
+                <div style="display:flex; flex-direction:column; gap:8px; padding:12px; border-radius:18px; background:#FFFFFF; border:1px solid #EEF0EC">
+                  <div style="font-size:12px; color:#747974">{{ t.t }}</div>
+                  <div style="display:flex; align-items:center; justify-content:space-between">
+                    <button onClick="{{ t.dec }}" style="width:34px; height:34px; border-radius:11px; border:1px solid #EEF0EC; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:16px; color:#131713; cursor:pointer">{{ I.minus }}</button>
+                    <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:800; letter-spacing:-0.02em">{{ t.v }}</div>
+                    <button onClick="{{ t.inc }}" style="width:34px; height:34px; border-radius:11px; border:1px solid #EEF0EC; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:16px; color:#131713; cursor:pointer">{{ I.plus }}</button>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:16px; background:#FFFFFF; border:1px solid #EEF0EC"><span style="font-size:18px">{{ I.pin }}</span><div style="flex:1; display:flex; flex-direction:column; gap:1px"><div style="font-size:12px; color:#747974">Endereço de apresentação</div><div style="font-size:14px; font-weight:500">Padaria Leme · R. Coronel Bento, 88</div></div></div>
+            <div style="display:flex; flex-direction:column; gap:10px">
+              <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:16px; font-weight:700; letter-spacing:-0.02em">Condições</div>
+              <sc-for list="{{ tConds }}" as="c" hint-placeholder-count="2">
+                <div style="display:flex; flex-direction:column; gap:8px; padding:12px; border-radius:18px; background:#FFFFFF; border:1px solid #EEF0EC">
+                  <div style="display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600"><span style="font-size:16px">{{ c.icon }}</span>{{ c.t }}</div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:3px; border-radius:12px; background:#F0F2EE">
+                    <button onClick="{{ c.onYes }}" style="height:36px; border:none; border-radius:10px; background:{{ c.yBg }}; color:{{ c.yFg }}; font-size:13px; font-weight:600; cursor:pointer">{{ c.yes }}</button>
+                    <button onClick="{{ c.onNo }}" style="height:36px; border:none; border-radius:10px; background:{{ c.nBg }}; color:{{ c.nFg }}; font-size:13px; font-weight:600; cursor:pointer">{{ c.no }}</button>
+                  </div>
+                  <div style="font-size:12px; color:#474b47; line-height:1.4">{{ c.note }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px">
+              <label style="font-family:'Plus Jakarta Sans',sans-serif; font-size:16px; font-weight:700; letter-spacing:-0.02em">Observações</label>
+              <textarea value="{{ tNotes }}" onChange="{{ onTNotes }}" rows="2" placeholder="Ex.: usar camiseta da loja, entregas em até 5 km" style="resize:none; border:1px solid #EEF0EC; border-radius:16px; padding:12px 14px; font-size:14px; color:#131713; background:#FFFFFF; outline:none; line-height:1.4" style-focus="border-color:#131713"></textarea>
+            </div>
+            <div style="display:flex; flex-direction:column">
+              <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:16px; font-weight:700; letter-spacing:-0.02em; padding-bottom:6px">Resumo</div>
+              <sc-for list="{{ tRows }}" as="r" hint-placeholder-count="4"><div style="display:flex; justify-content:space-between; padding:7px 0; font-size:14px"><span style="color:#474b47">{{ r.t }}</span><span style="font-weight:500">{{ r.v }}</span></div></sc-for>
+              <div style="display:flex; justify-content:space-between; align-items:baseline; padding-top:12px; margin-top:4px; border-top:1px dashed #C9CEC6"><span style="font-size:15px; font-weight:700">Total</span><span style="font-family:'Plus Jakarta Sans',sans-serif; font-size:24px; font-weight:800; letter-spacing:-0.02em">{{ tTotal }}</span></div>
+            </div>
+          </div>
+          <div style="flex:none; background:#FFFFFF; border-top:1px solid #EEF0EC; padding:12px 20px 28px">
+            <button style="width:100%; height:56px; border:none; border-radius:18px; background:#CBFA38; color:#131713; font-size:16px; font-weight:700; display:flex; align-items:center; justify-content:space-between; padding:0 8px 0 20px; cursor:pointer">Enviar proposta<span style="height:40px; padding:0 12px; border-radius:12px; background:#131713; color:#CBFA38; display:flex; align-items:center; font-size:15px">{{ tTotal }}</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div data-screen-label="09 Aguardando" style="display:flex; flex-direction:column; gap:16px; width:410px">
+        <div style="display:flex; flex-direction:column; gap:4px; min-height:70px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:#5e625e">09 · Aguardando</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Aguardando confirmação</div></div>
+        <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:#F7F7F5; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 24px 48px rgba(19,23,19,.10)">
+          <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+          <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; align-items:center; gap:24px; padding:40px 24px 24px; text-align:center">
+            <div style="position:relative; width:180px; height:180px">{{ ring }}<div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:38px; font-weight:800; letter-spacing:-0.03em">{{ countdown }}</div><div style="font-size:12px; color:#747974">para responder</div></div></div>
+            <div style="display:flex; flex-direction:column; gap:8px">
+              <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:26px; font-weight:600; letter-spacing:-0.035em; line-height:1.15">Proposta enviada para o Rafael</div>
+              <div style="font-size:15px; color:#474b47; line-height:1.5; text-wrap:pretty">Ele tem até 15 minutos para aceitar. Se não responder, avisamos você e sugerimos outros profissionais disponíveis.</div>
+            </div>
+            <div style="width:100%; display:flex; flex-direction:column; text-align:left">
+              <div style="display:flex; justify-content:space-between; padding:11px 0; font-size:14px; border-bottom:1px solid #EEF0EC"><span style="color:#747974">Quando</span><span style="font-weight:600">{{ tWhen }}</span></div>
+              <div style="display:flex; justify-content:space-between; padding:11px 0; font-size:14px; border-bottom:1px solid #EEF0EC"><span style="color:#747974">Onde</span><span style="font-weight:600">Padaria Leme</span></div>
+              <div style="display:flex; justify-content:space-between; padding:11px 0; font-size:14px"><span style="color:#747974">Total</span><span style="font-weight:700">{{ tTotal }}</span></div>
+            </div>
+          </div>
+          <div style="flex:none; padding:12px 20px 28px; display:flex; flex-direction:column; gap:8px">
+            <button style="height:54px; border-radius:18px; border:1.5px solid #131713; background:transparent; font-size:15px; font-weight:600; color:#131713; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px"><span style="font-size:17px">{{ I.users }}</span>Buscar outro profissional</button>
+            <button style="height:48px; border-radius:16px; border:none; background:transparent; font-size:15px; font-weight:600; color:#DC2626; cursor:pointer">Cancelar proposta</button>
+          </div>
+        </div>
+      </div>
+
+      <div data-screen-label="09 Reservado" style="display:flex; flex-direction:column; gap:16px; width:410px">
+        <div style="display:flex; flex-direction:column; gap:4px; min-height:70px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:#5e625e">09 · Confirmado</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Horário reservado</div></div>
+        <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:#F7F7F5; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 24px 48px rgba(19,23,19,.10)">
+          <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+          <div style="flex:none; padding:4px 20px 6px; display:flex; justify-content:flex-end"><button style="width:44px; height:44px; border-radius:14px; border:1px solid #EEF0EC; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:20px; color:#131713; cursor:pointer">{{ I.x }}</button></div>
+          <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:24px; padding:8px 20px 24px">
+            <div style="display:flex; flex-direction:column; gap:12px">
+              <div style="width:56px; height:56px; border-radius:18px; background:#CBFA38; color:#131713; display:flex; align-items:center; justify-content:center; font-size:26px">{{ I.calCheck }}</div>
+              <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:28px; font-weight:600; letter-spacing:-0.035em; line-height:1.1">Rafael aceitou o turno</div>
+              <div style="font-size:15px; color:#474b47">O horário já está reservado na sua agenda.</div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px; padding:16px; border-radius:22px; background:#FFFFFF; border:1px solid #EEF0EC">
+              <div style="display:flex; justify-content:space-between; align-items:baseline"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:16px; font-weight:700">Dezembro 2026</div><div style="font-size:12px; color:#747974">Agenda</div></div>
+              <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center">
+                <sc-for list="{{ monthHead }}" as="m" hint-placeholder-count="7"><div style="font-size:11px; font-weight:600; color:#747974; padding:4px 0">{{ m }}</div></sc-for>
+                <sc-for list="{{ month }}" as="d" hint-placeholder-count="35"><div style="height:36px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:{{ d.w }}; background:{{ d.bg }}; color:{{ d.fg }}; position:relative">{{ d.n }}<span style="position:absolute; bottom:4px; width:4px; height:4px; border-radius:999px; background:{{ d.dot }}"></span></div></sc-for>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px">
+              <div style="width:46px; flex:none; display:flex; flex-direction:column; align-items:center; padding:6px 0; border-radius:12px; background:#131713; color:#CBFA38"><div style="font-size:10px; font-weight:600; text-transform:uppercase">{{ tDayW }}</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:800; line-height:1.1">{{ tDayN }}</div></div>
+              <div style="flex:1; display:flex; flex-direction:column; gap:3px"><div style="font-size:15px; font-weight:600">Turno · Rafael Souza</div><div style="font-size:13px; color:#747974">{{ tHours }} · Padaria Leme</div></div>
+              <div style="font-size:11px; font-weight:600; padding:3px 8px; border-radius:7px; background:#DCFCE7; color:#166534">Confirmado</div>
+            </div>
+          </div>
+          <div style="flex:none; padding:12px 20px 28px; display:grid; grid-template-columns:1fr 1fr; gap:8px">
+            <button style="height:54px; border-radius:18px; border:1.5px solid #131713; background:transparent; font-size:15px; font-weight:600; color:#131713; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px"><span style="font-size:17px">{{ I.msg }}</span>Mensagem</button>
+            <button style="height:54px; border-radius:18px; border:none; background:#CBFA38; font-size:15px; font-weight:700; color:#131713; cursor:pointer">Ver agenda</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const KEY = 'mf-cliente-v2';
+class Component extends DCLogic {
+  state = Object.assign({
+    pickup: 'R. Coronel Bento, 88 — Centro', dropoff: 'Av. Pará de Minas, 1.420 — Vila Vitória',
+    cat: 'docs', size: 'M', notes: 'Envelope lacrado. Entregar na recepção.',
+    self: false, rName: 'Marcos Lima', rPhone: '(31) 99812-4410', pay: 'pix', tried: false,
+    rating: 0, tags: [], sent: false, boost: 0, boostOpen: true,
+    actFilter: 'todas', actSel: 1, bizTab: 'end', proF: ['hoje'], favs: ['pm'],
+    tDay: 0, tStart: 18, tEnd: 23, tFuel: true, tPer: false, tNotes: 'Usar a camiseta da loja. Entregas em até 5 km.',
+  }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })(), { ready: false, sec: 14 * 60 + 32 });
+
+  componentDidMount() {
+    const t = () => { if (window.lucide && window.lucide.icons) this.setState({ ready: true }); else this._p = setTimeout(t, 120); };
+    t();
+    this._i = setInterval(() => this.setState(s => ({ sec: s.sec > 0 ? s.sec - 1 : 15 * 60 })), 1000);
+  }
+  componentDidUpdate() {
+    const { ready, sec, ...s } = this.state;
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  componentWillUnmount() { clearTimeout(this._p); clearInterval(this._i); }
+
+  renderVals() {
+    const h = React.createElement, s = this.state;
+    const G = '#131713', L = '#CBFA38', BD = '#E3E7E0', W = '#FFFFFF';
+    const LU = window.lucide && window.lucide.icons;
+    const ic = (n, fill) => {
+      let node = LU && LU[n];
+      if (!node) return h('span', { style: { display: 'block', width: '1em', height: '1em' } });
+      if (node[0] === 'svg') node = node[2];
+      return h('svg', { width: '1em', height: '1em', viewBox: '0 0 24 24', fill: fill ? 'currentColor' : 'none', stroke: 'currentColor', strokeWidth: fill ? 1.5 : 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', style: { display: 'block', flex: 'none' } },
+        node.map(([t, a], i) => h(t, Object.assign({}, a, { key: i }))));
+    };
+    const I = {
+      bell: ic('Bell'), pin: ic('MapPin'), down: ic('ChevronDown'), send: ic('Send'), bag: ic('ShoppingBag'), cal: ic('CalendarClock'),
+      user: ic('UserCheck'), repeat: ic('RotateCcw'), building: ic('Building2'), right: ic('ChevronRight'), arrow: ic('ArrowUpRight'), arrowR: ic('ArrowRight'),
+      signal: ic('Signal'), wifi: ic('Wifi'), bat: ic('BatteryFull'), back: ic('ArrowLeft'), swap: ic('ArrowUpDown'), phone: ic('Phone'), msg: ic('MessageCircle'),
+      star: ic('Star', true), shield: ic('ShieldCheck'), check: ic('Check'), checkc: ic('CircleCheck'), x: ic('X'), info: ic('Info'), camera: ic('Camera'),
+      alert: ic('CircleAlert'), share: ic('Share2'), search: ic('Search'), inbox: ic('Inbox'), help: ic('LifeBuoy'), file: ic('FileText'),
+      more: ic('Ellipsis'), plus: ic('Plus'), minus: ic('Minus'), users: ic('Users'), sliders: ic('SlidersHorizontal'), verified: ic('BadgeCheck'),
+      calCheck: ic('CalendarCheck'),
+    };
+    const brl = v => 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const sel3 = (on) => ({ bg: on ? G : W, fg: on ? W : G, bd: on ? G : BD });
+
+    const ROUTE = [[100, 166], [240, 154], [246, 75.5], [310, 80]];
+    const map = (o) => h('svg', { viewBox: '0 0 390 220', preserveAspectRatio: 'xMidYMid slice', width: '100%', height: '100%', style: { display: 'block', background: '#E8EBE4' } },
+      h('rect', { x: 262, y: 96, width: 100, height: 36, rx: 8, fill: '#D6EDB0' }),
+      h('rect', { x: 130, y: 12, width: 96, height: 44, rx: 8, fill: '#DFE2DA' }),
+      h('rect', { x: 128, y: 182, width: 90, height: 40, rx: 8, fill: '#DFE2DA' }),
+      h('rect', { x: 8, y: 80, width: 70, height: 70, rx: 8, fill: '#DFE2DA' }),
+      [['M-10 58 L400 86', 12], ['M-10 176 L400 140', 12], ['M84 -10 L118 230', 10], ['M252 -10 L234 230', 10], ['M-10 122 L400 112', 7], ['M330 -10 L360 230', 7]]
+        .map(([d, w], i) => h('path', { key: i, d, stroke: W, strokeWidth: w, fill: 'none', strokeLinecap: 'round' })),
+      (o.riders || []).map(([x, y], i) => h('g', { key: 'r' + i, transform: `translate(${x} ${y})` }, h('rect', { x: -8, y: -8, width: 16, height: 16, rx: 5, fill: G }), h('rect', { x: -3, y: -3, width: 6, height: 6, rx: 1.5, fill: L }))),
+      o.me && h('circle', { cx: 195, cy: 118, r: 22, fill: G, opacity: 0.08 }),
+      o.me && h('circle', { cx: 195, cy: 118, r: 7, fill: W, stroke: G, strokeWidth: 4 }),
+      o.route && h('path', { d: 'M' + ROUTE.map(p => p.join(' ')).join(' L'), stroke: o.faded ? '#A9ADA9' : G, strokeWidth: 4, fill: 'none', strokeLinejoin: 'round', strokeLinecap: 'round', strokeDasharray: o.faded ? '2 8' : 'none' }),
+      o.pulse && h('circle', { cx: 100, cy: 166, r: 14, fill: L, style: { transformBox: 'fill-box', transformOrigin: 'center', animation: 'mfPulse 1.8s ease-out infinite' } }),
+      o.route && h('circle', { cx: 100, cy: 166, r: 7, fill: W, stroke: G, strokeWidth: 4 }),
+      o.route && h('rect', { x: 302, y: 72, width: 16, height: 16, rx: 4, fill: L, stroke: G, strokeWidth: 3.5 }),
+      o.rider && h('g', { transform: `translate(${o.rider[0]} ${o.rider[1]})` }, h('rect', { x: -12, y: -12, width: 24, height: 24, rx: 8, fill: G, stroke: L, strokeWidth: 3 }), h('rect', { x: -3.5, y: -3.5, width: 7, height: 7, rx: 2, fill: L })));
+
+    const navItems = [['Início', 'House'], ['Atividade', 'ClipboardList'], ['Mensagens', 'MessageCircle', 2], ['Perfil', 'CircleUser']];
+    const nav = (active) => navItems.map(([t, n, b]) => { const on = t === active; return { t, icon: ic(n), on, badge: on ? 0 : (b || 0), bg: on ? L : 'transparent', fg: on ? G : '#5e625e', pad: on ? '0 16px 0 12px' : '0' }; });
+
+    // Request
+    const CATS = [['docs', 'Documentos', 'FileText'], ['compras', 'Compras', 'ShoppingBag'], ['pecas', 'Peças', 'Wrench'], ['presente', 'Presente', 'Gift'], ['outros', 'Outros', 'Package']];
+    const SIZES = [['P', 'Pequeno', 'até 2 kg', 0], ['M', 'Médio', 'até 8 kg', 2], ['G', 'Grande', 'até 15 kg', 4.5]];
+    const PAYS = [['pix', 'Pix', 'Aprovação na hora', 'QrCode'], ['card', 'Cartão de crédito', 'Visa •••• 4021', 'CreditCard'], ['cash', 'Dinheiro', 'Pague ao motoboy na retirada', 'Banknote']];
+    const sz = SIZES.find(z => z[0] === s.size) || SIZES[1];
+    const rows = [['Tarifa base', 6], ['Distância · 3,2 km × R$ 1,80', 5.76], ['Tamanho ' + sz[1].toLowerCase(), sz[3]], ['Taxa de serviço', 1.5]];
+    const total = rows.reduce((a, r) => a + r[1], 0);
+    const nameOk = s.self || s.rName.trim().length > 2;
+    const phoneOk = s.self || s.rPhone.replace(/\D/g, '').length >= 10;
+    const valid = nameOk && phoneOk && s.pickup.trim() && s.dropoff.trim();
+
+    // States
+    const seg = (n, c) => [1, 2, 3, 4, 5].map(i => i <= n ? c : BD);
+    const RS = [[40, 40], [101, 110], [100, 166], [243, 115], [310, 80]];
+    const ST = [
+      { code: '04 · Pendente', label: 'Buscando motoboy', t: 'Buscando motoboy', d: 'Avisando 12 profissionais por perto', segs: seg(0, G), searching: true, map: map({ route: true, pulse: true, riders: [[40, 40], [170, 70], [60, 120], [300, 150]] }) },
+      { code: '03 · Aceita', label: 'Pedido aceito', t: 'Pedido aceito', d: 'Rafael está saindo para a retirada', eta: '6', segs: seg(1, G), rider: true, map: map({ route: true, rider: RS[0] }) },
+      { code: '03 · A caminho', label: 'A caminho da retirada', t: 'A caminho da retirada', d: 'Chegando em R. Coronel Bento, 88', eta: '3', segs: seg(2, G), rider: true, map: map({ route: true, rider: RS[1] }) },
+      { code: '03 · Coleta', label: 'Objeto coletado', t: 'Objeto coletado', d: 'Retirado às 14:12 · saindo para o destino', eta: '12', segs: seg(3, G), rider: true, code4: true, map: map({ route: true, rider: RS[2] }) },
+      { code: '03 · Em trânsito', label: 'Em trânsito', t: 'Em trânsito', d: 'Previsão de entrega às 14:26', eta: '7', segs: seg(4, G), rider: true, code4: true, map: map({ route: true, rider: RS[3] }) },
+      { code: '03 · Concluída', label: 'Entrega concluída', t: 'Entregue', d: 'Às 14:24 · código 4827 confirmado', segs: seg(5, '#16A34A'), rider: true, done: true, badgeIcon: I.checkc, badgeBg: '#DCFCE7', badgeFg: '#16A34A', map: map({ route: true, rider: RS[4] }) },
+      { code: '04 · Cancelada', label: 'Cancelada', t: 'Pedido cancelado', d: 'Cancelado às 14:03, antes da coleta', segs: seg(5, '#E3E7E0'), cancelled: true, badgeIcon: ic('CircleX'), badgeBg: '#FEE2E2', badgeFg: '#DC2626', map: map({ route: true, faded: true }) },
+      { code: '04 · Sem profissionais', label: 'Sem profissionais', t: 'Ninguém disponível agora', d: 'Horário de pico na região. Escolha como continuar:', segs: seg(0, G), none: true, badgeIcon: ic('TriangleAlert'), badgeBg: '#FEF3C7', badgeFg: '#B45309', map: map({ route: true, faded: true }) },
+    ];
+
+    // Activity
+    const SL = { andamento: ['Em andamento', '#EDF8D2', G], agendada: ['Agendada', '#FEF3C7', '#92400E'], concluida: ['Concluída', '#DCFCE7', '#166534'], cancelada: ['Cancelada', '#FEE2E2', '#991B1B'] };
+    const ACT = [
+      { id: 1, t: 'Documentos para Marcos', type: 'Express', st: 'andamento', when: 'Hoje, 14:08', price: 15.26, icon: 'FileText', rider: 'Rafael Souza', pay: 'Pix', step: 2 },
+      { id: 2, t: 'Turno · Rafael Souza', type: 'Turno', st: 'agendada', when: 'Seg, 30/11 · 18h–23h', price: 162.8, icon: 'CalendarClock', rider: 'Rafael Souza', pay: 'Cartão •••• 4021', step: 0 },
+      { id: 3, t: 'Farmácia Leme', type: 'Retirada', st: 'concluida', when: 'Sex, 27/11 · 11:05', price: 11.8, icon: 'ShoppingBag', rider: 'Aline Lopes', pay: 'Pix', step: 4 },
+      { id: 4, t: 'Peça para a oficina', type: 'Express', st: 'concluida', when: 'Ter, 24/11 · 09:40', price: 18.4, icon: 'Wrench', rider: 'Paulo Mendes', pay: 'Dinheiro', step: 4 },
+      { id: 5, t: 'Presente para a Ana', type: 'Agendada', st: 'cancelada', when: 'Sáb, 21/11 · 16:00', price: 14.2, icon: 'Gift', rider: '—', pay: 'Pix · estornado', step: 1 },
+      { id: 6, t: 'Contrato para o cartório', type: 'Express', st: 'concluida', when: 'Qui, 19/11 · 15:22', price: 12.9, icon: 'FileText', rider: 'Rafael Souza', pay: 'Pix', step: 4 },
+    ];
+    const AF = [['todas', 'Todas'], ['andamento', 'Em andamento'], ['agendada', 'Agendadas'], ['concluida', 'Concluídas'], ['cancelada', 'Canceladas']];
+    const actList = ACT.filter(a => s.actFilter === 'todas' || a.st === s.actFilter);
+    const selA = ACT.find(a => a.id === s.actSel) || ACT[0];
+    const stepNames = selA.st === 'cancelada' ? [['Pedido criado', '15:52'], ['Cancelado por você', '15:55']] : selA.type === 'Turno' ? [['Proposta enviada', '29/11 10:14'], ['Aceita pelo profissional', '29/11 10:21'], ['Início do turno', '30/11 18:00'], ['Fim do turno', '30/11 23:00']] : [['Pedido criado', '14:02'], ['Aceito por ' + selA.rider.split(' ')[0], '14:03'], ['Objeto coletado', '14:12'], ['Entregue · código confirmado', '14:24']];
+    const reached = selA.st === 'cancelada' ? 2 : selA.st === 'agendada' ? 2 : selA.step;
+
+    // Business
+    const BIZ = {
+      end: { add: 'Adicionar endereço', rows: [['Padaria Leme · loja', 'R. Coronel Bento, 88 — Centro', 'Store', 'Padrão'], ['Depósito', 'R. Juatuba, 210 — Bom Jesus', 'Warehouse'], ['Filial Azurita', 'Av. Brasil, 55 — Azurita', 'Building2']] },
+      dest: { add: 'Adicionar destinatário', rows: [['Mercearia São José', 'Marta · (31) 99701-2233', 'Store', 'Recorrente'], ['Hotel Serra Azul', 'Recepção · (31) 3535-1020', 'Hotel'], ['Escola Estadual Leme', 'Secretaria · (31) 3535-4400', 'School'], ['Clínica Vida', 'Bruno · (31) 98840-1177', 'Stethoscope']] },
+      team: { add: 'Convidar colaborador', rows: [['Juliana Silva', 'Administradora · você', 'JS', 'Admin'], ['Carlos Pereira', 'Gerente · limite R$ 1.500/mês', 'CP'], ['Fernanda Reis', 'Atendente · só entregas avulsas', 'FR']] },
+    };
+    const biz = BIZ[s.bizTab] || BIZ.end;
+
+    // Pros
+    const PROS = [
+      { id: 'rs', i: 'RS', n: 'Rafael Souza', r: 4.9, jobs: 1284, att: 98, dist: 0.4, yrs: 4, price: 140, today: true, night: true, turno: true, avail: 'Hoje · 18h–23h' },
+      { id: 'pm', i: 'PM', n: 'Paulo Mendes', r: 5.0, jobs: 2031, att: 99, dist: 1.2, yrs: 7, price: 165, today: true, night: false, turno: true, avail: 'Hoje · 08h–17h' },
+      { id: 'bf', i: 'BF', n: 'Bruna Faria', r: 4.9, jobs: 877, att: 97, dist: 1.7, yrs: 3, price: 150, today: true, night: true, turno: true, avail: 'Hoje · 18h–23h' },
+      { id: 'al', i: 'AL', n: 'Aline Lopes', r: 4.8, jobs: 612, att: 96, dist: 0.9, yrs: 2, price: 120, today: true, night: true, turno: true, avail: 'Hoje · 17h–22h' },
+      { id: 'jc', i: 'JC', n: 'Júlio Costa', r: 4.6, jobs: 301, att: 91, dist: 2.8, yrs: 1, price: 105, today: false, night: true, turno: false, avail: 'Amanhã · 18h–00h' },
+    ];
+    const PF = [['hoje', 'Hoje', 'Calendar', p => p.today], ['noite', '18h–23h', 'Clock', p => p.night], ['preco', 'Até R$ 150', 'Wallet', p => p.price <= 150], ['nota', '4,8+', 'Star', p => p.r >= 4.8], ['perto', 'Até 2 km', 'MapPin', p => p.dist <= 2], ['exp', '2+ anos', 'Award', p => p.yrs >= 2], ['turno', 'Turno', 'Timer', p => p.turno]];
+    const pros = PROS.filter(p => s.proF.every(k => { const f = PF.find(x => x[0] === k); return !f || f[3](p); }));
+    const isFav = id => s.favs.includes(id);
+    const toggleFav = id => this.setState({ favs: isFav(id) ? s.favs.filter(x => x !== id) : s.favs.concat(id) });
+
+    // Turno
+    const DAYS = [['seg', '30'], ['ter', '1'], ['qua', '2'], ['qui', '3'], ['sex', '4']];
+    const hrs = Math.max(1, s.tEnd - s.tStart), rate = 28;
+    const base = Math.min(hrs, 5) * rate, extra = Math.max(0, hrs - 5) * rate * 1.25;
+    const fuel = s.tFuel ? 0 : 20, per = s.tPer ? 30 : 0;
+    const sub = base + extra + fuel + per, fee = sub * 0.08, tTotal = sub + fee;
+    const pad = n => String(n).padStart(2, '0') + ':00';
+    const tRows = [['Profissional · ' + Math.min(hrs, 5) + 'h × R$ 28,00', brl(base)], ['Horas adicionais' + (extra ? ' · ' + (hrs - 5) + 'h × R$ 35,00' : ''), extra ? brl(extra) : '—'], ['Ajuda de combustível', fuel ? brl(fuel) : 'Inclusa'], ['Taxa por entrega · até 10', per ? brl(per) : 'À parte'], ['Taxa da plataforma · 8%', brl(fee)]];
+    const day = DAYS[s.tDay] || DAYS[0];
+    const ringR = 80, C = 2 * Math.PI * ringR, frac = s.sec / (15 * 60);
+    const ring = h('svg', { viewBox: '0 0 180 180', width: 180, height: 180, style: { display: 'block', transform: 'rotate(-90deg)' } },
+      h('circle', { cx: 90, cy: 90, r: ringR, fill: 'none', stroke: BD, strokeWidth: 10 }),
+      h('circle', { cx: 90, cy: 90, r: ringR, fill: 'none', stroke: L, strokeWidth: 10, strokeLinecap: 'round', strokeDasharray: C, strokeDashoffset: C * (1 - frac), style: { transition: 'stroke-dashoffset 1s linear' } }),
+      h('circle', { cx: 90, cy: 90, r: ringR - 14, fill: 'none', stroke: G, strokeWidth: 1, strokeDasharray: '2 6', opacity: 0.25 }));
+    const tDayNum = day[1], selDec = s.tDay === 0 ? -1 : +tDayNum;
+    const month = []; for (let i = 0; i < 1; i++) month.push({ n: '30', w: 600, bg: s.tDay === 0 ? G : 'transparent', fg: s.tDay === 0 ? L : '#9CA09C', dot: 'transparent' });
+    for (let d = 1; d <= 31; d++) { const on = d === selDec; month.push({ n: String(d), w: on ? 700 : 500, bg: on ? G : 'transparent', fg: on ? L : G, dot: !on && (d === 7 || d === 14) ? G : 'transparent' }); }
+    while (month.length % 7) month.push({ n: '', w: 400, bg: 'transparent', fg: G, dot: 'transparent' });
+
+    const bar = (w, hh) => h('div', { style: { width: w, height: hh, borderRadius: 8, background: '#EEF0EC', animation: 'mfShimmer 1.4s ease-in-out infinite' } });
+
+    return {
+      I,
+      navHome: nav('Início'), navAct: nav('Atividade'),
+      mapHome: map({ me: true, riders: [[30, 61], [170, 70], [101, 110], [60, 170], [244, 100], [330, 140], [358, 84], [200, 160]] }),
+      mapRoute: map({ route: true }),
+      secondary: [{ t: 'Retirar compra', icon: I.bag }, { t: 'Agendar entrega', icon: I.cal }, { t: 'Contratar motoboy', icon: I.user }],
+      favAddr: [{ t: 'Casa', icon: ic('House') }, { t: 'Trabalho', icon: ic('Briefcase') }, { t: 'Loja Centro', icon: ic('Store') }, { t: 'Mãe', icon: ic('Heart') }],
+      recents: [
+        { t: 'Documentos para Marcos', d: 'Av. Pará de Minas, 1.420 · ontem · R$ 15,26', icon: ic('FileText'), bt: 'none' },
+        { t: 'Farmácia Leme', d: 'R. Juatuba, 57 · sex · R$ 11,80', icon: ic('ShoppingBag'), bt: '1px solid ' + BD },
+        { t: 'Peça para a oficina', d: 'R. Serra Azul, 310 · 24/11 · R$ 18,40', icon: ic('Wrench'), bt: '1px solid ' + BD },
+      ],
+      pickup: s.pickup, dropoff: s.dropoff, notes: s.notes,
+      onPickup: e => this.setState({ pickup: e.target.value }), onDropoff: e => this.setState({ dropoff: e.target.value }), onNotes: e => this.setState({ notes: e.target.value }),
+      swap: () => this.setState({ pickup: s.dropoff, dropoff: s.pickup }),
+      cats: CATS.map(([k, t, i]) => Object.assign({ t, icon: ic(i), onClick: () => this.setState({ cat: k }) }, sel3(s.cat === k))),
+      sizes: SIZES.map(([k, t, d, v]) => { const on = s.size === k; return { k, d: t + ' · ' + d, add: v ? '+ ' + brl(v) : 'Incluso', bd: on ? G : BD, bg: on ? '#EDF8D2' : W, onClick: () => this.setState({ size: k }) }; }),
+      totalFmt: brl(total), catLabel: (CATS.find(c => c[0] === s.cat) || CATS[0])[1], sizeLabel: sz[1],
+      notSelf: !s.self, swBg: s.self ? G : '#D5D9D2', swX: s.self ? '18px' : '0px', toggleSelf: () => this.setState({ self: !s.self }),
+      rName: s.rName, rPhone: s.rPhone, onRName: e => this.setState({ rName: e.target.value }), onRPhone: e => this.setState({ rPhone: e.target.value }),
+      nameBd: s.tried && !nameOk ? '#DC2626' : BD, phoneBd: s.tried && !phoneOk ? '#DC2626' : BD,
+      priceRows: rows.map(([t, v]) => ({ t, v: v ? brl(v) : 'Incluso' })),
+      pays: PAYS.map(([k, t, d, i]) => { const on = s.pay === k; return { t, d, icon: ic(i), bd: on ? G : BD, dot: on ? G : W, onClick: () => this.setState({ pay: k }) }; }),
+      formError: s.tried && !valid ? (!nameOk ? 'Informe o nome de quem vai receber.' : !phoneOk ? 'Informe um WhatsApp válido com DDD.' : 'Preencha os endereços.') : '',
+      ctaBg: valid ? L : BD, ctaFg: valid ? G : '#747974', confirm: () => this.setState({ tried: true }),
+      receiver: s.self ? 'Juliana Silva' : (s.rName || 'destinatário'), payLabel: (PAYS.find(p => p[0] === s.pay) || PAYS[0])[1],
+      notSent: !s.sent, sent: s.sent,
+      stars: [1, 2, 3, 4, 5].map(n => ({ c: n <= s.rating ? '#F59E0B' : '#D5D9D2', onClick: () => this.setState({ rating: n }) })),
+      tagList: ['Pontual', 'Cuidadoso', 'Educado', 'Boa comunicação', 'Rápido'].map(t => { const on = s.tags.includes(t); return { t, bg: on ? '#EDF8D2' : W, bd: on ? G : BD, onClick: () => this.setState({ tags: on ? s.tags.filter(x => x !== t) : s.tags.concat(t) }) }; }),
+      rateBg: s.rating ? L : BD, rateFg: s.rating ? G : '#747974', sendRating: () => { if (s.rating) this.setState({ sent: true }); }, resetRating: () => this.setState({ sent: false }),
+
+      states: ST.map(x => Object.assign({ eta: '', badgeIcon: null, badgeBg: '', badgeFg: '', searching: false, rider: false, code4: false, done: false, cancelled: false, none: false }, x)),
+      codeDigits: ['4', '8', '2', '7'],
+      skeleton: h('div', { style: { display: 'flex', alignItems: 'center', gap: 12 } }, h('div', { style: { width: 54, height: 54, borderRadius: 17, background: '#EEF0EC', animation: 'mfShimmer 1.4s ease-in-out infinite', flex: 'none' } }), h('div', { style: { flex: 1, display: 'flex', flexDirection: 'column', gap: 8 } }, bar('60%', 14), bar('85%', 12), bar('40%', 12))),
+      noneOpts: [
+        { t: 'Aumentar o valor', d: s.boost ? 'Oferta atual: ' + brl(total + s.boost) : 'Pedidos com bônus são aceitos mais rápido', icon: ic('TrendingUp'), bd: L, bg: '#F7FDE6', ibg: L, ifg: G, onClick: () => this.setState({ boostOpen: !s.boostOpen }) },
+        { t: 'Agendar para mais tarde', d: 'Garanta um horário com antecedência', icon: ic('CalendarClock'), bd: BD, bg: W, ibg: '#F7F7F5', ifg: G, onClick: () => {} },
+        { t: 'Tentar de novo', d: 'Buscar novamente com o mesmo valor', icon: ic('RefreshCw'), bd: BD, bg: W, ibg: '#F7F7F5', ifg: G, onClick: () => {} },
+      ],
+      boostOpen: s.boostOpen,
+      boosts: [2, 4, 6].map(v => { const on = s.boost === v; return { t: '+ ' + brl(v), bd: on ? G : BD, bg: on ? L : W, onClick: () => this.setState({ boost: on ? 0 : v }) }; }),
+
+      actFilters: AF.map(([k, t]) => Object.assign({ t, n: k === 'todas' ? ACT.length : ACT.filter(a => a.st === k).length, onClick: () => this.setState({ actFilter: k }) }, sel3(s.actFilter === k))),
+      actEmpty: actList.length === 0,
+      actList: actList.map((a, i) => { const on = a.id === s.actSel; return { t: a.t, when: a.when, price: brl(a.price), icon: ic(a.icon), sl: SL[a.st][0], sbg: SL[a.st][1], sfg: SL[a.st][2], bt: i && !on ? '1px solid ' + BD : '1px solid transparent', bg: on ? '#ECEEEA' : 'transparent', rad: on ? '16px' : '0', onClick: () => this.setState({ actSel: a.id }) }; }),
+      sel: { code: '#MF-2048' + selA.id, t: selA.t, type: selA.type, when: selA.when, rider: selA.rider, pay: selA.pay, price: brl(selA.price), sl: SL[selA.st][0], sbg: SL[selA.st][1], sfg: SL[selA.st][2],
+        steps: stepNames.map(([t, hh], i) => { const ok = i < reached; const last = i === stepNames.length - 1; const bad = selA.st === 'cancelada' && last; return { t, h: ok ? hh : '—', dot: bad ? '#DC2626' : ok ? G : W, ring: bad ? '#DC2626' : ok ? G : '#C9CEC6', line: last ? 'transparent' : (i < reached - 1 ? G : BD), w: ok ? 600 : 400, c: ok ? G : '#9CA09C' }; }) },
+
+      kpis: [
+        { t: 'Em andamento', v: '3', d: '2 em trânsito · 1 coleta', icon: ic('Activity'), ic: '#16A34A' },
+        { t: 'Pendentes', v: '2', d: 'aguardando aceite', icon: ic('Hourglass'), ic: '#F59E0B' },
+        { t: 'Gasto do mês', v: 'R$ 2.184', d: '+12% vs. outubro', icon: ic('Wallet'), ic: G },
+        { t: 'Turnos na semana', v: '4', d: 'próximo seg, 18h', icon: ic('CalendarClock'), ic: G },
+      ],
+      bizActions: [{ t: 'Contratar motoboy', icon: ic('UserCheck') }, { t: 'Agendar turno', icon: ic('CalendarPlus') }, { t: 'Solicitar substituição', icon: ic('UserRoundCog') }, { t: 'Entrega recorrente', icon: ic('Repeat') }],
+      upcoming: [
+        { wd: 'seg', d: '30', t: 'Turno · Rafael Souza', s: '18h–23h · loja Centro', sl: 'Confirmado', sbg: '#DCFCE7', sfg: '#166534', bt: 'none' },
+        { wd: 'ter', d: '1', t: 'Turno · Bruna Faria', s: '11h–15h · loja Centro', sl: 'Pendente', sbg: '#FEF3C7', sfg: '#92400E', bt: '1px solid ' + BD },
+        { wd: 'qua', d: '2', t: 'Recorrente · Mercearia São José', s: 'Toda qua, 07h · 3 caixas', sl: 'Automático', sbg: '#EDF8D2', sfg: G, bt: '1px solid ' + BD },
+      ],
+      favPros: [{ i: 'RS', n: 'Rafael', dot: '#16A34A' }, { i: 'PM', n: 'Paulo', dot: '#16A34A' }, { i: 'BF', n: 'Bruna', dot: '#F59E0B' }, { i: 'AL', n: 'Aline', dot: '#C9CEC6' }],
+      bizTabs: [['end', 'Endereços'], ['dest', 'Destinatários'], ['team', 'Colaboradores']].map(([k, t]) => { const on = s.bizTab === k; return { t, bg: on ? W : 'transparent', w: on ? 700 : 500, sh: on ? '0 1px 3px rgba(19,23,19,.12)' : 'none', onClick: () => this.setState({ bizTab: k }) }; }),
+      bizRows: biz.rows.map(([t, d, icon, tag], i) => { const team = s.bizTab === 'team'; return { t, d, tag: tag || '', icon: team ? icon : ic(icon), ibg: team ? (i ? '#EDF8D2' : G) : W, ifg: team && !i ? L : G, bt: i ? '1px solid ' + BD : 'none' }; }),
+      bizAdd: biz.add, bizIsTeam: s.bizTab === 'team',
+
+      proCount: pros.length + (pros.length === 1 ? ' profissional disponível' : ' profissionais disponíveis'),
+      proFilters: PF.map(([k, t, i]) => { const on = s.proF.includes(k); return Object.assign({ t, icon: ic(i), onClick: () => this.setState({ proF: on ? s.proF.filter(x => x !== k) : s.proF.concat(k) }) }, sel3(on)); }),
+      proEmpty: pros.length === 0, clearProFilters: () => this.setState({ proF: [] }),
+      pros: pros.map(p => ({ i: p.i, n: p.n, r: p.r.toFixed(1).replace('.', ','), jobs: p.jobs.toLocaleString('pt-BR'), dist: (p.dist < 1 ? Math.round(p.dist * 1000) + ' m' : p.dist.toFixed(1).replace('.', ',') + ' km'), att: p.att + '%', yrs: p.yrs + (p.yrs > 1 ? ' anos' : ' ano'), price: 'R$ ' + p.price, avail: p.avail, dot: p.today ? '#16A34A' : '#F59E0B', bg: isFav(p.id) ? L : G, fg: isFav(p.id) ? G : L, heart: ic('Heart', isFav(p.id)), favC: isFav(p.id) ? '#DC2626' : G, onFav: () => toggleFav(p.id) })),
+      favRafael: () => toggleFav('rs'), rafaelHeart: ic('Heart', isFav('rs')), rafaelFavC: isFav('rs') ? '#DC2626' : G,
+      proStats: [['4,9', 'nota'], ['1.284', 'serviços'], ['98%', 'comparece'], ['4 anos', 'experiência']].map(([v, t], i) => ({ v, t, bl: i ? '1px solid ' + BD : 'none', pl: i ? '12px' : '0' })),
+      equip: [{ t: 'Honda CG 160', icon: ic('Bike') }, { t: 'Baú 45 L', icon: ic('Package') }, { t: 'Bag térmica', icon: ic('Thermometer') }, { t: 'Capa de chuva', icon: ic('CloudRain') }, { t: 'Suporte de celular', icon: ic('Smartphone') }],
+      week: [['seg', '30', 1], ['ter', '1', 1], ['qua', '2', 0], ['qui', '3', 1], ['sex', '4', 1], ['sáb', '5', 1], ['dom', '6', 0]].map(([w, n, a]) => ({ w, n, bg: a ? W : 'transparent', bd: a ? BD : 'transparent', fg: a ? G : '#A9ADA9', dot: a ? '#16A34A' : 'transparent' })),
+      proPrices: [['Turno de 5h', 'R$ 140,00'], ['Hora adicional', 'R$ 35,00'], ['Entrega avulsa', 'a partir de R$ 9,90']].map(([t, v], i) => ({ t, v, bt: i ? '1px solid ' + BD : 'none' })),
+      reviews: [{ n: 'Padaria Leme', w: 'há 3 dias', t: 'Chegou 10 minutos antes do turno e fez 14 entregas sem nenhuma reclamação.' }, { n: 'Carla M.', w: 'há 1 semana', t: 'Muito cuidadoso com o bolo de aniversário. Recomendo.' }],
+
+      tDays: DAYS.map(([w, n], i) => Object.assign({ w, n, onClick: () => this.setState({ tDay: i }) }, sel3(s.tDay === i))),
+      tTimes: [
+        { t: 'Início', v: pad(s.tStart), dec: () => this.setState({ tStart: Math.max(6, s.tStart - 1) }), inc: () => this.setState({ tStart: Math.min(s.tEnd - 1, s.tStart + 1) }) },
+        { t: 'Fim', v: pad(s.tEnd % 24), dec: () => this.setState({ tEnd: Math.max(s.tStart + 1, s.tEnd - 1) }), inc: () => this.setState({ tEnd: Math.min(24, s.tEnd + 1) }) },
+      ],
+      tConds: [
+        { t: 'Combustível', icon: ic('Fuel'), yes: 'Incluso no valor', no: 'Pago pela empresa', onYes: () => this.setState({ tFuel: true }), onNo: () => this.setState({ tFuel: false }), yBg: s.tFuel ? G : 'transparent', yFg: s.tFuel ? W : G, nBg: !s.tFuel ? G : 'transparent', nFg: !s.tFuel ? W : G,
+          note: s.tFuel ? 'O motoboy paga o combustível. Nenhum custo extra para você.' : 'Você paga uma ajuda de combustível de R$ 20,00, já somada ao total.' },
+        { t: 'Taxa por entrega', icon: ic('Package'), yes: 'Inclusa no valor', no: 'Cobrada à parte', onYes: () => this.setState({ tPer: true }), onNo: () => this.setState({ tPer: false }), yBg: s.tPer ? G : 'transparent', yFg: s.tPer ? W : G, nBg: !s.tPer ? G : 'transparent', nFg: !s.tPer ? W : G,
+          note: s.tPer ? 'Até 10 entregas no turno por R$ 30,00, já somados ao total. A partir da 11ª, R$ 3,00 cada.' : 'R$ 3,00 por entrega, pagos no fim do turno. Esse valor não está no total abaixo.' },
+      ],
+      tNotes: s.tNotes, onTNotes: e => this.setState({ tNotes: e.target.value }),
+      tRows: tRows.map(([t, v]) => ({ t, v })), tTotal: brl(tTotal),
+      tWhen: day[0].charAt(0).toUpperCase() + day[0].slice(1) + ', ' + day[1] + (s.tDay === 0 ? '/11' : '/12') + ' · ' + s.tStart + 'h–' + (s.tEnd % 24) + 'h',
+      tHours: pad(s.tStart) + '–' + pad(s.tEnd % 24) + ' · ' + hrs + 'h', tDayW: day[0], tDayN: day[1],
+      countdown: Math.floor(s.sec / 60) + ':' + String(s.sec % 60).padStart(2, '0'), ring,
+      monthHead: ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'], month,
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<style>[data-tema="escuro"] a{color:#F2F4F0} [data-tema="escuro"] [style*="background: rgb(203, 250, 56)"],[data-tema="escuro"] [style*="background: rgb(237, 248, 210)"],[data-tema="escuro"] [style*="background: rgb(254, 243, 199)"],[data-tema="escuro"] [style*="background: rgb(220, 252, 231)"],[data-tema="escuro"] [style*="background: rgb(254, 226, 226)"]{color:#131713!important;--tx:#131713;--tx2:#5e625e;--tx3:#3d413d} [data-tema="escuro"]{--wa:#0B141A;--mapbg:#1E231E;--dot:#CBFA38;--sf:#1A1F1A;--bg:#0E110E;--ink:#262C26;--fill:#252B25;--fill2:#2E352E;--soft:#2A3514;--nav:rgba(30,35,30,.94);--veil:rgba(14,17,14,.82);--bd:#2A302A;--bd2:#3A413A;--tx:#F2F4F0;--tx2:#9AA09A;--tx3:#BEC2BE} html:has([data-tema="escuro"]),body:has([data-tema="escuro"]){background:#0B0D0B!important} [data-tema="escuro"]{background:#0B0D0B;color:#F2F4F0} body{margin:0;background:#DADDD6;-webkit-font-smoothing:antialiased} a{color:#131713;text-decoration:none} a:hover{color:#4d5c00} button{font-family:inherit} *{scrollbar-width:none} *::-webkit-scrollbar{display:none} @keyframes mfPulse{0%{transform:scale(.4);opacity:.7}100%{transform:scale(2.6);opacity:0}}</style>
+</helmet>
+<section data-tema="{{ tema }}" style="padding:64px; font-family:'Inter',sans-serif; color:var(--tx,#131713); display:flex; flex-direction:column; gap:40px; width:max-content">
+  <div style="display:flex; align-items:center; gap:12px; font-size:14px; font-weight:600"><span style="color:var(--tx2,#747974)">Aparência</span><div style="display:flex; gap:4px; padding:4px; border-radius:999px; background:var(--fill,#ECEEEA)"><sc-for list="{{ temaOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.onClick }}" style="height:36px; padding:0 16px; border:none; border-radius:999px; background:{{ o.bg }}; color:{{ o.fg }}; display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; cursor:pointer"><span style="font-size:15px">{{ o.icon }}</span>{{ o.t }}</button></sc-for></div></div>
+  <header style="display:flex; align-items:flex-end; justify-content:space-between; gap:40px; width:1880px">
+    <div style="display:flex; flex-direction:column; gap:12px">
+      <div style="display:flex; align-items:center; gap:10px">
+        <svg viewBox="0 0 48 48" width="34" height="34"><path d="M8 25 C8 16 12 11 18 11 L26.5 36" fill="none" style="stroke:var(--tx,#131713)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path><path d="M31.5 11 L40 36" fill="none" style="stroke:var(--tx,#131713)" stroke-width="7" stroke-linecap="round"></path><circle cx="8" cy="37" r="4" style="fill:var(--dot,#131713)"></circle></svg>
+        <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:26px; letter-spacing:-0.04em; display:flex"><span style="font-weight:800">moto</span><span style="font-weight:400">freela</span></div>
+        <div style="margin-left:6px; font-size:13px; font-weight:700; background:var(--ink,#131713); color:#CBFA38; padding:5px 10px; border-radius:8px">Parceiro</div>
+      </div>
+      <h1 style="margin:0; font-family:'Plus Jakarta Sans',sans-serif; font-size:56px; font-weight:700; letter-spacing:-0.04em; line-height:1">App do Motoboy · claro e escuro</h1>
+      <div style="font-size:18px; color:var(--tx3,#474b47)">16 telas em 4 fluxos. Tipografia mais contida, pesos mais leves e botões menores. Ficar online, aceitar, executar a entrega, editar agenda e preços, sacar e enviar documentos funcionam e ficam salvos no navegador.</div>
+    </div>
+    <div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--tx3,#5e625e); text-align:right; line-height:1.6">390 × 844 · uso com uma mão, ao sol<br>Dados fictícios · nenhuma ação é real</div>
+  </header>
+
+  <div style="display:flex; gap:40px; align-items:flex-start">
+
+    <div data-screen-label="01 Dashboard" style="display:flex; flex-direction:column; gap:16px; width:410px">
+      <div style="display:flex; flex-direction:column; gap:4px; min-height:112px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--tx3,#5e625e)">01</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Dashboard</div><div style="font-size:14px; color:var(--tx3,#5e625e)">Toque no botão para ficar online ou offline. A Central ao lado acompanha.</div></div>
+      <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:var(--bg,#F7F7F5); overflow:hidden; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(19,23,19,.08)">
+        <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; padding-bottom:120px">
+          <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+          <div style="flex:none; display:flex; flex-direction:column; gap:22px; padding:8px 20px 0">
+            <div style="display:flex; align-items:center; justify-content:space-between">
+              <div style="display:flex; align-items:center; gap:10px"><div style="width:40px; height:40px; border-radius:13px; background:var(--soft,#EDF8D2); display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:14px">RS</div><div style="display:flex; flex-direction:column; gap:2px; min-width:0"><div style="font-size:15px; font-weight:600; white-space:nowrap; line-height:1.3">Olá, Rafael</div><div style="font-size:12px; color:var(--tx2,#747974); white-space:nowrap; display:flex; align-items:center; gap:4px"><span style="font-size:11px; color:#F59E0B">{{ I.star }}</span>4,9 · Mateus Leme</div></div></div>
+              <button style="position:relative; width:42px; height:42px; border-radius:13px; border:none; background:transparent; display:flex; align-items:center; justify-content:center; font-size:20px; color:var(--tx,#131713); cursor:pointer">{{ I.bell }}<span style="position:absolute; top:9px; right:10px; width:8px; height:8px; border-radius:999px; background:#DC2626; border:2px solid #F7F7F5"></span></button>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:18px; padding:18px; border-radius:24px; background:var(--ink,#131713); color:#FFFFFF">
+              <button onClick="{{ toggleOnline }}" style="display:flex; align-items:center; gap:10px; padding:0; border:none; background:transparent; color:#FFFFFF; cursor:pointer; text-align:left">
+                <span style="width:9px; height:9px; border-radius:999px; background:{{ pillDot }}"></span>
+                <div style="flex:1; display:flex; flex-direction:column; gap:1px"><div style="font-size:14px; font-weight:600">{{ pillT }}</div><div style="font-size:12px; color:var(--tx2,#A9ADA9)">{{ onSub }}</div></div>
+                <div style="width:52px; height:32px; flex:none; border-radius:999px; background:{{ dkTrack }}; position:relative; transition:background .2s"><div style="position:absolute; top:3px; left:3px; width:26px; height:26px; border-radius:999px; background:{{ dkKnob }}; transform:translateX({{ dkX }}); transition:transform .2s"></div></div>
+              </button>
+              <div style="display:flex; flex-direction:column; gap:4px"><div style="font-size:13px; color:var(--tx2,#A9ADA9)">Ganhos de hoje</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:34px; font-weight:700; letter-spacing:-0.03em; line-height:1">R$ 186,40</div><div style="font-size:12px; color:var(--tx2,#A9ADA9)">9 entregas · 4h12 online</div></div>
+              <div style="display:flex; gap:20px; font-size:13px; color:var(--tx2,#A9ADA9); padding-top:12px; border-top:1px solid #2C312C"><span>Semana <b style="color:#FFFFFF; font-weight:600">R$ 742,90</b></span><span>Novembro <b style="color:#FFFFFF; font-weight:600">R$ 2.918,30</b></span></div>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:26px; padding:22px 20px 0">
+            <div style="display:flex; flex-direction:column; gap:10px">
+              <div style="font-size:13px; font-weight:600; color:var(--tx2,#747974); text-transform:uppercase; letter-spacing:.06em">Próximo trabalho</div>
+              <div style="display:flex; flex-direction:column; gap:14px; padding:16px; border-radius:20px; background:var(--sf,#FFFFFF)">
+                <div style="display:flex; align-items:center; gap:12px">
+                  <div style="width:52px; flex:none; display:flex; flex-direction:column; align-items:center; padding:7px 0; border-radius:14px; background:var(--ink,#131713); color:#CBFA38"><div style="font-size:10px; font-weight:700; text-transform:uppercase">hoje</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:16px; font-weight:600; line-height:1.1">18h</div></div>
+                  <div style="flex:1; display:flex; flex-direction:column; gap:3px"><div style="font-size:16px; font-weight:600">Turno · Padaria Leme</div><div style="font-size:13px; color:var(--tx2,#747974)">18h–23h · R. Coronel Bento, 88</div></div>
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:15px; font-weight:600">R$ 140</div>
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between; padding-top:12px; border-top:1px solid var(--bd,#EEF0EC)">
+                  <div style="font-size:13px; font-weight:600; display:flex; align-items:center; gap:6px"><span style="font-size:15px">{{ I.clock }}</span>Começa em 2h 10min</div>
+                  <button style="height:40px; padding:0 14px; border-radius:13px; border:none; background:var(--ink,#131713); color:#CBFA38; display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700; cursor:pointer"><span style="font-size:15px">{{ I.nav }}</span>Rota</button>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px">
+              <div style="display:flex; align-items:baseline; justify-content:space-between"><div style="font-size:13px; font-weight:600; color:var(--tx2,#747974); text-transform:uppercase; letter-spacing:.06em; display:flex; align-items:center; gap:8px">Solicitações para você<span style="min-width:22px; height:22px; padding:0 6px; border-radius:7px; background:#CBFA38; font-size:12px; font-weight:700; display:inline-flex; align-items:center; justify-content:center">{{ pendCount }}</span></div></div>
+              <sc-if value="{{ pendEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:16px; border-radius:20px; border:1px dashed var(--bd2,#C9CEC6); font-size:14px; color:var(--tx2,#747974); text-align:center">Tudo respondido.</div></sc-if>
+              <sc-for list="{{ pend }}" as="p" hint-placeholder-count="2">
+                <div style="display:flex; align-items:center; gap:12px; padding:12px; border-radius:20px; background:var(--sf,#FFFFFF)">
+                  <div style="width:44px; height:44px; flex:none; border-radius:14px; background:var(--bg,#F7F7F5); display:flex; align-items:center; justify-content:center; font-size:19px">{{ p.icon }}</div>
+                  <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:2px"><div style="font-size:15px; font-weight:600">{{ p.price }}</div><div style="font-size:12px; color:var(--tx2,#747974); white-space:nowrap; overflow:hidden; text-overflow:ellipsis">{{ p.who }} · {{ p.when }}</div></div>
+                  <button onClick="{{ p.no }}" title="Recusar" style="width:44px; height:44px; flex:none; border-radius:14px; border:none; background:var(--fill,#ECEEEA); display:flex; align-items:center; justify-content:center; font-size:19px; color:var(--tx,#131713); cursor:pointer">{{ I.x }}</button>
+                  <button onClick="{{ p.ok }}" title="Aceitar" style="width:44px; height:44px; flex:none; border-radius:14px; border:none; background:#CBFA38; display:flex; align-items:center; justify-content:center; font-size:19px; color:#131713; cursor:pointer">{{ I.check }}</button>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px">
+              <div style="display:flex; align-items:baseline; justify-content:space-between"><div style="font-size:13px; font-weight:600; color:var(--tx2,#747974); text-transform:uppercase; letter-spacing:.06em">Oportunidades perto</div><a href="#" style="font-size:14px; font-weight:600">Ver todas</a></div>
+              <div style="position:relative; height:170px; border-radius:22px; overflow:hidden">
+                {{ dashMap }}
+                <sc-if value="{{ offline }}" hint-placeholder-val="{{ false }}"><div style="position:absolute; inset:0; background:var(--veil,rgba(245,245,245,.82)); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px"><span style="font-size:22px">{{ I.power }}</span><div style="font-size:14px; font-weight:600">Fique online para ver</div></div></sc-if>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:16px; padding:16px; border-radius:20px; background:var(--sf,#FFFFFF)">
+              <div style="display:flex; flex-direction:column; align-items:center; gap:2px; width:78px; flex:none"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:28px; font-weight:600; letter-spacing:-0.02em; line-height:1">4,9</div><div style="display:flex; gap:1px; font-size:11px; color:#F59E0B">{{ I.star }}{{ I.star }}{{ I.star }}{{ I.star }}{{ I.star }}</div><div style="font-size:11px; color:var(--tx2,#747974)">412 avaliações</div></div>
+              <div style="flex:1; display:flex; flex-direction:column; gap:8px">
+                <sc-for list="{{ rateBars }}" as="r" hint-placeholder-count="3"><div style="display:flex; flex-direction:column; gap:3px"><div style="display:flex; justify-content:space-between; font-size:12px"><span style="color:var(--tx3,#474b47)">{{ r.t }}</span><b>{{ r.v }}</b></div><div style="height:5px; border-radius:999px; background:var(--fill,#EEF0EC)"><div style="height:5px; border-radius:999px; background:var(--ink,#131713); width:{{ r.w }}"></div></div></div></sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="position:absolute; left:16px; right:16px; bottom:24px; height:58px; border-radius:999px; background:var(--nav,rgba(255,255,255,.94)); border:1px solid var(--bd,#EEF0EC); backdrop-filter:blur(14px); display:flex; align-items:center; justify-content:space-between; padding:0 6px; box-shadow:0 6px 20px rgba(19,23,19,.07)">
+          <sc-for list="{{ navHome }}" as="n" hint-placeholder-count="5">
+            <button style="position:relative; height:46px; min-width:46px; padding:{{ n.pad }}; border:none; border-radius:999px; background:{{ n.bg }}; color:{{ n.fg }}; display:flex; align-items:center; justify-content:center; gap:7px; font-size:13px; font-weight:600; cursor:pointer; transition:all .25s cubic-bezier(.2,.7,.2,1)"><span style="position:relative; font-size:20px">{{ n.icon }}<sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute; top:-1px; right:-2px; width:8px; height:8px; border-radius:999px; background:#DC2626; border:2px solid var(--sf,#FFFFFF)"></span></sc-if></span><sc-if value="{{ n.on }}" hint-placeholder-val="{{ false }}">{{ n.t }}</sc-if></button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+
+    <div data-screen-label="02 Central de oportunidades" style="display:flex; flex-direction:column; gap:16px; width:410px">
+      <div style="display:flex; flex-direction:column; gap:4px; min-height:112px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--tx3,#5e625e)">02</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Central de oportunidades</div><div style="font-size:14px; color:var(--tx3,#5e625e)">Aceite ou recuse nos cards. Recusar mostra a opção de desfazer; quando a aba esvazia, aparece o estado vazio.</div></div>
+      <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:var(--bg,#F7F7F5); overflow:hidden; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(19,23,19,.08)">
+        <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+        <div style="flex:none; padding:6px 20px 0; display:flex; flex-direction:column; gap:14px">
+          <div style="display:flex; align-items:center; justify-content:space-between">
+            <h2 style="margin:0; font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.02em">Oportunidades</h2>
+            <div style="height:36px; padding:0 12px; border-radius:12px; background:{{ pillBg }}; color:{{ pillFg }}; display:flex; align-items:center; gap:6px; font-size:13px; font-weight:700"><span style="width:8px; height:8px; border-radius:999px; background:{{ pillDot }}"></span>{{ pillT }}</div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:4px; border-radius:16px; background:var(--ink,#131713)">
+            <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><button onClick="{{ t.onClick }}" style="height:44px; border:none; border-radius:12px; background:{{ t.bg }}; color:{{ t.fg }}; font-size:13px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; transition:all .15s">{{ t.t }}<span style="font-size:11px; opacity:.75">{{ t.n }}</span></button></sc-for>
+          </div>
+        </div>
+        <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:12px; padding:14px 20px 130px">
+          <sc-if value="{{ oppOffline }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:12px; padding:70px 16px; text-align:center">
+              <div style="width:64px; height:54px; border-radius:20px; background:var(--ink,#131713); color:#A9ADA9; display:flex; align-items:center; justify-content:center; font-size:28px">{{ I.power }}</div>
+              <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:20px; font-weight:600">Você está offline</div>
+              <div style="font-size:14px; color:var(--tx2,#747974)">Fique online para receber oportunidades.</div>
+              <button onClick="{{ toggleOnline }}" style="margin-top:6px; height:56px; padding:0 28px; border-radius:18px; border:none; background:#CBFA38; color:#131713; font-size:16px; font-weight:600; cursor:pointer">Ficar online</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ oppEmpty }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:12px; padding:70px 16px; text-align:center">
+              <div style="width:64px; height:54px; border-radius:20px; background:var(--sf,#FFFFFF); display:flex; align-items:center; justify-content:center; font-size:28px">{{ I.radar }}</div>
+              <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:20px; font-weight:600">Sem oportunidades agora</div>
+              <div style="font-size:14px; color:var(--tx2,#747974)">Avisamos assim que surgir algo perto.</div>
+              <button onClick="{{ resetOpps }}" style="margin-top:6px; height:48px; padding:0 20px; border-radius:16px; border:1.5px solid var(--tx,#131713); background:transparent; color:var(--tx,#131713); font-size:14px; font-weight:700; cursor:pointer">Restaurar exemplos</button>
+            </div>
+          </sc-if>
+          <sc-for list="{{ opps }}" as="o" hint-placeholder-count="3">
+            <div style="display:flex; flex-direction:column; gap:14px; padding:16px; border-radius:24px; background:var(--sf,#FFFFFF); border:1.5px solid {{ o.bd }}">
+              <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px">
+                <div style="display:flex; flex-direction:column; gap:2px"><div style="font-size:12px; color:var(--tx2,#747974); font-weight:500">Você recebe</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:26px; font-weight:600; letter-spacing:-0.02em; line-height:1">{{ o.price }}</div></div>
+                <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px"><div style="font-size:12px; font-weight:700; padding:4px 9px; border-radius:8px; background:var(--ink,#131713); color:#CBFA38">{{ o.kind }}</div><div style="font-size:13px; font-weight:600">{{ o.when }}</div></div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap">
+                <sc-for list="{{ o.chips }}" as="c" hint-placeholder-count="2"><div style="height:30px; padding:0 10px; border-radius:10px; background:var(--bg,#F7F7F5); display:flex; align-items:center; gap:5px; font-size:13px; font-weight:600"><span style="font-size:14px">{{ c.icon }}</span>{{ c.t }}</div></sc-for>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:8px">
+                <div style="display:flex; gap:10px; align-items:flex-start"><div style="width:12px; height:12px; flex:none; margin-top:4px; border-radius:999px; border:3px solid #131713; box-sizing:border-box"></div><div style="display:flex; flex-direction:column; gap:1px"><div style="font-size:14px; font-weight:700">{{ o.who }}</div><div style="font-size:13px; color:var(--tx2,#747974)">{{ o.from }}</div></div></div>
+                <sc-if value="{{ o.to }}" hint-placeholder-val="{{ true }}"><div style="display:flex; gap:10px; align-items:flex-start"><div style="width:12px; height:12px; flex:none; margin-top:4px; border-radius:3px; background:#CBFA38; border:2.5px solid #131713; box-sizing:border-box"></div><div style="font-size:13px; color:var(--tx3,#474b47)">{{ o.to }}</div></div></sc-if>
+              </div>
+              <div style="display:flex; gap:8px; align-items:flex-start; padding:10px 12px; border-radius:14px; background:var(--bg,#F7F7F5); font-size:13px; line-height:1.4; color:var(--tx3,#3d413d)"><span style="font-size:15px; flex:none; margin-top:1px">{{ I.info }}</span>{{ o.cond }}</div>
+              <sc-if value="{{ o.pending }}" hint-placeholder-val="{{ true }}">
+                <div style="display:grid; grid-template-columns:1fr 1.6fr; gap:8px">
+                  <button onClick="{{ o.no }}" style="height:56px; border-radius:18px; border:1px solid var(--bd2,#D5D9D2); background:var(--sf,#FFFFFF); color:var(--tx,#131713); font-size:16px; font-weight:600; cursor:pointer">Recusar</button>
+                  <button onClick="{{ o.ok }}" style="height:56px; border-radius:18px; border:none; background:#CBFA38; color:#131713; font-size:16px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px" style-active="transform:scale(.98)"><span style="font-size:19px">{{ I.check }}</span>Aceitar</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ o.accepted }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex; align-items:center; gap:10px; height:56px; padding:0 8px 0 14px; border-radius:18px; background:#DCFCE7; color:#166534">
+                  <span style="font-size:20px">{{ I.checkc }}</span><div style="flex:1; font-size:14px; font-weight:700">Aceita · já está na sua agenda</div>
+                  <button onClick="{{ o.undo }}" style="height:40px; padding:0 12px; border-radius:12px; border:none; background:var(--sf,#FFFFFF); color:var(--tx,#131713); font-size:13px; font-weight:700; cursor:pointer">Desfazer</button>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{ lastNo }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute; left:16px; right:16px; bottom:102px; height:54px; border-radius:16px; background:#2C312C; color:#FFFFFF; display:flex; align-items:center; gap:10px; padding:0 8px 0 16px; font-size:14px; font-weight:500">
+            <span style="font-size:18px; color:var(--tx2,#A9ADA9)">{{ I.x }}</span><div style="flex:1">Recusada · {{ lastNo }}</div>
+            <button onClick="{{ undoNo }}" style="height:40px; padding:0 14px; border-radius:12px; border:none; background:#CBFA38; color:#131713; font-size:13px; font-weight:700; cursor:pointer">Desfazer</button>
+          </div>
+        </sc-if>
+        <div style="position:absolute; left:16px; right:16px; bottom:24px; height:58px; border-radius:999px; background:var(--nav,rgba(255,255,255,.94)); border:1px solid var(--bd,#EEF0EC); backdrop-filter:blur(14px); display:flex; align-items:center; justify-content:space-between; padding:0 6px; box-shadow:0 6px 20px rgba(19,23,19,.07)">
+          <sc-for list="{{ navOpp }}" as="n" hint-placeholder-count="5">
+            <button style="position:relative; height:46px; min-width:46px; padding:{{ n.pad }}; border:none; border-radius:999px; background:{{ n.bg }}; color:{{ n.fg }}; display:flex; align-items:center; justify-content:center; gap:7px; font-size:13px; font-weight:600; cursor:pointer; transition:all .25s cubic-bezier(.2,.7,.2,1)"><span style="position:relative; font-size:20px">{{ n.icon }}<sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute; top:-1px; right:-2px; width:8px; height:8px; border-radius:999px; background:#DC2626; border:2px solid var(--sf,#FFFFFF)"></span></sc-if></span><sc-if value="{{ n.on }}" hint-placeholder-val="{{ false }}">{{ n.t }}</sc-if></button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+
+    <div data-screen-label="03 Recebimento" style="display:flex; flex-direction:column; gap:16px; width:410px">
+      <div style="display:flex; flex-direction:column; gap:4px; min-height:112px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--tx3,#5e625e)">03</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Recebimento de oportunidade</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; padding-top:4px">
+          <sc-for list="{{ rxChips }}" as="c" hint-placeholder-count="5"><button onClick="{{ c.onClick }}" style="height:32px; padding:0 11px; border-radius:10px; border:1px solid {{ c.bd }}; background:{{ c.bg }}; color:{{ c.fg }}; font-size:12px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:5px">{{ c.t }}</button></sc-for>
+        </div>
+      </div>
+      <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:{{ rxBg }}; color:{{ rxFg }}; overflow:hidden; display:flex; flex-direction:column; transition:background .3s; box-shadow:0 20px 40px rgba(19,23,19,.08)">
+        <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+        <sc-if value="{{ rxLive }}" hint-placeholder-val="{{ true }}">
+          <div style="flex:1; display:flex; flex-direction:column; padding:8px 20px 28px; gap:20px">
+            <div style="display:flex; align-items:center; justify-content:space-between">
+              <div style="display:flex; flex-direction:column; gap:4px"><div style="font-size:13px; font-weight:700; color:#CBFA38; text-transform:uppercase; letter-spacing:.06em">Nova entrega</div><div style="font-size:15px; color:var(--tx2,#A9ADA9)">Autopeças Mineira</div></div>
+              <div style="position:relative; width:76px; height:76px">{{ rxRing }}<div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:20px; font-weight:600; line-height:1">{{ rxSec }}</div><div style="font-size:10px; color:var(--tx2,#A9ADA9)">seg</div></div></div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:4px"><div style="font-size:14px; color:var(--tx2,#A9ADA9)">Você recebe</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:48px; font-weight:700; letter-spacing:-0.03em; line-height:1; color:#CBFA38">R$ 24,80</div></div>
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px">
+              <div style="padding:12px; border-radius:16px; background:#1E231E; display:flex; flex-direction:column; gap:2px"><div style="font-size:11px; color:var(--tx2,#A9ADA9)">Até a retirada</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:600">1,1 km</div></div>
+              <div style="padding:12px; border-radius:16px; background:#1E231E; display:flex; flex-direction:column; gap:2px"><div style="font-size:11px; color:var(--tx2,#A9ADA9)">Rota total</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:600">8,9 km</div></div>
+              <div style="padding:12px; border-radius:16px; background:#1E231E; display:flex; flex-direction:column; gap:2px"><div style="font-size:11px; color:var(--tx2,#A9ADA9)">Duração</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:600">~35 min</div></div>
+            </div>
+            <div style="height:132px; border-radius:20px; overflow:hidden">{{ rxMap }}</div>
+            <div style="display:flex; flex-direction:column; gap:10px">
+              <div style="display:flex; gap:10px; align-items:flex-start"><div style="width:12px; height:12px; flex:none; margin-top:4px; border-radius:999px; border:3px solid #FFFFFF; box-sizing:border-box"></div><div style="font-size:15px; font-weight:600">R. Juatuba, 210 · Bom Jesus</div></div>
+              <div style="display:flex; gap:10px; align-items:flex-start"><div style="width:12px; height:12px; flex:none; margin-top:4px; border-radius:3px; background:#CBFA38; box-sizing:border-box"></div><div style="font-size:15px; font-weight:600">Oficina do Zé · Juatuba</div></div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap">
+              <div style="height:32px; padding:0 10px; border-radius:10px; border:1px solid #2C312C; display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600"><span style="font-size:14px">{{ I.package }}</span>Peça até 8 kg</div>
+              <div style="height:32px; padding:0 10px; border-radius:10px; border:1px solid #2C312C; display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600"><span style="font-size:14px">{{ I.fuel }}</span>Combustível seu</div>
+              <div style="height:32px; padding:0 10px; border-radius:10px; border:1px solid #2C312C; display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600"><span style="font-size:14px">{{ I.wallet }}</span>Pago no app</div>
+            </div>
+            <div style="flex:1"></div>
+            <div style="display:grid; grid-template-columns:1fr 1.7fr; gap:10px">
+              <button onClick="{{ rxNo }}" style="height:56px; border-radius:22px; border:1.5px solid #474b47; background:transparent; color:#FFFFFF; font-size:17px; font-weight:600; cursor:pointer">Recusar</button>
+              <button onClick="{{ rxOk }}" style="height:56px; border-radius:22px; border:none; background:#CBFA38; color:#131713; font-size:16px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px" style-active="transform:scale(.98)"><span style="font-size:22px">{{ I.check }}</span>Aceitar</button>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{ rxDone }}" hint-placeholder-val="{{ false }}">
+          <div style="flex:1; display:flex; flex-direction:column; padding:60px 24px 28px; gap:18px">
+            <div style="width:72px; height:72px; border-radius:22px; background:{{ rx.ibg }}; color:{{ rx.ifg }}; display:flex; align-items:center; justify-content:center; font-size:34px">{{ rx.icon }}</div>
+            <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:26px; font-weight:600; letter-spacing:-0.025em; line-height:1.15; white-space:nowrap">{{ rx.t }}</div>
+            <div style="font-size:16px; line-height:1.5; color:{{ rx.sub }}">{{ rx.d }}</div>
+            <div style="flex:1"></div>
+            <button onClick="{{ rx.onMain }}" style="height:54px; border-radius:22px; border:none; background:{{ rx.btnBg }}; color:{{ rx.btnFg }}; font-size:15px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px"><span style="font-size:20px">{{ rx.btnIcon }}</span>{{ rx.btn }}</button>
+            <button onClick="{{ rxRestart }}" style="height:52px; border-radius:18px; border:1.5px solid {{ rx.line }}; background:transparent; color:{{ rx.fg }}; font-size:15px; font-weight:600; cursor:pointer">Simular nova oportunidade</button>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+
+    <div data-screen-label="03 WhatsApp" style="display:flex; flex-direction:column; gap:16px; width:410px">
+      <div style="display:flex; flex-direction:column; gap:4px; min-height:112px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--tx3,#5e625e)">03 · Notificação externa</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Mensagens por WhatsApp</div><div style="font-size:13px; color:var(--tx3,#5e625e); display:flex; gap:6px; align-items:center"><span style="font-size:11px; font-weight:700; background:#FEF3C7; color:#92400E; padding:3px 7px; border-radius:6px">Integração futura</span>API oficial do WhatsApp Business · simulação</div></div>
+      <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:var(--wa,#E9ECE6); overflow:hidden; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(19,23,19,.08)">
+        <div style="flex:none; background:var(--sf,#FFFFFF); border-bottom:1px solid var(--bd,#EEF0EC)">
+          <div style="height:48px; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+          <div style="display:flex; align-items:center; gap:10px; padding:4px 14px 12px">
+            <span style="font-size:22px">{{ I.back }}</span>
+            <div style="width:40px; height:40px; border-radius:999px; background:var(--ink,#131713); display:flex; align-items:center; justify-content:center"><svg viewBox="0 0 48 48" width="22" height="22"><path d="M8 25 C8 16 12 11 18 11 L26.5 36" fill="none" stroke="#CBFA38" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path><path d="M31.5 11 L40 36" fill="none" stroke="#CBFA38" stroke-width="7" stroke-linecap="round"></path><circle cx="8" cy="37" r="4" fill="#CBFA38"></circle></svg></div>
+            <div style="flex:1; display:flex; flex-direction:column; gap:1px"><div style="font-size:16px; font-weight:600; display:flex; align-items:center; gap:4px">MotoFreela<span style="font-size:14px; color:#16A34A">{{ I.verified }}</span></div><div style="font-size:12px; color:var(--tx2,#747974)">Conta comercial</div></div>
+          </div>
+        </div>
+        <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding:14px 12px 20px">
+          <div style="align-self:center; font-size:12px; color:var(--tx3,#474b47); background:var(--sf,#FFFFFF); padding:4px 10px; border-radius:8px">Hoje</div>
+          <sc-for list="{{ wa }}" as="m" hint-placeholder-count="6">
+            <div style="display:flex; flex-direction:column; align-items:{{ m.align }}; gap:4px">
+              <sc-if value="{{ m.tag }}" hint-placeholder-val="{{ false }}"><div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--tx3,#5e625e); padding:0 6px; text-transform:uppercase; letter-spacing:.05em">{{ m.tag }}</div></sc-if>
+              <div style="max-width:300px; display:flex; flex-direction:column; border-radius:{{ m.rad }}; background:{{ m.bg }}; overflow:hidden">
+                <div style="padding:10px 12px 6px; display:flex; flex-direction:column; gap:4px">
+                  <sc-if value="{{ m.title }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px; font-weight:700">{{ m.title }}</div></sc-if>
+                  <div style="font-size:14px; line-height:1.45; white-space:pre-line">{{ m.body }}</div>
+                  <div style="align-self:flex-end; font-size:11px; color:var(--tx2,#747974)">{{ m.time }}</div>
+                </div>
+                <sc-for list="{{ m.btns }}" as="b" hint-placeholder-count="0">
+                  <button onClick="{{ b.onClick }}" style="height:42px; border:none; border-top:1px solid var(--bd,#EEF0EC); background:var(--sf,#FFFFFF); color:{{ b.c }}; font-size:14px; font-weight:600; cursor:{{ b.cur }}; display:flex; align-items:center; justify-content:center; gap:6px"><span style="font-size:15px">{{ b.icon }}</span>{{ b.t }}</button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="flex:none; display:flex; align-items:center; gap:8px; padding:10px 12px 28px; background:#E9ECE6">
+          <div style="flex:1; height:44px; border-radius:999px; background:var(--sf,#FFFFFF); display:flex; align-items:center; padding:0 16px; font-size:14px; color:var(--tx2,#9CA09C)">Responda pelos botões acima</div>
+          <button onClick="{{ waReset }}" title="Reiniciar conversa" style="width:44px; height:44px; border-radius:999px; border:none; background:var(--ink,#131713); color:#CBFA38; display:flex; align-items:center; justify-content:center; font-size:18px; cursor:pointer">{{ I.refresh }}</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div style="display:flex; align-items:baseline; gap:16px; border-bottom:1px solid #B9BDB5; padding-bottom:14px; width:1880px; margin-top:32px"><div style="font-family:'JetBrains Mono',monospace; font-size:14px; color:var(--tx3,#5e625e)">B</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:32px; font-weight:700; letter-spacing:-0.03em; line-height:1.15; white-space:nowrap">Trabalho e dinheiro</div><div style="font-size:16px; color:var(--tx3,#5e625e)">04 a 07 · execução da entrega, agenda, preços e ganhos</div></div>
+  <div style="display:flex; gap:40px; align-items:flex-start">
+
+    <div data-screen-label="04 Execução" style="display:flex; flex-direction:column; gap:16px; width:410px">
+      <div style="display:flex; flex-direction:column; gap:4px; min-height:112px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--tx3,#5e625e)">04</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Execução da entrega</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; padding-top:4px"><sc-for list="{{ exChips }}" as="c" hint-placeholder-count="5"><button onClick="{{ c.onClick }}" style="height:32px; padding:0 11px; border-radius:10px; border:1px solid {{ c.bd }}; background:{{ c.bg }}; color:{{ c.fg }}; font-size:12px; font-weight:600; cursor:pointer">{{ c.t }}</button></sc-for></div>
+      </div>
+      <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:var(--mapbg,#E8EBE4); overflow:hidden; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(19,23,19,.08)">
+        <div style="position:absolute; inset:0 0 auto 0; height:360px">{{ exMap }}</div>
+        <div style="position:relative; height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+        <div style="position:relative; flex:none; padding:4px 20px; display:flex; align-items:center; justify-content:space-between">
+          <div style="height:44px; padding:0 14px; border-radius:14px; background:var(--ink,#131713); color:#FFFFFF; display:flex; align-items:center; gap:8px; font-size:14px; font-weight:700"><span style="color:#CBFA38">R$ 24,80</span><span style="width:1px; height:16px; background:#474b47"></span><span style="font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:500">#MF-20513</span></div>
+          <button style="height:44px; padding:0 14px; border-radius:14px; border:none; background:var(--sf,#FFFFFF); display:flex; align-items:center; gap:6px; font-size:14px; font-weight:700; color:#DC2626; cursor:pointer"><span style="font-size:17px">{{ I.siren }}</span>SOS</button>
+        </div>
+        <div style="flex:1"></div>
+        <div style="position:relative; flex:none; background:var(--sf,#FFFFFF); border-radius:30px 30px 0 0; padding:18px 20px 28px; display:flex; flex-direction:column; gap:16px">
+          <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:4px"><sc-for list="{{ exSegs }}" as="g" hint-placeholder-count="5"><div style="height:6px; border-radius:999px; background:{{ g }}"></div></sc-for></div>
+          <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:10px">
+            <div style="display:flex; flex-direction:column; gap:4px"><div style="font-size:12px; font-weight:700; color:var(--tx2,#747974); text-transform:uppercase; letter-spacing:.06em">{{ ex.k }}</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:20px; font-weight:600; letter-spacing:-0.02em; line-height:1.1">{{ ex.t }}</div></div>
+            <sc-if value="{{ ex.eta }}" hint-placeholder-val="{{ true }}"><div style="flex:none; height:34px; padding:0 10px; border-radius:11px; background:#CBFA38; display:flex; align-items:center; font-size:13px; font-weight:700">{{ ex.eta }}</div></sc-if>
+          </div>
+          <sc-if value="{{ ex.showAddr }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex; align-items:center; gap:12px">
+              <div style="width:48px; height:48px; flex:none; border-radius:15px; background:var(--bg,#F7F7F5); display:flex; align-items:center; justify-content:center; font-size:22px">{{ ex.icon }}</div>
+              <div style="flex:1; display:flex; flex-direction:column; gap:2px"><div style="font-size:17px; font-weight:600">{{ ex.who }}</div><div style="font-size:14px; color:var(--tx3,#474b47)">{{ ex.addr }}</div></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ ex.check }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:8px">
+              <sc-for list="{{ exChecks }}" as="c" hint-placeholder-count="3"><button onClick="{{ c.onClick }}" style="display:flex; align-items:center; gap:12px; height:52px; padding:0 14px; border-radius:16px; border:1.5px solid {{ c.bd }}; background:{{ c.bg }}; text-align:left; cursor:pointer; color:var(--tx,#131713); font-size:15px; font-weight:600"><div style="width:26px; height:26px; flex:none; border-radius:8px; border:2px solid #131713; background:{{ c.box }}; color:#CBFA38; display:flex; align-items:center; justify-content:center; font-size:16px">{{ I.check }}</div>{{ c.t }}</button></sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ ex.keypad }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:12px">
+              <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px"><sc-for list="{{ codeBoxes }}" as="b" hint-placeholder-count="4"><div style="height:52px; border-radius:14px; border:1.5px solid {{ b.bd }}; display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans',sans-serif; font-size:24px; font-weight:600">{{ b.v }}</div></sc-for></div>
+              <sc-if value="{{ codeErr }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px; font-weight:600; color:#DC2626; display:flex; align-items:center; gap:6px"><span style="font-size:16px">{{ I.alert }}</span>Código incorreto. Confira com o cliente.</div></sc-if>
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px"><sc-for list="{{ keys }}" as="k" hint-placeholder-count="12"><button onClick="{{ k.onClick }}" style="height:50px; border-radius:14px; border:none; background:{{ k.bg }}; color:var(--tx,#131713); font-family:'Plus Jakarta Sans',sans-serif; font-size:19px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center" style-active="background:#E3E7E0">{{ k.t }}</button></sc-for></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ ex.done }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:12px; padding:16px; border-radius:20px; background:var(--ink,#131713); color:#FFFFFF">
+              <div style="display:flex; justify-content:space-between; align-items:baseline"><div style="font-size:13px; color:var(--tx2,#A9ADA9)">Adicionado aos ganhos</div><div style="font-size:12px; color:var(--tx2,#A9ADA9)">código 4827 ✓</div></div>
+              <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:34px; font-weight:700; letter-spacing:-0.03em; line-height:1.15; white-space:nowrap; color:#CBFA38; line-height:1">+ R$ 24,80</div>
+              <div style="display:flex; gap:16px; font-size:13px; color:#E4E6E4"><span>8,9 km</span><span>32 min</span><span>Hoje: R$ 211,20</span></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ ex.shortcuts }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px">
+              <sc-for list="{{ exShort }}" as="s" hint-placeholder-count="4"><button style="height:56px; border-radius:16px; border:1px solid var(--bd,#EEF0EC); background:{{ s.bg }}; color:{{ s.fg }}; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:12px; font-weight:700; cursor:pointer"><span style="font-size:20px">{{ s.icon }}</span>{{ s.t }}</button></sc-for>
+            </div>
+          </sc-if>
+          <button onClick="{{ exNext }}" style="height:56px; border-radius:22px; border:none; background:{{ exBtnBg }}; color:{{ exBtnFg }}; font-size:16px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; transition:background .15s" style-active="transform:scale(.98)">{{ ex.btn }}<span style="font-size:22px">{{ I.arrowR }}</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div data-screen-label="05 Agenda" style="display:flex; flex-direction:column; gap:16px; width:410px">
+      <div style="display:flex; flex-direction:column; gap:4px; min-height:112px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--tx3,#5e625e)">05</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Agenda</div><div style="font-size:14px; color:var(--tx3,#5e625e)">Toque em um período para liberar ou bloquear. Os turnos reservados ficam travados.</div></div>
+      <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:var(--bg,#F7F7F5); overflow:hidden; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(19,23,19,.08)">
+        <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+        <div style="flex:none; padding:6px 20px 0; display:flex; flex-direction:column; gap:14px">
+          <div style="display:flex; align-items:center; justify-content:space-between"><h2 style="margin:0; font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.02em">Agenda</h2>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:3px; padding:3px; border-radius:13px; background:var(--ink,#131713)"><sc-for list="{{ calModes }}" as="m" hint-placeholder-count="2"><button onClick="{{ m.onClick }}" style="height:36px; padding:0 12px; border:none; border-radius:10px; background:{{ m.bg }}; color:{{ m.fg }}; font-size:13px; font-weight:700; cursor:pointer">{{ m.t }}</button></sc-for></div>
+          </div>
+          <sc-if value="{{ isWeek }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px"><sc-for list="{{ weekDays }}" as="d" hint-placeholder-count="7"><button onClick="{{ d.onClick }}" style="display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 0; border-radius:14px; border:1.5px solid {{ d.bd }}; background:{{ d.bg }}; color:{{ d.fg }}; cursor:pointer"><span style="font-size:10px; font-weight:700; text-transform:uppercase">{{ d.w }}</span><span style="font-family:'Plus Jakarta Sans',sans-serif; font-size:16px; font-weight:600">{{ d.n }}</span><span style="width:6px; height:6px; border-radius:999px; background:{{ d.dot }}"></span></button></sc-for></div>
+          </sc-if>
+          <sc-if value="{{ isMonth }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:6px; padding:12px; border-radius:20px; background:var(--sf,#FFFFFF)">
+              <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:15px; font-weight:600">Dezembro 2026</div>
+              <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:3px; text-align:center">
+                <sc-for list="{{ monthHead }}" as="m" hint-placeholder-count="7"><div style="font-size:10px; font-weight:700; color:var(--tx2,#747974); padding:2px 0">{{ m }}</div></sc-for>
+                <sc-for list="{{ monthCells }}" as="d" hint-placeholder-count="35"><button onClick="{{ d.onClick }}" style="height:36px; border-radius:10px; border:none; background:{{ d.bg }}; color:{{ d.fg }}; font-size:13px; font-weight:{{ d.w }}; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:0">{{ d.n }}<span style="width:5px; height:5px; border-radius:999px; background:{{ d.dot }}"></span></button></sc-for>
+              </div>
+            </div>
+          </sc-if>
+        </div>
+        <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:12px; padding:16px 20px 120px">
+          <div style="display:flex; align-items:baseline; justify-content:space-between"><div style="font-size:13px; font-weight:600; color:var(--tx2,#747974); text-transform:uppercase; letter-spacing:.06em">{{ dayTitle }}</div><button onClick="{{ toggleDay }}" style="border:none; background:transparent; padding:0; font-size:14px; font-weight:700; color:var(--tx,#131713); cursor:pointer; text-decoration:underline; text-underline-offset:3px">{{ dayAction }}</button></div>
+          <sc-for list="{{ daySlots }}" as="s" hint-placeholder-count="3">
+            <button onClick="{{ s.onClick }}" style="display:flex; align-items:center; gap:12px; min-height:76px; padding:12px 14px; border-radius:20px; border:1.5px {{ s.bs }} {{ s.bd }}; background:{{ s.bg }}; color:{{ s.fg }}; text-align:left; cursor:{{ s.cur }}">
+              <div style="width:58px; flex:none; display:flex; flex-direction:column; gap:1px"><div style="font-size:14px; font-weight:700">{{ s.t }}</div><div style="font-size:11px; opacity:.75">{{ s.h }}</div></div>
+              <div style="flex:1; display:flex; flex-direction:column; gap:2px"><div style="font-size:15px; font-weight:600">{{ s.status }}</div><div style="font-size:12px; opacity:.8">{{ s.d }}</div></div>
+              <span style="font-size:20px">{{ s.icon }}</span>
+            </button>
+          </sc-for>
+          <div style="display:flex; gap:14px; font-size:12px; color:var(--tx3,#474b47); padding-top:4px">
+            <span style="display:flex; align-items:center; gap:5px"><span style="width:10px; height:10px; border-radius:3px; background:var(--ink,#131713)"></span>Reservado</span>
+            <span style="display:flex; align-items:center; gap:5px"><span style="width:10px; height:10px; border-radius:3px; background:#CBFA38"></span>Disponível</span>
+            <span style="display:flex; align-items:center; gap:5px"><span style="width:10px; height:10px; border-radius:3px; border:1.5px dashed #9CA09C"></span>Bloqueado</span>
+          </div>
+        </div>
+        <div style="position:absolute; left:16px; right:16px; bottom:24px; height:58px; border-radius:999px; background:var(--nav,rgba(255,255,255,.94)); border:1px solid var(--bd,#EEF0EC); backdrop-filter:blur(14px); display:flex; align-items:center; justify-content:space-between; padding:0 6px; box-shadow:0 6px 20px rgba(19,23,19,.07)">
+          <sc-for list="{{ navAg }}" as="n" hint-placeholder-count="5"><button style="position:relative; height:46px; min-width:46px; padding:{{ n.pad }}; border:none; border-radius:999px; background:{{ n.bg }}; color:{{ n.fg }}; display:flex; align-items:center; justify-content:center; gap:7px; font-size:13px; font-weight:600; cursor:pointer; transition:all .25s cubic-bezier(.2,.7,.2,1)"><span style="position:relative; font-size:20px">{{ n.icon }}<sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute; top:-1px; right:-2px; width:8px; height:8px; border-radius:999px; background:#DC2626; border:2px solid var(--sf,#FFFFFF)"></span></sc-if></span><sc-if value="{{ n.on }}" hint-placeholder-val="{{ false }}">{{ n.t }}</sc-if></button></sc-for>
+        </div>
+      </div>
+    </div>
+
+    <div data-screen-label="06 Preços" style="display:flex; flex-direction:column; gap:16px; width:410px">
+      <div style="display:flex; flex-direction:column; gap:4px; min-height:112px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--tx3,#5e625e)">06</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Meus preços</div><div style="font-size:14px; color:var(--tx3,#5e625e)">Use o − e o + para ajustar. A prévia mostra na hora como o cliente vê o seu preço.</div></div>
+      <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:var(--bg,#F7F7F5); overflow:hidden; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(19,23,19,.08)">
+        <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+        <div style="flex:none; padding:4px 20px 8px; display:flex; align-items:center; gap:10px"><button style="width:48px; height:48px; border-radius:15px; border:1px solid var(--bd,#EEF0EC); background:var(--sf,#FFFFFF); display:flex; align-items:center; justify-content:center; font-size:21px; color:var(--tx,#131713); cursor:pointer">{{ I.back }}</button><div style="flex:1; font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:600; letter-spacing:-0.02em">Meus preços</div></div>
+        <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding:8px 20px 24px">
+          <div style="display:flex; flex-direction:column; gap:10px; padding:16px; border-radius:22px; background:var(--ink,#131713); color:#FFFFFF">
+            <div style="font-size:12px; font-weight:700; color:#CBFA38; text-transform:uppercase; letter-spacing:.06em">Como o cliente vê</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px">
+              <div style="display:flex; flex-direction:column; gap:2px"><div style="font-size:12px; color:var(--tx2,#A9ADA9)">Turno 18h–23h</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:600">{{ pvTurno }}</div></div>
+              <div style="display:flex; flex-direction:column; gap:2px"><div style="font-size:12px; color:var(--tx2,#A9ADA9)">Entrega de 4 km</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:600">{{ pvEntrega }}</div></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; font-size:13px; padding-top:10px; border-top:1px solid #2C312C"><span style="font-size:11px; font-weight:700; padding:3px 8px; border-radius:7px; background:{{ mkBg }}; color:var(--tx,#131713)">{{ mkT }}</span><span style="color:#E4E6E4">Média em Mateus Leme: R$ 120–160/turno</span></div>
+          </div>
+          <sc-for list="{{ priceFields }}" as="f" hint-placeholder-count="4">
+            <div style="display:flex; align-items:center; gap:12px; padding:14px; border-radius:20px; background:var(--sf,#FFFFFF)">
+              <div style="flex:1; display:flex; flex-direction:column; gap:2px"><div style="font-size:15px; font-weight:600">{{ f.t }}</div><div style="font-size:12px; color:var(--tx2,#747974)">{{ f.d }}</div></div>
+              <button onClick="{{ f.dec }}" style="width:46px; height:46px; flex:none; border-radius:14px; border:1.5px solid var(--tx,#131713); background:var(--sf,#FFFFFF); display:flex; align-items:center; justify-content:center; font-size:20px; color:var(--tx,#131713); cursor:pointer">{{ I.minus }}</button>
+              <div style="width:86px; text-align:center; font-family:'Plus Jakarta Sans',sans-serif; font-size:16px; font-weight:600; letter-spacing:-0.02em">{{ f.v }}</div>
+              <button onClick="{{ f.inc }}" style="width:46px; height:46px; flex:none; border-radius:14px; border:none; background:var(--ink,#131713); display:flex; align-items:center; justify-content:center; font-size:20px; color:#CBFA38; cursor:pointer">{{ I.plus }}</button>
+            </div>
+          </sc-for>
+          <div style="display:flex; flex-direction:column; gap:10px; padding:14px; border-radius:20px; background:var(--sf,#FFFFFF)">
+            <div style="display:flex; align-items:center; gap:8px; font-size:15px; font-weight:600"><span style="font-size:17px">{{ I.fuel }}</span>Combustível nos turnos</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:3px; border-radius:13px; background:var(--fill,#F0F2EE)"><sc-for list="{{ fuelOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.onClick }}" style="height:44px; border:none; border-radius:11px; background:{{ o.bg }}; color:{{ o.fg }}; font-size:14px; font-weight:700; cursor:pointer">{{ o.t }}</button></sc-for></div>
+            <div style="font-size:13px; color:var(--tx3,#474b47); line-height:1.4">{{ fuelNote }}</div>
+            <sc-if value="{{ fuelSep }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex; align-items:center; gap:12px; padding-top:6px"><div style="flex:1; font-size:14px; font-weight:600">Ajuda por turno</div><button onClick="{{ fuelDec }}" style="width:42px; height:42px; border-radius:13px; border:1.5px solid var(--tx,#131713); background:var(--sf,#FFFFFF); display:flex; align-items:center; justify-content:center; font-size:18px; color:var(--tx,#131713); cursor:pointer">{{ I.minus }}</button><div style="width:76px; text-align:center; font-family:'Plus Jakarta Sans',sans-serif; font-size:16px; font-weight:600">{{ fuelV }}</div><button onClick="{{ fuelInc }}" style="width:42px; height:42px; border-radius:13px; border:none; background:var(--ink,#131713); display:flex; align-items:center; justify-content:center; font-size:18px; color:#CBFA38; cursor:pointer">{{ I.plus }}</button></div>
+            </sc-if>
+          </div>
+        </div>
+        <div style="flex:none; background:var(--sf,#FFFFFF); border-top:1px solid var(--bd,#EEF0EC); padding:12px 20px 28px; display:flex; flex-direction:column; gap:8px">
+          <sc-if value="{{ pSaved }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px; font-weight:700; color:#16A34A; display:flex; align-items:center; gap:6px; justify-content:center"><span style="font-size:16px">{{ I.checkc }}</span>Preços salvos e já valendo</div></sc-if>
+          <button onClick="{{ savePrices }}" style="height:54px; border-radius:22px; border:none; background:#CBFA38; color:#131713; font-size:16px; font-weight:600; cursor:pointer">Salvar preços</button>
+        </div>
+      </div>
+    </div>
+
+    <div data-screen-label="07 Ganhos" style="display:flex; flex-direction:column; gap:16px; width:410px">
+      <div style="display:flex; flex-direction:column; gap:4px; min-height:112px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--tx3,#5e625e)">07</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Ganhos</div><div style="font-size:14px; color:var(--tx3,#5e625e)">Troque o período e simule um saque via Pix.</div></div>
+      <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:var(--bg,#F7F7F5); overflow:hidden; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(19,23,19,.08)">
+        <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; padding-bottom:120px">
+          <div style="background:var(--ink,#131713); color:#FFFFFF; display:flex; flex-direction:column; gap:16px; padding:0 20px 22px; border-radius:0 0 28px 28px">
+            <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 10px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:4px; padding:4px; border-radius:15px; background:#1E231E"><sc-for list="{{ gPeriods }}" as="p" hint-placeholder-count="3"><button onClick="{{ p.onClick }}" style="height:40px; border:none; border-radius:11px; background:{{ p.bg }}; color:{{ p.fg }}; font-size:14px; font-weight:700; cursor:pointer">{{ p.t }}</button></sc-for></div>
+            <div style="display:flex; flex-direction:column; gap:2px"><div style="font-size:13px; color:var(--tx2,#A9ADA9)">{{ g.label }}</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:34px; font-weight:700; letter-spacing:-0.03em; line-height:1.1">{{ g.total }}</div><div style="font-size:13px; color:var(--tx2,#A9ADA9)">{{ g.sub }}</div></div>
+            <div style="display:flex; align-items:flex-end; gap:6px; height:96px">
+              <sc-for list="{{ g.bars }}" as="b" hint-placeholder-count="7"><div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:5px"><div style="width:100%; height:{{ b.h }}; border-radius:7px; background:{{ b.c }}"></div><div style="font-size:10px; color:var(--tx2,#A9ADA9); font-weight:600">{{ b.t }}</div></div></sc-for>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:22px; padding:20px 20px 0">
+            <div style="display:flex; flex-direction:column; gap:12px; padding:16px; border-radius:20px; background:var(--sf,#FFFFFF)">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start"><div style="display:flex; flex-direction:column; gap:2px"><div style="font-size:13px; color:var(--tx2,#747974)">Disponível para saque</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:24px; font-weight:600; letter-spacing:-0.03em; line-height:1.15; white-space:nowrap">{{ avail }}</div></div><div style="font-size:11px; font-weight:700; padding:4px 8px; border-radius:7px; background:var(--soft,#EDF8D2)">Pix na hora</div></div>
+              <div style="display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:14px; background:var(--bg,#F7F7F5)"><span style="font-size:18px">{{ I.key }}</span><div style="flex:1; display:flex; flex-direction:column; gap:1px"><div style="font-size:12px; color:var(--tx2,#747974)">Chave Pix · CPF</div><div style="font-size:14px; font-weight:600">•••.412.876-•• · Nubank</div></div><a href="#" style="font-size:13px; font-weight:700; text-decoration:underline">Editar</a></div>
+              <button onClick="{{ openSaque }}" style="height:52px; border-radius:18px; border:none; background:{{ saqueBg }}; color:{{ saqueFg }}; font-size:15px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px"><span style="font-size:19px">{{ I.download }}</span>{{ saqueT }}</button>
+            </div>
+            <div style="display:flex; flex-direction:column">
+              <div style="display:flex; align-items:baseline; justify-content:space-between; padding-bottom:6px"><div style="font-size:13px; font-weight:600; color:var(--tx2,#747974); text-transform:uppercase; letter-spacing:.06em">Extrato</div><a href="#" style="font-size:14px; font-weight:700">Exportar</a></div>
+              <sc-for list="{{ extrato }}" as="e" hint-placeholder-count="6">
+                <div style="display:flex; align-items:center; gap:12px; padding:12px 0; border-top:{{ e.bt }}">
+                  <div style="width:42px; height:42px; flex:none; border-radius:13px; background:{{ e.ibg }}; color:{{ e.ifg }}; display:flex; align-items:center; justify-content:center; font-size:18px">{{ e.icon }}</div>
+                  <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:2px"><div style="font-size:15px; font-weight:600">{{ e.t }}</div><div style="font-size:12px; color:var(--tx2,#747974)">{{ e.d }}</div></div>
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:16px; font-weight:600; color:{{ e.vc }}">{{ e.v }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+        <sc-if value="{{ saqueOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute; inset:0; background:rgba(19,23,19,.55); display:flex; flex-direction:column; justify-content:flex-end; z-index:5">
+            <div style="background:var(--sf,#FFFFFF); border-radius:30px 30px 0 0; padding:12px 20px 30px; display:flex; flex-direction:column; gap:16px">
+              <div style="width:40px; height:5px; border-radius:999px; background:var(--fill2,#E3E7E0); margin:0 auto"></div>
+              <sc-if value="{{ saqueConfirm }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex; flex-direction:column; gap:16px">
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600">Confirmar saque</div>
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:34px; font-weight:700; letter-spacing:-0.03em; line-height:1.15; white-space:nowrap">R$ 312,60</div>
+                  <div style="display:flex; flex-direction:column"><div style="display:flex; justify-content:space-between; padding:10px 0; font-size:14px; border-bottom:1px solid var(--bd,#EEF0EC)"><span style="color:var(--tx2,#747974)">Para</span><b>CPF •••.412.876-•• · Nubank</b></div><div style="display:flex; justify-content:space-between; padding:10px 0; font-size:14px"><span style="color:var(--tx2,#747974)">Taxa</span><b style="color:#16A34A">Grátis</b></div></div>
+                  <button onClick="{{ doSaque }}" style="height:54px; border-radius:22px; border:none; background:#CBFA38; color:#131713; font-size:16px; font-weight:600; cursor:pointer">Sacar agora</button>
+                  <button onClick="{{ closeSaque }}" style="height:48px; border-radius:16px; border:none; background:transparent; color:var(--tx,#131713); font-size:15px; font-weight:600; cursor:pointer">Cancelar</button>
+                </div>
+              </sc-if>
+              <sc-if value="{{ saqueDoneSheet }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex; flex-direction:column; gap:14px; align-items:flex-start">
+                  <div style="width:60px; height:60px; border-radius:19px; background:#16A34A; color:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:28px">{{ I.check }}</div>
+                  <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:20px; font-weight:600; letter-spacing:-0.02em">Pix enviado</div>
+                  <div style="font-size:15px; color:var(--tx3,#474b47); line-height:1.45">R$ 312,60 a caminho da sua conta Nubank. Costuma cair em segundos.</div>
+                  <button onClick="{{ closeSaque }}" style="width:100%; height:52px; border-radius:20px; border:none; background:var(--ink,#131713); color:#CBFA38; font-size:16px; font-weight:600; cursor:pointer">Fechar</button>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+        </sc-if>
+        <div style="position:absolute; left:16px; right:16px; bottom:24px; height:58px; border-radius:999px; background:var(--nav,rgba(255,255,255,.94)); border:1px solid var(--bd,#EEF0EC); backdrop-filter:blur(14px); display:flex; align-items:center; justify-content:space-between; padding:0 6px; box-shadow:0 6px 20px rgba(19,23,19,.07)">
+          <sc-for list="{{ navG }}" as="n" hint-placeholder-count="5"><button style="position:relative; height:46px; min-width:46px; padding:{{ n.pad }}; border:none; border-radius:999px; background:{{ n.bg }}; color:{{ n.fg }}; display:flex; align-items:center; justify-content:center; gap:7px; font-size:13px; font-weight:600; cursor:pointer; transition:all .25s cubic-bezier(.2,.7,.2,1)"><span style="position:relative; font-size:20px">{{ n.icon }}<sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute; top:-1px; right:-2px; width:8px; height:8px; border-radius:999px; background:#DC2626; border:2px solid var(--sf,#FFFFFF)"></span></sc-if></span><sc-if value="{{ n.on }}" hint-placeholder-val="{{ false }}">{{ n.t }}</sc-if></button></sc-for>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="display:flex; align-items:baseline; gap:16px; border-bottom:1px solid #B9BDB5; padding-bottom:14px; width:1880px; margin-top:32px"><div style="font-family:'JetBrains Mono',monospace; font-size:14px; color:var(--tx3,#5e625e)">C</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:32px; font-weight:700; letter-spacing:-0.03em; line-height:1.15; white-space:nowrap">Perfil e conta</div><div style="font-size:16px; color:var(--tx3,#5e625e)">08 · avaliações, perfil profissional, documentação e suporte</div></div>
+  <div style="display:flex; gap:40px; align-items:flex-start">
+
+    <div data-screen-label="08 Avaliações" style="display:flex; flex-direction:column; gap:16px; width:410px">
+      <div style="display:flex; flex-direction:column; gap:4px; min-height:70px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--tx3,#5e625e)">08 · Avaliações</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Avaliações recebidas</div></div>
+      <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:var(--bg,#F7F7F5); overflow:hidden; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(19,23,19,.08)">
+        <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+        <div style="flex:none; padding:4px 20px 8px; display:flex; align-items:center; gap:10px"><button style="width:48px; height:48px; border-radius:15px; border:1px solid var(--bd,#EEF0EC); background:var(--sf,#FFFFFF); display:flex; align-items:center; justify-content:center; font-size:21px; color:var(--tx,#131713); cursor:pointer">{{ I.back }}</button><div style="flex:1; font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:600; letter-spacing:-0.02em">Avaliações</div></div>
+        <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:20px; padding:8px 20px 28px">
+          <div style="display:flex; align-items:center; gap:18px">
+            <div style="display:flex; flex-direction:column; gap:2px"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:44px; font-weight:700; letter-spacing:-0.03em; line-height:1">4,9</div><div style="display:flex; gap:1px; font-size:13px; color:#F59E0B">{{ I.star }}{{ I.star }}{{ I.star }}{{ I.star }}{{ I.star }}</div><div style="font-size:12px; color:var(--tx2,#747974)">412 avaliações</div></div>
+            <div style="flex:1; display:flex; flex-direction:column; gap:5px"><sc-for list="{{ dist }}" as="d" hint-placeholder-count="5"><div style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600"><span style="width:10px">{{ d.n }}</span><div style="flex:1; height:7px; border-radius:999px; background:var(--fill2,#E3E7E0)"><div style="height:7px; border-radius:999px; background:var(--ink,#131713); width:{{ d.w }}"></div></div><span style="width:28px; text-align:right; color:var(--tx2,#747974)">{{ d.c }}</span></div></sc-for></div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px"><sc-for list="{{ praise }}" as="p" hint-placeholder-count="4"><div style="height:34px; padding:0 12px; border-radius:11px; background:var(--soft,#EDF8D2); display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600">{{ p.t }}<b>{{ p.n }}</b></div></sc-for></div>
+          <div style="display:flex; gap:6px"><sc-for list="{{ revFilters }}" as="f" hint-placeholder-count="4"><button onClick="{{ f.onClick }}" style="height:38px; padding:0 12px; border-radius:12px; border:1px solid {{ f.bd }}; background:{{ f.bg }}; color:{{ f.fg }}; font-size:13px; font-weight:600; cursor:pointer">{{ f.t }}</button></sc-for></div>
+          <sc-for list="{{ revs }}" as="r" hint-placeholder-count="3">
+            <div style="display:flex; flex-direction:column; gap:8px; padding:14px; border-radius:20px; background:var(--sf,#FFFFFF)">
+              <div style="display:flex; align-items:center; gap:10px"><div style="width:36px; height:36px; border-radius:11px; background:var(--bg,#F7F7F5); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700">{{ r.i }}</div><div style="flex:1; display:flex; flex-direction:column; gap:1px"><div style="font-size:14px; font-weight:700">{{ r.n }}</div><div style="font-size:12px; color:var(--tx2,#747974)">{{ r.w }}</div></div><div style="display:flex; align-items:center; gap:3px; font-size:13px; font-weight:700"><span style="color:#F59E0B; font-size:13px">{{ I.star }}</span>{{ r.s }}</div></div>
+              <sc-if value="{{ r.t }}" hint-placeholder-val="{{ true }}"><div style="font-size:14px; line-height:1.45; color:var(--tx3,#3d413d)">{{ r.t }}</div></sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+
+    <div data-screen-label="08 Perfil" style="display:flex; flex-direction:column; gap:16px; width:410px">
+      <div style="display:flex; flex-direction:column; gap:4px; min-height:70px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--tx3,#5e625e)">08 · Perfil</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Perfil profissional</div></div>
+      <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:var(--bg,#F7F7F5); overflow:hidden; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(19,23,19,.08)">
+        <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+        <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:22px; padding:8px 20px 120px">
+          <div style="display:flex; align-items:center; gap:14px">
+            <div style="position:relative; width:84px; height:84px; flex:none; border-radius:26px; background:var(--ink,#131713); color:#CBFA38; display:flex; align-items:center; justify-content:center; font-family:'Plus Jakarta Sans',sans-serif; font-weight:700; font-size:28px">RS<div style="position:absolute; right:-4px; bottom:-4px; width:30px; height:30px; border-radius:10px; background:#CBFA38; color:#131713; border:3px solid #F7F7F5; display:flex; align-items:center; justify-content:center; font-size:14px">{{ I.camera }}</div></div>
+            <div style="flex:1; display:flex; flex-direction:column; gap:4px"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:600; letter-spacing:-0.03em; display:flex; align-items:center; gap:6px">Rafael Souza<span style="font-size:19px; color:#16A34A">{{ I.verified }}</span></div><div style="font-size:13px; color:var(--tx2,#747974)">Parceiro desde mar/2025 · Mateus Leme</div></div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px">
+            <div style="padding:12px; border-radius:16px; background:var(--sf,#FFFFFF); border:1px solid var(--bd,#EEF0EC); display:flex; flex-direction:column; gap:2px"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:600">1.284</div><div style="font-size:11px; color:var(--tx2,#747974)">serviços</div></div>
+            <div style="padding:12px; border-radius:16px; background:var(--sf,#FFFFFF); border:1px solid var(--bd,#EEF0EC); display:flex; flex-direction:column; gap:2px"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:600">98%</div><div style="font-size:11px; color:var(--tx2,#747974)">comparece</div></div>
+            <div style="padding:12px; border-radius:16px; background:var(--sf,#FFFFFF); border:1px solid var(--bd,#EEF0EC); display:flex; flex-direction:column; gap:2px"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:600">4 anos</div><div style="font-size:11px; color:var(--tx2,#747974)">experiência</div></div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px"><div style="display:flex; justify-content:space-between; align-items:baseline"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:600">Apresentação</div><a href="#" style="font-size:13px; font-weight:700; text-decoration:underline">Editar</a></div><div style="font-size:15px; line-height:1.5; color:var(--tx3,#3d413d)">Entregas em Mateus Leme, Juatuba e Betim há 4 anos. Experiência com padarias, farmácias e autopeças.</div></div>
+          <div style="display:flex; flex-direction:column; gap:10px; padding:16px; border-radius:22px; background:var(--ink,#131713); color:#FFFFFF">
+            <div style="display:flex; align-items:center; justify-content:space-between"><div style="font-size:12px; font-weight:700; color:#CBFA38; text-transform:uppercase; letter-spacing:.06em">Minha moto</div><span style="font-size:20px">{{ I.bike }}</span></div>
+            <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:600">Honda CG 160 Fan</div>
+            <div style="display:flex; align-items:center; gap:10px; font-size:13px; color:#E4E6E4">2021 · preta<span style="font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:500; color:var(--tx,#131713); background:var(--sf,#FFFFFF); border-radius:6px; padding:3px 8px">QPT3F47</span></div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:600">Equipamentos</div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px"><sc-for list="{{ equip }}" as="e" hint-placeholder-count="5"><button onClick="{{ e.onClick }}" style="height:40px; padding:0 12px; border-radius:13px; border:1.5px solid {{ e.bd }}; background:{{ e.bg }}; color:var(--tx,#131713); display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600; cursor:pointer"><span style="font-size:15px">{{ e.icon }}</span>{{ e.t }}</button></sc-for></div>
+          </div>
+          <div style="flex:none; display:flex; align-items:center; gap:12px; padding:12px 12px 12px 14px; border-radius:20px; background:var(--sf,#FFFFFF)"><span style="font-size:19px">{{ temaIcon }}</span><div style="flex:1; font-size:15px; font-weight:500">Aparência</div><div style="display:flex; gap:3px; padding:3px; border-radius:12px; background:var(--fill,#ECEEEA)"><sc-for list="{{ temaOpts }}" as="o" hint-placeholder-count="2"><button onClick="{{ o.onClick }}" style="height:32px; padding:0 12px; border:none; border-radius:10px; background:{{ o.bg }}; color:{{ o.fg }}; font-size:13px; font-weight:600; cursor:pointer">{{ o.t }}</button></sc-for></div></div>
+          <div style="flex:none; display:flex; flex-direction:column; border-radius:20px; background:var(--sf,#FFFFFF); overflow:hidden">
+            <sc-for list="{{ profLinks }}" as="l" hint-placeholder-count="5"><button style="display:flex; align-items:center; gap:12px; height:60px; padding:0 14px; border:none; border-top:{{ l.bt }}; background:transparent; text-align:left; cursor:pointer; color:{{ l.fg }}"><span style="font-size:19px">{{ l.icon }}</span><span style="flex:1; font-size:15px; font-weight:600">{{ l.t }}</span><sc-if value="{{ l.tag }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px; font-weight:700; padding:3px 8px; border-radius:7px; background:#FEF3C7; color:#92400E">{{ l.tag }}</span></sc-if><span style="font-size:18px; color:var(--tx2,#9CA09C)">{{ I.right }}</span></button></sc-for>
+          </div>
+        </div>
+        <div style="position:absolute; left:16px; right:16px; bottom:24px; height:58px; border-radius:999px; background:var(--nav,rgba(255,255,255,.94)); border:1px solid var(--bd,#EEF0EC); backdrop-filter:blur(14px); display:flex; align-items:center; justify-content:space-between; padding:0 6px; box-shadow:0 6px 20px rgba(19,23,19,.07)">
+          <sc-for list="{{ navP }}" as="n" hint-placeholder-count="5"><button style="position:relative; height:46px; min-width:46px; padding:{{ n.pad }}; border:none; border-radius:999px; background:{{ n.bg }}; color:{{ n.fg }}; display:flex; align-items:center; justify-content:center; gap:7px; font-size:13px; font-weight:600; cursor:pointer; transition:all .25s cubic-bezier(.2,.7,.2,1)"><span style="position:relative; font-size:20px">{{ n.icon }}<sc-if value="{{ n.badge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute; top:-1px; right:-2px; width:8px; height:8px; border-radius:999px; background:#DC2626; border:2px solid var(--sf,#FFFFFF)"></span></sc-if></span><sc-if value="{{ n.on }}" hint-placeholder-val="{{ false }}">{{ n.t }}</sc-if></button></sc-for>
+        </div>
+      </div>
+    </div>
+
+    <div data-screen-label="08 Documentação" style="display:flex; flex-direction:column; gap:16px; width:410px">
+      <div style="display:flex; flex-direction:column; gap:4px; min-height:70px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--tx3,#5e625e)">08 · Documentação</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Documentos e verificação</div></div>
+      <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:var(--bg,#F7F7F5); overflow:hidden; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(19,23,19,.08)">
+        <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+        <div style="flex:none; padding:4px 20px 8px; display:flex; align-items:center; gap:10px"><button style="width:48px; height:48px; border-radius:15px; border:1px solid var(--bd,#EEF0EC); background:var(--sf,#FFFFFF); display:flex; align-items:center; justify-content:center; font-size:21px; color:var(--tx,#131713); cursor:pointer">{{ I.back }}</button><div style="flex:1; font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:600; letter-spacing:-0.02em">Documentação</div></div>
+        <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:12px; padding:8px 20px 28px">
+          <div style="display:flex; flex-direction:column; gap:10px; padding:16px; border-radius:22px; background:{{ docHeadBg }}">
+            <div style="display:flex; align-items:center; gap:10px; color:#131713"><span style="font-size:22px; color:{{ docHeadIc }}">{{ docHeadIcon }}</span><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:16px; font-weight:600; color:#131713">{{ docHeadT }}</div></div>
+            <div style="font-size:14px; line-height:1.45; color:var(--tx3,#3d413d)">{{ docHeadD }}</div>
+            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:4px"><sc-for list="{{ docSegs }}" as="g" hint-placeholder-count="4"><div style="height:6px; border-radius:999px; background:{{ g }}"></div></sc-for></div>
+          </div>
+          <sc-for list="{{ docs }}" as="d" hint-placeholder-count="4">
+            <div style="display:flex; flex-direction:column; gap:12px; padding:14px; border-radius:20px; background:var(--sf,#FFFFFF); border:1.5px solid {{ d.bd }}">
+              <div style="display:flex; align-items:center; gap:12px">
+                <div style="width:46px; height:46px; flex:none; border-radius:14px; background:var(--bg,#F7F7F5); display:flex; align-items:center; justify-content:center; font-size:20px">{{ d.icon }}</div>
+                <div style="flex:1; display:flex; flex-direction:column; gap:2px"><div style="font-size:15px; font-weight:600">{{ d.t }}</div><div style="font-size:12px; color:var(--tx2,#747974)">{{ d.d }}</div></div>
+                <div style="font-size:11px; font-weight:700; padding:4px 8px; border-radius:7px; background:{{ d.sbg }}; color:{{ d.sfg }}; display:flex; align-items:center; gap:4px">{{ d.s }}</div>
+              </div>
+              <sc-if value="{{ d.canSend }}" hint-placeholder-val="{{ false }}"><button onClick="{{ d.onSend }}" style="height:54px; border-radius:16px; border:none; background:#CBFA38; color:#131713; font-size:16px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px"><span style="font-size:19px">{{ I.camera }}</span>Fotografar documento</button></sc-if>
+            </div>
+          </sc-for>
+          <div style="display:flex; gap:8px; font-size:12px; color:var(--tx2,#747974); line-height:1.45; padding-top:4px"><span style="font-size:15px; flex:none">{{ I.lock }}</span>Seus documentos são criptografados e usados só para verificação. Nunca são mostrados aos clientes.</div>
+        </div>
+      </div>
+    </div>
+
+    <div data-screen-label="08 Suporte" style="display:flex; flex-direction:column; gap:16px; width:410px">
+      <div style="display:flex; flex-direction:column; gap:4px; min-height:70px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--tx3,#5e625e)">08 · Suporte</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Suporte</div></div>
+      <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:var(--bg,#F7F7F5); overflow:hidden; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(19,23,19,.08)">
+        <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ I.wifi }}{{ I.bat }}</div></div>
+        <div style="flex:none; padding:4px 20px 8px; display:flex; align-items:center; gap:10px"><button style="width:48px; height:48px; border-radius:15px; border:1px solid var(--bd,#EEF0EC); background:var(--sf,#FFFFFF); display:flex; align-items:center; justify-content:center; font-size:21px; color:var(--tx,#131713); cursor:pointer">{{ I.back }}</button><div style="flex:1; font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:600; letter-spacing:-0.02em">Suporte</div></div>
+        <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:18px; padding:8px 20px 28px">
+          <div style="display:flex; align-items:center; gap:12px; padding:14px; border-radius:20px; background:#FEE2E2">
+            <div style="width:46px; height:46px; flex:none; border-radius:14px; background:#DC2626; color:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:21px">{{ I.siren }}</div>
+            <div style="flex:1; display:flex; flex-direction:column; gap:2px"><div style="font-size:15px; font-weight:600; color:#991B1B">Emergência na rua?</div><div style="font-size:12px; color:#7F1D1D">Acidente, assalto ou risco</div></div>
+            <button style="height:44px; padding:0 14px; border-radius:13px; border:none; background:#DC2626; color:#FFFFFF; font-size:14px; font-weight:700; cursor:pointer">Ligar 190</button>
+          </div>
+          <div style="flex:none; height:52px; border-radius:16px; background:var(--sf,#FFFFFF); border:1px solid var(--bd,#EEF0EC); display:flex; align-items:center; gap:10px; padding:0 14px; color:var(--tx2,#9CA09C); font-size:15px"><span style="font-size:19px; color:var(--tx,#131713)">{{ I.search }}</span>Como podemos ajudar?</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px"><sc-for list="{{ supTopics }}" as="t" hint-placeholder-count="4"><button style="display:flex; flex-direction:column; align-items:flex-start; gap:12px; padding:14px; border-radius:20px; border:1px solid var(--bd,#EEF0EC); background:var(--sf,#FFFFFF); text-align:left; cursor:pointer; color:var(--tx,#131713)"><div style="width:40px; height:40px; border-radius:12px; background:var(--bg,#F7F7F5); display:flex; align-items:center; justify-content:center; font-size:19px">{{ t.icon }}</div><div style="font-size:14px; font-weight:700; line-height:1.25">{{ t.t }}</div></button></sc-for></div>
+          <div style="display:flex; flex-direction:column"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:600; padding-bottom:6px">Perguntas frequentes</div>
+            <sc-for list="{{ faq }}" as="f" hint-placeholder-count="3"><div style="display:flex; flex-direction:column; border-top:{{ f.bt }}"><button onClick="{{ f.onClick }}" style="display:flex; align-items:center; gap:10px; min-height:56px; padding:0; border:none; background:transparent; text-align:left; cursor:pointer; color:var(--tx,#131713); font-size:15px; font-weight:600"><span style="flex:1">{{ f.q }}</span><span style="font-size:18px; transform:rotate({{ f.rot }}); transition:transform .2s">{{ I.down }}</span></button><sc-if value="{{ f.open }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px; line-height:1.5; color:var(--tx3,#474b47); padding-bottom:14px">{{ f.a }}</div></sc-if></div></sc-for>
+          </div>
+        </div>
+        <div style="flex:none; padding:12px 20px 28px; background:var(--sf,#FFFFFF); border-top:1px solid var(--bd,#EEF0EC)"><button style="width:100%; height:56px; border-radius:20px; border:none; background:var(--ink,#131713); color:#CBFA38; font-size:15px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px"><span style="font-size:20px">{{ I.msg }}</span>Falar com o suporte · 24h</button></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div style="display:flex; align-items:baseline; gap:16px; border-bottom:1px solid #B9BDB5; padding-bottom:14px; width:1880px; margin-top:32px"><div style="font-family:'JetBrains Mono',monospace; font-size:14px; color:var(--tx3,#5e625e)">D</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:32px; font-weight:700; letter-spacing:-0.03em; line-height:1.15; white-space:nowrap">Estados do sistema</div><div style="font-size:16px; color:var(--tx3,#5e625e)">Pagamento recebido, documentação pendente, erro de conexão e carregamento. Offline, sem oportunidades, expirada, aceita, recusada e cancelada estão nas telas 01 a 03.</div></div>
+  <div style="display:flex; gap:40px; align-items:flex-start">
+    <sc-for list="{{ sysStates }}" as="s" hint-placeholder-count="3">
+      <div style="display:flex; flex-direction:column; gap:16px; width:410px">
+        <div style="display:flex; flex-direction:column; gap:4px; min-height:70px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--tx3,#5e625e)">Estado</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">{{ s.label }}</div></div>
+        <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:{{ s.bg }}; color:{{ s.fg }}; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(19,23,19,.08)">
+          <div style="height:48px; flex:none; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font-size:15px; font-weight:600"><span>9:41</span><div style="display:flex; gap:6px; font-size:16px">{{ I.signal }}{{ s.wifi }}{{ I.bat }}</div></div>
+          <sc-if value="{{ s.banner }}" hint-placeholder-val="{{ false }}"><div style="flex:none; margin:4px 16px 0; height:44px; border-radius:14px; background:#DC2626; color:#FFFFFF; display:flex; align-items:center; gap:8px; padding:0 14px; font-size:14px; font-weight:700"><span style="font-size:17px">{{ I.wifiOff }}</span>{{ s.banner }}</div></sc-if>
+          <div style="flex:1; display:flex; flex-direction:column; padding:56px 24px 28px; gap:18px">
+            <div style="width:76px; height:76px; border-radius:24px; background:{{ s.ibg }}; color:{{ s.ifg }}; display:flex; align-items:center; justify-content:center; font-size:34px">{{ s.icon }}</div>
+            <sc-if value="{{ s.big }}" hint-placeholder-val="{{ false }}"><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:40px; font-weight:700; letter-spacing:-0.03em; line-height:1; color:{{ s.bigC }}">{{ s.big }}</div></sc-if>
+            <div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:24px; font-weight:600; letter-spacing:-0.025em; line-height:1.1">{{ s.t }}</div>
+            <div style="font-size:16px; line-height:1.5; color:{{ s.sub }}">{{ s.d }}</div>
+            <div style="display:flex; flex-direction:column"><sc-for list="{{ s.rows }}" as="r" hint-placeholder-count="0"><div style="display:flex; justify-content:space-between; padding:11px 0; font-size:14px; border-top:1px solid {{ s.line }}"><span style="color:{{ s.sub }}">{{ r.t }}</span><b>{{ r.v }}</b></div></sc-for></div>
+            <div style="flex:1"></div>
+            <button style="height:54px; border-radius:22px; border:none; background:{{ s.btnBg }}; color:{{ s.btnFg }}; font-size:15px; font-weight:600; cursor:pointer">{{ s.btn }}</button>
+            <sc-if value="{{ s.btn2 }}" hint-placeholder-val="{{ false }}"><button style="height:52px; border-radius:18px; border:1.5px solid {{ s.line2 }}; background:transparent; color:{{ s.fg }}; font-size:15px; font-weight:600; cursor:pointer">{{ s.btn2 }}</button></sc-if>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+    <div data-screen-label="Estado Carregando" style="display:flex; flex-direction:column; gap:16px; width:410px">
+      <div style="display:flex; flex-direction:column; gap:4px; min-height:70px"><div style="font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--tx3,#5e625e)">Estado</div><div style="font-family:'Plus Jakarta Sans',sans-serif; font-size:22px; font-weight:600; letter-spacing:-0.03em">Carregando</div></div>
+      <div style="position:relative; width:390px; height:844px; border-radius:54px; border:10px solid #131713; background:var(--bg,#F7F7F5); overflow:hidden; display:flex; flex-direction:column; box-shadow:0 20px 40px rgba(19,23,19,.08)">{{ skeletonScreen }}</div>
+    </div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const KEY = 'mf-motoboy-v1';
+const RX_T = 30;
+class Component extends DCLogic {
+  _themeVals(v) {
+    const BGM = { '#FFFFFF': 'var(--sf,#FFFFFF)', '#F5F5F5': 'var(--bg,#F5F5F5)', '#F7F7F5': 'var(--bg,#F7F7F5)', '#131713': 'var(--ink,#131713)', '#E3E7E0': 'var(--fill2,#E3E7E0)', '#ECEEEA': 'var(--fill,#ECEEEA)', '#F0F2EE': 'var(--fill,#F0F2EE)', '#EEF0EC': 'var(--fill,#EEF0EC)', '#F3F4F1': 'var(--fill,#F3F4F1)' };
+    const FGM = { '#3d413d': 'var(--tx3,#3d413d)', '#131713': 'var(--tx,#131713)', '#747974': 'var(--tx2,#747974)', '#474b47': 'var(--tx3,#474b47)', '#5e625e': 'var(--tx3,#5e625e)', '#9CA09C': 'var(--tx2,#9CA09C)', '#A9ADA9': 'var(--tx2,#A9ADA9)' };
+    const BDM = { '#131713': 'var(--tx,#131713)', '#E3E7E0': 'var(--bd,#E3E7E0)', '#EEF0EC': 'var(--bd,#EEF0EC)', '#ECEEEA': 'var(--bd,#ECEEEA)', '#C9CEC6': 'var(--bd2,#C9CEC6)', '#9CA09C': 'var(--bd2,#9CA09C)' };
+    const KEEP = /^#(CBFA38|EDF8D2|FEF3C7|DCFCE7|FEE2E2|F0FDF4|DC2626|16A34A|F59E0B)$/i;
+    const walk = (o, d) => {
+      if (d > 6 || !o || typeof o !== 'object' || o.$typeof || typeof o.then === 'function') return o;
+      if (Array.isArray(o)) return o.map(x => walk(x, d + 1));
+      if (Object.getPrototypeOf(o) !== Object.prototype) return o;
+      const pairBg = k => { const c = [k.replace(/fg$/, 'bg'), k.replace(/Fg$/, 'Bg'), k.replace(/ic$/, 'ibg'), k.replace(/Ic$/, 'Bg'), 'bg']; return c.find(x => x !== k && typeof o[x] === 'string'); };
+      const lightFor = k => { const p = pairBg(k); return p && !BGM[o[p]] && !/^(transparent|var\()/.test(o[p]); };
+      const r = {};
+      for (const k in o) {
+        let x = o[k];
+        if (typeof x === 'string') {
+          if (/bg$/i.test(k) || k === 'bgc') x = BGM[x] || x;
+          else if (/(^|[a-z])(fg|Fg|sub|ic|Ic|color|c)$/.test(k) && !lightFor(k) && !/^(t|d|icon)$/.test(k)) x = FGM[x] || x;
+          else if (/(bd|Bd|bt|line)$/.test(k) && !lightFor(k)) x = BDM[x] || x.replace(/#(E3E7E0|EEF0EC|ECEEEA|F0F2EE)\b/, m => 'var(--bd,' + m + ')');
+        } else x = walk(x, d + 1);
+        r[k] = x;
+      }
+      return r;
+    };
+    return walk(v, 0);
+  }
+  state = Object.assign({ online: true, tab: 'avulsa', dec: {}, lastNo: null, pend: { p1: null, p2: null }, rx: 'live', wa: {},
+    ex: 0, chk: [], code: '', codeErr: false, cal: 'semana', calDay: '11-29', slots: {},
+    prices: { turno: 140, hora: 35, min: 9.9, km: 1.8, fuel: 'incluso', fuelV: 20 }, gp: 'semana', saque: 'idle', saqueDone: false,
+    revF: 'todas', equipOff: [], crlv: 'pendente', faq: 0 },
+    (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })(),
+    { ready: false, sec: RX_T, lastNo: null, pSaved: false, saque: 'idle' });
+
+  componentDidMount() {
+    const t = () => { if (window.lucide && window.lucide.icons) this.setState({ ready: true }); else this._p = setTimeout(t, 120); };
+    t();
+    if (this.state.rx === 'live') this.setState({ sec: RX_T });
+    this._i = setInterval(() => {
+      if (this.state.rx !== 'live') return;
+      this.setState(s => s.sec <= 1 ? { sec: 0, rx: 'exp' } : { sec: s.sec - 1 });
+    }, 1000);
+  }
+  componentDidUpdate() {
+    const { ready, sec, lastNo, pSaved, saque, ...s } = this.state;
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  componentWillUnmount() { clearTimeout(this._p); clearInterval(this._i); clearTimeout(this._t); }
+
+  renderVals() { return this._themeVals(this._renderVals()); }
+  _renderVals() {
+    const TEMA = this.state.tema || this.props.tema || 'claro', DK = TEMA === 'escuro';
+    const h = React.createElement, s = this.state;
+    const G = '#131713', L = '#CBFA38', BD = '#E3E7E0', W = '#FFFFFF';
+    const LU = window.lucide && window.lucide.icons;
+    const ic = (n, fill) => {
+      let node = LU && LU[n];
+      if (!node) return h('span', { style: { display: 'block', width: '1em', height: '1em' } });
+      if (node[0] === 'svg') node = node[2];
+      return h('svg', { width: '1em', height: '1em', viewBox: '0 0 24 24', fill: fill ? 'currentColor' : 'none', stroke: 'currentColor', strokeWidth: fill ? 1.5 : 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', style: { display: 'block', flex: 'none' } },
+        node.map(([t, a], i) => h(t, Object.assign({}, a, { key: i }))));
+    };
+    const I = {
+      signal: ic('Signal'), wifi: ic('Wifi'), bat: ic('BatteryFull'), bell: ic('Bell'), star: ic('Star', true), power: ic('Power'), clock: ic('Clock'),
+      nav: ic('Navigation'), x: ic('X'), check: ic('Check'), checkc: ic('CircleCheck'), info: ic('Info'), radar: ic('Radar'), package: ic('Package'),
+      fuel: ic('Fuel'), wallet: ic('Wallet'), back: ic('ArrowLeft'), verified: ic('BadgeCheck'), refresh: ic('RotateCcw'),
+      siren: ic('Siren'), arrowR: ic('ArrowRight'), alert: ic('CircleAlert'), minus: ic('Minus'), plus: ic('Plus'), key: ic('KeyRound'), download: ic('ArrowDownToLine'),
+      camera: ic('Camera'), bike: ic('Bike'), right: ic('ChevronRight'), lock: ic('Lock'), search: ic('Search'), down: ic('ChevronDown'), msg: ic('MessageCircle'), wifiOff: ic('WifiOff'),
+    };
+
+    const map = (o) => h('svg', { viewBox: '0 0 390 220', preserveAspectRatio: 'xMidYMid slice', width: '100%', height: '100%', style: { display: 'block', background: o.dark ? '#1E231E' : '#E8EBE4' } },
+      h('rect', { x: 262, y: 96, width: 100, height: 36, rx: 8, fill: o.dark ? '#262C26' : '#D6EDB0' }),
+      h('rect', { x: 130, y: 12, width: 96, height: 44, rx: 8, fill: o.dark ? '#232823' : '#DFE2DA' }),
+      h('rect', { x: 8, y: 80, width: 70, height: 70, rx: 8, fill: o.dark ? '#232823' : '#DFE2DA' }),
+      [['M-10 58 L400 86', 12], ['M-10 176 L400 140', 12], ['M84 -10 L118 230', 10], ['M252 -10 L234 230', 10], ['M-10 122 L400 112', 7], ['M330 -10 L360 230', 7]]
+        .map(([d, w], i) => h('path', { key: i, d, stroke: o.dark ? '#2E352E' : W, strokeWidth: w, fill: 'none', strokeLinecap: 'round' })),
+      o.route && h('path', { d: 'M100 166 L240 154 L246 75.5 L310 80', stroke: L, strokeWidth: 4, fill: 'none', strokeLinejoin: 'round', strokeLinecap: 'round' }),
+      o.route && h('circle', { cx: 100, cy: 166, r: 7, fill: G, stroke: W, strokeWidth: 3.5 }),
+      o.route && h('rect', { x: 302, y: 72, width: 16, height: 16, rx: 4, fill: L }),
+      (o.tags || []).map(([x, y, t], i) => h('g', { key: 't' + i, transform: `translate(${x} ${y})` },
+        h('rect', { x: -27, y: -14, width: 54, height: 28, rx: 9, fill: i === 0 ? L : G }),
+        h('text', { x: 0, y: 5, textAnchor: 'middle', fontSize: 13, fontWeight: 700, fontFamily: 'Plus Jakarta Sans, sans-serif', fill: i === 0 ? G : W }, t))),
+      o.rider && h('g', { style: { transform: `translate(${o.rider[0]}px, ${o.rider[1]}px)`, transition: 'transform 1s cubic-bezier(.2,.7,.2,1)' } }, h('rect', { x: -13, y: -13, width: 26, height: 26, rx: 8, fill: G, stroke: L, strokeWidth: 3 }), h('rect', { x: -4, y: -4, width: 8, height: 8, rx: 2, fill: L })),
+      o.me && h('circle', { cx: 195, cy: 118, r: 16, fill: G, opacity: 0.1, style: { transformBox: 'fill-box', transformOrigin: 'center', animation: o.pulse ? 'mfPulse 2s ease-out infinite' : 'none' } }),
+      o.me && h('rect', { x: 186, y: 109, width: 18, height: 18, rx: 6, fill: G, stroke: L, strokeWidth: 3 }));
+
+    const NAV = [['Início', 'House'], ['Oportunidades', 'Zap', 5], ['Agenda', 'CalendarDays'], ['Ganhos', 'Wallet'], ['Perfil', 'CircleUser']];
+    const nav = (a) => NAV.map(([t, n, b]) => { const on = t === a; return { t: t === 'Oportunidades' ? 'Ofertas' : t, icon: ic(n), on, badge: on ? 0 : (b || 0), bg: on ? L : 'transparent', fg: on ? G : '#5e625e', pad: on ? '0 16px 0 12px' : '0' }; });
+
+    const setDec = (id, v) => this.setState(st => ({ dec: Object.assign({}, st.dec, { [id]: v }) }));
+    const OPPS = [
+      { id: 'a1', tab: 'avulsa', kind: 'Avulsa', price: 'R$ 12,40', when: 'Agora', who: 'Farmácia Leme', from: 'R. Juatuba, 57 · Centro', to: 'R. Serra Azul, 310 · Vila Vitória', chips: [['MapPin', '1,2 km de você'], ['Route', '3,4 km'], ['Timer', '~18 min']], cond: 'Item pequeno · pagamento no app · código do cliente na entrega' },
+      { id: 'a2', tab: 'avulsa', kind: 'Avulsa', price: 'R$ 24,80', when: 'Agora', who: 'Autopeças Mineira', from: 'R. Juatuba, 210 · Bom Jesus', to: 'Oficina do Zé · Juatuba', chips: [['MapPin', '1,1 km de você'], ['Route', '8,9 km'], ['Timer', '~35 min']], cond: 'Peça até 8 kg · combustível por sua conta' },
+      { id: 'a3', tab: 'avulsa', kind: 'Avulsa', price: 'R$ 15,20', when: 'Em 10 min', who: 'Floricultura Bem-Me-Quer', from: 'Av. Pará de Minas, 900 · Centro', to: 'R. das Acácias, 42 · Serra Azul', chips: [['MapPin', '600 m de você'], ['Route', '4,1 km'], ['Timer', '~20 min']], cond: 'Frágil · manter em pé · entregar em mãos' },
+      { id: 't1', tab: 'turno', kind: 'Turno', price: 'R$ 90,00', when: 'Hoje · 18h–23h', who: 'Bella Pizza', from: 'R. Pará, 120 · Centro', to: '', chips: [['Timer', '5 horas'], ['MapPin', '800 m de você'], ['Package', '~12 entregas']], cond: 'Combustível pago pelo estabelecimento · R$ 3,00 por entrega, à parte' },
+      { id: 't2', tab: 'turno', kind: 'Turno', price: 'R$ 140,00', when: 'Sáb · 06h–11h', who: 'Padaria Leme', from: 'R. Coronel Bento, 88 · Centro', to: '', chips: [['Timer', '5 horas'], ['MapPin', '1,4 km de você']], cond: 'Combustível incluso no valor · taxa por entrega inclusa (até 10)' },
+      { id: 't3', tab: 'turno', kind: 'Turno', price: 'R$ 110,00', when: 'Dom · 08h–12h', who: 'Mercearia São José', from: 'R. Belo Horizonte, 15 · Bom Jesus', to: '', chips: [['Timer', '4 horas'], ['MapPin', '2,2 km de você']], cond: 'Combustível por sua conta · R$ 2,50 por entrega, à parte' },
+      { id: 'g1', tab: 'agendado', kind: 'Agendado', price: 'R$ 38,00', when: 'Amanhã · 09:00', who: 'Clínica Vida', from: 'R. Sete de Setembro, 300 · Centro', to: 'Laboratório Central · Betim', chips: [['Route', '22 km'], ['Timer', '~50 min']], cond: 'Material de exame · bag térmica obrigatória · janela de 15 min' },
+      { id: 'g2', tab: 'agendado', kind: 'Agendado', price: 'R$ 14,00', when: 'Qua · 07:30', who: 'Escola Estadual Leme', from: 'Av. Brasil, 500 · Centro', to: 'Superintendência · Pará de Minas', chips: [['Route', '6,2 km'], ['Timer', '~25 min']], cond: 'Documentos em envelope · assinar protocolo' },
+    ];
+    const visible = OPPS.filter(o => s.dec[o.id] !== 'no');
+    const inTab = visible.filter(o => o.tab === s.tab);
+    const lastNoOpp = OPPS.find(o => o.id === s.lastNo);
+
+    const P = [
+      { id: 'p1', icon: ic('Pizza'), price: 'R$ 90,00 · Turno', who: 'Bella Pizza', when: 'hoje 18h–23h' },
+      { id: 'p2', icon: ic('Repeat'), price: 'R$ 22,00 · Recorrente', who: 'Mercearia São José', when: 'toda qua, 07h' },
+    ].filter(p => !s.pend[p.id]);
+    const setPend = (id, v) => this.setState(st => ({ pend: Object.assign({}, st.pend, { [id]: v }) }));
+
+    const rxR = 32, C = 2 * Math.PI * rxR;
+    const rxRing = h('svg', { viewBox: '0 0 76 76', width: 76, height: 76, style: { display: 'block', transform: 'rotate(-90deg)' } },
+      h('circle', { cx: 38, cy: 38, r: rxR, fill: 'none', stroke: '#2C312C', strokeWidth: 7 }),
+      h('circle', { cx: 38, cy: 38, r: rxR, fill: 'none', stroke: s.sec <= 10 ? '#F59E0B' : L, strokeWidth: 7, strokeLinecap: 'round', strokeDasharray: C, strokeDashoffset: C * (1 - s.sec / RX_T), style: { transition: 'stroke-dashoffset 1s linear, stroke .3s' } }));
+    const restart = () => this.setState({ rx: 'live', sec: RX_T });
+    const RX = {
+      ok: { t: 'Aceita! Siga para a retirada', d: 'Autopeças Mineira já sabe que você está a caminho. R. Juatuba, 210 · 1,1 km.', icon: I.checkc, ibg: L, ifg: G, bg: G, fg: W, sub: '#A9ADA9', btn: 'Iniciar navegação', btnIcon: I.nav, btnBg: L, btnFg: G, line: '#474b47' },
+      no: { t: 'Oportunidade recusada', d: 'Sem problema. Recusar não afeta sua avaliação. Você continua online.', icon: I.x, ibg: '#E3E7E0', ifg: G, bg: '#F7F7F5', fg: G, sub: '#474b47', btn: 'Voltar para oportunidades', btnIcon: ic('Zap'), btnBg: G, btnFg: L, line: G },
+      exp: { t: 'O tempo acabou', d: 'A oportunidade foi oferecida a outro profissional. Fique de olho: chegam novas a cada poucos minutos.', icon: ic('TimerOff'), ibg: '#FEF3C7', ifg: '#B45309', bg: '#F7F7F5', fg: G, sub: '#474b47', btn: 'Ver outras oportunidades', btnIcon: ic('Zap'), btnBg: G, btnFg: L, line: G },
+      cancel: { t: 'Cancelada pelo cliente', d: 'Autopeças Mineira cancelou antes da coleta. Você recebe R$ 5,00 pelo deslocamento.', icon: ic('CircleX'), ibg: '#FEE2E2', ifg: '#DC2626', bg: '#F7F7F5', fg: G, sub: '#474b47', btn: 'Ver outras oportunidades', btnIcon: ic('Zap'), btnBg: G, btnFg: L, line: G },
+    };
+    const rx = RX[s.rx] || RX.ok;
+    const rxLive = s.rx === 'live';
+
+    const WA = [
+      { id: 'w1', tag: 'Nova oportunidade · turno', title: 'Nova oportunidade — MotoFreela', body: 'Bella Pizza deseja contratar seus serviços.\nHoje, 18h às 23h · R$ 90,00\nCentro, Mateus Leme\n\nVocê aceita esse trabalho?', time: '15:02', btns: [['Aceitar', 'Check', 'ok'], ['Recusar', 'X', 'no'], ['Ver detalhes', 'ExternalLink', 'open']] },
+      { id: 'w2', tag: 'Nova entrega', title: 'Nova entrega perto de você', body: 'Farmácia Leme → R. Serra Azul, 310\n3,4 km · R$ 12,40\nResponda em até 30 segundos.', time: '15:20', btns: [['Aceitar', 'Check', 'ok'], ['Recusar', 'X', 'no']] },
+      { id: 'w3', tag: 'Lembrete', title: 'Seu turno começa em 1 hora', body: 'Padaria Leme · 18h às 23h\nR. Coronel Bento, 88 · Centro', time: '16:58', btns: [['Confirmar presença', 'Check', 'conf'], ['Ver rota', 'Navigation', 'open']] },
+      { id: 'w4', tag: 'Pagamento', title: 'Pagamento recebido', body: 'R$ 186,40 foram enviados para sua chave Pix (CPF •••.412.876-••).\nReferente a 9 entregas de hoje.', time: '17:30', btns: [['Ver extrato', 'Receipt', 'open']] },
+      { id: 'w5', tag: 'Cancelamento', title: 'Entrega cancelada pelo cliente', body: 'O pedido #MF-20512 foi cancelado antes da coleta.\nVocê recebe R$ 5,00 pelo deslocamento.', time: '17:44', btns: [['Ver detalhes', 'ExternalLink', 'open']] },
+      { id: 'w6', tag: 'Alteração', title: 'Turno alterado', body: 'Bella Pizza alterou o turno de sábado:\nagora 19h às 23h (antes 18h às 23h).\nNovo valor: R$ 80,00.\n\nVocê aceita a alteração?', time: '18:05', btns: [['Aceitar', 'Check', 'ok'], ['Recusar', 'X', 'no']] },
+    ];
+    const REPLY = { ok: 'Pronto! O trabalho está na sua agenda.', no: 'Tudo bem. Avisamos o estabelecimento.', conf: 'Presença confirmada. Bom turno!', open: 'Abrindo no app MotoFreela…' };
+    const wa = [];
+    WA.forEach(m => {
+      const ans = s.wa[m.id];
+      wa.push({ tag: m.tag, title: m.title, body: m.body, time: m.time, align: 'flex-start', bg: W, rad: '4px 16px 16px 16px',
+        btns: m.btns.map(([t, i, k]) => ({ t, icon: ic(i), c: ans ? '#A9ADA9' : (k === 'no' ? '#DC2626' : '#0F766E'), cur: ans ? 'default' : 'pointer', onClick: () => { if (!ans) this.setState(st => ({ wa: Object.assign({}, st.wa, { [m.id]: { k, t } }) })); } })) });
+      if (ans) {
+        wa.push({ tag: '', title: '', body: ans.t, time: m.time, align: 'flex-end', bg: '#DDF5B8', rad: '16px 4px 16px 16px', btns: [] });
+        wa.push({ tag: '', title: '', body: REPLY[ans.k], time: m.time, align: 'flex-start', bg: W, rad: '4px 16px 16px 16px', btns: [] });
+      }
+    });
+
+    const brl = v => 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const sel3 = on => ({ bg: on ? G : W, fg: on ? W : G, bd: on ? G : BD });
+
+    // 04 Execução
+    const EX = [
+      { k: 'Etapa 1 de 5 · Retirada', t: 'A caminho da retirada', eta: '4 min · 1,1 km', who: 'Autopeças Mineira', addr: 'R. Juatuba, 210 · Bom Jesus', icon: ic('Store'), btn: 'Cheguei na retirada', rider: [60, 140], showAddr: true, shortcuts: true },
+      { k: 'Etapa 2 de 5 · Coleta', t: 'Confira e colete', eta: '', who: 'Sérgio · balcão', addr: 'Autopeças Mineira', icon: ic('PackageCheck'), btn: 'Confirmar coleta', rider: [100, 166], showAddr: true, check: true },
+      { k: 'Etapa 3 de 5 · Em trânsito', t: 'Leve até o destino', eta: '22 min · 7,8 km', who: 'Oficina do Zé', addr: 'R. Itaúna, 77 · Juatuba', icon: ic('Flag'), btn: 'Cheguei no destino', rider: [243, 120], showAddr: true, shortcuts: true },
+      { k: 'Etapa 4 de 5 · Entrega', t: 'Código do cliente', eta: '', btn: 'Confirmar entrega', rider: [310, 80], keypad: true },
+      { k: 'Etapa 5 de 5 · Concluída', t: 'Entrega concluída', eta: '', btn: 'Ficar disponível', rider: [310, 80], done: true },
+    ];
+    const ex = Object.assign({ showAddr: false, check: false, keypad: false, done: false, shortcuts: false, icon: null, who: '', addr: '' }, EX[s.ex] || EX[0]);
+    const CHK = ['1 volume · caixa lacrada', 'Nota fiscal junto ao pacote', 'Foto do pacote (opcional)'];
+    const exReady = ex.check ? (s.chk.includes(0) && s.chk.includes(1)) : ex.keypad ? s.code.length === 4 : true;
+    const press = d => this.setState(st => ({ codeErr: false, code: d === 'del' ? st.code.slice(0, -1) : (st.code + d).slice(0, 4) }));
+
+    // 05 Agenda
+    const WEEK = [['11-29', 'dom', '29'], ['11-30', 'seg', '30'], ['12-1', 'ter', '1'], ['12-2', 'qua', '2'], ['12-3', 'qui', '3'], ['12-4', 'sex', '4'], ['12-5', 'sáb', '5']];
+    const RES = { '11-29-n': 'Padaria Leme · 18h–23h', '11-30-n': 'Bella Pizza · 18h–23h', '12-2-m': 'Mercearia São José · 07h–08h', '12-5-m': 'Padaria Leme · 06h–11h', '12-9-n': 'Bella Pizza · 18h–23h', '12-12-m': 'Padaria Leme · 06h–11h', '12-16-n': 'Bella Pizza · 18h–23h', '12-19-m': 'Padaria Leme · 06h–11h', '12-23-t': 'Clínica Vida · 13h–17h' };
+    const SL = [['m', 'Manhã', '06–12h'], ['t', 'Tarde', '12–18h'], ['n', 'Noite', '18–00h']];
+    const stOf = (d, k) => RES[d + '-' + k] ? 'res' : (s.slots[d + '-' + k] || (d === '12-25' ? 'bloq' : 'livre'));
+    const dayDot = d => SL.some(([k]) => stOf(d, k) === 'res') ? G : SL.every(([k]) => stOf(d, k) === 'bloq') ? '#C9CEC6' : L;
+    const setSlot = (key, v) => this.setState(st => ({ slots: Object.assign({}, st.slots, { [key]: v }) }));
+    const dayFree = SL.some(([k]) => stOf(s.calDay, k) === 'livre');
+    const [cm, cd] = s.calDay.split('-');
+    const WD = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+    const dayDate = new Date(2026, +cm - 1, +cd);
+    const cells = [{ id: '11-30', n: '30', prev: true }];
+    for (let d = 1; d <= 31; d++) cells.push({ id: '12-' + d, n: String(d) });
+    while (cells.length % 7) cells.push({ id: '', n: '' });
+
+    // 06 Preços
+    const pr = s.prices;
+    const setP = (k, v) => this.setState(st => ({ prices: Object.assign({}, st.prices, { [k]: typeof v === 'number' ? Math.round(v * 100) / 100 : v }), }));
+    const PF = [['turno', 'Turno de 5h', 'Valor fixo por turno', 5, 60, 400], ['hora', 'Hora adicional', 'Após as 5h do turno', 1, 10, 100], ['min', 'Mínimo por entrega', 'Nenhuma entrega sai por menos', 0.5, 5, 50], ['km', 'Por km rodado', 'Usado nas entregas avulsas', 0.1, 0.5, 6]];
+    const ent4 = Math.max(pr.min, pr.km * 4 + 3);
+    const turnoCli = pr.turno + (pr.fuel === 'parte' ? pr.fuelV : 0);
+    const mk = pr.turno < 120 ? ['Abaixo da média', '#E3E7E0'] : pr.turno > 160 ? ['Acima da média', '#F59E0B'] : ['Dentro da média', L];
+
+    // 07 Ganhos
+    const GP = {
+      hoje: { label: 'Ganhos de hoje', total: 186.4, sub: '9 entregas · 4h12 online', bars: [['08h', 24.8], ['10h', 36.2], ['12h', 0], ['14h', 52.6], ['16h', 31.4], ['18h', 41.4]] },
+      semana: { label: 'Esta semana', total: 742.9, sub: '38 serviços · 1 turno', bars: [['S', 92.4], ['T', 120.8], ['Q', 64], ['Q', 142.3], ['S', 96.6], ['S', 40.4], ['D', 186.4]] },
+      mes: { label: 'Novembro', total: 2918.3, sub: '151 serviços · 6 turnos', bars: [['Sem 1', 610.2], ['Sem 2', 702.4], ['Sem 3', 862.8], ['Sem 4', 742.9]] },
+    };
+    const gp = GP[s.gp] || GP.semana;
+    const gmax = Math.max(...gp.bars.map(b => b[1]));
+    const EXT = [
+      ['Entrega · Farmácia Leme', 'Hoje, 16:42 · 3,4 km', 12.4, 'Bike'],
+      ['Gorjeta · Carla M.', 'Hoje, 16:42', 5, 'Heart'],
+      ['Taxa de deslocamento', 'Hoje, 14:10 · cancelada pelo cliente', 5, 'Route'],
+      ['Turno · Padaria Leme', 'Sáb, 28/11 · 06h–11h', 140, 'CalendarClock'],
+      ['Saque via Pix', 'Sex, 27/11 · Nubank', -400, 'ArrowDownToLine'],
+      ['Entrega · Autopeças Mineira', 'Sex, 27/11 · 8,9 km', 24.8, 'Bike'],
+    ];
+    if (s.saqueDone) EXT.unshift(['Saque via Pix', 'Agora · Nubank', -312.6, 'ArrowDownToLine']);
+
+    // 08
+    const REV = [
+      { i: 'PL', n: 'Padaria Leme', w: 'Turno · há 1 dia', s: 5, t: 'Chegou antes do horário e fez 14 entregas sem nenhuma reclamação.' },
+      { i: 'CM', n: 'Carla M.', w: 'Entrega · há 2 dias', s: 5, t: 'Muito cuidadoso com o bolo de aniversário.' },
+      { i: 'BP', n: 'Bella Pizza', w: 'Turno · há 5 dias', s: 4, t: 'Bom trabalho. Só atrasou 10 minutos para começar.' },
+      { i: 'JR', n: 'João R.', w: 'Entrega · há 1 semana', s: 5, t: '' },
+    ];
+    const revs = REV.filter(r => s.revF === 'todas' || (s.revF === '5' && r.s === 5) || (s.revF === '4' && r.s <= 4) || (s.revF === 'com' && r.t));
+    const EQ = [['Baú 45 L', 'Package'], ['Bag térmica', 'Thermometer'], ['Capa de chuva', 'CloudRain'], ['Suporte de celular', 'Smartphone'], ['Maquininha', 'CreditCard']];
+    const crlvSt = s.crlv;
+    const DOCS = [
+      ['CNH · categoria A', 'Válida até 08/2029', 'IdCard', 'ok'],
+      ['Documento da moto (CRLV)', crlvSt === 'pendente' ? 'Envie o CRLV 2026 para continuar' : 'Enviado agora · análise em até 24h', 'FileText', crlvSt],
+      ['Selfie com documento', 'Confere se é você mesmo', 'ScanFace', 'ok'],
+      ['Antecedentes criminais', 'Consulta automática', 'ShieldCheck', 'ok'],
+    ];
+    const DS = { ok: ['Verificado', '#DCFCE7', '#166534', BD], pendente: ['Pendente', '#FEF3C7', '#92400E', '#F59E0B'], analise: ['Em análise', '#F0F2EE', '#474b47', BD] };
+    const nOk = DOCS.filter(d => d[3] === 'ok').length;
+    const FAQ = [
+      ['Quando recebo pelas entregas?', 'Cada entrega concluída entra no saldo na hora. Você saca via Pix quando quiser, sem taxa.'],
+      ['Recusar oportunidades me prejudica?', 'Não. Você aceita só o que quiser. Só a taxa de comparecimento em turnos aceitos é mostrada aos clientes.'],
+      ['O cliente cancelou depois que saí. E agora?', 'Se você já estava a caminho, recebe automaticamente a taxa de deslocamento de R$ 5,00.'],
+      ['Como mudo meus preços?', 'Em Perfil › Meus preços. Os novos valores valem para as próximas oportunidades.'],
+    ];
+
+    const sk = (w, hh, r) => h('div', { style: { width: w, height: hh, borderRadius: r || 10, background: 'var(--fill2,#E6E9E3)', animation: 'mfShimmer 1.4s ease-in-out infinite' } });
+    const skeletonScreen = h('div', { style: { display: 'flex', flexDirection: 'column', height: '100%' } },
+      h('style', null, '@keyframes mfShimmer{0%{opacity:.5}50%{opacity:1}100%{opacity:.5}}'),
+      h('div', { style: { background: G, borderRadius: '0 0 32px 32px', padding: '62px 20px 22px', display: 'flex', flexDirection: 'column', gap: 16 } },
+        h('div', { style: { display: 'flex', gap: 10, alignItems: 'center' } }, h('div', { style: { width: 44, height: 44, borderRadius: 14, background: '#2C312C' } }), h('div', { style: { flex: 1, display: 'flex', flexDirection: 'column', gap: 6 } }, h('div', { style: { width: '50%', height: 12, borderRadius: 6, background: '#2C312C' } }), h('div', { style: { width: '30%', height: 10, borderRadius: 6, background: '#2C312C' } }))),
+        h('div', { style: { height: 76, borderRadius: 24, background: '#2C312C', animation: 'mfShimmer 1.4s ease-in-out infinite' } }),
+        h('div', { style: { width: '60%', height: 40, borderRadius: 10, background: '#2C312C', animation: 'mfShimmer 1.4s ease-in-out infinite' } })),
+      h('div', { style: { padding: 20, display: 'flex', flexDirection: 'column', gap: 12 } },
+        sk('40%', 16), sk('100%', 110, 22), sk('50%', 16), sk('100%', 68, 20), sk('100%', 68, 20), sk('100%', 150, 22)));
+
+    return {
+      exChips: ['Retirada', 'Coleta', 'Trânsito', 'Código', 'Concluída'].map((t, i) => Object.assign({ t, onClick: () => this.setState({ ex: i, code: '', codeErr: false }) }, sel3(s.ex === i))),
+      exMap: map({ dark: DK, route: true, rider: ex.rider }),
+      exSegs: [0, 1, 2, 3, 4].map(i => i <= s.ex ? (s.ex === 4 ? '#16A34A' : 'var(--tx,#131713)') : 'var(--fill2,#E3E7E0)'),
+      ex,
+      exChecks: CHK.map((t, i) => { const on = s.chk.includes(i); return { t, bd: on ? G : BD, bg: on ? '#EDF8D2' : W, box: on ? G : W, onClick: () => this.setState({ chk: on ? s.chk.filter(x => x !== i) : s.chk.concat(i) }) }; }),
+      codeBoxes: [0, 1, 2, 3].map(i => ({ v: s.code[i] || '', bd: s.codeErr ? '#DC2626' : (i === s.code.length ? G : BD) })),
+      codeErr: s.codeErr,
+      keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map(k => ({ t: k === 'del' ? ic('Delete') : k, bg: k ? '#F0F2EE' : 'transparent', onClick: () => { if (k) press(k); } })),
+      exShort: [['Navegar', 'Navigation', G, L], ['Chat', 'MessageCircle', W, G], ['Ligar', 'Phone', W, G], ['Suporte', 'LifeBuoy', W, G]].map(([t, i, bg, fg]) => ({ t, icon: ic(i), bg, fg })),
+      exBtnBg: exReady ? L : BD, exBtnFg: exReady ? G : '#747974',
+      exNext: () => {
+        if (!exReady) return;
+        if (ex.keypad) { if (s.code === '4827') this.setState({ ex: 4, code: '' }); else this.setState({ codeErr: true, code: '' }); return; }
+        if (ex.done) { this.setState({ ex: 0, chk: [], code: '' }); return; }
+        this.setState({ ex: s.ex + 1 });
+      },
+
+      calModes: [['semana', 'Semana'], ['mes', 'Mês']].map(([k, t]) => { const on = s.cal === k; return { t, bg: on ? L : 'transparent', fg: on ? G : '#A9ADA9', onClick: () => this.setState({ cal: k }) }; }),
+      isWeek: s.cal === 'semana', isMonth: s.cal === 'mes',
+      weekDays: WEEK.map(([id, w, n]) => { const on = s.calDay === id; return { w, n, dot: dayDot(id), bg: on ? G : W, fg: on ? W : G, bd: on ? G : BD, onClick: () => this.setState({ calDay: id }) }; }),
+      monthHead: ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'],
+      monthCells: cells.map(c => { const on = c.id && s.calDay === c.id; return { n: c.n, w: on ? 800 : 600, bg: on ? G : 'transparent', fg: on ? L : (c.prev ? '#A9ADA9' : G), dot: c.id ? (on ? L : dayDot(c.id)) : 'transparent', onClick: () => { if (c.id) this.setState({ calDay: c.id }); } }; }),
+      dayTitle: (s.calDay === '11-29' ? 'Hoje · ' : '') + WD[dayDate.getDay()] + ', ' + cd + (cm === '11' ? ' de novembro' : ' de dezembro'),
+      dayAction: dayFree ? 'Bloquear dia' : 'Liberar dia',
+      toggleDay: () => { const v = dayFree ? 'bloq' : 'livre'; const add = {}; SL.forEach(([k]) => { if (!RES[s.calDay + '-' + k]) add[s.calDay + '-' + k] = v; }); this.setState(st => ({ slots: Object.assign({}, st.slots, add) })); },
+      daySlots: SL.map(([k, t, hh]) => {
+        const key = s.calDay + '-' + k, st = stOf(s.calDay, k);
+        if (st === 'res') return { t, h: hh, status: 'Reservado', d: RES[key], icon: ic('Lock'), bg: G, fg: W, bd: G, bs: 'solid', cur: 'default', onClick: () => {} };
+        if (st === 'livre') return { t, h: hh, status: 'Disponível', d: 'Recebendo propostas · toque para bloquear', icon: ic('CircleCheck'), bg: L, fg: G, bd: L, bs: 'solid', cur: 'pointer', onClick: () => setSlot(key, 'bloq') };
+        return { t, h: hh, status: 'Bloqueado', d: 'Sem propostas · toque para liberar', icon: ic('Ban'), bg: 'transparent', fg: '#474b47', bd: '#9CA09C', bs: 'dashed', cur: 'pointer', onClick: () => setSlot(key, 'livre') };
+      }),
+      navAg: nav('Agenda'), navG: nav('Ganhos'), navP: nav('Perfil'),
+
+      pvTurno: brl(turnoCli), pvEntrega: brl(ent4), mkT: mk[0], mkBg: mk[1],
+      priceFields: PF.map(([k, t, d, step, mn, mx]) => ({ t, d, v: k === 'km' ? 'R$ ' + pr[k].toFixed(2).replace('.', ',') : brl(pr[k]), dec: () => setP(k, Math.max(mn, pr[k] - step)), inc: () => setP(k, Math.min(mx, pr[k] + step)) })),
+      fuelOpts: [['incluso', 'Incluso no preço'], ['parte', 'Cobrar à parte']].map(([k, t]) => { const on = pr.fuel === k; return { t, bg: on ? G : 'transparent', fg: on ? W : G, onClick: () => setP('fuel', k) }; }),
+      fuelNote: pr.fuel === 'incluso' ? 'Você paga o combustível. O cliente vê só o valor do turno.' : 'O cliente vê a ajuda de combustível separada no resumo e paga junto com o turno.',
+      fuelSep: pr.fuel === 'parte', fuelV: brl(pr.fuelV), fuelDec: () => setP('fuelV', Math.max(5, pr.fuelV - 5)), fuelInc: () => setP('fuelV', Math.min(80, pr.fuelV + 5)),
+      pSaved: s.pSaved, savePrices: () => { this.setState({ pSaved: true }); clearTimeout(this._ps); this._ps = setTimeout(() => this.setState({ pSaved: false }), 2500); },
+
+      gPeriods: [['hoje', 'Hoje'], ['semana', 'Semana'], ['mes', 'Mês']].map(([k, t]) => { const on = s.gp === k; return { t, bg: on ? L : 'transparent', fg: on ? G : '#A9ADA9', onClick: () => this.setState({ gp: k }) }; }),
+      g: { label: gp.label, total: brl(gp.total), sub: gp.sub, bars: gp.bars.map(([t, v], i) => ({ t, h: Math.max(4, Math.round(v / gmax * 76)) + 'px', c: i === gp.bars.length - 1 ? L : '#3A413A' })) },
+      avail: s.saqueDone ? 'R$ 0,00' : 'R$ 312,60',
+      saqueBg: s.saqueDone ? BD : L, saqueFg: s.saqueDone ? '#747974' : G, saqueT: s.saqueDone ? 'Saque realizado hoje' : 'Sacar via Pix',
+      openSaque: () => { if (!s.saqueDone) this.setState({ saque: 'confirm' }); },
+      saqueOpen: s.saque !== 'idle', saqueConfirm: s.saque === 'confirm', saqueDoneSheet: s.saque === 'done',
+      doSaque: () => this.setState({ saque: 'done', saqueDone: true }), closeSaque: () => this.setState({ saque: 'idle' }),
+      extrato: EXT.map(([t, d, v, i], idx) => ({ t, d, v: (v > 0 ? '+ ' : '− ') + brl(Math.abs(v)), vc: v > 0 ? '#16A34A' : G, icon: ic(i), ibg: v > 0 ? '#EDF8D2' : '#F0F2EE', ifg: G, bt: idx ? '1px solid ' + BD : 'none' })),
+
+      dist: [[5, 371], [4, 33], [3, 6], [2, 1], [1, 1]].map(([n, c]) => ({ n, c, w: Math.round(c / 371 * 100) + '%' })),
+      praise: [['Pontual', 212], ['Cuidadoso', 187], ['Educado', 164], ['Rápido', 98]].map(([t, n]) => ({ t, n })),
+      revFilters: [['todas', 'Todas'], ['5', '5 estrelas'], ['4', '4 ou menos'], ['com', 'Com texto']].map(([k, t]) => Object.assign({ t, onClick: () => this.setState({ revF: k }) }, sel3(s.revF === k))),
+      revs: revs.map(r => Object.assign({}, r, { s: String(r.s) })),
+      equip: EQ.map(([t, i]) => { const on = !s.equipOff.includes(t); return { t, icon: ic(i), bd: on ? G : BD, bg: on ? '#EDF8D2' : W, onClick: () => this.setState({ equipOff: on ? s.equipOff.concat(t) : s.equipOff.filter(x => x !== t) }) }; }),
+      tema: TEMA, temaIcon: ic(DK ? 'Moon' : 'Sun'),
+      temaOpts: [['claro', 'Claro', 'Sun'], ['escuro', 'Escuro', 'Moon']].map(([k, t, i]) => { const on = TEMA === k; return { t, icon: ic(i), bg: on ? (DK ? '#CBFA38' : '#131713') : 'transparent', fg: on ? (DK ? '#131713' : W) : 'var(--tx2,#747974)', onClick: () => this.setState({ tema: k }) }; }),
+      profLinks: [['Avaliações · 4,9', 'Star', ''], ['Meus preços', 'Tag', ''], ['Documentação', 'FileCheck', crlvSt === 'pendente' ? '1 pendente' : ''], ['Dados bancários e Pix', 'KeyRound', ''], ['Suporte', 'LifeBuoy', ''], ['Sair', 'LogOut', '']].map(([t, i, tag], idx) => ({ t, icon: ic(i), tag, bt: idx ? '1px solid ' + BD : 'none', fg: t === 'Sair' ? '#DC2626' : G })),
+      docHeadBg: nOk === 4 ? '#DCFCE7' : crlvSt === 'pendente' ? '#FEF3C7' : '#EDF8D2',
+      docHeadIcon: crlvSt === 'pendente' ? ic('TriangleAlert') : ic('Hourglass'), docHeadIc: crlvSt === 'pendente' ? '#B45309' : G,
+      docHeadT: crlvSt === 'pendente' ? '1 documento pendente' : 'Quase lá',
+      docHeadD: crlvSt === 'pendente' ? 'Envie o CRLV 2026 para continuar recebendo oportunidades depois de 05/12.' : 'Recebemos seu CRLV. Você continua online enquanto analisamos.',
+      docSegs: DOCS.map(d => d[3] === 'ok' ? '#16A34A' : d[3] === 'analise' ? '#F59E0B' : BD),
+      docs: DOCS.map(([t, d, i, st]) => ({ t, d, icon: ic(i), s: DS[st][0], sbg: DS[st][1], sfg: DS[st][2], bd: DS[st][3], canSend: st === 'pendente', onSend: () => this.setState({ crlv: 'analise' }) })),
+      supTopics: [['Pagamentos e saques', 'Wallet'], ['Problema na entrega', 'PackageX'], ['Conta e documentos', 'FileCheck'], ['Segurança', 'ShieldCheck']].map(([t, i]) => ({ t, icon: ic(i) })),
+      faq: FAQ.map(([q, a], i) => { const open = s.faq === i; return { q, a, open, rot: open ? '180deg' : '0deg', bt: i ? '1px solid ' + BD : 'none', onClick: () => this.setState({ faq: open ? -1 : i }) }; }),
+
+      sysStates: [
+        { label: 'Pagamento recebido', bg: L, fg: G, sub: '#3d413d', line: 'rgba(19,23,19,.18)', line2: G, wifi: I.wifi, icon: ic('BadgeDollarSign'), ibg: G, ifg: L, big: '+ R$ 400,00', bigC: G, t: 'Caiu na sua conta', d: 'Saque via Pix concluído.', rows: [{ t: 'Destino', v: 'Nubank · CPF •••.412' }, { t: 'Data', v: '27/11 · 18:02' }, { t: 'Código', v: 'E1823…9F2A' }], btn: 'Ver comprovante', btnBg: G, btnFg: L, btn2: 'Voltar ao início', banner: '' },
+        { label: 'Documentação pendente', bg: '#F7F7F5', fg: G, sub: '#474b47', line: BD, line2: G, wifi: I.wifi, icon: ic('FileWarning'), ibg: '#FEF3C7', ifg: '#B45309', big: '', bigC: G, t: 'Falta um documento para ficar online', d: 'Seu CRLV venceu. Envie o de 2026 para voltar a receber oportunidades. Leva 1 minuto.', rows: [{ t: 'Documento', v: 'CRLV da moto' }, { t: 'Análise', v: 'em até 24h' }], btn: 'Enviar CRLV agora', btnBg: L, btnFg: G, btn2: 'Falar com o suporte', banner: '' },
+        { label: 'Erro de conexão', bg: '#F7F7F5', fg: G, sub: '#474b47', line: BD, line2: G, wifi: I.wifiOff, icon: ic('WifiOff'), ibg: G, ifg: L, big: '', bigC: G, t: 'Sem internet', d: 'Sua entrega em andamento está salva. Tentamos reconectar a cada 5 segundos.', rows: [{ t: 'Última sincronização', v: 'há 40 s' }], btn: 'Tentar agora', btnBg: L, btnFg: G, btn2: 'Ligar para o cliente', banner: 'Você está sem conexão' },
+      ],
+      skeletonScreen,
+
+      I,
+      toggleOnline: () => this.setState({ online: !s.online }),
+      onCardBg: s.online ? L : '#2C312C', onCardFg: s.online ? G : W,
+      onTitle: s.online ? 'Você está online' : 'Você está offline',
+      onSub: s.online ? 'Recebendo oportunidades · ' + visible.filter(o => !s.dec[o.id]).length + ' abertas' : 'Toque para começar a receber',
+      swTrack: s.online ? G : '#474b47', swKnob: s.online ? L : '#A9ADA9', swIcon: G, swX: s.online ? '32px' : '0px',
+      offline: !s.online,
+      pend: P.map(p => Object.assign({}, p, { ok: () => setPend(p.id, 'ok'), no: () => setPend(p.id, 'no') })),
+      pendCount: P.length, pendEmpty: P.length === 0,
+      dashMap: map({ dark: DK, me: true, pulse: s.online, tags: s.online ? [[100, 60, 'R$ 24'], [300, 150, 'R$ 12'], [60, 170, 'R$ 15'], [320, 60, 'R$ 90']] : [] }),
+      rateBars: [['Pontualidade', '4,9', '98%'], ['Cuidado com itens', '5,0', '100%'], ['Comunicação', '4,8', '94%']].map(([t, v, w]) => ({ t, v, w })),
+      navHome: nav('Início'), navOpp: nav('Oportunidades'),
+
+      dkTrack: s.online ? L : '#474b47', dkKnob: s.online ? G : '#A9ADA9', dkX: s.online ? '20px' : '0px',
+      pillBg: s.online ? '#EDF8D2' : '#2C312C', pillFg: s.online ? G : W, pillDot: s.online ? '#16A34A' : '#A9ADA9', pillT: s.online ? 'Online' : 'Offline',
+      tabs: [['avulsa', 'Avulsas'], ['turno', 'Turnos'], ['agendado', 'Agendados']].map(([k, t]) => { const on = s.tab === k; return { t, n: visible.filter(o => o.tab === k && !s.dec[o.id]).length, bg: on ? L : 'transparent', fg: on ? G : '#A9ADA9', onClick: () => this.setState({ tab: k }) }; }),
+      oppOffline: !s.online, oppEmpty: s.online && inTab.length === 0,
+      opps: s.online ? inTab.map(o => ({ price: o.price, kind: o.kind, when: o.when, who: o.who, from: o.from, to: o.to, cond: o.cond,
+        chips: o.chips.map(([i, t]) => ({ icon: ic(i), t })), pending: !s.dec[o.id], accepted: s.dec[o.id] === 'ok', bd: s.dec[o.id] === 'ok' ? '#16A34A' : BD,
+        ok: () => setDec(o.id, 'ok'),
+        no: () => { setDec(o.id, 'no'); this.setState({ lastNo: o.id }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ lastNo: null }), 5000); },
+        undo: () => setDec(o.id, undefined) })) : [],
+      lastNo: lastNoOpp ? lastNoOpp.who : '', undoNo: () => { if (s.lastNo) setDec(s.lastNo, undefined); this.setState({ lastNo: null }); },
+      resetOpps: () => this.setState({ dec: {} }),
+
+      rxChips: [['live', 'Ao vivo'], ['ok', 'Aceita'], ['no', 'Recusada'], ['exp', 'Expirada'], ['cancel', 'Cancelada pelo cliente']].map(([k, t]) => { const on = s.rx === k; return { t, bg: on ? G : W, fg: on ? W : G, bd: on ? G : 'var(--fill,#E3E7E0)', onClick: () => this.setState(k === 'live' ? { rx: 'live', sec: RX_T } : { rx: k }) }; }),
+      rxBg: rxLive ? G : rx.bg, rxFg: rxLive ? 'var(--sf,#FFFFFF)' : rx.fg, rxLive, rxDone: !rxLive,
+      rxRing, rxSec: s.sec, rxMap: map({ dark: true, route: true }),
+      rxOk: () => this.setState({ rx: 'ok' }), rxNo: () => this.setState({ rx: 'no' }), rxRestart: restart,
+      rx: Object.assign({}, rx, { onMain: restart }),
+
+      wa, waReset: () => this.setState({ wa: {} }),
+    };
+  }
+}
+</script>
+</body>
+</html>
