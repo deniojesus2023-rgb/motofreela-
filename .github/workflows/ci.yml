@@ -27,7 +27,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - name: Build do painel admin
-        run: pnpm --filter @motofreela/admin build
+        # O next/font baixa as fontes do Google no build; tenta de novo se a rede falhar.
+        run: pnpm --filter @motofreela/admin build || (sleep 20 && pnpm --filter @motofreela/admin build)
       - name: Export web dos apps
         run: |
           pnpm --filter @motofreela/cliente exec expo export --platform web --output-dir dist
