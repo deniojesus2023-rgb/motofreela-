@@ -91,7 +91,7 @@ declare
   a public.addresses;
 begin
   select * into me from public.profiles where id = auth.uid();
-  if me.id is null or me.role <> 'cliente' then
+  if me.id is null or me.role not in ('cliente', 'empresa_membro') then
     raise exception 'Só clientes e empresas contratam turnos' using errcode = '42501';
   end if;
   if p_company is not null and p_company not in (select private.my_company_ids()) then
