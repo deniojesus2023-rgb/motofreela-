@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { formatTime } from '@motofreela/core';
-import { rpcMessage } from '@motofreela/db';
+import { rpcMessage, channelName } from '@motofreela/db';
 import { Icon, IconButton, Text } from '@motofreela/ui/native';
 import { supabase } from '../src/supabase';
 import { brl } from '../src/work';
@@ -87,7 +87,7 @@ export default function Whatsapp() {
     void load();
     if (!profile) return;
     const ch = supabase
-      .channel(`wa-${profile.id}`)
+      .channel(channelName(`wa-${profile.id}`))
       .on(
         'postgres_changes',
         {

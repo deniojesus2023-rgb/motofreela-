@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { rpcMessage, type MotoFreelaClient } from '@motofreela/db';
+import { rpcMessage, type MotoFreelaClient, channelName } from '@motofreela/db';
 
 export interface Ticket {
   id: string;
@@ -34,7 +34,7 @@ export function useTickets(client: MotoFreelaClient, myId: string | undefined) {
     void reload();
     if (!myId) return;
     const ch = client
-      .channel(`tickets-${myId}`)
+      .channel(channelName(`tickets-${myId}`))
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'support_tickets', filter: `opener_id=eq.${myId}` },

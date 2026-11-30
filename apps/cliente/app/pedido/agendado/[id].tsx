@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { formatBRL, formatDateTime, toCents } from '@motofreela/core';
-import { rpcMessage } from '@motofreela/db';
+import { rpcMessage, channelName } from '@motofreela/db';
 import {
   AuthLayout,
   Badge,
@@ -59,7 +59,7 @@ export default function Agendado() {
     if (!id) return;
     // Na hora marcada a busca começa: avisa e abre o acompanhamento.
     const ch = client
-      .channel(`agendado-${id}`)
+      .channel(channelName(`agendado-${id}`))
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${id}` },

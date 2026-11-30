@@ -48,19 +48,21 @@ function TabButton({
   const label = useRef(new Animated.Value(on ? 1 : 0)).current;
   const press = useRef(new Animated.Value(1)).current;
   useEffect(() => {
+    if (Platform.OS === 'web') return;
     Animated.timing(label, {
       toValue: on ? 1 : 0,
       duration: on ? 260 : 120,
       delay: on ? 60 : 0,
       easing: Easing.out(Easing.cubic),
-      useNativeDriver: Platform.OS !== 'web',
+      useNativeDriver: true,
     }).start();
   }, [on, label]);
   const bounce = (to: number) =>
+    Platform.OS !== 'web' &&
     Animated.spring(press, {
       toValue: to,
       ...SPRING,
-      useNativeDriver: Platform.OS !== 'web',
+      useNativeDriver: true,
     }).start();
 
   return (
@@ -74,7 +76,12 @@ function TabButton({
       onLayout={onLayout}
       style={[styles.item, on ? styles.itemOn : null]}
     >
-      <Animated.View style={[styles.itemInner, { transform: [{ scale: press }] }]}>
+      <Animated.View
+        style={[
+          styles.itemInner,
+          Platform.OS === 'web' ? webPress : { transform: [{ scale: press }] },
+        ]}
+      >
         <View>
           <Icon name={item.icon} size={20} color={on ? palette.graphite : colors.textSecondary} />
           {item.badge && !on ? (
@@ -83,12 +90,18 @@ function TabButton({
         </View>
         {on ? (
           <Animated.View
-            style={{
-              opacity: label,
-              transform: [
-                { translateX: label.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] }) },
-              ],
-            }}
+            style={
+              Platform.OS === 'web'
+                ? webLabelIn
+                : {
+                    opacity: label,
+                    transform: [
+                      {
+                        translateX: label.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] }),
+                      },
+                    ],
+                  }
+            }
           >
             <Text style={styles.label} numberOfLines={1}>
               {item.label}
@@ -115,7 +128,7 @@ export function TabBar<K extends string>({ items, active, onChange }: TabBarProp
 
   const target = layouts[active];
   useEffect(() => {
-    if (!target) return;
+    if (!target || Platform.OS === 'web') return;
     if (!ready.current) {
       // Primeira medida: posiciona sem animar.
       x.setValue(target.x);
@@ -140,11 +153,18 @@ export function TabBar<K extends string>({ items, active, onChange }: TabBarProp
           bottom,
           borderColor: colors.border,
           backgroundColor:
-            Platform.OS === 'ios' ? 'transparent' : Platform.OS === 'web' ? glass : colors.tabBar,
+            Platform.OS === 'ios' || Platform.OS === 'web' ? 'transparent' : colors.tabBar,
         },
-        Platform.OS === 'web' ? webBlur : null,
+        Platform.OS === 'web' ? webLayer : null,
       ]}
     >
+      {Platform.OS === 'web' ? (
+        // Blur numa camada própria: no Safari, blur no mesmo elemento que anima apaga a tela.
+        <View
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, styles.blur, { backgroundColor: glass }, webBlur]}
+        />
+      ) : null}
       {Platform.OS === 'ios' ? (
         <BlurView
           intensity={60}
@@ -153,7 +173,18 @@ export function TabBar<K extends string>({ items, active, onChange }: TabBarProp
         />
       ) : null}
       {target ? (
-        <Animated.View pointerEvents="none" style={[styles.pill, { left: x, width }]} />
+        Platform.OS === 'web' ? (
+          <View
+            pointerEvents="none"
+            style={[
+              styles.pill,
+              { left: 0, width: target.width, transform: [{ translateX: target.x }] },
+              webPill,
+            ]}
+          />
+        ) : (
+          <Animated.View pointerEvents="none" style={[styles.pill, { left: x, width }]} />
+        )
       ) : null}
       {items.map((it) => (
         <TabButton
@@ -175,13 +206,32 @@ export function TabBar<K extends string>({ items, active, onChange }: TabBarProp
   );
 }
 
-// No web o blur vem do CSS (RN Web repassa propriedades desconhecidas ao estilo); o prefixo -webkit é para o Safari.
+// Web: animações por CSS (o navegador anima sem JS a cada quadro, mais leve no iPhone).
 const webBlur = {
   backdropFilter: `saturate(180%) blur(${tabBarLayout.blur}px)`,
   WebkitBackdropFilter: `saturate(180%) blur(${tabBarLayout.blur}px)`,
-  transitionProperty: 'background-color',
-  transitionDuration: '200ms',
 } as object;
+/** Camada própria de composição: evita a barra "apagar" a tela no Safari. */
+const webLayer = { transform: 'translateZ(0)', isolation: 'isolate' } as object;
+const webPill = {
+  transitionProperty: 'transform, width',
+  transitionDuration: '340ms',
+  transitionTimingFunction: 'cubic-bezier(0.25, 1.25, 0.5, 1)',
+  willChange: 'transform, width',
+} as object;
+const webLabelIn = {
+  animationKeyframes: [
+    {
+      from: { opacity: 0, transform: 'translateX(-6px)' },
+      to: { opacity: 1, transform: 'translateX(0)' },
+    },
+  ],
+  animationDuration: '260ms',
+  animationDelay: '60ms',
+  animationFillMode: 'both',
+  animationTimingFunction: 'ease-out',
+} as object;
+const webPress = { transitionProperty: 'transform', transitionDuration: '120ms' } as object;
 
 /** Espaço a reservar no fim das listas para não ficar atrás da barra. */
 export const TAB_BAR_CLEARANCE = sizes.tabBar + tabBarLayout.bottomInset + 24;

@@ -4,7 +4,7 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@motofreela/auth';
 import { formatBRL, formatTime, toCents, type OrderStatus } from '@motofreela/core';
-import { rpcMessage } from '@motofreela/db';
+import { rpcMessage, channelName } from '@motofreela/db';
 import { palette, radius } from '@motofreela/ui';
 import {
   Button,
@@ -87,7 +87,7 @@ export default function Acompanhamento() {
   useEffect(() => {
     if (!id) return;
     const ch = client
-      .channel(`pedido-${id}`)
+      .channel(channelName(`pedido-${id}`))
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${id}` },

@@ -8,6 +8,7 @@ import {
   formatPoint,
   rpcMessage,
   type ShiftRow,
+  channelName,
 } from '@motofreela/db';
 import {
   AuthLayout,
@@ -69,7 +70,7 @@ export default function Turno() {
     void load();
     if (!id) return;
     const ch = client
-      .channel(`turno-${id}`)
+      .channel(channelName(`turno-${id}`))
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'shifts', filter: `id=eq.${id}` },
