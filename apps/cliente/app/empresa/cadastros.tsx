@@ -352,13 +352,11 @@ export default function Cadastros() {
               disabled={f1.trim().length < 2 || (f2 !== '' && !isValidPhoneBR(f2))}
               onPress={() =>
                 void run(() =>
-                  client
-                    .from('recipients')
-                    .insert({
-                      company_id: company.id,
-                      name: f1.trim(),
-                      phone: f2 ? toE164BR(f2) : null,
-                    }),
+                  client.from('recipients').insert({
+                    company_id: company.id,
+                    name: f1.trim(),
+                    phone: f2 ? toE164BR(f2) : null,
+                  }),
                 )
               }
             />

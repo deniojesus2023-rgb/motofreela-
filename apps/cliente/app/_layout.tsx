@@ -8,6 +8,7 @@ import { isProfileComplete } from '@motofreela/db';
 import { ThemeProvider, useAppFonts } from '@motofreela/ui/native';
 import { light } from '@motofreela/ui';
 import { supabase } from '../src/supabase';
+import { usePushRegistration } from '../src/push';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -47,6 +48,7 @@ function useAuthGate() {
 
 function Navigator() {
   const status = useAuthGate();
+  usePushRegistration();
   useEffect(() => {
     if (status !== 'carregando') SplashScreen.hideAsync().catch(() => undefined);
   }, [status]);

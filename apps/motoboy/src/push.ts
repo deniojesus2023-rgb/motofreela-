@@ -1,0 +1,57 @@
+import { useEffect } from 'react';
+import { Platform } from 'react-native';
+import Constants from 'expo-constants';
+import * as Device from 'expo-device';
+import * as Notifications from 'expo-notifications';
+import { useAuth } from '@motofreela/auth';
+
+if (Platform.OS !== 'web') {
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: true,
+      shouldSetBadge: false,
+    }),
+  });
+}
+
+/**
+ * Registra o aparelho para push (Expo) depois do login e salva o token em push_tokens.
+ * A Edge Function `notify` envia para esses tokens a cada notificação nova.
+ * No navegador e no simulador não faz nada.
+ */
+export function usePushRegistration() {
+  const { client, profile } = useAuth();
+  useEffect(() => {
+    if (!profile || Platform.OS === 'web' || !Device.isDevice) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        if (Platform.OS === 'android') {
+          await Notifications.setNotificationChannelAsync('default', {
+            name: 'MotoFreela',
+            importance: Notifications.AndroidImportance.HIGH,
+          });
+        }
+        const current = await Notifications.getPermissionsAsync();
+        const granted = current.granted || (await Notifications.requestPermissionsAsync()).granted;
+        if (!granted || cancelled) return;
+        const projectId = Constants.expoConfig?.extra?.eas?.projectId as string | undefined;
+        const { data: token } = await Notifications.getExpoPushTokenAsync(
+          projectId ? { projectId } : undefined,
+        );
+        if (cancelled) return;
+        await client.from('push_tokens').delete().eq('token', token);
+        await client
+          .from('push_tokens')
+          .insert({ profile_id: profile.id, token, platform: Platform.OS, app: 'motoboy' });
+      } catch {
+        // Sem projectId do EAS (Expo Go antigo) ou sem permissão: segue sem push.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [client, profile]);
+}

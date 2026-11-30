@@ -2166,6 +2166,7 @@ export type Database = {
           years_exp: number;
         }[];
       };
+      confirm_payment: { Args: { p_order_id: string; p_provider_ref: string }; Returns: undefined };
       courier_dashboard: { Args: never; Returns: Json };
       courier_next_shift: { Args: never; Returns: Json };
       courier_onboarding: { Args: never; Returns: Json };

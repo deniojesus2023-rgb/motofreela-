@@ -203,6 +203,30 @@ Acesso em `apps/admin` (e-mail + senha + TOTP). Cada área chama funções `admi
 | Relatórios             | CSV de pedidos, turnos, saques e motoboys por período                                                                                                                                   | todos                |
 | Configurações          | Motoboy simulado liga/desliga, taxa e mínimo de saque, papéis da equipe e auditoria                                                                                                     | super-admin          |
 
+## Integrações, CI e lançamento (Etapa 10)
+
+- **Provedores atrás de flags** (`supabase/functions/_shared/providers.ts`): cada um tem versão real e simulada; a real só liga com `*_LIVE=true` e as chaves nos secrets das Edge Functions.
+  - `maps`: distância de rota (Google Routes API) e sugestões de endereço (Places). A distância real vai para `route_cache` e o servidor usa no preço (`private.route_km`); sem chave, linha reta × 1,3.
+  - `payments`: Pix pelo Mercado Pago e webhook que confirma o pagamento (`confirm_payment`). Com `payments_live` ligado, Pix/cartão ficam "pendente" até o webhook.
+  - `notify`: o banco chama a função a cada notificação nova (pg_net). Envia **push pela Expo** para os aparelhos da pessoa e, com `WHATSAPP_LIVE`, a mensagem pelo WhatsApp Cloud API com os botões.
+- **Push nos apps:** depois do login, o celular pede permissão e grava o token em `push_tokens` (só em aparelho real; no navegador não faz nada).
+- **CI** (`.github/workflows/ci.yml`): formatação, lint, tipos, testes, build do admin e export web dos apps em cada PR.
+- **EAS Build** (`apps/*/eas.json`): perfis `development`, `preview` (APK interno) e `production` (simulação desligada).
+- **Lançamento:** passo a passo em [`docs/LANCAMENTO.md`](docs/LANCAMENTO.md) (banco de produção, secrets, builds, lojas e operação).
+
+### Testes do banco
+
+Rode no SQL Editor (como `postgres`) e depois `select * from mf_tests.<nome>()`. Tudo é desfeito ao final de cada teste.
+
+| Arquivo                   | Verificações |
+| ------------------------- | ------------ |
+| `rls.test.sql`            | 35           |
+| `order_flow.test.sql`     | 14           |
+| `dispatch.test.sql`       | 15           |
+| `shifts.test.sql`         | 15           |
+| `wallet_support.test.sql` | 11           |
+| `company.test.sql`        | 11           |
+
 ## Segurança
 
 Nenhum pagamento, mensagem ou contratação real acontece até haver chaves de produção e `PAYMENTS_LIVE=true` / `WHATSAPP_LIVE=true`. Chaves de servidor (Maps, Supabase service role, gateways) só vivem em Edge Functions, nunca nos apps.
