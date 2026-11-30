@@ -87,6 +87,19 @@ export default function Revisar() {
       p?.address_id
         ? { address_id: p.address_id }
         : { street: p?.street, number: p?.number, district: p?.district, lat: p?.lat, lng: p?.lng };
+    // MapsProvider: com MAPS_LIVE, a distância de rota real vai para o cache usado no preço do servidor.
+    await Promise.race([
+      client.functions
+        .invoke('maps', {
+          body: {
+            action: 'route',
+            from: { lat: d.pickup.lat, lng: d.pickup.lng },
+            to: { lat: d.dropoff.lat, lng: d.dropoff.lng },
+          },
+        })
+        .catch(() => undefined),
+      new Promise((r) => setTimeout(r, 3000)),
+    ]);
     const { data, error: e } = await client.rpc('create_express_order', {
       p_pickup: point(d.pickup),
       p_dropoff: point(d.dropoff),

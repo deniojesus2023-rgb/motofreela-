@@ -63,6 +63,17 @@ uri = "pg-functions://postgres/public/custom_access_token_hook"
 [functions.auth-otp]
 verify_jwt = false
 
+# Chamada pelo banco (pg_net) a cada notificação: push (Expo) e WhatsApp Cloud API.
+[functions.notify]
+verify_jwt = false
+
+# Webhook do Mercado Pago não manda JWT; a função confere o login nas outras ações.
+[functions.payments]
+verify_jwt = false
+
+[functions.maps]
+verify_jwt = true
+
 [edge_runtime.secrets]
 # SMS real só com chaves do Twilio. Sem isso, o código aparece na tela ("Teste com …").
 SMS_LIVE = "env(SMS_LIVE)"

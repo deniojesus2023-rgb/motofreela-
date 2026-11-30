@@ -48,6 +48,12 @@
         {
           "cameraPermission": "A MotoFreela usa a câmera para você fotografar seus documentos e o comprovante de entrega."
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#131713"
+        }
       ]
     ],
     "experiments": {
