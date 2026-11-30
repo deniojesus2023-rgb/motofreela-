@@ -45,11 +45,13 @@ Configurar em Project Settings → Edge Functions → Secrets. Cada integração
 - [ ] Google: formulário de Segurança dos dados (localização, telefone, fotos de documentos, dados financeiros).
 - [ ] Exclusão de conta disponível no app (Perfil → Excluir conta) e por e-mail de suporte.
 
-## 5. Painel admin e web (Vercel)
+## 5. Painel admin e web (Cloudflare Pages)
 
-- [ ] Variáveis `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_KEY` de produção no projeto do painel.
-- [ ] Domínio próprio (ex.: `painel.motofreela.com.br`).
-- [ ] Nos projetos web dos apps (Vercel), trocar `EXPO_PUBLIC_SIMULATION` para `false` quando o banco de produção estiver no ar.
+- [ ] Conta grátis na Cloudflare; secrets `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` no GitHub.
+- [ ] Workflow "Publicar na Cloudflare Pages" verde e os três `*.pages.dev` abrindo.
+- [ ] Domínio próprio (ex.: `app.`, `parceiro.` e `painel.motofreela.com.br`) em cada projeto do Pages.
+- [x] `EXPO_PUBLIC_SIMULATION=false` e chaves públicas de produção nos `.env.production` dos apps.
+- [ ] Depois de tudo no ar pela Cloudflare, desligar os projetos da Vercel.
 
 ## 6. Operação no dia 1
 
