@@ -50,12 +50,12 @@ export const PAYMENT_LABEL: Record<Enums<'payment_method'>, string> = {
 export async function fetchThreadId(
   client: MotoFreelaClient,
   refId: string,
-  kind: 'order' | 'shift' = 'order',
+  kind: 'order' | 'shift' | 'ticket' = 'order',
 ): Promise<string | null> {
   const { data } = await client
     .from('threads')
     .select('id')
-    .eq(kind === 'shift' ? 'shift_id' : 'order_id', refId)
+    .eq(kind === 'shift' ? 'shift_id' : kind === 'ticket' ? 'ticket_id' : 'order_id', refId)
     .maybeSingle();
   return data?.id ?? null;
 }

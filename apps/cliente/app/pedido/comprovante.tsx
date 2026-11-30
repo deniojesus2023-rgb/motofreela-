@@ -130,11 +130,19 @@ export default function Comprovante() {
       }
       footer={
         sent ? (
-          <Button
-            label="Voltar ao início"
-            variant="secondary"
-            onPress={() => router.replace('/(tabs)')}
-          />
+          <>
+            <Button
+              label="Voltar ao início"
+              variant="secondary"
+              onPress={() => router.replace('/(tabs)')}
+            />
+            <Button
+              label="Algo deu errado? Denunciar"
+              variant="ghost"
+              size="sm"
+              onPress={() => router.push({ pathname: '/denuncia', params: { pedido: order.id } })}
+            />
+          </>
         ) : (
           <>
             <FormError message={error} />
