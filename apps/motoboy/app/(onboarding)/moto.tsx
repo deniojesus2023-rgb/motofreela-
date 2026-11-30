@@ -42,15 +42,13 @@ export default function Moto() {
     if (!ok || !profile) return;
     setBusy(true);
     setError(null);
-    const { error: e } = await client
-      .from('courier_vehicles')
-      .insert({
-        courier_id: profile.id,
-        model: model.trim(),
-        plate: maskPlateInput(plate),
-        year: y,
-        color: color.trim() || null,
-      });
+    const { error: e } = await client.from('courier_vehicles').insert({
+      courier_id: profile.id,
+      model: model.trim(),
+      plate: maskPlateInput(plate),
+      year: y,
+      color: color.trim() || null,
+    });
     if (e) {
       setBusy(false);
       return setError(e.code === '23505' ? 'Esta placa já está cadastrada.' : rpcMessage(e));

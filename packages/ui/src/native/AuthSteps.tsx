@@ -17,6 +17,8 @@ export interface AuthLayoutProps {
   onBack?: () => void;
   /** "1 de 3", "Etapa 3 de 5"… */
   step?: string;
+  /** Título curto ao lado do voltar (ex.: "Enviar objeto"). */
+  headerTitle?: string;
   title?: string;
   subtitle?: string;
   /** Conteúdo acima do título (logo, ícone de destaque, barra de etapas). */
@@ -31,6 +33,7 @@ export interface AuthLayoutProps {
 export function AuthLayout({
   onBack,
   step,
+  headerTitle,
   title,
   subtitle,
   top,
@@ -53,13 +56,24 @@ export function AuthLayout({
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
-          {onBack || step ? (
+          {onBack || step || headerTitle ? (
             <View style={styles.header}>
               {onBack ? (
                 <IconButton icon="ArrowLeft" accessibilityLabel="Voltar" onPress={onBack} />
               ) : (
                 <View />
               )}
+              {headerTitle ? (
+                <Text
+                  variant="title3"
+                  accessibilityRole="header"
+                  color={fg}
+                  style={styles.headerTitle}
+                  numberOfLines={1}
+                >
+                  {headerTitle}
+                </Text>
+              ) : null}
               {step ? (
                 <Text
                   variant="caption"
@@ -151,7 +165,12 @@ export function PhoneStep({
             />
           ) : null}
           {onApple ? (
-            <Button label="Continuar com Apple" variant="inverse" iconLeft="Apple" onPress={onApple} />
+            <Button
+              label="Continuar com Apple"
+              variant="inverse"
+              iconLeft="Apple"
+              onPress={onApple}
+            />
           ) : null}
           {onEmail ? (
             <Button
@@ -308,6 +327,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     minHeight: 52,
   },
+  headerTitle: { flex: 1, marginLeft: 12 },
   title: { marginTop: 4 },
   subtitle: { marginTop: -8 },
   footer: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16, gap: 10 },

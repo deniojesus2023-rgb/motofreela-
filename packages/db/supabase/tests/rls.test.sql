@@ -55,7 +55,7 @@ begin
     res := res || format('Juliana vê só motoboys que trabalharam para ela/empresa|%s|%s', v between 1 and 4, v);
     begin
       update public.profiles set role = 'admin' where id = JU;
-      res := res || 'Juliana NÃO pode virar admin|false|update passou';
+      res := res || 'Juliana NÃO pode virar admin|false|update passou'::text;
     exception when others then
       res := res || format('Juliana NÃO pode virar admin|true|%s', sqlerrm);
     end;
@@ -63,13 +63,13 @@ begin
       insert into public.orders (city_id, customer_id, pickup_address_id, dropoff_address_id, category, size, recipient_name,
         distance_km, price_base, price_distance, price_fees, price_total, courier_amount, platform_amount, payment_method)
       values (CITY, JU, '00000000-0000-4000-b003-000000000001', '00000000-0000-4000-b003-000000000002', 'outros', 'P', 'X', 1, 0, 0, 0, 0, 0, 0, 'pix');
-      res := res || 'Cliente NÃO cria pedido direto (só por RPC)|false|insert passou';
+      res := res || 'Cliente NÃO cria pedido direto (só por RPC)|false|insert passou'::text;
     exception when others then
       res := res || format('Cliente NÃO cria pedido direto (só por RPC)|true|%s', sqlerrm);
     end;
     begin
       perform public.transition_order(O8, 'cancelada', 'Mudei de ideia');
-      res := res || 'Cliente NÃO cancela depois da coleta|false|transição passou';
+      res := res || 'Cliente NÃO cancela depois da coleta|false|transição passou'::text;
     exception when others then
       res := res || format('Cliente NÃO cancela depois da coleta|true|%s', sqlerrm);
     end;
@@ -88,7 +88,7 @@ begin
     res := res || format('Fernanda vê só o endereço da Juliana que é destino do pedido dela|%s|%s', v = 1, v);
     begin
       perform public.get_security_code(O1);
-      res := res || 'Fernanda NÃO obtém código de pedido alheio|false|retornou código';
+      res := res || 'Fernanda NÃO obtém código de pedido alheio|false|retornou código'::text;
     exception when others then
       res := res || format('Fernanda NÃO obtém código de pedido alheio|true|%s', sqlerrm);
     end;
@@ -105,7 +105,7 @@ begin
     res := res || format('Rafael não vê carteira de outros|%s|%s', v = 0, v);
     begin
       perform public.get_security_code(O8);
-      res := res || 'Motoboy NÃO vê o código de segurança|false|retornou código';
+      res := res || 'Motoboy NÃO vê o código de segurança|false|retornou código'::text;
     exception when others then
       res := res || format('Motoboy NÃO vê o código de segurança|true|%s', sqlerrm);
     end;
@@ -114,13 +114,13 @@ begin
     res := res || format('Código errado conta tentativa (restam 4)|%s|%s', (j ->> 'attempts_left')::int = 4, j);
     begin
       perform public.transition_order(O8, 'entregue');
-      res := res || 'Motoboy NÃO conclui sem código validado|false|transição passou';
+      res := res || 'Motoboy NÃO conclui sem código validado|false|transição passou'::text;
     exception when others then
       res := res || format('Motoboy NÃO conclui sem código validado|true|%s', sqlerrm);
     end;
     begin
       update public.couriers set rating_avg = 5 where profile_id = RS;
-      res := res || 'Motoboy NÃO altera a própria nota|false|update passou';
+      res := res || 'Motoboy NÃO altera a própria nota|false|update passou'::text;
     exception when others then
       res := res || format('Motoboy NÃO altera a própria nota|true|%s', sqlerrm);
     end;
@@ -129,7 +129,7 @@ begin
     perform set_config('request.jwt.claims', json_build_object('sub', FT, 'role', 'authenticated', 'user_role', 'motoboy')::text, true);
     begin
       update public.couriers set online = true where profile_id = FT;
-      res := res || 'Motoboy em análise NÃO fica online|false|update passou';
+      res := res || 'Motoboy em análise NÃO fica online|false|update passou'::text;
     exception when others then
       res := res || format('Motoboy em análise NÃO fica online|true|%s', sqlerrm);
     end;
@@ -140,7 +140,7 @@ begin
     perform set_config('request.jwt.claims', json_build_object('sub', BF, 'role', 'authenticated', 'user_role', 'motoboy')::text, true);
     begin
       perform public.respond_offer((select id from public.order_offers where order_id = O9 limit 1), true);
-      res := res || 'Motoboy NÃO aceita oferta de outro|false|aceitou';
+      res := res || 'Motoboy NÃO aceita oferta de outro|false|aceitou'::text;
     exception when others then
       res := res || format('Motoboy NÃO aceita oferta de outro|true|%s', sqlerrm);
     end;
@@ -163,7 +163,7 @@ begin
     perform set_config('request.jwt.claims', json_build_object('sub', AD_OP, 'role', 'authenticated', 'user_role', 'admin', 'admin_role', 'operacao')::text, true);
     begin
       update public.courier_documents set status = 'recusado' where courier_id = FT and kind = 'selfie';
-      res := res || 'Recusa de documento exige motivo|false|passou sem motivo';
+      res := res || 'Recusa de documento exige motivo|false|passou sem motivo'::text;
     exception when others then
       res := res || format('Recusa de documento exige motivo|true|%s', sqlerrm);
     end;

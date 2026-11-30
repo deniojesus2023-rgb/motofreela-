@@ -10,6 +10,8 @@ export interface IconProps {
   size?: number;
   color?: string;
   strokeWidth?: number;
+  /** Preenchimento (ex.: estrela da nota). */
+  fill?: string;
 }
 
 /** Ícone Lucide com traço 1,6 (padrão do design). */
@@ -18,8 +20,11 @@ export function Icon({
   size = sizes.icon,
   color,
   strokeWidth = sizes.iconStroke,
+  fill,
 }: IconProps) {
   const { colors } = useTheme();
   const Cmp = icons[name] as ComponentType<LucideProps>;
-  return <Cmp size={size} color={color ?? colors.text} strokeWidth={strokeWidth} />;
+  return (
+    <Cmp size={size} color={color ?? colors.text} strokeWidth={strokeWidth} fill={fill ?? 'none'} />
+  );
 }

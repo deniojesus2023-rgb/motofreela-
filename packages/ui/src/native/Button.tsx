@@ -13,7 +13,15 @@ import { Text } from './Text';
 import { useTheme } from './theme';
 
 export type ButtonVariant =
-  'primary' | 'dark' | 'inverse' | 'outline' | 'outlineLight' | 'dashed' | 'secondary' | 'ghost' | 'danger';
+  | 'primary'
+  | 'dark'
+  | 'inverse'
+  | 'outline'
+  | 'outlineLight'
+  | 'dashed'
+  | 'secondary'
+  | 'ghost'
+  | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps {
@@ -69,7 +77,7 @@ export function Button({
       dashed: { bg: 'transparent', fg: colors.text, border: palette.placeholder, dashed: true },
       secondary: { bg: colors.surface, fg: colors.text, border: colors.border },
       ghost: { bg: 'transparent', fg: colors.text },
-      danger: { bg: 'transparent', fg: colors.error, border: colors.error },
+      danger: { bg: colors.surface, fg: colors.error, border: colors.border },
     };
   const l =
     inactive && variant === 'primary'

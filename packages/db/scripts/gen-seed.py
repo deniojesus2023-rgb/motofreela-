@@ -58,6 +58,21 @@ COMPANIES = [
     ("Clínica Vida", "Clínica Vida Serviços Médicos Ltda", "R. Serra Azul", "212", "São José", (0.007, -0.008), 7),
 ]
 
+
+# ─── Lugares (busca de endereço do MapsProvider mock) ────────────────────────
+PLACES = [
+    ("R. Coronel Bento", "Centro", "rua", (0.0008, 0.0011)), ("Av. Pará de Minas", "Vila Vitória", "rua", (-0.0201, 0.0198)),
+    ("R. Juatuba", "Centro", "rua", (0.0022, -0.0018)), ("R. Serra Azul", "São José", "rua", (0.0110, -0.0090)),
+    ("Av. Brasil", "Centro", "rua", (-0.0031, 0.0052)), ("R. Bom Jesus", "Bom Jesus", "rua", (-0.0090, -0.0120)),
+    ("R. São José", "São José", "rua", (0.0085, -0.0060)), ("R. Vila Vitória", "Vila Vitória", "rua", (-0.0160, 0.0150)),
+    ("Praça da Matriz", "Centro", "ponto", (0.0004, -0.0004)), ("Rodoviária", "Centro", "ponto", (-0.0040, 0.0030)),
+    ("Escola Estadual", "Bom Jesus", "ponto", (-0.0090, -0.0120)), ("Hotel Serra Azul", "Centro", "ponto", (-0.0052, 0.0094)),
+    ("Padaria Leme", "Centro", "comercio", (0.0010, 0.0020)), ("Bella Pizza", "Centro", "comercio", (-0.0020, 0.0040)),
+    ("Farmácia Leme", "Centro", "comercio", (0.0030, -0.0010)), ("Autopeças Mineira", "Vila Vitória", "comercio", (-0.0090, 0.0100)),
+    ("Clínica Vida", "São José", "comercio", (0.0070, -0.0080)), ("Mercearia São José", "São José", "comercio", (0.0095, -0.0070)),
+    ("Laboratório Central", "Centro", "comercio", (0.0015, 0.0045)), ("Floricultura Bem-Me-Quer", "Centro", "comercio", (-0.0012, -0.0030)),
+]
+
 L = []
 w = L.append
 w("-- MotoFreela · seed de desenvolvimento (Mateus Leme, MG). GERADO por scripts/gen-seed.py — não edite à mão.")
@@ -171,6 +186,7 @@ w(f"insert into public.recipients (id, company_id, name, phone, address_id) valu
 w("")
 
 # ─── Pedidos (passam pela máquina de estados real) ───────────────────────────
+w("insert into public.places (city_id, name, district, kind, lat, lng) values " + ", ".join(f"({q(CITY)}, {q(n)}, {q(d)}, {q(k)}, {near(*o)[0]}, {near(*o)[1]})" for n, d, k, o in PLACES) + ";")
 w("commit;")
 w("")
 w("-- ═══ Parte 2: pedidos, turnos, financeiro e suporte ═══")
