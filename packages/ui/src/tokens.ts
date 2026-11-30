@@ -198,7 +198,7 @@ export const tabBarShadow = {
   },
 } as const;
 
-export const tabBarLayout = { sideInset: 20, bottomInset: 24, blur: 14 } as const;
+export const tabBarLayout = { sideInset: 20, bottomInset: 24, blur: 20 } as const;
 
 export const motion = {
   /** cubic-bezier(.2,.7,.2,1) */

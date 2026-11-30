@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <!-- maximum-scale=1 evita o zoom automático do iPhone ao tocar nos campos; viewport-fit cobre o notch. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, shrink-to-fit=no" />
+    <meta name="theme-color" content="#F7F7F5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0E110E" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>MotoFreela</title>
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        overflow: hidden;
+        background: #e6e9e3;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+        overscroll-behavior: none;
+      }
+      /* App em coluna de celular, centralizada no computador. */
+      #root {
+        display: flex;
+        flex: 1;
+        height: 100%;
+        width: 100%;
+        max-width: 480px;
+        margin: 0 auto;
+        position: relative;
+        overflow: hidden;
+        background: #f7f7f5;
+      }
+      @media (min-width: 520px) {
+        #root {
+          box-shadow: 0 0 0 1px rgba(19, 23, 19, 0.06), 0 24px 60px rgba(19, 23, 19, 0.1);
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #050605;
+        }
+        #root {
+          background: #0e110e;
+        }
+      }
+      /* iPhone amplia a tela em campos com fonte menor que 16px. */
+      input,
+      textarea,
+      select {
+        font-size: 16px !important;
+      }
+      input:focus,
+      textarea:focus {
+        outline: none;
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>Ative o JavaScript para usar o MotoFreela.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
