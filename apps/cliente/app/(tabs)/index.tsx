@@ -172,11 +172,7 @@ export default function Inicio() {
               'Agendar entrega',
               () => setSoon('Entregas agendadas e recorrentes chegam na Etapa 8.'),
             ],
-            [
-              'UserRoundPlus',
-              'Contratar motoboy',
-              () => setSoon('A contratação por turno chega na Etapa 6.'),
-            ],
+            ['UserRoundPlus', 'Contratar motoboy', () => router.push('/turno/catalogo')],
           ] as const
         ).map(([icon, label, onPress]) => (
           <Card

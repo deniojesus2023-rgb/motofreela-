@@ -1,8 +1,14 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { CATEGORY_LABEL, formatPoint, PAYMENT_LABEL, SIZE_LABEL } from '@motofreela/db';
+import {
+  CATEGORY_LABEL,
+  formatHourRange,
+  formatPoint,
+  PAYMENT_LABEL,
+  SIZE_LABEL,
+} from '@motofreela/db';
 import { Badge, Button, Card, Icon, Text, useTheme } from '@motofreela/ui/native';
-import { brl, type OfferRow } from './work';
+import { brl, dayLabel, type OfferRow } from './work';
 
 /** Segundos que faltam até a oferta vencer. */
 export function useSecondsLeft(expiresAt?: string) {
@@ -49,10 +55,24 @@ export function OfferCard({
           </Text>
           <Text variant="title2">{brl(offer.amount)}</Text>
         </View>
-        <Badge label={`${left}s`} tone={left <= 10 ? 'error' : 'warning'} icon="Timer" />
+        <Badge
+          label={
+            left >= 60
+              ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`
+              : `${left}s`
+          }
+          tone={left <= 10 ? 'error' : 'warning'}
+          icon="Timer"
+        />
       </View>
       <View style={styles.tags}>
-        <Badge label="Entrega avulsa" tone="limeSoft" />
+        <Badge label={offer.shift ? 'Turno' : 'Entrega avulsa'} tone="limeSoft" />
+        {offer.shift ? (
+          <Badge
+            label={`${dayLabel(offer.shift.date)} · ${formatHourRange(offer.shift.start_time, offer.shift.end_time)}`}
+            tone="neutral"
+          />
+        ) : null}
         {o ? (
           <Badge label={`${CATEGORY_LABEL[o.category]} · ${SIZE_LABEL[o.size]}`} tone="neutral" />
         ) : null}
@@ -63,6 +83,26 @@ export function OfferCard({
           />
         ) : null}
       </View>
+      {offer.shift && !compact ? (
+        <View style={styles.route}>
+          <View style={styles.point}>
+            <Icon name="MapPin" size={16} color={colors.text} />
+            <Text variant="small" style={styles.flex} numberOfLines={1}>
+              {formatPoint(offer.shift.address)}
+            </Text>
+          </View>
+          <View style={styles.point}>
+            <Icon name="Info" size={14} color={colors.textSecondary} />
+            <Text variant="caption" tone="secondary" style={styles.flex}>
+              {offer.shift.fuel_included
+                ? 'Combustível incluso no seu preço'
+                : 'Com ajuda de combustível'}
+              {offer.shift.per_delivery_fee_included ? ' · com taxa por entrega' : ''}
+              {offer.shift.notes ? ` · ${offer.shift.notes}` : ''}
+            </Text>
+          </View>
+        </View>
+      ) : null}
       {o && !compact ? (
         <View style={styles.route}>
           <View style={styles.point}>

@@ -35,6 +35,12 @@ export default function Perfil() {
         </Text>
       </Card>
       <Button
+        label="Perfil profissional"
+        variant="outline"
+        iconLeft="IdCard"
+        onPress={() => router.push('/perfil-profissional')}
+      />
+      <Button
         label="Meus preços"
         variant="outline"
         iconLeft="Wallet"

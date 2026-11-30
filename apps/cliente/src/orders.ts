@@ -7,7 +7,15 @@ import {
   type PaymentMethod,
 } from '@motofreela/core';
 import type { MotoFreelaClient } from '@motofreela/db';
-export { CATEGORY_LABEL, fetchOrder, formatPoint, ORDER_SELECT, PAYMENT_LABEL, SIZE_LABEL, type OrderRow } from '@motofreela/db';
+export {
+  CATEGORY_LABEL,
+  fetchOrder,
+  formatPoint,
+  ORDER_SELECT,
+  PAYMENT_LABEL,
+  SIZE_LABEL,
+  type OrderRow,
+} from '@motofreela/db';
 
 /** Ponto do pedido: endereço salvo (address_id) ou escolhido na busca. */
 export interface Point {
@@ -19,7 +27,6 @@ export interface Point {
   lat: number;
   lng: number;
 }
-
 
 // ─── Rascunho do pedido (compartilhado entre as telas da solicitação) ───────
 
@@ -81,7 +88,6 @@ export interface CourierInfo {
   plate: string | null;
 }
 
-
 export async function fetchCourier(
   client: MotoFreelaClient,
   courierId: string,
@@ -113,9 +119,6 @@ export async function fetchCourier(
     plate: v.data?.plate ?? null,
   };
 }
-
-
-
 
 /** Saudação pelo horário de Mateus Leme. */
 export function greeting(now = new Date()): string {

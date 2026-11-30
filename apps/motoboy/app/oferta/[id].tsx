@@ -5,7 +5,14 @@ import { StatusBar } from 'expo-status-bar';
 import Svg, { Circle } from 'react-native-svg';
 import { router, useLocalSearchParams } from 'expo-router';
 import { estimateMinutes } from '@motofreela/core';
-import { CATEGORY_LABEL, formatPoint, PAYMENT_LABEL, rpcMessage, SIZE_LABEL } from '@motofreela/db';
+import {
+  CATEGORY_LABEL,
+  formatHourRange,
+  formatPoint,
+  PAYMENT_LABEL,
+  rpcMessage,
+  SIZE_LABEL,
+} from '@motofreela/db';
 import { palette } from '@motofreela/ui';
 import {
   Button,
@@ -19,15 +26,15 @@ import {
 } from '@motofreela/ui/native';
 import { useSecondsLeft } from '../../src/OfferCard';
 import { supabase } from '../../src/supabase';
-import { brl, fetchOffer, type OfferRow } from '../../src/work';
+import { brl, dayLabel, fetchOffer, type OfferRow } from '../../src/work';
 
 const TOTAL = 30;
 const km = (v: number | null | undefined) => `${String(v ?? 0).replace('.', ',')} km`;
 
-function Ring({ left }: { left: number }) {
+function Ring({ left, total = TOTAL }: { left: number; total?: number }) {
   const r = 34;
   const c = 2 * Math.PI * r;
-  const frac = Math.max(0, Math.min(1, left / TOTAL));
+  const frac = Math.max(0, Math.min(1, left / total));
   return (
     <View style={styles.ring} accessibilityLabel={`${left} segundos para responder`}>
       <Svg width={84} height={84} viewBox="0 0 84 84">
@@ -46,10 +53,10 @@ function Ring({ left }: { left: number }) {
       </Svg>
       <View style={styles.ringText}>
         <Text variant="title2" color="#FFFFFF">
-          {left}
+          {left >= 60 ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` : left}
         </Text>
         <Text variant="caption" color="#9AA09A">
-          seg
+          {left >= 60 ? 'min' : 'seg'}
         </Text>
       </View>
     </View>
@@ -74,7 +81,11 @@ export default function Oferta() {
       setOffer(o);
       if (o?.response === 'aceita') setResult('aceita');
       else if (o?.response) setResult(o.response);
-      if (o?.order?.company_id) {
+      if (o?.shift_id) {
+        const { data } = await supabase.rpc('shift_parties', { p_shift: o.shift_id });
+        const n = (data as { customer_name?: string } | null)?.customer_name;
+        if (n) setWho(n);
+      } else if (o?.order?.company_id) {
         const { data } = await supabase
           .from('companies')
           .select('trade_name')
@@ -127,9 +138,11 @@ export default function Oferta() {
     const conf = {
       aceita: {
         icon: 'CircleCheck',
-        t: 'Aceita! Siga para a retirada',
-        d: `${o?.code ?? ''} · você recebe ${brl(offer?.amount)}`,
-        btn: 'Iniciar entrega',
+        t: offer?.shift ? 'Pronto! O turno está na sua agenda' : 'Aceita! Siga para a retirada',
+        d: offer?.shift
+          ? `${dayLabel(offer.shift.date)} · ${formatHourRange(offer.shift.start_time, offer.shift.end_time)} · ${brl(offer.amount)}`
+          : `${o?.code ?? ''} · você recebe ${brl(offer?.amount)}`,
+        btn: offer?.shift ? 'Ver agenda' : 'Iniciar entrega',
       },
       recusada: {
         icon: 'CircleX',
@@ -166,7 +179,9 @@ export default function Oferta() {
           onPress={() =>
             result === 'aceita' && offer?.order_id
               ? router.replace({ pathname: '/entrega/[id]', params: { id: offer.order_id } })
-              : router.replace('/(tabs)/oportunidades')
+              : result === 'aceita' && offer?.shift
+                ? router.replace('/(tabs)/agenda')
+                : router.replace('/(tabs)/oportunidades')
           }
           style={styles.full}
         />
@@ -182,13 +197,13 @@ export default function Oferta() {
           <IconButton icon="X" accessibilityLabel="Fechar" onPress={back} />
           <View style={styles.flex}>
             <Text variant="caption" color={palette.lime}>
-              Nova entrega
+              {offer?.shift ? 'Nova oportunidade · turno' : 'Nova entrega'}
             </Text>
             <Text variant="title2" color="#FFFFFF" numberOfLines={1}>
               {who}
             </Text>
           </View>
-          <Ring left={offer ? left : TOTAL} />
+          <Ring left={offer ? left : TOTAL} total={offer?.shift ? 600 : TOTAL} />
         </View>
 
         <View style={styles.price}>
@@ -200,11 +215,21 @@ export default function Oferta() {
           </Text>
         </View>
         <View style={styles.stats}>
-          {[
-            { t: 'Até a retirada', v: km(offer?.distance_km) },
-            { t: 'Rota total', v: km(o?.distance_km) },
-            { t: 'Duração', v: o ? `~${estimateMinutes(Number(o.distance_km)) + 10} min` : '–' },
-          ].map((s) => (
+          {(offer?.shift
+            ? [
+                { t: 'Data', v: dayLabel(offer.shift.date) },
+                { t: 'Horário', v: formatHourRange(offer.shift.start_time, offer.shift.end_time) },
+                { t: 'Combustível', v: offer.shift.fuel_included ? 'Incluso' : 'Com ajuda' },
+              ]
+            : [
+                { t: 'Até a retirada', v: km(offer?.distance_km) },
+                { t: 'Rota total', v: km(o?.distance_km) },
+                {
+                  t: 'Duração',
+                  v: o ? `~${estimateMinutes(Number(o.distance_km)) + 10} min` : '–',
+                },
+              ]
+          ).map((s) => (
             <View key={s.t} style={styles.stat}>
               <Text variant="caption" color="#9AA09A">
                 {s.t}
@@ -216,6 +241,22 @@ export default function Oferta() {
           ))}
         </View>
         {o ? <MiniMap pickup={o.pickup} dropoff={o.dropoff} height={170} rounded={18} /> : null}
+        {offer?.shift ? (
+          <>
+            <MiniMap pickup={offer.shift.address} height={170} rounded={18} route="none" />
+            <View style={styles.point}>
+              <Icon name="MapPin" size={16} color={palette.lime} />
+              <Text color="#FFFFFF" style={styles.flex}>
+                {formatPoint(offer.shift.address)}
+              </Text>
+            </View>
+            {offer.shift.notes ? (
+              <Text variant="small" color="#BEC2BE">
+                Observação: {offer.shift.notes}
+              </Text>
+            ) : null}
+          </>
+        ) : null}
         {o ? (
           <View style={styles.route}>
             <View style={styles.point}>

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
-import { formatPoint } from '@motofreela/db';
+import { formatHourRange, formatPoint } from '@motofreela/db';
 import { palette } from '@motofreela/ui';
 import {
   Badge,
@@ -29,6 +29,9 @@ import {
   useDashboard,
   useOffers,
   useOnline,
+  useNextShift,
+  startsIn,
+  dayLabel,
 } from '../../src/work';
 
 const STEP_LABEL: Record<string, string> = {
@@ -46,6 +49,7 @@ export default function Inicio() {
   const { data, reload } = useDashboard();
   const { offers, respond } = useOffers();
   const { order } = useActiveOrder();
+  const next = useNextShift();
   const [rating, setRating] = useState<{ avg: number; count: number } | null>(null);
   const [unread, setUnread] = useState(0);
 
@@ -179,6 +183,51 @@ export default function Inicio() {
           </View>
         </View>
       </Card>
+
+      {next ? (
+        <>
+          <SectionLabel>Próximo trabalho</SectionLabel>
+          <Card
+            onPress={() => router.push('/(tabs)/agenda')}
+            accessibilityLabel="Ver próximo turno na agenda"
+          >
+            <View style={styles.inline}>
+              <Badge label={dayLabel(next.date)} tone="dark" />
+              <Text variant="caption" tone="secondary">
+                {Number(next.start_time.slice(0, 2))}h
+              </Text>
+            </View>
+            <View style={[styles.inline, { justifyContent: 'space-between', marginTop: 8 }]}>
+              <View style={styles.flex}>
+                <Text variant="title3">Turno · {next.quem}</Text>
+                <Text variant="small" tone="secondary">
+                  {formatHourRange(next.start_time, next.end_time)} · {next.endereco}
+                </Text>
+              </View>
+              <Text variant="title3">{brl(next.amount)}</Text>
+            </View>
+            <View style={[styles.inline, { justifyContent: 'space-between', marginTop: 10 }]}>
+              <View style={styles.inline}>
+                <Icon name="Clock" size={14} color={colors.textSecondary} />
+                <Text variant="small" tone="secondary">
+                  {startsIn(next.starts_at)}
+                </Text>
+              </View>
+              <Button
+                label="Rota"
+                variant="outline"
+                size="sm"
+                iconLeft="Navigation"
+                onPress={() =>
+                  void Linking.openURL(
+                    `https://www.google.com/maps/dir/?api=1&destination=${next.lat},${next.lng}`,
+                  )
+                }
+              />
+            </View>
+          </Card>
+        </>
+      ) : null}
 
       {order ? (
         <>

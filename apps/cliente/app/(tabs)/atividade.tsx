@@ -14,16 +14,29 @@ import {
   TAB_BAR_CLEARANCE,
   Text,
 } from '@motofreela/ui/native';
+import { formatHourRange, SHIFT_SELECT, type ShiftRow } from '@motofreela/db';
 import { CATEGORY_LABEL, formatPoint, ORDER_SELECT, type OrderRow } from '../../src/orders';
 import { ACTIVE, STATUS_CHIP } from '../../src/status';
 
-type Filtro = 'todas' | 'andamento' | 'concluidas' | 'canceladas';
+type Filtro = 'todas' | 'andamento' | 'concluidas' | 'canceladas' | 'turnos';
+
+const SHIFT_CHIP: Record<
+  ShiftRow['status'],
+  { label: string; tone: 'warning' | 'success' | 'neutral' }
+> = {
+  aguardando: { label: 'Aguardando', tone: 'warning' },
+  confirmado: { label: 'Confirmado', tone: 'success' },
+  recusado: { label: 'Recusado', tone: 'neutral' },
+  cancelado: { label: 'Cancelado', tone: 'neutral' },
+  concluido: { label: 'Concluído', tone: 'success' },
+};
 
 /** 05 · Atividade */
 export default function Atividade() {
   const { client, profile } = useAuth();
   const [orders, setOrders] = useState<OrderRow[] | null>(null);
   const [filtro, setFiltro] = useState<Filtro>('todas');
+  const [shifts, setShifts] = useState<ShiftRow[]>([]);
 
   useFocusEffect(
     useCallback(() => {
@@ -34,6 +47,12 @@ export default function Atividade() {
         .order('created_at', { ascending: false })
         .limit(50)
         .then(({ data }) => setOrders((data as unknown as OrderRow[]) ?? []));
+      client
+        .from('shifts')
+        .select(SHIFT_SELECT)
+        .order('date', { ascending: false })
+        .limit(30)
+        .then(({ data }) => setShifts((data as unknown as ShiftRow[]) ?? []));
     }, [client, profile]),
   );
 
@@ -59,12 +78,38 @@ export default function Atividade() {
             ['andamento', 'Em andamento'],
             ['concluidas', 'Concluídas'],
             ['canceladas', 'Canceladas'],
+            ['turnos', 'Turnos'],
           ] as const
         ).map(([k, l]) => (
           <Chip key={k} size="sm" label={l} selected={filtro === k} onPress={() => setFiltro(k)} />
         ))}
       </View>
-      {orders === null ? (
+      {filtro === 'turnos' ? (
+        shifts.length ? (
+          <ListGroup>
+            {shifts.map((t) => (
+              <ListItem
+                key={t.id}
+                icon="CalendarClock"
+                title={`Turno ${formatHourRange(t.start_time, t.end_time)}`}
+                subtitle={`${t.date.split('-').reverse().slice(0, 2).join('/')} · ${formatPoint(t.address)} · ${formatBRL(toCents(Number(t.total)))}`}
+                right={
+                  <Badge label={SHIFT_CHIP[t.status].label} tone={SHIFT_CHIP[t.status].tone} />
+                }
+                onPress={() => router.push(`/turno/${t.id}`)}
+              />
+            ))}
+          </ListGroup>
+        ) : (
+          <EmptyState
+            icon="CalendarClock"
+            title="Nenhum turno ainda"
+            description="Contrate um motoboy por turno pelo Início."
+            actionLabel="Ver profissionais"
+            onAction={() => router.push('/turno/catalogo')}
+          />
+        )
+      ) : orders === null ? (
         <>
           <SkeletonCard />
           <SkeletonCard />

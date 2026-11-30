@@ -13,6 +13,7 @@ export function useOrderChat(
   client: MotoFreelaClient,
   orderId: string | undefined,
   myId: string | undefined,
+  kind: 'order' | 'shift' = 'order',
 ) {
   const [threadId, setThreadId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -32,7 +33,7 @@ export function useOrderChat(
   useEffect(() => {
     if (!orderId) return;
     let alive = true;
-    void fetchThreadId(client, orderId).then((tid) => {
+    void fetchThreadId(client, orderId, kind).then((tid) => {
       if (!alive || !tid) return;
       setThreadId(tid);
       void load(tid);
@@ -40,7 +41,7 @@ export function useOrderChat(
     return () => {
       alive = false;
     };
-  }, [client, orderId, load]);
+  }, [client, orderId, load, kind]);
 
   useEffect(() => {
     if (!threadId) return;
