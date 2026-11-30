@@ -1,0 +1,30 @@
+name: Manter banco acordado
+
+# O plano grátis do Supabase pausa o projeto depois de 7 dias sem uso.
+# Esta rotina faz uma consulta leve a cada 2 dias para ele continuar no ar.
+on:
+  schedule:
+    - cron: '23 11 */2 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: apps/cliente/.env.production
+          sparse-checkout-cone-mode: false
+      - name: Consulta leve no Supabase
+        run: |
+          set -a; . apps/cliente/.env.production; set +a
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' \
+              "$EXPO_PUBLIC_SUPABASE_URL/rest/v1/cities?select=id&limit=1" \
+              -H "apikey: $EXPO_PUBLIC_SUPABASE_KEY")
+            echo "HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          exit 1

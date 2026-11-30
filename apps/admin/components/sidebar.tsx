@@ -13,7 +13,6 @@ import {
   LifeBuoy,
   LogOut,
   MapPin,
-  Palette,
   Settings,
   SlidersHorizontal,
   Star,
@@ -42,7 +41,6 @@ const NAV: NavItem[] = [
   { href: '/avaliacoes', label: 'Avaliações e denúncias', icon: Star, ready: true },
   { href: '/relatorios', label: 'Relatórios', icon: FileText, ready: true },
   { href: '/configuracoes', label: 'Configurações', icon: Settings, ready: true },
-  { href: '/preview', label: 'Design system', icon: Palette, ready: true },
 ];
 
 export function Sidebar() {

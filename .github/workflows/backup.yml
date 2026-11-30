@@ -1,0 +1,56 @@
+name: Backup do banco (criptografado)
+
+# Backup semanal grátis (o plano grátis do Supabase não faz backup automático).
+# O arquivo é criptografado antes de sair do runner: o repositório é público.
+# Precisa de 2 secrets no GitHub (Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL     → Supabase → Connect → "Session pooler" (com a senha do banco)
+#   BACKUP_PASSPHRASE   → uma senha longa só sua (guarde em lugar seguro)
+# Para restaurar: baixe o artefato, gpg --decrypt backup.dump.gpg > backup.dump e pg_restore.
+on:
+  schedule:
+    - cron: '41 6 * * 0'
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Conferir secrets
+        id: check
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DB" ] || [ -z "$PASS" ]; then
+            echo "::notice::Backup não configurado: cadastre SUPABASE_DB_URL e BACKUP_PASSPHRASE nos secrets do repositório."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Instalar cliente do Postgres 17
+        if: steps.check.outputs.ok == 'true'
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+      - name: Gerar e criptografar o backup
+        if: steps.check.outputs.ok == 'true'
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          /usr/lib/postgresql/17/bin/pg_dump "$DB" --format=custom --no-owner --no-privileges \
+            --schema=public --schema=private --schema=auth --file=backup.dump
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" --symmetric --cipher-algo AES256 \
+            --output "motofreela-$(date +%F).dump.gpg" backup.dump
+          rm backup.dump
+          ls -lh *.gpg
+      - name: Guardar por 30 dias
+        if: steps.check.outputs.ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-motofreela
+          path: '*.dump.gpg'
+          retention-days: 30

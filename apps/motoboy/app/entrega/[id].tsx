@@ -25,6 +25,7 @@ import {
   useTheme,
   playSound,
 } from '@motofreela/ui/native';
+import { compressPhoto } from '../../src/photo';
 import { supabase } from '../../src/supabase';
 import { brl, currentPosition, useDashboard } from '../../src/work';
 
@@ -193,7 +194,8 @@ export default function Entrega() {
       if (!order) return;
       let photoPath: string | null = null;
       if (photo) {
-        const blob = await (await fetch(photo.uri)).blob();
+        const small = await compressPhoto(photo);
+        const blob = await (await fetch(small.uri)).blob();
         const path = `${order.id}/entrega-${Date.now()}.jpg`;
         const up = await supabase.storage
           .from('comprovantes')

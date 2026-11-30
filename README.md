@@ -47,7 +47,7 @@ pnpm dev:motoboy
 pnpm dev:admin     # http://localhost:3000
 ```
 
-Os apps já apontam para o projeto Supabase de desenvolvimento **motofreela-dev** (`apps/*/.env.development`). Para trabalhar com o banco local em vez dele, veja [Banco de dados](#banco-de-dados-etapa-2).
+Os apps apontam para o projeto Supabase **motofreela-dev**, que agora é o **banco de produção** (plano grátis, sem dados de teste). **Para desenvolver, use o Supabase local** com o seed e os testes (veja [Banco de dados](#banco-de-dados-etapa-2)): não crie pedidos de teste no banco de produção.
 
 ### Verificações
 
@@ -256,6 +256,14 @@ Sons próprios do MotoFreela, gerados por código em `packages/ui/scripts/gen-so
 | Painel   | Chamado urgente / sem profissionais ou denúncia / cadastro na fila | `alerta` / `atencao` / `aviso`                                                       |
 
 Com o app fechado, a notificação push de nova entrega usa o mesmo alerta (canal "ofertas" no Android, `oferta.wav` no iOS). No navegador, o som começa a funcionar depois do primeiro toque na página (regra dos navegadores).
+
+## Produção no plano grátis
+
+- **Banco:** o projeto `motofreela-dev` foi limpo e virou produção (cópia dos dados de teste guardada no schema privado `backup_teste`). Motoboy simulado desligado (`private.settings.simulation = false` e `EXPO_PUBLIC_SIMULATION=false`). Os testes SQL (`mf_tests`) rodam só no Supabase local, com o seed.
+- **Não pausar:** `.github/workflows/keepalive.yml` faz uma consulta leve a cada 2 dias (o plano grátis pausa após 7 dias sem uso).
+- **Backup:** `.github/workflows/backup.yml` gera um backup semanal **criptografado** (o repositório é público) e guarda 30 dias. Cadastre os secrets `SUPABASE_DB_URL` (string "Session pooler") e `BACKUP_PASSPHRASE`.
+- **Fotos:** documentos e comprovantes são reduzidos para ~200 KB antes do envio (cabem no 1 GB grátis).
+- **Hospedagem:** a Vercel grátis não permite uso comercial; a próxima etapa é mudar os três apps para o Cloudflare Pages (grátis, uso comercial permitido).
 
 ## Segurança
 

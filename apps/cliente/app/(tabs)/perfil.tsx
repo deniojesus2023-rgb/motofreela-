@@ -59,12 +59,6 @@ export default function Perfil() {
         iconLeft="UserRoundPlus"
         onPress={() => router.push('/turno/catalogo')}
       />
-      <Button
-        label="Ver design system"
-        variant="outline"
-        iconLeft="Palette"
-        onPress={() => router.push('/preview')}
-      />
     </AccountScreen>
   );
 }
