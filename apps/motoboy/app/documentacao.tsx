@@ -18,6 +18,7 @@ import {
   Text,
 } from '@motofreela/ui/native';
 import { DOCUMENT_LABELS } from '../src/onboarding';
+import { compressPhoto } from '../src/photo';
 import { supabase } from '../src/supabase';
 import { isoDay } from '../src/work';
 
@@ -114,9 +115,10 @@ export default function Documentacao() {
     if (!asset) return;
     setBusy(kind);
     try {
-      const body = await (await fetch(asset.uri)).arrayBuffer();
-      const type = asset.mimeType ?? 'image/jpeg';
-      const path = `${profile.id}/${kind}-${Date.now()}.${type.includes('png') ? 'png' : 'jpg'}`;
+      const small = await compressPhoto(asset);
+      const body = await (await fetch(small.uri)).arrayBuffer();
+      const type = small.mimeType;
+      const path = `${profile.id}/${kind}-${Date.now()}.${small.ext}`;
       const up = await supabase.storage
         .from('documentos')
         .upload(path, body, { contentType: type });

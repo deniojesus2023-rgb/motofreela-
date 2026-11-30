@@ -4,13 +4,15 @@ Tudo funciona hoje em modo de teste (pagamento, WhatsApp e mapas simulados). Par
 
 ## 1. Banco e segurança (Supabase)
 
-- [ ] Criar o projeto de **produção** (separado do `motofreela-dev`) e aplicar as migrations de `packages/db/supabase/migrations` (`supabase db push`). Não aplicar o `seed.sql`.
+- [x] Banco de produção: o `motofreela-dev` foi limpo e virou produção no plano grátis (sem seed, simulação desligada).
+- [ ] Cadastrar os secrets do backup no GitHub (`SUPABASE_DB_URL` e `BACKUP_PASSPHRASE`).
+- [ ] Trocar o e-mail do admin para um e-mail real da empresa.
 - [ ] Ligar o **Custom Access Token Hook** (`public.custom_access_token_hook`) em Authentication → Hooks.
-- [ ] Desligar o motoboy simulado: Painel → Configurações → "Motoboy simulado" = Desligado (ou `private.settings.simulation = false`).
+- [x] Motoboy simulado desligado (banco e apps).
 - [ ] Em `private.settings`, ajustar `functions_url` para a URL do projeto de produção.
 - [ ] Criar a conta do super-admin (Authentication → Users) e marcar `profiles.role = 'admin'`, `admin_role = 'super_admin'`. O TOTP é pedido no primeiro acesso ao painel.
 - [ ] Revisar os avisos do Security Advisor.
-- [ ] Backups diários (PITR) ligados.
+- [x] Backup semanal criptografado pelo GitHub Actions (plano grátis) e rotina que evita a pausa.
 
 ## 2. Integrações (secrets das Edge Functions)
 

@@ -89,12 +89,6 @@ export default function Perfil() {
         iconLeft="Wallet"
         onPress={() => router.push('/(onboarding)/precos')}
       />
-      <Button
-        label="Ver design system"
-        variant="outline"
-        iconLeft="Palette"
-        onPress={() => router.push('/preview')}
-      />
     </AccountScreen>
   );
 }

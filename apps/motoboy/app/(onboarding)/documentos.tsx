@@ -14,6 +14,7 @@ import {
   Text,
   useTheme,
 } from '@motofreela/ui/native';
+import { compressPhoto } from '../../src/photo';
 import { DOCUMENT_LABELS, sentDocs, useOnboarding } from '../../src/onboarding';
 
 const KINDS: DocumentKind[] = ['cnh_frente', 'cnh_verso', 'crlv', 'selfie'];
@@ -47,9 +48,10 @@ export default function Documentos() {
     if (!asset) return;
     setUploading(kind);
     try {
-      const body = await (await fetch(asset.uri)).arrayBuffer();
-      const type = asset.mimeType ?? 'image/jpeg';
-      const ext = type.includes('png') ? 'png' : 'jpg';
+      const small = await compressPhoto(asset);
+      const body = await (await fetch(small.uri)).arrayBuffer();
+      const type = small.mimeType;
+      const ext = small.ext;
       const path = `${profile.id}/${kind}-${Date.now()}.${ext}`;
       const up = await client.storage
         .from('documentos')
