@@ -263,7 +263,11 @@ Com o app fechado, a notificação push de nova entrega usa o mesmo alerta (cana
 - **Não pausar:** `.github/workflows/keepalive.yml` faz uma consulta leve a cada 2 dias (o plano grátis pausa após 7 dias sem uso).
 - **Backup:** `.github/workflows/backup.yml` gera um backup semanal **criptografado** (o repositório é público) e guarda 30 dias. Cadastre os secrets `SUPABASE_DB_URL` (string "Session pooler") e `BACKUP_PASSPHRASE`.
 - **Fotos:** documentos e comprovantes são reduzidos para ~200 KB antes do envio (cabem no 1 GB grátis).
-- **Hospedagem:** a Vercel grátis não permite uso comercial; a próxima etapa é mudar os três apps para o Cloudflare Pages (grátis, uso comercial permitido).
+- **Hospedagem:** os três apps são sites estáticos publicados no Cloudflare Pages (grátis, uso comercial permitido, sem limite diário de publicações) pelo workflow `.github/workflows/deploy-cloudflare.yml` a cada push na `main`:
+  - cliente: `motofreela-cliente.pages.dev` (`apps/cliente/dist`)
+  - parceiro: `motofreela-parceiro.pages.dev` (`apps/motoboy/dist`)
+  - admin: `motofreela-admin.pages.dev` (`apps/admin/out`, Next com `output: 'export'`)
+  - Precisa dos secrets `CLOUDFLARE_API_TOKEN` (permissão "Cloudflare Pages: Edit") e `CLOUDFLARE_ACCOUNT_ID`; sem eles a publicação é pulada. Cabeçalhos e rota única ficam em `public/_headers` e `public/_redirects` de cada app.
 
 ## Segurança
 
