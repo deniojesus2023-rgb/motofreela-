@@ -1,0 +1,6 @@
+design/
+logo/
+docs/
+pnpm-lock.yaml
+.next/
+.expo/

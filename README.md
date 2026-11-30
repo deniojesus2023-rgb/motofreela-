@@ -1,0 +1,130 @@
+# MotoFreela
+
+Plataforma que conecta pessoas e comércios a motoboys freelancers: entregas avulsas (Express), entregas para empresas (sob demanda, recorrentes e agendadas) e contratação por turno. Lançamento em Mateus Leme (MG).
+
+> Especificação completa: [`docs/PROMPT-MESTRE-CLAUDE-CODE.md`](docs/PROMPT-MESTRE-CLAUDE-CODE.md).
+> Fonte da verdade visual: as telas em [`design/`](design/) (abra os `.dc.html` no navegador).
+
+## Estrutura
+
+```
+motofreela/
+├── apps/
+│   ├── cliente/        Expo + Expo Router + NativeWind — app do Cliente (PF e Empresa)
+│   ├── motoboy/        Expo — "MotoFreela Parceiro", modo claro/escuro
+│   └── admin/          Next.js 15 (App Router) + Tailwind + componentes estilo shadcn/ui
+├── packages/
+│   ├── core/           preço, máquina de estados do pedido, validadores, formatação (Vitest)
+│   ├── ui/             tokens, preset Tailwind, tema e componentes React Native
+│   ├── db/             cliente Supabase, migrations e tipos (Etapa 2)
+│   └── config/         tsconfig e ESLint compartilhados
+├── design/             telas de referência (.dc.html)
+├── logo/               SVGs finais da marca
+└── docs/               prompt mestre e pacote original
+```
+
+## Setup local
+
+Requisitos: Node 20+ e pnpm 10 (`corepack enable`).
+
+```bash
+pnpm i
+```
+
+```bash
+cp .env.example .env
+```
+
+```bash
+pnpm dev:cliente   # Expo (abra no Expo Go ou pressione w para web)
+```
+
+```bash
+pnpm dev:motoboy
+```
+
+```bash
+pnpm dev:admin     # http://localhost:3000
+```
+
+Os apps já apontam para o projeto Supabase de desenvolvimento **motofreela-dev** (`apps/*/.env.development`). Para trabalhar com o banco local em vez dele, veja [Banco de dados](#banco-de-dados-etapa-2).
+
+### Verificações
+
+```bash
+pnpm test && pnpm typecheck && pnpm lint
+```
+
+## Design system (Etapa 1)
+
+- **Tokens** em `packages/ui/src/tokens.ts`: cores (claro e escuro), raios, tipografia, tamanhos, a sombra única da barra inferior.
+- **Preset Tailwind** (`@motofreela/ui/tailwind-preset`) usado pelo admin e pelo NativeWind dos apps; cores semânticas por variável CSS (`--mf-*`) para o modo escuro.
+- **Componentes nativos** (`@motofreela/ui/native`): `Text`/`SectionLabel`, `Icon` (Lucide, traço 1,6), `Button`, `IconButton`, `Input`, `Switch`, `Segmented`, `Chip`, `Badge`, `Card`, `ListGroup`/`ListItem`, `BottomSheet`, `Modal`, `TabBar` (padrão 2a), `Skeleton`, `EmptyState`, `Logo`, `Screen`/`Header`.
+- **Prévia** (no lugar do Storybook): rota `/preview` em cada app e no admin.
+- Fontes: Plus Jakarta Sans (títulos e números) e Inter (texto), via `@expo-google-fonts` e `next/font`.
+
+## Regras já implementadas em `packages/core`
+
+- `quoteExpress`: `frete = max(mínimo, base + km × por_km + taxa_tamanho) × noturno`; `total = frete + taxa de serviço`. Reproduz o exemplo da tela (3,2 km, médio = R$ 15,26).
+- `quoteShift`: valor do profissional + horas adicionais + combustível + taxa por entrega + taxa da plataforma (8%).
+- Máquina de estados do pedido com atores, motivo obrigatório para cancelar e código de segurança obrigatório para concluir.
+- Validação de CPF, CNPJ, telefone (E.164), placa; formatação BRL, datas (America/Sao_Paulo), código `MF-#####`.
+
+## Banco de dados (Etapa 2)
+
+Supabase (Postgres 17) com RLS em **todas** as tabelas. Tudo em `packages/db/supabase/`:
+
+| Arquivo                             | O que faz                                                                                                                                                                           |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `migrations/*_base.sql`             | Enums, schema `private`, chave de criptografia no Vault, helpers de papel (claims do JWT)                                                                                           |
+| `migrations/*_tables.sql`           | As 31 tabelas do modelo de dados                                                                                                                                                    |
+| `migrations/*_logic.sql`            | Máquina de estados, ofertas, código de segurança, preço no servidor, CPF/Pix criptografados, auditoria do admin                                                                     |
+| `migrations/*_rls.sql`              | Policies por perfil + catálogo público de motoboys                                                                                                                                  |
+| `migrations/*_storage_realtime.sql` | Buckets (`documentos` e `comprovantes` privados, `avatars` público) e tabelas no Realtime                                                                                           |
+| `migrations/*_auth_hook.sql`        | Hook que coloca `user_role`/`admin_role` no JWT                                                                                                                                     |
+| `seed.sql`                          | Mateus Leme: 12 motoboys (9 aprovados, 3 em análise), 8 clientes/membros, 4 admins, 5 empresas, 9 pedidos, 2 turnos, saques, chamados e denúncias. Gerado por `scripts/gen-seed.py` |
+| `tests/rls.test.sql`                | 35 testes que se passam por cada perfil e conferem o que cada um vê e pode fazer                                                                                                    |
+
+**Regras garantidas pelo banco** (não dá para burlar pelo app):
+
+- Pedido só muda de status pela RPC `transition_order` / `respond_offer`, seguindo a mesma máquina de estados do `packages/core` (um teste compara as duas).
+- Preço calculado no servidor (`quote_express`), igual ao do app.
+- Código de segurança: só o cliente vê (`get_security_code`); o motoboy valida (`verify_security_code`), com 5 tentativas e chamado automático no suporte.
+- Motoboy só fica online com cadastro aprovado; não altera nota, status ou verificação.
+- Ninguém vira admin pelo app; toda ação de admin vai para `admin_audit`.
+- CPF e chave Pix criptografados (pgcrypto + chave no Supabase Vault).
+
+### Usuários do seed
+
+| Perfil                | Quem           | Login (dev)                 |
+| --------------------- | -------------- | --------------------------- |
+| Cliente               | Juliana Silva  | telefone +55 31 99000-2001  |
+| Admin da Padaria Leme | Carlos Pereira | +55 31 99000-2004           |
+| Motoboy               | Rafael Souza   | +55 31 99000-1001           |
+| Super-admin           | Lucas Carvalho | lucas@equipe.motofreela.dev |
+
+No Supabase local, esses telefones aceitam o código `123456` (`config.toml`). O login de verdade chega na Etapa 3.
+
+### Supabase local
+
+Requer Docker e a [Supabase CLI](https://supabase.com/docs/guides/local-development).
+
+```bash
+cd packages/db && supabase start
+```
+
+```bash
+cd packages/db && supabase db reset
+```
+
+O `db reset` aplica as migrations e o seed. Para rodar os testes de acesso, execute `supabase/tests/rls.test.sql` no SQL Editor (ou `psql`).
+
+### Tipos
+
+```bash
+pnpm --filter @motofreela/db gen:types
+```
+
+## Segurança
+
+Nenhum pagamento, mensagem ou contratação real acontece até haver chaves de produção e `PAYMENTS_LIVE=true` / `WHATSAPP_LIVE=true`. Chaves de servidor (Maps, Supabase service role, gateways) só vivem em Edge Functions, nunca nos apps.

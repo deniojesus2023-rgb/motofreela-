@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --mf-bg: 247 247 245;
+  --mf-surface: 255 255 255;
+  --mf-ink: 19 23 19;
+  --mf-fill: 236 238 234;
+  --mf-border: 238 240 236;
+  --mf-input-border: 227 231 224;
+  --mf-text: 19 23 19;
+  --mf-text-secondary: 116 121 116;
+  --mf-text-tertiary: 71 75 71;
+  --mf-primary-soft: 237 248 210;
+}
+
+.dark {
+  --mf-bg: 14 17 14;
+  --mf-surface: 26 31 26;
+  --mf-ink: 38 44 38;
+  --mf-fill: 37 43 37;
+  --mf-border: 42 48 42;
+  --mf-input-border: 42 48 42;
+  --mf-text: 242 244 240;
+  --mf-text-secondary: 154 160 154;
+  --mf-text-tertiary: 190 194 190;
+  --mf-primary-soft: 42 51 24;
+}

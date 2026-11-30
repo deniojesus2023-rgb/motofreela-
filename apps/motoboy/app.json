@@ -1,0 +1,48 @@
+{
+  "expo": {
+    "name": "MotoFreela Parceiro",
+    "slug": "motofreela-parceiro",
+    "scheme": "motofreela-parceiro",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "backgroundColor": "#F7F7F5",
+    "ios": {
+      "bundleIdentifier": "br.com.motofreela.parceiro",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "br.com.motofreela.parceiro",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#131713"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#131713"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "app": "motoboy"
+    }
+  }
+}
