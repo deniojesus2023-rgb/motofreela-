@@ -77,9 +77,13 @@ export default function Oportunidades() {
               try {
                 await respond(o.id, accept);
                 setLast(
-                  accept
-                    ? `Aceita · ${o.order?.code ?? ''}. Siga para a retirada.`
-                    : `Recusada · ${o.order?.code ?? ''}`,
+                  o.shift
+                    ? accept
+                      ? 'Pronto! O turno está na sua agenda.'
+                      : 'Turno recusado. O cliente foi avisado.'
+                    : accept
+                      ? `Aceita · ${o.order?.code ?? ''}. Siga para a retirada.`
+                      : `Recusada · ${o.order?.code ?? ''}`,
                 );
                 if (accept && o.order_id)
                   router.push({ pathname: '/entrega/[id]', params: { id: o.order_id } });

@@ -160,6 +160,14 @@ pnpm --filter @motofreela/db gen:types
 - **WhatsApp (simulação):** cada oferta registra em `notifications` a mensagem que iria pelo WhatsApp Business; a tela mostra a conversa com os botões Aceitar, Recusar e Ver detalhes funcionando.
 - Testes: `supabase/tests/dispatch.test.sql` (15 verificações: ofertas, recusa, vencimento, entrega com código, ganhos).
 
+## Turnos, agenda e perfil profissional (Etapa 6)
+
+- **Cliente:** Início → "Contratar motoboy" → catálogo com filtros (online, nota, combustível incluso, baú, experiência) → perfil profissional (números, apresentação, equipamentos, disponibilidade dos próximos dias, preços e avaliações) → contratação (data, início, duração, endereço, taxa por entrega, observações e resumo com a taxa da plataforma) → **aguardando confirmação** (contagem de 10 min, buscar outro ou cancelar) → **horário reservado** (mensagem, ligar, cancelar). Os turnos também aparecem em Atividade → Turnos.
+- **Servidor:** `quote_shift` (mesma conta de `quoteShift` do core), `create_shift` (valida horário, conflitos e bloqueios da agenda; cria a oferta com prazo de 10 min e a mensagem de WhatsApp simulada), `cancel_shift` (parceiro precisa de motivo), `complete_shifts` (pg_cron a cada minuto: conclui turnos encerrados e credita o parceiro em `wallet_entries`).
+- **Parceiro:** propostas de turno na aba Turnos e em tela cheia, próximo trabalho no Início, **Agenda** semanal e mensal (toque em Manhã/Tarde/Noite para liberar ou bloquear; turnos reservados ficam travados), detalhe do turno com chat, rota, ligar e cancelamento com motivo, **Perfil profissional** (apresentação, experiência e equipamentos que aparecem no catálogo) e Meus preços.
+- **Simulação:** com `EXPO_PUBLIC_SIMULATION=true`, o profissional aceita a proposta depois de 30 s (`dev_simulate_shift`), para testar sem um segundo celular.
+- Testes: `supabase/tests/shifts.test.sql` (15 verificações).
+
 ## Segurança
 
 Nenhum pagamento, mensagem ou contratação real acontece até haver chaves de produção e `PAYMENTS_LIVE=true` / `WHATSAPP_LIVE=true`. Chaves de servidor (Maps, Supabase service role, gateways) só vivem em Edge Functions, nunca nos apps.

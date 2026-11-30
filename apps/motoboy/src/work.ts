@@ -4,7 +4,13 @@ import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { formatBRL, haversineKm, toCents } from '@motofreela/core';
-import { ORDER_SELECT, rpcMessage, type OrderRow } from '@motofreela/db';
+import {
+  ORDER_SELECT,
+  rpcMessage,
+  SHIFT_SELECT,
+  type OrderRow,
+  type ShiftRow,
+} from '@motofreela/db';
 import { supabase } from './supabase';
 
 /** Centro de Mateus Leme: posição usada quando o GPS não está disponível (web/teste). */
@@ -32,9 +38,11 @@ export type OfferRow = {
   created_at: string;
   order_id: string | null;
   order: OrderRow | null;
+  shift_id: string | null;
+  shift: ShiftRow | null;
 };
 
-const OFFER_SELECT = `id, response, amount, distance_km, expires_at, created_at, order_id, order:orders(${ORDER_SELECT})`;
+const OFFER_SELECT = `id, response, amount, distance_km, expires_at, created_at, order_id, order:orders(${ORDER_SELECT}), shift_id, shift:shifts(${SHIFT_SELECT})`;
 
 export async function currentPosition(): Promise<{ lat: number; lng: number }> {
   try {
@@ -263,3 +271,56 @@ export const initials = (n?: string | null) =>
 
 /** Valor em reais (numeric do banco) formatado como R$. */
 export const brl = (v: number | string | null | undefined) => formatBRL(toCents(Number(v ?? 0)));
+
+export interface NextShift {
+  id: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+  amount: number;
+  quem: string;
+  endereco: string;
+  lat: number;
+  lng: number;
+  starts_at: string;
+}
+
+/** Próximo turno confirmado (Início). */
+export function useNextShift() {
+  const [next, setNext] = useState<NextShift | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      void supabase
+        .rpc('courier_next_shift')
+        .then(({ data }) => setNext((data as unknown as NextShift) ?? null));
+    }, []),
+  );
+  return next;
+}
+
+/** "Começa em 2h 10min" / "Em andamento". */
+export function startsIn(iso: string) {
+  const min = Math.round((new Date(iso).getTime() - Date.now()) / 60000);
+  if (min <= 0) return 'Em andamento';
+  const d = Math.floor(min / 1440);
+  if (d >= 1) return `Começa em ${d} ${d === 1 ? 'dia' : 'dias'}`;
+  const h = Math.floor(min / 60);
+  return `Começa em ${h ? `${h}h ` : ''}${min % 60}min`;
+}
+
+/** Data local (São Paulo) em YYYY-MM-DD, deslocada em dias. */
+export function isoDay(offset = 0): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(
+    new Date(Date.now() + offset * 86_400_000),
+  );
+}
+
+export function dayLabel(
+  iso: string,
+  opts: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' },
+) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Intl.DateTimeFormat('pt-BR', { ...opts, timeZone: 'UTC' })
+    .format(new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, d ?? 1)))
+    .replace(/\./g, '');
+}

@@ -36,6 +36,20 @@ function render(n: Note) {
         body: `${p.retirada} → ${p.destino}\n${String(p.distancia_km ?? '').replace('.', ',')} km · ${brl(p.valor as number)}\nResponda em até 30 segundos.`,
         offer: true,
       };
+    case 'nova_oportunidade_turno':
+      return {
+        tag: 'Nova oportunidade · turno',
+        title: 'Nova oportunidade — MotoFreela',
+        body: `${p.quem} · ${p.data}, ${p.inicio} às ${p.fim}\n${p.endereco}\nVocê recebe ${brl(p.valor as number)}. Responda em até 10 minutos.`,
+        offer: true,
+      };
+    case 'cancelamento':
+      return {
+        tag: 'Cancelamento',
+        title: String(p.title ?? 'Cancelamento'),
+        body: String(p.body ?? ''),
+        offer: false,
+      };
     default:
       return {
         tag: 'Aviso',
@@ -92,11 +106,12 @@ export default function Whatsapp() {
 
   const answer = async (n: Note, button: string) => {
     const orderId = n.payload.order_id as string | undefined;
-    if (!orderId || !profile) return;
+    const shiftId = n.payload.shift_id as string | undefined;
+    if ((!orderId && !shiftId) || !profile) return;
     const { data: offer } = await supabase
       .from('order_offers')
       .select('id, response, expires_at')
-      .eq('order_id', orderId)
+      .eq(orderId ? 'order_id' : 'shift_id', (orderId ?? shiftId) as string)
       .eq('courier_id', profile.id)
       .order('created_at', { ascending: false })
       .limit(1)
@@ -115,9 +130,13 @@ export default function Whatsapp() {
     if (error) return setStatus((s) => ({ ...s, [n.id]: rpcMessage(error) }));
     setStatus((s) => ({
       ...s,
-      [n.id]: accept ? 'Aceita! Abra o app para seguir a entrega.' : 'Recusada.',
+      [n.id]: accept
+        ? orderId
+          ? 'Aceita! Abra o app para seguir a entrega.'
+          : 'Pronto! O turno está na sua agenda.'
+        : 'Recusada.',
     }));
-    if (accept) router.push({ pathname: '/entrega/[id]', params: { id: orderId } });
+    if (accept && orderId) router.push({ pathname: '/entrega/[id]', params: { id: orderId } });
   };
 
   return (

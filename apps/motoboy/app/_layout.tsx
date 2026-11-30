@@ -67,6 +67,9 @@ function ThemedStack() {
       <Stack.Screen name="entrega/[id]" />
       <Stack.Screen name="chat/[id]" />
       <Stack.Screen name="whatsapp" />
+      <Stack.Screen name="turno/[id]" />
+      <Stack.Screen name="turno/chat/[id]" />
+      <Stack.Screen name="perfil-profissional" />
       <Stack.Screen name="preview" options={{ presentation: 'modal' }} />
     </Stack>
   );
