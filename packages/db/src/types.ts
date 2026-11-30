@@ -1965,6 +1965,108 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_courier_detail: { Args: { p_courier: string }; Returns: Json };
+      admin_couriers: {
+        Args: { p_filter?: string; p_q?: string };
+        Returns: Json;
+      };
+      admin_customers: { Args: { p_q?: string }; Returns: Json };
+      admin_fail_payout: {
+        Args: { p_payout: string; p_reason: string };
+        Returns: {
+          amount: number;
+          courier_id: string;
+          failure_reason: string | null;
+          fee: number;
+          id: string;
+          paid_at: string | null;
+          pix_key_id: string;
+          provider_ref: string | null;
+          requested_at: string;
+          status: Database['public']['Enums']['payout_status'];
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'payouts';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_finance: { Args: { p_from: string; p_to: string }; Returns: Json };
+      admin_live: { Args: never; Returns: Json };
+      admin_overview: { Args: never; Returns: Json };
+      admin_reports: { Args: never; Returns: Json };
+      admin_review_document: {
+        Args: {
+          p_approve: boolean;
+          p_doc: string;
+          p_expires?: string;
+          p_reason?: string;
+        };
+        Returns: {
+          courier_id: string;
+          created_at: string;
+          expires_at: string | null;
+          id: string;
+          kind: Database['public']['Enums']['document_kind'];
+          reason: string | null;
+          reviewed_at: string | null;
+          reviewer_id: string | null;
+          status: Database['public']['Enums']['document_status'];
+          storage_path: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'courier_documents';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_set_courier_status: {
+        Args: {
+          p_courier: string;
+          p_reason?: string;
+          p_status: Database['public']['Enums']['courier_status'];
+        };
+        Returns: {
+          bio: string | null;
+          created_at: string;
+          deliveries_count: number;
+          docs_pending: boolean;
+          last_lat: number | null;
+          last_lng: number | null;
+          last_seen_at: string | null;
+          online: boolean;
+          profile_id: string;
+          rating_avg: number;
+          rating_count: number;
+          show_rate: number;
+          status: Database['public']['Enums']['courier_status'];
+          updated_at: string;
+          verified_at: string | null;
+          years_exp: number;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'couriers';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_set_role: {
+        Args: {
+          p_profile: string;
+          p_role: Database['public']['Enums']['admin_role'];
+        };
+        Returns: undefined;
+      };
+      admin_set_setting: {
+        Args: { p_key: string; p_value: Json };
+        Returns: undefined;
+      };
+      admin_settings: { Args: never; Returns: Json };
+      admin_team: { Args: never; Returns: Json };
+      admin_tickets: { Args: { p_status?: string }; Returns: Json };
       attach_phone: {
         Args: {
           p_phone: string;
@@ -2064,10 +2166,10 @@ export type Database = {
           years_exp: number;
         }[];
       };
-      courier_upcoming_scheduled: { Args: never; Returns: Json };
       courier_dashboard: { Args: never; Returns: Json };
       courier_next_shift: { Args: never; Returns: Json };
       courier_onboarding: { Args: never; Returns: Json };
+      courier_upcoming_scheduled: { Args: never; Returns: Json };
       create_company: {
         Args: {
           p_cnpj: string;

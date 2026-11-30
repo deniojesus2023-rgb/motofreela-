@@ -1,0 +1,219 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useAuth } from '@motofreela/auth';
+import { rpcMessage } from '@motofreela/db';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardDescription, CardTitle, SectionLabel } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { DataTable, ErrorNote, Page, PageHeader } from '@/components/page';
+import { ADMIN_ROLE_LABEL } from '@/lib/supabase';
+import { dt, useRpc } from '@/lib/admin';
+
+type Member = {
+  id: string;
+  nome: string;
+  email: string | null;
+  papel: string;
+  desde: string;
+  ultimo_acesso: string | null;
+};
+type Audit = {
+  id: number;
+  action: string;
+  entity: string;
+  entity_id: string | null;
+  diff: unknown;
+  created_at: string;
+  admin: { full_name: string } | null;
+};
+
+export default function Configuracoes() {
+  const { client, profile } = useAuth();
+  const isSuper = profile?.admin_role === 'super_admin';
+  const settings = useRpc<Record<string, unknown>>('admin_settings');
+  const team = useRpc<Member[]>('admin_team');
+  const [audit, setAudit] = useState<Audit[] | null>(null);
+  const [fee, setFee] = useState('');
+  const [min, setMin] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [ok, setOk] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!settings.data) return;
+    setFee(String(settings.data.payout_fee ?? '').replace('.', ','));
+    setMin(String(settings.data.payout_min ?? '').replace('.', ','));
+  }, [settings.data]);
+  useEffect(() => {
+    if (!isSuper) return;
+    void client
+      .from('admin_audit')
+      .select('id, action, entity, entity_id, diff, created_at, admin:profiles(full_name)')
+      .order('created_at', { ascending: false })
+      .limit(80)
+      .then(({ data }) => setAudit((data as unknown as Audit[]) ?? []));
+  }, [client, isSuper]);
+
+  const set = async (key: string, value: unknown, label: string) => {
+    setError(null);
+    setOk(null);
+    const { error: e } = await client.rpc('admin_set_setting', {
+      p_key: key,
+      p_value: value as never,
+    });
+    if (e) return setError(rpcMessage(e));
+    setOk(`${label} salvo.`);
+    await settings.reload();
+  };
+  const role = async (id: string, r: string) => {
+    const { error: e } = await client.rpc('admin_set_role', { p_profile: id, p_role: r as never });
+    if (e) setError(rpcMessage(e));
+    await team.reload();
+  };
+  const simulation = settings.data?.simulation === true;
+
+  return (
+    <Page>
+      <PageHeader
+        title="Configurações"
+        subtitle={
+          isSuper
+            ? 'Ajustes da operação, equipe e auditoria'
+            : 'Somente o super-admin altera estas configurações'
+        }
+      />
+      <ErrorNote message={error ?? settings.error} />
+      {ok ? (
+        <p className="rounded-xl bg-success-bg px-4 py-3 text-sm text-success-fg">{ok}</p>
+      ) : null}
+      <div className="grid gap-4 md:grid-cols-2">
+        <Card className="flex flex-col gap-3">
+          <CardTitle>Motoboy simulado</CardTitle>
+          <CardDescription>
+            Para testar sem parceiros reais: um motoboy simulado aceita, coleta e entrega. Só
+            funciona com esta opção ligada e com o app em modo de teste. Em produção, deixe
+            desligado.
+          </CardDescription>
+          <div className="flex items-center gap-3">
+            <Badge tone={simulation ? 'warning' : 'success'} dot>
+              {simulation ? 'Ligado' : 'Desligado'}
+            </Badge>
+            {isSuper ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => void set('simulation', !simulation, 'Simulação')}
+              >
+                {simulation ? 'Desligar' : 'Ligar'}
+              </Button>
+            ) : null}
+          </div>
+        </Card>
+        <Card className="flex flex-col gap-3">
+          <CardTitle>Saques via Pix</CardTitle>
+          <CardDescription>
+            O primeiro saque do dia é grátis; a partir do segundo vale a taxa abaixo.
+          </CardDescription>
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              label="Taxa (R$)"
+              value={fee}
+              onChange={(e) => setFee(e.target.value)}
+              disabled={!isSuper}
+              inputMode="decimal"
+            />
+            <Input
+              label="Saque mínimo (R$)"
+              value={min}
+              onChange={(e) => setMin(e.target.value)}
+              disabled={!isSuper}
+              inputMode="decimal"
+            />
+          </div>
+          {isSuper ? (
+            <div>
+              <Button
+                size="sm"
+                onClick={() =>
+                  void (async () => {
+                    await set('payout_fee', Number(fee.replace(',', '.')), 'Taxa de saque');
+                    await set('payout_min', Number(min.replace(',', '.')), 'Saque mínimo');
+                  })()
+                }
+              >
+                Salvar
+              </Button>
+            </div>
+          ) : null}
+        </Card>
+      </div>
+      <SectionLabel>Equipe do painel</SectionLabel>
+      <DataTable
+        rows={team.data}
+        rowKey={(m) => m.id}
+        columns={[
+          {
+            key: 'n',
+            label: 'Pessoa',
+            render: (m) => (
+              <div>
+                <div className="font-semibold">{m.nome}</div>
+                <div className="text-caption text-fg-secondary">{m.email ?? '—'}</div>
+              </div>
+            ),
+          },
+          {
+            key: 'p',
+            label: 'Papel',
+            render: (m) =>
+              isSuper && m.id !== profile?.id ? (
+                <select
+                  className="h-10 rounded-xl border border-input-border bg-surface px-3 text-sm"
+                  value={m.papel}
+                  onChange={(e) => void role(m.id, e.target.value)}
+                  aria-label={`Papel de ${m.nome}`}
+                >
+                  {Object.entries(ADMIN_ROLE_LABEL).map(([k, l]) => (
+                    <option key={k} value={k}>
+                      {l}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <Badge tone="neutral">{ADMIN_ROLE_LABEL[m.papel] ?? m.papel}</Badge>
+              ),
+          },
+          { key: 'u', label: 'Último acesso', render: (m) => dt(m.ultimo_acesso) },
+        ]}
+      />
+      <p className="text-sm text-fg-secondary">
+        Operação: motoboys, mapa e preços · Financeiro: repasses e preços · Suporte: chamados e
+        denúncias · Super-admin: tudo, inclusive equipe e configurações.
+      </p>
+      {isSuper ? (
+        <>
+          <SectionLabel>Auditoria · últimas ações da equipe</SectionLabel>
+          <DataTable
+            rows={audit}
+            rowKey={(a) => String(a.id)}
+            columns={[
+              { key: 'w', label: 'Quando', render: (a) => dt(a.created_at) },
+              { key: 'q', label: 'Quem', render: (a) => a.admin?.full_name ?? '—' },
+              { key: 'a', label: 'Ação', render: (a) => `${a.action} · ${a.entity}` },
+              {
+                key: 'd',
+                label: 'Detalhes',
+                render: (a) => (
+                  <code className="line-clamp-2 max-w-[420px] break-all text-caption">
+                    {JSON.stringify(a.diff)}
+                  </code>
+                ),
+              },
+            ]}
+          />
+        </>
+      ) : null}
+    </Page>
+  );
+}
