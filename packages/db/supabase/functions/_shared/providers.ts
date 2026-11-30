@@ -203,6 +203,7 @@ export async function sendPush(
   title: string,
   body: string,
   data: Record<string, unknown> = {},
+  opts: { sound?: string; channelId?: string } = {},
 ): Promise<number> {
   const valid = tokens.filter(
     (t) => t.startsWith('ExponentPushToken[') || t.startsWith('ExpoPushToken['),
@@ -217,11 +218,25 @@ export async function sendPush(
     method: 'POST',
     headers,
     body: JSON.stringify(
-      valid.map((to) => ({ to, title, body, data, sound: 'default', priority: 'high' })),
+      valid.map((to) => ({
+        to,
+        title,
+        body,
+        data,
+        sound: opts.sound ?? 'default',
+        priority: 'high',
+        ...(opts.channelId ? { channelId: opts.channelId } : {}),
+      })),
     ),
   });
   return res.ok ? valid.length : 0;
 }
+
+/** Nova entrega/turno usam o alerta chamativo (arquivo no app do parceiro + canal "ofertas" no Android). */
+export const pushSound = (template: string): { sound?: string; channelId?: string } =>
+  template === 'nova_entrega' || template === 'nova_oportunidade_turno'
+    ? { sound: 'oferta.wav', channelId: 'ofertas' }
+    : {};
 
 // ─── Textos das notificações ────────────────────────────────────────────────
 const brl = (v: unknown) =>

@@ -1,12 +1,23 @@
 import { router } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { deleteAccount, signOut } from '@motofreela/db';
-import { AccountScreen, Button, Card, SectionLabel, Segmented, Text } from '@motofreela/ui/native';
+import { View } from 'react-native';
+import {
+  AccountScreen,
+  Button,
+  Card,
+  SectionLabel,
+  Segmented,
+  Switch,
+  Text,
+} from '@motofreela/ui/native';
 import { useAppearance } from '../../src/themePreference';
+import { useSoundPreference } from '../../src/sounds';
 
 export default function Perfil() {
   const { client, profile } = useAuth();
   const { preference, setPreference } = useAppearance();
+  const sound = useSoundPreference();
   if (!profile) return null;
   return (
     <AccountScreen
@@ -33,6 +44,18 @@ export default function Perfil() {
         <Text variant="small" tone="secondary">
           Fica salvo neste aparelho.
         </Text>
+      </Card>
+      <SectionLabel>Sons</SectionLabel>
+      <Card padding={14}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <Text variant="bodyStrong">Sons e vibração</Text>
+            <Text variant="small" tone="secondary">
+              Alerta de nova entrega, código, ganhos e mensagens.
+            </Text>
+          </View>
+          <Switch value={sound.on} onValueChange={sound.set} accessibilityLabel="Sons e vibração" />
+        </View>
       </Card>
       <Button
         label="Avaliações"

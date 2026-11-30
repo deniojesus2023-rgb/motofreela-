@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
@@ -19,6 +19,7 @@ import {
   Modal,
   Skeleton,
   Text,
+  playSound,
 } from '@motofreela/ui/native';
 import { brl, dayLabel, firstName } from '../../src/shifts';
 
@@ -46,6 +47,16 @@ export default function Turno() {
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const left = useCountdown(s?.status === 'aguardando' ? s.respond_by : undefined);
+
+  // Resposta do profissional com a tela aberta.
+  const lastStatus = useRef<string | null>(null);
+  useEffect(() => {
+    const st = s?.status ?? null;
+    const prev = lastStatus.current;
+    lastStatus.current = st;
+    if (prev !== 'aguardando' || !st || st === prev) return;
+    playSound(st === 'confirmado' ? 'sucesso' : 'suave');
+  }, [s?.status]);
 
   const load = useCallback(async () => {
     if (!id) return;

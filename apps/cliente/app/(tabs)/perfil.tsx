@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { deleteAccount, signOut } from '@motofreela/db';
-import { AccountScreen, Button } from '@motofreela/ui/native';
+import { View } from 'react-native';
+import { AccountScreen, Button, Card, SectionLabel, Switch, Text } from '@motofreela/ui/native';
+import { useSoundPreference } from '../../src/sounds';
 
 const ROLE_LABEL: Record<string, string> = {
   cliente: 'Cliente',
@@ -12,6 +14,7 @@ const ROLE_LABEL: Record<string, string> = {
 
 export default function Perfil() {
   const { client, profile } = useAuth();
+  const sound = useSoundPreference();
   if (!profile) return null;
   return (
     <AccountScreen
@@ -23,6 +26,18 @@ export default function Perfil() {
       onSignOut={() => signOut(client)}
       onDeleteAccount={() => deleteAccount(client)}
     >
+      <SectionLabel>Sons</SectionLabel>
+      <Card padding={14}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ flex: 1 }}>
+            <Text variant="bodyStrong">Sons e vibração</Text>
+            <Text variant="small" tone="secondary">
+              Motoboy encontrado, entrega concluída e mensagens.
+            </Text>
+          </View>
+          <Switch value={sound.on} onValueChange={sound.set} accessibilityLabel="Sons e vibração" />
+        </View>
+      </Card>
       <Button
         label="Suporte"
         variant="outline"

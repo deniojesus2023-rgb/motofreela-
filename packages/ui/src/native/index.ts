@@ -18,3 +18,4 @@ export * from './Account';
 export * from './Tracking';
 export * from './Chat';
 export * from './Support';
+export * from './sounds';

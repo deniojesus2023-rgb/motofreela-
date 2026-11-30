@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -23,6 +23,7 @@ import {
   StepProgress,
   Text,
   useTheme,
+  playSound,
 } from '@motofreela/ui/native';
 import { supabase } from '../../src/supabase';
 import { brl, currentPosition, useDashboard } from '../../src/work';
@@ -82,6 +83,15 @@ export default function Entrega() {
   const [photo, setPhoto] = useState<ImagePicker.ImagePickerAsset | null>(null);
   const [sos, setSos] = useState(false);
   const [me, setMe] = useState<{ lat: number; lng: number } | null>(null);
+
+  // Cliente cancelou enquanto o parceiro executava: alerta forte.
+  const lastStatus = useRef<string | null>(null);
+  useEffect(() => {
+    const st = order?.status ?? null;
+    if (lastStatus.current && st === 'cancelada' && lastStatus.current !== 'cancelada')
+      playSound('alerta');
+    lastStatus.current = st;
+  }, [order?.status]);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -150,15 +160,18 @@ export default function Entrega() {
     setBusy(false);
     if (e) {
       setCodeState('erro');
+      playSound('erro');
       setCodeHint(rpcMessage(e));
       return;
     }
     const r = data as { ok: boolean; attempts_left?: number; escalate?: boolean };
     if (r.ok) {
       setCodeState('ok');
+      playSound('confirmar');
       setCodeHint(`Código ${v} confirmado.`);
     } else {
       setCodeState('erro');
+      playSound('erro');
       setCodeHint(
         r.escalate
           ? 'Código bloqueado após 5 tentativas. O suporte já foi avisado e vai entrar em contato.'
@@ -194,7 +207,10 @@ export default function Entrega() {
         setError(rpcMessage(pod.error));
         return;
       }
-      if (await move('entregue')) await reloadDash();
+      if (await move('entregue')) {
+        playSound('dinheiro');
+        await reloadDash();
+      }
     });
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)'));

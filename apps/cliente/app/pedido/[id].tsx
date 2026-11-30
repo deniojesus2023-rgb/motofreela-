@@ -24,6 +24,7 @@ import {
   TrackProgress,
   useTheme,
   type IconName,
+  playSound,
 } from '@motofreela/ui/native';
 import {
   draftStore,
@@ -124,6 +125,26 @@ export default function Acompanhamento() {
     }, 4000);
     return () => clearInterval(t);
   }, [client, id, status, refresh]);
+
+  // Som em cada mudança de etapa vista ao vivo (não na abertura da tela).
+  const lastStatus = useRef<OrderStatus | null>(null);
+  useEffect(() => {
+    const st = order?.status ?? null;
+    const prev = lastStatus.current;
+    lastStatus.current = st;
+    if (!prev || !st || prev === st) return;
+    const sound = (
+      {
+        aceita: 'encontrado',
+        coletado: 'aviso',
+        em_transito: 'aviso',
+        entregue: 'sucesso',
+        sem_profissionais: 'atencao',
+        cancelada: 'suave',
+      } as const
+    )[st as 'aceita'];
+    if (sound) playSound(sound);
+  }, [order?.status]);
 
   if (!order) {
     return (

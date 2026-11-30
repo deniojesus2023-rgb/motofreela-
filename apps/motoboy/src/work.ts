@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import * as Location from 'expo-location';
 import { router, useFocusEffect } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
+import { playSound } from '@motofreela/ui/native';
 import { formatBRL, haversineKm, toCents } from '@motofreela/core';
 import {
   ORDER_SELECT,
@@ -87,6 +88,7 @@ export function useOnline() {
       setOnline(!next);
       setError(rpcMessage(e));
     } else {
+      playSound('clique');
       await refreshProfile();
     }
     setBusy(false);
@@ -323,4 +325,33 @@ export function dayLabel(
   return new Intl.DateTimeFormat('pt-BR', { ...opts, timeZone: 'UTC' })
     .format(new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, d ?? 1)))
     .replace(/\./g, '');
+}
+
+/** Som para avisos que chegam com o app aberto (turno cancelado, cadastro, documento). */
+export function useNotificationSounds() {
+  const { profile } = useAuth();
+  useEffect(() => {
+    if (!profile) return;
+    const ch = supabase
+      .channel(`avisos-${profile.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'notifications',
+          filter: `profile_id=eq.${profile.id}`,
+        },
+        (p) => {
+          const t = (p.new as { template: string }).template;
+          if (t === 'cadastro_aprovado') playSound('sucesso');
+          else if (t === 'cancelamento' || t === 'documento_recusado' || t.startsWith('cadastro_'))
+            playSound('atencao');
+        },
+      )
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(ch);
+    };
+  }, [profile]);
 }

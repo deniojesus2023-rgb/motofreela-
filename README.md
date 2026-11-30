@@ -227,6 +227,28 @@ Rode no SQL Editor (como `postgres`) e depois `select * from mf_tests.<nome>()`.
 | `wallet_support.test.sql` | 11           |
 | `company.test.sql`        | 11           |
 
+## Sons
+
+Sons próprios do MotoFreela, gerados por código em `packages/ui/scripts/gen-sounds.py` (sem direitos de terceiros), tocados por `playSound`/`startLoop` em `@motofreela/ui/native` (expo-audio + vibração). Cada app tem "Sons e vibração" no Perfil; o painel tem o mesmo em Configurações.
+
+| App      | Momento                                                            | Som                                                                                  |
+| -------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Parceiro | Nova entrega ou turno (tela cheia)                                 | `oferta`, chamativo, **repete até responder**, com vibração; `tique` nos últimos 5 s |
+| Parceiro | Aceitou / perdeu a oferta                                          | `confirmar` / `suave`                                                                |
+| Parceiro | Código certo / errado                                              | `confirmar` / `erro`                                                                 |
+| Parceiro | Entrega concluída, saque Pix                                       | `dinheiro`                                                                           |
+| Parceiro | Cliente cancelou durante a entrega                                 | `alerta`                                                                             |
+| Parceiro | Ficar online/offline; turno cancelado, cadastro ou documento       | `clique`; `atencao` / `sucesso`                                                      |
+| Cliente  | Pedido enviado / agendado                                          | `enviado` / `confirmar`                                                              |
+| Cliente  | Motoboy encontrado                                                 | `encontrado`                                                                         |
+| Cliente  | Coletado, saiu para entrega, agendada começou                      | `aviso`                                                                              |
+| Cliente  | Entregue; turno aceito                                             | `sucesso`                                                                            |
+| Cliente  | Sem profissionais / cancelado ou turno recusado                    | `atencao` / `suave`                                                                  |
+| Ambos    | Mensagem nova no chat ou do suporte                                | `mensagem`                                                                           |
+| Painel   | Chamado urgente / sem profissionais ou denúncia / cadastro na fila | `alerta` / `atencao` / `aviso`                                                       |
+
+Com o app fechado, a notificação push de nova entrega usa o mesmo alerta (canal "ofertas" no Android, `oferta.wav` no iOS). No navegador, o som começa a funcionar depois do primeiro toque na página (regra dos navegadores).
+
 ## Segurança
 
 Nenhum pagamento, mensagem ou contratação real acontece até haver chaves de produção e `PAYMENTS_LIVE=true` / `WHATSAPP_LIVE=true`. Chaves de servidor (Maps, Supabase service role, gateways) só vivem em Edge Functions, nunca nos apps.
