@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { useAuth } from '@motofreela/auth';
+import { useAuth, useInboxContext } from '@motofreela/auth';
 import { formatBRL, formatRelativeDay, toCents } from '@motofreela/core';
 import { palette, radius } from '@motofreela/ui';
 import {
@@ -15,6 +15,7 @@ import {
   Logo,
   MiniMap,
   Modal,
+  PushPromptCard,
   Screen,
   TAB_BAR_CLEARANCE,
   Text,
@@ -24,6 +25,7 @@ import {
 import { ACTIVE, STATUS_CHIP } from '../../src/status';
 import { useCompanyMode } from '../../src/company';
 import { CompanyHome } from '../../src/CompanyHome';
+import { enableWebPush } from '../../src/push';
 import {
   draftStore,
   formatPoint,
@@ -89,6 +91,7 @@ export default function Inicio() {
     .join('');
   const active = recent.find((o) => ACTIVE.includes(o.status));
   const { companies, company, setMode } = useCompanyMode();
+  const { unread } = useInboxContext();
 
   return (
     <Screen bottomInset={TAB_BAR_CLEARANCE}>
@@ -98,9 +101,9 @@ export default function Inicio() {
           <IconButton
             icon="Bell"
             variant="plain"
-            accessibilityLabel="Notificações"
-            badge
-            onPress={() => setSoon('As notificações chegam junto com o push, na Etapa 10.')}
+            accessibilityLabel={unread ? `Notificações, ${unread} novas` : 'Notificações'}
+            badge={unread > 0}
+            onPress={() => router.push('/notificacoes')}
           />
           <Pressable
             accessibilityRole="button"
@@ -139,6 +142,12 @@ export default function Inicio() {
             />
           ))}
         </ScrollView>
+      ) : null}
+      {profile ? (
+        <PushPromptCard
+          reason="Saiba na hora quando o motoboy aceitar, coletar e entregar."
+          onEnable={() => enableWebPush(client, profile.id)}
+        />
       ) : null}
       {company ? (
         <CompanyHome company={company} />

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { useAuth } from '@motofreela/auth';
+import { useAuth, useInboxContext } from '@motofreela/auth';
 import { formatHourRange, formatPoint } from '@motofreela/db';
 import { palette } from '@motofreela/ui';
 import {
@@ -12,6 +12,7 @@ import {
   FormError,
   Icon,
   IconButton,
+  PushPromptCard,
   Screen,
   SectionLabel,
   Skeleton,
@@ -21,6 +22,7 @@ import {
 } from '@motofreela/ui/native';
 import { OfferCard } from '../../src/OfferCard';
 import { supabase } from '../../src/supabase';
+import { enableWebPush } from '../../src/push';
 import {
   brl,
   firstName,
@@ -51,7 +53,7 @@ export default function Inicio() {
   const { order } = useActiveOrder();
   const next = useNextShift();
   const [rating, setRating] = useState<{ avg: number; count: number } | null>(null);
-  const [unread, setUnread] = useState(0);
+  const { unread } = useInboxContext();
 
   useFocusEffect(
     useCallback(() => {
@@ -64,12 +66,6 @@ export default function Inicio() {
         .then(
           ({ data: c }) => c && setRating({ avg: Number(c.rating_avg), count: c.rating_count }),
         );
-      void supabase
-        .from('notifications')
-        .select('id', { count: 'exact', head: true })
-        .eq('profile_id', profile.id)
-        .is('read_at', null)
-        .then(({ count }) => setUnread(count ?? 0));
     }, [profile]),
   );
   useEffect(() => {
@@ -97,8 +93,8 @@ export default function Inicio() {
         <View>
           <IconButton
             icon="Bell"
-            accessibilityLabel="Mensagens e avisos"
-            onPress={() => router.push('/whatsapp')}
+            accessibilityLabel={unread ? `Notificações, ${unread} novas` : 'Notificações'}
+            onPress={() => router.push('/notificacoes')}
           />
           {unread ? <View style={styles.dot} /> : null}
         </View>
@@ -162,6 +158,12 @@ export default function Inicio() {
         </Card>
       ) : null}
       <FormError message={error} />
+      {profile ? (
+        <PushPromptCard
+          reason="Receba o alerta de nova entrega mesmo com o celular bloqueado."
+          onEnable={() => enableWebPush(supabase, profile.id)}
+        />
+      ) : null}
 
       <Card tone="ink">
         <Text variant="caption" color="#BEC2BE">

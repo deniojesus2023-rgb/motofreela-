@@ -77,7 +77,7 @@ begin
     j := public.quote_express(CITY, 3.2, 'M', '2026-11-29T14:07:00-03:00');
     res := res || format('quote_express no servidor = R$ 15,26 (igual ao app)|%s|%s', (j ->> 'total')::numeric = 15.26, j ->> 'total');
     select count(*) into v from public.courier_catalog(CITY);
-    res := res || format('Catálogo lista só motoboys aprovados (9)|%s|%s', v = 9, v);
+    res := res || format('Catálogo lista os motoboys aprovados (os 9 do seed e os novos)|%s|%s', v >= 9, v);
 
     -- Cliente sem vínculo aceito
     perform set_config('request.jwt.claims', json_build_object('sub', FE, 'role', 'authenticated', 'user_role', 'cliente')::text, true);

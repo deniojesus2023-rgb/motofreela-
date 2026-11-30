@@ -246,23 +246,101 @@ const brl = (v: unknown) =>
 export function renderNotification(
   template: string,
   p: Record<string, unknown>,
-): { title: string; body: string; buttons: string[] } {
+): { title: string; body: string; buttons: string[]; url?: string } {
+  const url = typeof p.url === 'string' ? p.url : undefined;
+  const t = (title: string, body: string, buttons: string[] = []) => ({
+    title,
+    body,
+    buttons,
+    url,
+  });
   switch (template) {
     case 'nova_entrega':
       return {
-        title: 'Nova entrega perto de você',
-        body: `${p.retirada} → ${p.destino}\n${String(p.distancia_km ?? '').replace('.', ',')} km · ${brl(p.valor)}\nResponda em até 30 segundos.`,
-        buttons: ['Aceitar', 'Recusar', 'Ver detalhes'],
+        ...t(
+          'Nova entrega perto de você',
+          `${p.retirada} → ${p.destino}\n${String(p.distancia_km ?? '').replace('.', ',')} km · ${brl(p.valor)}\nResponda em até 30 segundos.`,
+          ['Aceitar', 'Recusar', 'Ver detalhes'],
+        ),
+        url: '/oportunidades',
       };
     case 'nova_oportunidade_turno':
       return {
-        title: 'Nova oportunidade de turno',
-        body: `${p.quem} · ${p.data}, ${p.inicio} às ${p.fim}\n${p.endereco}\nVocê recebe ${brl(p.valor)}. Responda em até 10 minutos.`,
-        buttons: ['Aceitar', 'Recusar', 'Ver detalhes'],
+        ...t(
+          'Nova oportunidade de turno',
+          `${p.quem} · ${p.data}, ${p.inicio} às ${p.fim}\n${p.endereco}\nVocê recebe ${brl(p.valor)}. Responda em até 10 minutos.`,
+          ['Aceitar', 'Recusar', 'Ver detalhes'],
+        ),
+        url: '/oportunidades',
       };
+    case 'pedido_aceito':
+      return t(`${p.motoboy} aceitou seu pedido`, `${p.code} · ele está indo para a retirada.`);
+    case 'pedido_coletado':
+      return t('Objeto coletado', `${p.code} · já está com o motoboy.`);
+    case 'pedido_a_caminho':
+      return t('Saiu para entrega', `${p.code} · tenha o código de 4 números em mãos.`);
+    case 'pedido_entregue':
+      return t('Entrega concluída', `${p.code} · toque para ver o comprovante e avaliar.`);
+    case 'pedido_sem_profissionais':
+      return t('Ninguém aceitou ainda', `${p.code} · aumente o valor ou tente de novo.`);
+    case 'pedido_cancelado':
+      return t('Pedido cancelado', `${p.code}${p.motivo ? ` · ${p.motivo}` : ''}`);
+    case 'pedido_cancelado_parceiro':
+      return t('O cliente cancelou a entrega', `${p.code}${p.motivo ? ` · ${p.motivo}` : ''}`);
+    case 'agendada_buscando':
+      return t('Sua entrega agendada começou', `${p.code} · estamos chamando um motoboy.`);
+    case 'turno_confirmado':
+      return t(`${p.quem} aceitou o turno`, `${p.data} · ${p.horario}. O horário está reservado.`);
+    case 'turno_recusado':
+      return t(
+        `${p.quem} não pode nesse horário`,
+        `${p.data} · ${p.horario}. Escolha outro profissional.`,
+      );
+    case 'mensagem':
+      return t(`Mensagem de ${p.de}`, String(p.texto ?? ''));
+    case 'suporte_resposta':
+      return t('Resposta do suporte', `${p.assunto}: ${p.texto}`);
     default:
-      return { title: String(p.title ?? 'MotoFreela'), body: String(p.body ?? ''), buttons: [] };
+      return t(String(p.title ?? 'MotoFreela'), String(p.body ?? ''));
   }
+}
+
+// ─── Web Push (navegador / app instalado na tela inicial) ───────────────────
+// Chaves VAPID no Vault (public.push_vapid_keys, só service role).
+// deno-lint-ignore no-explicit-any
+let webpushLib: any = null;
+export async function sendWebPush(
+  // deno-lint-ignore no-explicit-any
+  admin: any,
+  subs: { id: string; token: string }[],
+  payload: { title: string; body: string; url?: string; tag?: string; urgent?: boolean },
+): Promise<number> {
+  if (!FLAGS.push || !subs.length) return 0;
+  if (!webpushLib) {
+    const { data: keys } = await admin.rpc('push_vapid_keys');
+    if (!keys?.public || !keys?.private) return 0;
+    webpushLib = (await import('npm:web-push@3.6.7')).default;
+    webpushLib.setVapidDetails(
+      keys.subject ?? 'mailto:suporte@motofreela.app',
+      keys.public,
+      keys.private,
+    );
+  }
+  let sent = 0;
+  for (const s of subs) {
+    try {
+      await webpushLib.sendNotification(JSON.parse(s.token), JSON.stringify(payload), {
+        TTL: 60 * 30,
+        urgency: payload.urgent ? 'high' : 'normal',
+      });
+      sent++;
+    } catch (e) {
+      const code = (e as { statusCode?: number }).statusCode;
+      // Inscrição vencida ou cancelada: remove.
+      if (code === 404 || code === 410) await admin.from('push_tokens').delete().eq('id', s.id);
+    }
+  }
+  return sent;
 }
 
 export const cors = {

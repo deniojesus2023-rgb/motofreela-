@@ -4,6 +4,34 @@ import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { useAuth } from '@motofreela/auth';
+import type { MotoFreelaClient } from '@motofreela/db';
+import {
+  currentWebPushSubscription,
+  registerServiceWorker,
+  subscribeWebPush,
+} from '@motofreela/ui/native';
+
+const VAPID = process.env.EXPO_PUBLIC_VAPID_KEY ?? '';
+const APP = 'cliente';
+
+/** Grava (ou renova) o aparelho em push_tokens. */
+async function saveToken(
+  client: MotoFreelaClient,
+  profileId: string,
+  token: string,
+  platform: 'ios' | 'android' | 'web',
+) {
+  await client.from('push_tokens').delete().eq('token', token);
+  await client.from('push_tokens').insert({ profile_id: profileId, token, platform, app: APP });
+}
+
+/** Web: pede permissão (chamar num toque) e salva a inscrição do navegador. */
+export async function enableWebPush(client: MotoFreelaClient, profileId: string): Promise<boolean> {
+  const sub = await subscribeWebPush(VAPID);
+  if (!sub) return false;
+  await saveToken(client, profileId, sub, 'web');
+  return true;
+}
 
 if (Platform.OS !== 'web') {
   Notifications.setNotificationHandler({
@@ -24,7 +52,17 @@ if (Platform.OS !== 'web') {
 export function usePushRegistration() {
   const { client, profile } = useAuth();
   useEffect(() => {
-    if (!profile || Platform.OS === 'web' || !Device.isDevice) return;
+    if (Platform.OS === 'web') {
+      registerServiceWorker();
+      // Já autorizado antes: renova a inscrição para esta conta.
+      if (profile) {
+        void currentWebPushSubscription().then((sub) => {
+          if (sub) void saveToken(client, profile.id, sub, 'web');
+        });
+      }
+      return;
+    }
+    if (!profile || !Device.isDevice) return;
     let cancelled = false;
     void (async () => {
       try {

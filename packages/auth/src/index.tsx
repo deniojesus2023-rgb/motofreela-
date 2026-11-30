@@ -95,3 +95,4 @@ export function useSupabase(): MotoFreelaClient {
 }
 export { useOrderChat, type ChatMessage } from './chat';
 export { openTicket, TICKET_STATUS, useTickets, type Ticket } from './support';
+export { InboxProvider, useInbox, useInboxContext, type InboxEntry } from './inbox';

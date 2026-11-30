@@ -10,6 +10,7 @@ import {
   pushSound,
   renderNotification,
   sendPush,
+  sendWebPush,
   sendWhatsApp,
 } from '../_shared/providers.ts';
 
@@ -34,18 +35,32 @@ Deno.serve(async (req) => {
 
   const { data: tokens } = await admin
     .from('push_tokens')
-    .select('token')
+    .select('id, token, platform')
     .eq('profile_id', n.profile_id);
-  const pushed = await sendPush(
-    (tokens ?? []).map((t) => t.token),
+  const all = tokens ?? [];
+  const native = await sendPush(
+    all.filter((t) => t.platform !== 'web').map((t) => t.token),
     msg.title,
     msg.body,
     {
       template: n.template,
       ...(n.payload as Record<string, unknown>),
+      url: msg.url,
     },
     pushSound(n.template),
   );
+  const web = await sendWebPush(
+    admin,
+    all.filter((t) => t.platform === 'web'),
+    {
+      title: msg.title,
+      body: msg.body,
+      url: msg.url,
+      tag: n.template === 'mensagem' ? `msg-${msg.url}` : n.id,
+      urgent: n.template === 'nova_entrega' || n.template === 'nova_oportunidade_turno',
+    },
+  );
+  const pushed = native + web;
 
   let whatsapp: { ok: boolean; ref?: string; error?: string } = { ok: false, error: 'simulado' };
   if (n.channel === 'whatsapp' && FLAGS.whatsapp) {
@@ -59,7 +74,7 @@ Deno.serve(async (req) => {
   }
 
   const status =
-    whatsapp.ok || (pushed > 0 && n.channel === 'push')
+    whatsapp.ok || pushed > 0
       ? 'enviada'
       : FLAGS.whatsapp && n.channel === 'whatsapp'
         ? 'falhou'

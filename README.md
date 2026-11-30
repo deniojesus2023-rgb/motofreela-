@@ -227,6 +227,14 @@ Rode no SQL Editor (como `postgres`) e depois `select * from mf_tests.<nome>()`.
 | `wallet_support.test.sql` | 11           |
 | `company.test.sql`        | 11           |
 
+## App web instalável, notificações e sininho
+
+- **Instalar na tela inicial (PWA):** os dois apps têm manifesto, ícones e service worker. Na primeira visita pelo celular aparece um guia: no Android, botão "Instalar app"; no iPhone, o passo a passo pelo botão Compartilhar → "Adicionar à Tela de Início". "Agora não" volta depois de 3 dias; dá para abrir de novo no Perfil ("Instalar o app na tela inicial").
+- **Push no navegador (Web Push):** o cartão "Ative as notificações" (Início e sininho) pede permissão e salva a inscrição em `push_tokens` (`platform = web`). No iPhone, o push só funciona com o app aberto pela tela inicial (iOS 16.4+); o cartão orienta a instalar primeiro. Chave pública em `EXPO_PUBLIC_VAPID_KEY`; a privada fica no Vault (`mf_vapid`).
+- **Push no app nativo:** Expo, com o alerta de nova entrega (já existia).
+- **Sininho:** lista em tempo real com contador de não lidas, "marcar todas como lidas" e toque que abre a tela certa. O banco cria os avisos sozinho: motoboy aceitou, coletou, saiu para entrega, entregue, sem profissionais, cancelado, agendada começou, turno aceito/recusado, mensagens do chat e respostas do suporte (para o cliente); nova entrega/turno, cancelamento do cliente, mensagens, pagamento e cadastro (para o parceiro).
+- Cada aviso novo aciona a Edge Function `notify`, que envia push nativo e web (inscrições vencidas são removidas sozinhas).
+
 ## Sons
 
 Sons próprios do MotoFreela, gerados por código em `packages/ui/scripts/gen-sounds.py` (sem direitos de terceiros), tocados por `playSound`/`startLoop` em `@motofreela/ui/native` (expo-audio + vibração). Cada app tem "Sons e vibração" no Perfil; o painel tem o mesmo em Configurações.

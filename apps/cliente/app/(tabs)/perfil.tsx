@@ -2,7 +2,15 @@ import { router } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { deleteAccount, signOut } from '@motofreela/db';
 import { View } from 'react-native';
-import { AccountScreen, Button, Card, SectionLabel, Switch, Text } from '@motofreela/ui/native';
+import {
+  AccountScreen,
+  InstallAppButton,
+  Button,
+  Card,
+  SectionLabel,
+  Switch,
+  Text,
+} from '@motofreela/ui/native';
 import { useSoundPreference } from '../../src/sounds';
 
 const ROLE_LABEL: Record<string, string> = {
@@ -26,6 +34,7 @@ export default function Perfil() {
       onSignOut={() => signOut(client)}
       onDeleteAccount={() => deleteAccount(client)}
     >
+      <InstallAppButton />
       <SectionLabel>Sons</SectionLabel>
       <Card padding={14}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
