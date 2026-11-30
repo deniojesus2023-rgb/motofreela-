@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { formatBRL, formatRelativeDay, toCents } from '@motofreela/core';
@@ -22,6 +22,8 @@ import {
   type LatLng,
 } from '@motofreela/ui/native';
 import { ACTIVE, STATUS_CHIP } from '../../src/status';
+import { useCompanyMode } from '../../src/company';
+import { CompanyHome } from '../../src/CompanyHome';
 import {
   draftStore,
   formatPoint,
@@ -86,6 +88,7 @@ export default function Inicio() {
     .map((p) => p[0]?.toUpperCase())
     .join('');
   const active = recent.find((o) => ACTIVE.includes(o.status));
+  const { companies, company, setMode } = useCompanyMode();
 
   return (
     <Screen bottomInset={TAB_BAR_CLEARANCE}>
@@ -112,136 +115,167 @@ export default function Inicio() {
         </View>
       </View>
 
-      <View style={styles.city}>
-        <Icon name="MapPin" size={16} />
-        <Text variant="small" tone="tertiary">
-          Mateus Leme, MG
-        </Text>
-        <Icon name="ChevronDown" size={14} />
-      </View>
-      <Text variant="title1">
-        {greeting()}
-        {first ? `, ${first}` : ''}. O que vamos entregar hoje?
-      </Text>
-
-      {active ? (
-        <Card
-          onPress={() => router.push(`/pedido/${active.id}`)}
-          accessibilityLabel="Entrega em andamento"
-          bordered
+      {companies.length ? (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.modes}
         >
-          <View style={styles.row}>
-            <View style={styles.flex}>
-              <Text variant="label">Entrega em andamento</Text>
-              <Text variant="bodyStrong">{formatPoint(active.dropoff)}</Text>
-            </View>
-            <Badge
-              label={STATUS_CHIP[active.status].label}
-              tone={STATUS_CHIP[active.status].tone}
-              dot
-            />
-          </View>
-        </Card>
-      ) : null}
-
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Enviar objeto"
-        onPress={() => startOrder()}
-        style={styles.hero}
-      >
-        <View style={styles.flex}>
-          <Text variant="title3" color={palette.graphite}>
-            Enviar objeto
-          </Text>
-          <Text variant="small" color={palette.graphite}>
-            Coleta em cerca de 6 min
-          </Text>
-        </View>
-        <View style={styles.heroArrow}>
-          <Icon name="ArrowUpRight" color={palette.lime} />
-        </View>
-      </Pressable>
-
-      <View style={styles.actions}>
-        {(
-          [
-            ['ShoppingBag', 'Retirar compra', () => startOrder({ category: 'compras' })],
-            [
-              'CalendarClock',
-              'Agendar entrega',
-              () => setSoon('Entregas agendadas e recorrentes chegam na Etapa 8.'),
-            ],
-            ['UserRoundPlus', 'Contratar motoboy', () => router.push('/turno/catalogo')],
-          ] as const
-        ).map(([icon, label, onPress]) => (
-          <Card
-            key={label}
-            padding={12}
-            onPress={onPress}
-            accessibilityLabel={label}
-            style={styles.action}
-          >
-            <View style={styles.actionIcon}>
-              <Icon name={icon} size={18} />
-            </View>
-            <Text variant="bodyStrong">{label}</Text>
-          </Card>
-        ))}
-      </View>
-
-      <View style={styles.sectionHead}>
-        <Text variant="title3">Perto de você</Text>
-        <Text variant="small" tone="secondary">
-          <Text variant="small" style={styles.bold}>
-            {couriers.length}
-          </Text>{' '}
-          motoboys disponíveis
-        </Text>
-      </View>
-      <MiniMap others={couriers} route="none" height={150} rounded={radius.lg} />
-
-      {favs.length ? (
-        <>
-          <View style={styles.sectionHead}>
-            <Text variant="title3">Endereços favoritos</Text>
-          </View>
-          <View style={styles.chips}>
-            {favs.map((f) => (
-              <Chip
-                key={f.id}
-                label={f.label ?? f.street}
-                icon={FAV_ICON[(f.label ?? '').toLowerCase()] ?? 'Store'}
-                onPress={() => startOrder({ dropoff: f })}
-              />
-            ))}
-          </View>
-        </>
-      ) : null}
-
-      <View style={styles.sectionHead}>
-        <Text variant="title3">Entregas recentes</Text>
-        <Text variant="small" style={styles.bold} onPress={() => router.push('/(tabs)/atividade')}>
-          Ver tudo
-        </Text>
-      </View>
-      {recent.length ? (
-        <ListGroup>
-          {recent.slice(0, 3).map((o) => (
-            <ListItem
-              key={o.id}
-              icon="Package"
-              title={formatPoint(o.dropoff)}
-              subtitle={`${formatRelativeDay(new Date(o.created_at))} · ${formatBRL(toCents(Number(o.price_total)))}`}
-              right={
-                <Badge label={STATUS_CHIP[o.status].label} tone={STATUS_CHIP[o.status].tone} />
-              }
-              onPress={() => router.push(`/pedido/${o.id}`)}
+          <Chip
+            label="Pessoal"
+            icon="User"
+            size="sm"
+            selected={!company}
+            onPress={() => setMode(null)}
+          />
+          {companies.map((c) => (
+            <Chip
+              key={c.id}
+              label={c.trade_name}
+              icon="Building2"
+              size="sm"
+              selected={company?.id === c.id}
+              onPress={() => setMode(c.id)}
             />
           ))}
-        </ListGroup>
+        </ScrollView>
+      ) : null}
+      {company ? (
+        <CompanyHome company={company} />
       ) : (
-        <Text tone="secondary">Suas entregas aparecem aqui.</Text>
+        <>
+          <View style={styles.city}>
+            <Icon name="MapPin" size={16} />
+            <Text variant="small" tone="tertiary">
+              Mateus Leme, MG
+            </Text>
+            <Icon name="ChevronDown" size={14} />
+          </View>
+          <Text variant="title1">
+            {greeting()}
+            {first ? `, ${first}` : ''}. O que vamos entregar hoje?
+          </Text>
+
+          {active ? (
+            <Card
+              onPress={() => router.push(`/pedido/${active.id}`)}
+              accessibilityLabel="Entrega em andamento"
+              bordered
+            >
+              <View style={styles.row}>
+                <View style={styles.flex}>
+                  <Text variant="label">Entrega em andamento</Text>
+                  <Text variant="bodyStrong">{formatPoint(active.dropoff)}</Text>
+                </View>
+                <Badge
+                  label={STATUS_CHIP[active.status].label}
+                  tone={STATUS_CHIP[active.status].tone}
+                  dot
+                />
+              </View>
+            </Card>
+          ) : null}
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Enviar objeto"
+            onPress={() => startOrder()}
+            style={styles.hero}
+          >
+            <View style={styles.flex}>
+              <Text variant="title3" color={palette.graphite}>
+                Enviar objeto
+              </Text>
+              <Text variant="small" color={palette.graphite}>
+                Coleta em cerca de 6 min
+              </Text>
+            </View>
+            <View style={styles.heroArrow}>
+              <Icon name="ArrowUpRight" color={palette.lime} />
+            </View>
+          </Pressable>
+
+          <View style={styles.actions}>
+            {(
+              [
+                ['ShoppingBag', 'Retirar compra', () => startOrder({ category: 'compras' })],
+                ['CalendarClock', 'Agendar entrega', () => startOrder({ when: 'agendar' })],
+                ['UserRoundPlus', 'Contratar motoboy', () => router.push('/turno/catalogo')],
+              ] as const
+            ).map(([icon, label, onPress]) => (
+              <Card
+                key={label}
+                padding={12}
+                onPress={onPress}
+                accessibilityLabel={label}
+                style={styles.action}
+              >
+                <View style={styles.actionIcon}>
+                  <Icon name={icon} size={18} />
+                </View>
+                <Text variant="bodyStrong">{label}</Text>
+              </Card>
+            ))}
+          </View>
+
+          <View style={styles.sectionHead}>
+            <Text variant="title3">Perto de você</Text>
+            <Text variant="small" tone="secondary">
+              <Text variant="small" style={styles.bold}>
+                {couriers.length}
+              </Text>{' '}
+              motoboys disponíveis
+            </Text>
+          </View>
+          <MiniMap others={couriers} route="none" height={150} rounded={radius.lg} />
+
+          {favs.length ? (
+            <>
+              <View style={styles.sectionHead}>
+                <Text variant="title3">Endereços favoritos</Text>
+              </View>
+              <View style={styles.chips}>
+                {favs.map((f) => (
+                  <Chip
+                    key={f.id}
+                    label={f.label ?? f.street}
+                    icon={FAV_ICON[(f.label ?? '').toLowerCase()] ?? 'Store'}
+                    onPress={() => startOrder({ dropoff: f })}
+                  />
+                ))}
+              </View>
+            </>
+          ) : null}
+
+          <View style={styles.sectionHead}>
+            <Text variant="title3">Entregas recentes</Text>
+            <Text
+              variant="small"
+              style={styles.bold}
+              onPress={() => router.push('/(tabs)/atividade')}
+            >
+              Ver tudo
+            </Text>
+          </View>
+          {recent.length ? (
+            <ListGroup>
+              {recent.slice(0, 3).map((o) => (
+                <ListItem
+                  key={o.id}
+                  icon="Package"
+                  title={formatPoint(o.dropoff)}
+                  subtitle={`${formatRelativeDay(new Date(o.created_at))} · ${formatBRL(toCents(Number(o.price_total)))}`}
+                  right={
+                    <Badge label={STATUS_CHIP[o.status].label} tone={STATUS_CHIP[o.status].tone} />
+                  }
+                  onPress={() => router.push(`/pedido/${o.id}`)}
+                />
+              ))}
+            </ListGroup>
+          ) : (
+            <Text tone="secondary">Suas entregas aparecem aqui.</Text>
+          )}
+        </>
       )}
 
       <Modal
@@ -258,6 +292,7 @@ export default function Inicio() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  modes: { gap: 8, paddingRight: 20 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   bold: { fontWeight: '700' },
   header: {

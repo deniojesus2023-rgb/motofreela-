@@ -40,6 +40,14 @@ export interface OrderDraft {
   recipientName: string;
   recipientPhone: string;
   payment: PaymentMethod;
+  /** Pedido em nome da empresa (pagamento faturado e endereços dela). */
+  companyId: string | null;
+  companyName: string | null;
+  when: 'agora' | 'agendar' | 'repetir';
+  /** YYYY-MM-DD e hora cheia (horário de Brasília). */
+  scheduledDay: string | null;
+  scheduledHour: number;
+  repeatDays: string[];
 }
 
 const initial = (): OrderDraft => ({
@@ -52,7 +60,33 @@ const initial = (): OrderDraft => ({
   recipientName: '',
   recipientPhone: '',
   payment: 'pix',
+  companyId: null,
+  companyName: null,
+  when: 'agora',
+  scheduledDay: null,
+  scheduledHour: 9,
+  repeatDays: ['MO', 'WE', 'FR'],
 });
+
+/** Data/hora local de Brasília → ISO com fuso. */
+export const scheduledIso = (day: string, hour: number) =>
+  `${day}T${String(hour).padStart(2, '0')}:00:00-03:00`;
+export const WEEKDAYS: [string, string][] = [
+  ['MO', 'Seg'],
+  ['TU', 'Ter'],
+  ['WE', 'Qua'],
+  ['TH', 'Qui'],
+  ['FR', 'Sex'],
+  ['SA', 'Sáb'],
+  ['SU', 'Dom'],
+];
+export const rruleLabel = (r: string) => {
+  const days = /BYDAY=([A-Z,]+)/.exec(r)?.[1]?.split(',') ?? [];
+  if (r.startsWith('FREQ=DAILY') || days.length === 7) return 'Todos os dias';
+  return WEEKDAYS.filter(([k]) => days.includes(k))
+    .map(([, l]) => l)
+    .join(', ');
+};
 
 let draft = initial();
 const listeners = new Set<() => void>();

@@ -177,6 +177,15 @@ pnpm --filter @motofreela/db gen:types
 - **Denúncias:** cliente denuncia o motoboy e o parceiro denuncia o cliente, sempre ligadas a um pedido entre os dois (garantido no banco).
 - Testes: `supabase/tests/wallet_support.test.sql` (11 verificações).
 
+## Modo empresa, agendadas e recorrentes (Etapa 8)
+
+- **Modo empresa:** quem faz parte de uma empresa troca entre "Pessoal" e a empresa no Início (fica salvo no aparelho). O painel mostra entregas de hoje, em andamento, gasto do mês, limite do colaborador, próximas contratações (agendadas, recorrentes e turnos) e profissionais favoritos.
+- **Pagamento faturado:** pedidos e turnos da empresa entram na fatura mensal (`payment_method = faturado`, pagamento autorizado). O **limite mensal por colaborador** é conferido no servidor (pedidos e turnos); administradores não têm limite.
+- **Cadastros:** endereços da empresa, destinatários frequentes e equipe (convite por celular com limite, ajuste de limite, convites pendentes).
+- **Agendar e repetir:** na revisão do pedido, "Agora", "Agendar" (data e hora, de 15 min a 60 dias) ou "Repetir" (dias da semana). O pedido fica em `pendente` e o `pg_cron` (`release_scheduled_orders`, a cada minuto) começa a busca 10 minutos antes. Repetições usam RRULE (`FREQ=WEEKLY;BYDAY=MO,WE,FR`): a cada ocorrência nasce um pedido filho e o modelo avança para a próxima data; "Encerrar repetição" cancela o modelo.
+- **Parceiro:** aba "Agendados" na Central com as entregas marcadas na cidade nos próximos 3 dias.
+- Testes: `supabase/tests/company.test.sql` (11 verificações).
+
 ## Segurança
 
 Nenhum pagamento, mensagem ou contratação real acontece até haver chaves de produção e `PAYMENTS_LIVE=true` / `WHATSAPP_LIVE=true`. Chaves de servidor (Maps, Supabase service role, gateways) só vivem em Edge Functions, nunca nos apps.

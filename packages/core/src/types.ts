@@ -2,7 +2,7 @@
 export type Role = 'cliente' | 'empresa_membro' | 'motoboy' | 'admin';
 export type AdminRole = 'super_admin' | 'operacao' | 'financeiro' | 'suporte';
 export type OrderType = 'express' | 'empresa' | 'agendada' | 'recorrente';
-export type PaymentMethod = 'pix' | 'cartao' | 'dinheiro';
+export type PaymentMethod = 'pix' | 'cartao' | 'dinheiro' | 'faturado';
 export type CourierStatus = 'pendente' | 'em_analise' | 'aprovado' | 'bloqueado';
 export type DocumentKind = 'cnh_frente' | 'cnh_verso' | 'crlv' | 'selfie';
 export type DocumentStatus = 'enviado' | 'em_analise' | 'aprovado' | 'recusado';

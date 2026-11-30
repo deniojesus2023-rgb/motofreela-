@@ -2008,6 +2008,8 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      company_dashboard: { Args: { p_company: string }; Returns: Json };
+      company_team: { Args: { p_company: string }; Returns: Json };
       complete_shifts: { Args: never; Returns: number };
       complete_signup: {
         Args: {
@@ -2062,6 +2064,7 @@ export type Database = {
           years_exp: number;
         }[];
       };
+      courier_upcoming_scheduled: { Args: never; Returns: Json };
       courier_dashboard: { Args: never; Returns: Json };
       courier_next_shift: { Args: never; Returns: Json };
       courier_onboarding: { Args: never; Returns: Json };
@@ -2105,6 +2108,8 @@ export type Database = {
           p_pickup: Json;
           p_recipient_name: string;
           p_recipient_phone?: string;
+          p_rrule?: string;
+          p_scheduled_for?: string;
           p_size: Database['public']['Enums']['package_size'];
         };
         Returns: {
@@ -2308,6 +2313,8 @@ export type Database = {
         };
         Returns: Json;
       };
+      refresh_all_docs_pending: { Args: never; Returns: number };
+      release_scheduled_orders: { Args: never; Returns: number };
       request_payout: {
         Args: { p_amount: number; p_pix_key?: string };
         Returns: {
@@ -2459,7 +2466,7 @@ export type Database = {
         | 'sem_profissionais';
       order_type: 'express' | 'empresa' | 'agendada' | 'recorrente';
       package_size: 'P' | 'M' | 'G';
-      payment_method: 'pix' | 'cartao' | 'dinheiro';
+      payment_method: 'pix' | 'cartao' | 'dinheiro' | 'faturado';
       payment_status: 'pendente' | 'autorizado' | 'pago' | 'estornado' | 'falhou';
       payout_status: 'solicitado' | 'processando' | 'pago' | 'falhou';
       pix_key_type: 'cpf' | 'cnpj' | 'email' | 'telefone' | 'aleatoria';
@@ -2615,7 +2622,7 @@ export const Constants = {
       ],
       order_type: ['express', 'empresa', 'agendada', 'recorrente'],
       package_size: ['P', 'M', 'G'],
-      payment_method: ['pix', 'cartao', 'dinheiro'],
+      payment_method: ['pix', 'cartao', 'dinheiro', 'faturado'],
       payment_status: ['pendente', 'autorizado', 'pago', 'estornado', 'falhou'],
       payout_status: ['solicitado', 'processando', 'pago', 'falhou'],
       pix_key_type: ['cpf', 'cnpj', 'email', 'telefone', 'aleatoria'],

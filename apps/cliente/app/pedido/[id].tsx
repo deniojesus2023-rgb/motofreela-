@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, ScrollView, StyleSheet, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@motofreela/auth';
 import { formatBRL, formatTime, toCents, type OrderStatus } from '@motofreela/core';
@@ -161,9 +161,12 @@ export default function Acompanhamento() {
       }),
     ).then(() => setCancelOpen(false));
 
-  const orderAgain = () => {
+  const orderAgain = (when: 'agora' | 'agendar' = 'agora') => {
     if (order.pickup && order.dropoff) {
       draftStore.reset({
+        when,
+        companyId: order.company_id,
+        payment: order.payment_method,
         pickup: { ...order.pickup, address_id: order.pickup_address_id },
         dropoff: { ...order.dropoff, address_id: order.dropoff_address_id },
         category: order.category,
@@ -173,6 +176,9 @@ export default function Acompanhamento() {
     }
     router.replace('/pedido/novo');
   };
+
+  if (s === 'pendente' && order.scheduled_for)
+    return <Redirect href={`/pedido/agendado/${order.id}`} />;
 
   const head: { title: string; sub: string; right?: React.ReactNode } = (() => {
     switch (s) {
@@ -347,7 +353,7 @@ export default function Acompanhamento() {
                 </Text>
               </View>
             ) : null}
-            <Button label="Pedir de novo" onPress={orderAgain} />
+            <Button label="Pedir de novo" onPress={() => orderAgain()} />
             <Button
               label="Falar com o suporte"
               variant="secondary"
@@ -409,7 +415,15 @@ export default function Acompanhamento() {
               label="Agendar para mais tarde"
               variant="secondary"
               iconLeft="CalendarClock"
-              onPress={() => setSoon('Entregas agendadas chegam na Etapa 8.')}
+              onPress={() =>
+                void client
+                  .rpc('transition_order', {
+                    p_order_id: order.id,
+                    p_to: 'cancelada',
+                    p_reason: 'Reagendado pelo cliente',
+                  })
+                  .then(() => orderAgain('agendar'))
+              }
             />
             <Button
               label="Tentar de novo"

@@ -41,6 +41,7 @@ export const SIZE_LABEL: Record<Enums<'package_size'>, string> = {
 };
 
 export const PAYMENT_LABEL: Record<Enums<'payment_method'>, string> = {
+  faturado: 'Faturado na empresa',
   pix: 'Pix',
   cartao: 'Cartão',
   dinheiro: 'Dinheiro',
