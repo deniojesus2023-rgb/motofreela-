@@ -65,7 +65,13 @@ export function LoginForm() {
     setError(null);
     try {
       await signInWithEmail(client, email, password);
-      const { data: me } = await client.from('profiles').select('role').maybeSingle();
+      const { data: u } = await client.auth.getUser();
+      // Admin enxerga todos os perfis: filtrar pelo próprio id.
+      const { data: me } = await client
+        .from('profiles')
+        .select('role')
+        .eq('id', u.user?.id ?? '')
+        .maybeSingle();
       if (me?.role !== 'admin') {
         await client.auth.signOut();
         throw new Error('Esta conta não tem acesso ao painel.');
