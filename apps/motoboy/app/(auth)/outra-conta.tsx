@@ -13,8 +13,8 @@ export default function OutraConta() {
           <HeroIcon name="UserRound" />
         </View>
       }
-      title="Esta conta é de cliente"
-      subtitle="Para pedir entregas, use o app MotoFreela. Para ser parceiro, cadastre-se com outro número de celular."
+      title="Esta conta é de cliente ou empresa"
+      subtitle="Este é o app dos motoboys parceiros. Clientes e empresas entram pelo app MotoFreela (motofreela-app-cliente.vercel.app): lá fica o modo empresa. Para ser parceiro, cadastre-se com outro número de celular."
       footer={
         <Button label="Sair e usar outra conta" variant="outline" onPress={() => signOut(client)} />
       }
