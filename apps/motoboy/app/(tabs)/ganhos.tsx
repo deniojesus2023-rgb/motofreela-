@@ -16,6 +16,7 @@ import {
   ListGroup,
   ListItem,
   Modal,
+  playSound,
   Screen,
   SectionLabel,
   Segmented,
@@ -156,6 +157,7 @@ export default function Ganhos() {
     setBusy(false);
     if (e) return setError(rpcMessage(e));
     setAsk(false);
+    playSound('dinheiro');
     setDone(`${brl(v)} a caminho da sua conta (${pix?.key_masked}). Costuma cair em segundos.`);
     await load();
   };

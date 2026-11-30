@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { DataTable, ErrorNote, Page, PageHeader } from '@/components/page';
 import { ADMIN_ROLE_LABEL } from '@/lib/supabase';
 import { dt, useRpc } from '@/lib/admin';
+import { adminSoundsOn, setAdminSounds } from '@/components/admin-sounds';
 
 type Member = {
   id: string;
@@ -39,6 +40,8 @@ export default function Configuracoes() {
   const [min, setMin] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
+  const [sons, setSons] = useState(true);
+  useEffect(() => setSons(adminSoundsOn()), []);
 
   useEffect(() => {
     if (!settings.data) return;
@@ -108,6 +111,29 @@ export default function Configuracoes() {
                 {simulation ? 'Desligar' : 'Ligar'}
               </Button>
             ) : null}
+          </div>
+        </Card>
+        <Card className="flex flex-col gap-3">
+          <CardTitle>Sons do painel</CardTitle>
+          <CardDescription>
+            Alerta para chamado urgente, pedido sem profissionais, denúncia nova e cadastro na fila.
+            Vale só para este navegador.
+          </CardDescription>
+          <div className="flex items-center gap-3">
+            <Badge tone={sons ? 'success' : 'neutral'} dot>
+              {sons ? 'Ligados' : 'Desligados'}
+            </Badge>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                setAdminSounds(!sons);
+                setSons(!sons);
+                if (!sons) void new Audio('/sounds/aviso.wav').play().catch(() => undefined);
+              }}
+            >
+              {sons ? 'Desligar' : 'Ligar e testar'}
+            </Button>
           </div>
         </Card>
         <Card className="flex flex-col gap-3">

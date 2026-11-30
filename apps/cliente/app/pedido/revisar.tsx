@@ -22,6 +22,7 @@ import {
   ListGroup,
   ListItem,
   RouteSummary,
+  playSound,
   Segmented,
   StepProgress,
   Switch,
@@ -115,6 +116,7 @@ export default function Revisar() {
     });
     setBusy(false);
     if (e || !data) return setError(rpcMessage(e));
+    playSound(d.when === 'agora' ? 'enviado' : 'confirmar');
     draftStore.reset();
     router.dismissAll();
     router.push(d.when === 'agora' ? `/pedido/${data.id}` : `/pedido/agendado/${data.id}`);

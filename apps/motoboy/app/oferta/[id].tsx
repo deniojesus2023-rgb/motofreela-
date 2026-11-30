@@ -22,6 +22,9 @@ import {
   Icon,
   IconButton,
   MiniMap,
+  playSound,
+  startLoop,
+  stopLoop,
   Text,
 } from '@motofreela/ui/native';
 import { useSecondsLeft } from '../../src/OfferCard';
@@ -95,6 +98,21 @@ export default function Oferta() {
       }
     });
   }, [id]);
+  // Alerta chamativo em repetição até responder; tique nos últimos 5 segundos.
+  const pending = Boolean(offer) && !result;
+  useEffect(() => {
+    if (!pending) return;
+    startLoop('oferta');
+    return () => stopLoop();
+  }, [pending]);
+  useEffect(() => {
+    if (pending && left > 0 && left <= 5) playSound('tique');
+  }, [pending, left]);
+  useEffect(() => {
+    if (result === 'aceita') playSound('confirmar');
+    else if (result === 'expirada' || result === 'indisponivel') playSound('suave');
+  }, [result]);
+
   useEffect(() => {
     if (offer && left === 0 && !result && !busy) setResult('expirada');
   }, [offer, left, result, busy]);

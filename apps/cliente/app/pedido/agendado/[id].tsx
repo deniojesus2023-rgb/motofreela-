@@ -16,6 +16,7 @@ import {
   RouteSummary,
   Skeleton,
   Text,
+  playSound,
 } from '@motofreela/ui/native';
 import {
   CATEGORY_LABEL,
@@ -55,7 +56,24 @@ export default function Agendado() {
   }, [client, id]);
   useEffect(() => {
     void load();
-  }, [load]);
+    if (!id) return;
+    // Na hora marcada a busca começa: avisa e abre o acompanhamento.
+    const ch = client
+      .channel(`agendado-${id}`)
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${id}` },
+        (p) => {
+          const n = p.new as { status: string; recurrence_rule: string | null };
+          if (n.status === 'buscando' && !n.recurrence_rule) playSound('aviso');
+          void load();
+        },
+      )
+      .subscribe();
+    return () => {
+      void client.removeChannel(ch);
+    };
+  }, [client, id, load]);
 
   const cancel = async () => {
     setAsk(false);

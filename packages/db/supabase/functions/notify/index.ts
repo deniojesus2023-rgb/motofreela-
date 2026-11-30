@@ -7,6 +7,7 @@ import {
   cors,
   FLAGS,
   json,
+  pushSound,
   renderNotification,
   sendPush,
   sendWhatsApp,
@@ -43,6 +44,7 @@ Deno.serve(async (req) => {
       template: n.template,
       ...(n.payload as Record<string, unknown>),
     },
+    pushSound(n.template),
   );
 
   let whatsapp: { ok: boolean; ref?: string; error?: string } = { ok: false, error: 'simulado' };

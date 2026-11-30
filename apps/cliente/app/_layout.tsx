@@ -9,6 +9,7 @@ import { ThemeProvider, useAppFonts } from '@motofreela/ui/native';
 import { light } from '@motofreela/ui';
 import { supabase } from '../src/supabase';
 import { usePushRegistration } from '../src/push';
+import { useSoundSetup } from '../src/sounds';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -49,6 +50,7 @@ function useAuthGate() {
 function Navigator() {
   const status = useAuthGate();
   usePushRegistration();
+  useSoundSetup();
   useEffect(() => {
     if (status !== 'carregando') SplashScreen.hideAsync().catch(() => undefined);
   }, [status]);

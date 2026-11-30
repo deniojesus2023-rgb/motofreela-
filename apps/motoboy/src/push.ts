@@ -33,6 +33,14 @@ export function usePushRegistration() {
             name: 'MotoFreela',
             importance: Notifications.AndroidImportance.HIGH,
           });
+          // Nova entrega/turno: canal próprio com o alerta chamativo e vibração forte.
+          await Notifications.setNotificationChannelAsync('ofertas', {
+            name: 'Novas entregas e turnos',
+            importance: Notifications.AndroidImportance.MAX,
+            sound: 'oferta.wav',
+            vibrationPattern: [0, 400, 150, 400, 150, 400],
+            lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+          });
         }
         const current = await Notifications.getPermissionsAsync();
         const granted = current.granted || (await Notifications.requestPermissionsAsync()).granted;

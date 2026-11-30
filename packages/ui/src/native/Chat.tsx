@@ -13,6 +13,7 @@ import { formatTime } from '@motofreela/core';
 import { fontFamily, palette, radius } from '../tokens';
 import { IconButton } from './Button';
 import { Icon } from './Icon';
+import { playSound } from './sounds';
 import { Text } from './Text';
 import { useTheme } from './theme';
 
@@ -48,6 +49,14 @@ export function ChatScreen({
   useEffect(() => {
     setTimeout(() => list.current?.scrollToEnd({ animated: true }), 50);
   }, [messages.length]);
+  // Som só para mensagem nova recebida (não na carga inicial nem nas próprias).
+  const seen = useRef<number | null>(null);
+  useEffect(() => {
+    const last = messages[messages.length - 1];
+    if (seen.current !== null && messages.length > seen.current && last && !last.mine)
+      playSound('mensagem');
+    seen.current = messages.length;
+  }, [messages]);
 
   const send = async (t: string) => {
     if (!t.trim()) return;

@@ -9,6 +9,7 @@ import { useAppFonts, useTheme } from '@motofreela/ui/native';
 import { AppearanceProvider } from '../src/themePreference';
 import { supabase } from '../src/supabase';
 import { usePushRegistration } from '../src/push';
+import { useSoundSetup } from '../src/sounds';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -55,6 +56,7 @@ function ThemedStack() {
   const { setColorScheme } = useColorScheme();
   const status = useAuthGate();
   usePushRegistration();
+  useSoundSetup();
   // Mantém as classes `dark:` do NativeWind em sincronia com o tema resolvido.
   useEffect(() => setColorScheme(scheme), [scheme, setColorScheme]);
   useEffect(() => {
