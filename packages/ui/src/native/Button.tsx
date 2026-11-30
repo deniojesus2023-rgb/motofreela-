@@ -13,7 +13,7 @@ import { Text } from './Text';
 import { useTheme } from './theme';
 
 export type ButtonVariant =
-  'primary' | 'dark' | 'outline' | 'dashed' | 'secondary' | 'ghost' | 'danger';
+  'primary' | 'dark' | 'inverse' | 'outline' | 'outlineLight' | 'dashed' | 'secondary' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps {
@@ -61,7 +61,11 @@ export function Button({
     {
       primary: { bg: colors.primary, fg: colors.onPrimary },
       dark: { bg: colors.text, fg: colors.primary },
+      /** Grafite com texto branco (ex.: "Continuar com Apple"). */
+      inverse: { bg: palette.graphite, fg: '#FFFFFF' },
       outline: { bg: 'transparent', fg: colors.text, border: colors.text },
+      /** Contornado branco para fundo grafite (C1). */
+      outlineLight: { bg: 'transparent', fg: '#FFFFFF', border: '#FFFFFF' },
       dashed: { bg: 'transparent', fg: colors.text, border: palette.placeholder, dashed: true },
       secondary: { bg: colors.surface, fg: colors.text, border: colors.border },
       ghost: { bg: 'transparent', fg: colors.text },

@@ -1,7 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { useAuth } from '@motofreela/auth';
+import { ADMIN_ROLE_LABEL } from '@/lib/supabase';
 import {
   Bike,
   Building2,
@@ -44,6 +46,19 @@ const NAV: NavItem[] = [
 
 export function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { client, profile } = useAuth();
+  const name = profile?.full_name || 'Equipe MotoFreela';
+  const initials = name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join('');
+  const signOut = async () => {
+    await client.auth.signOut();
+    router.replace('/login');
+  };
   return (
     <aside className="sticky top-0 flex h-screen w-[248px] shrink-0 flex-col gap-5 border-r border-hairline bg-surface px-4 py-6">
       <div className="flex items-center justify-between px-2">
@@ -91,14 +106,17 @@ export function Sidebar() {
 
       <div className="flex items-center gap-3 border-t border-hairline px-2 pt-4">
         <span className="grid size-9 place-items-center rounded-full bg-lime-soft text-caption font-bold">
-          LC
+          {initials}
         </span>
         <div className="flex-1 leading-tight">
-          <div className="text-sm font-semibold">Equipe MotoFreela</div>
-          <div className="text-caption text-fg-secondary">Super-admin</div>
+          <div className="text-sm font-semibold">{name}</div>
+          <div className="text-caption text-fg-secondary">
+            {ADMIN_ROLE_LABEL[profile?.admin_role ?? ''] ?? 'Administrador'}
+          </div>
         </div>
         <button
           type="button"
+          onClick={signOut}
           aria-label="Sair"
           className="grid size-9 place-items-center rounded-xl text-fg-secondary hover:bg-fill"
         >

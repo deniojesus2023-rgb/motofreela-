@@ -37,3 +37,4 @@ export const SEED = {
   padariaLeme: '00000000-0000-4000-b001-000000000001',
   orderMF20481: '00000000-0000-4000-f000-000000000001',
 } as const;
+export * from './auth';

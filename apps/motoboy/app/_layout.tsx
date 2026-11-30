@@ -1,21 +1,64 @@
 import '../global.css';
 import { useEffect } from 'react';
-import { Stack } from 'expo-router';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useColorScheme } from 'nativewind';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AuthProvider, useAuth } from '@motofreela/auth';
 import { useAppFonts, useTheme } from '@motofreela/ui/native';
 import { AppearanceProvider } from '../src/themePreference';
+import { supabase } from '../src/supabase';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+/** Leva o parceiro para o lugar certo conforme a conta e o status do cadastro. */
+function useAuthGate() {
+  const { status, profile } = useAuth();
+  const segments = useSegments() as string[];
+  const router = useRouter();
+
+  useEffect(() => {
+    if (status === 'carregando') return;
+    const group = segments[0];
+    const screen = segments[1];
+    if (group === 'preview') return;
+    if (status === 'deslogado') {
+      if (group !== '(auth)') router.replace('/(auth)');
+      return;
+    }
+    if (!profile) return;
+    if (profile.role !== 'motoboy') {
+      if (screen !== 'outra-conta') router.replace('/(auth)/outra-conta');
+      return;
+    }
+    const courier = profile.couriers?.status ?? 'pendente';
+    if (courier === 'bloqueado') {
+      if (screen !== 'bloqueado') router.replace('/(auth)/bloqueado');
+    } else if (courier === 'pendente') {
+      if (group !== '(onboarding)') router.replace('/(onboarding)');
+    } else if (courier === 'em_analise') {
+      if (group !== '(onboarding)') router.replace('/(onboarding)/analise');
+    } else if (group === '(auth)' || (group === '(onboarding)' && screen !== 'precos')) {
+      router.replace('/(tabs)');
+    }
+  }, [status, profile, segments, router]);
+
+  return status;
+}
 
 function ThemedStack() {
   const { colors, scheme } = useTheme();
   const { setColorScheme } = useColorScheme();
+  const status = useAuthGate();
   // Mantém as classes `dark:` do NativeWind em sincronia com o tema resolvido.
   useEffect(() => setColorScheme(scheme), [scheme, setColorScheme]);
+  useEffect(() => {
+    if (status !== 'carregando') SplashScreen.hideAsync().catch(() => undefined);
+  }, [status]);
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+      <Stack.Screen name="(auth)" />
+      <Stack.Screen name="(onboarding)" />
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="preview" options={{ presentation: 'modal' }} />
     </Stack>
@@ -24,17 +67,13 @@ function ThemedStack() {
 
 export default function RootLayout() {
   const [loaded, error] = useAppFonts();
-
-  useEffect(() => {
-    if (loaded || error) SplashScreen.hideAsync().catch(() => undefined);
-  }, [loaded, error]);
-
   if (!loaded && !error) return null;
-
   return (
     <SafeAreaProvider>
       <AppearanceProvider>
-        <ThemedStack />
+        <AuthProvider client={supabase}>
+          <ThemedStack />
+        </AuthProvider>
       </AppearanceProvider>
     </SafeAreaProvider>
   );

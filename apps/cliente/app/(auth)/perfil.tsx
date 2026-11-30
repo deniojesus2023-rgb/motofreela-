@@ -1,0 +1,55 @@
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { AuthLayout, Button, ComingSoonNote, RadioCard } from '@motofreela/ui/native';
+
+type Perfil = 'cliente' | 'empresa' | 'motoboy';
+
+/** A2 · Escolha do perfil */
+export default function EscolhaPerfil() {
+  const [perfil, setPerfil] = useState<Perfil>('cliente');
+  return (
+    <AuthLayout
+      onBack={() => router.back()}
+      step="1 de 3"
+      title="Como você vai usar a MotoFreela?"
+      subtitle="Dá para mudar depois nas configurações."
+      footer={
+        <Button
+          label="Continuar"
+          disabled={perfil === 'motoboy'}
+          onPress={() => router.push({ pathname: '/(auth)/telefone', params: { perfil } })}
+        />
+      }
+    >
+      <View style={styles.list}>
+        <RadioCard
+          icon="Package"
+          title="Quero enviar e receber"
+          description="Entregas avulsas e agendadas para mim"
+          selected={perfil === 'cliente'}
+          onPress={() => setPerfil('cliente')}
+        />
+        <RadioCard
+          icon="Building2"
+          title="Tenho uma empresa"
+          description="Entregas recorrentes e motoboys por turno"
+          selected={perfil === 'empresa'}
+          onPress={() => setPerfil('empresa')}
+        />
+        <RadioCard
+          icon="Bike"
+          title="Sou motoboy"
+          description="Receber oportunidades e trabalhar livre"
+          selected={perfil === 'motoboy'}
+          onPress={() => setPerfil('motoboy')}
+        />
+        {perfil === 'motoboy' ? (
+          <ComingSoonNote text="O cadastro de motoboy é feito no app MotoFreela Parceiro, onde você recebe as oportunidades." />
+        ) : null}
+      </View>
+    </AuthLayout>
+  );
+}
+
+const styles = StyleSheet.create({ list: { gap: 10 } });

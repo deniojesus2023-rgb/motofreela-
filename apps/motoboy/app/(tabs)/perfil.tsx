@@ -1,24 +1,23 @@
 import { router } from 'expo-router';
-import {
-  Button,
-  Card,
-  Logo,
-  Screen,
-  SectionLabel,
-  Segmented,
-  TAB_BAR_CLEARANCE,
-  Text,
-  useTheme,
-} from '@motofreela/ui/native';
+import { useAuth } from '@motofreela/auth';
+import { deleteAccount, signOut } from '@motofreela/db';
+import { AccountScreen, Button, Card, SectionLabel, Segmented, Text } from '@motofreela/ui/native';
 import { useAppearance } from '../../src/themePreference';
 
 export default function Perfil() {
-  const { scheme } = useTheme();
+  const { client, profile } = useAuth();
   const { preference, setPreference } = useAppearance();
+  if (!profile) return null;
   return (
-    <Screen bottomInset={TAB_BAR_CLEARANCE}>
-      <Logo on={scheme === 'dark' ? 'escuro' : 'claro'} />
-      <Text variant="title1">Perfil</Text>
+    <AccountScreen
+      name={profile.full_name}
+      phone={profile.phone}
+      email={profile.contact_email}
+      cpfMasked={profile.cpf_masked}
+      roleLabel="Parceiro"
+      onSignOut={() => signOut(client)}
+      onDeleteAccount={() => deleteAccount(client)}
+    >
       <SectionLabel>Aparência</SectionLabel>
       <Card padding={14}>
         <Segmented
@@ -35,13 +34,18 @@ export default function Perfil() {
           Fica salvo neste aparelho.
         </Text>
       </Card>
-      <Text tone="secondary">Dados, documentos, preços e suporte chegam nas Etapas 3, 6 e 7.</Text>
+      <Button
+        label="Meus preços"
+        variant="outline"
+        iconLeft="Wallet"
+        onPress={() => router.push('/(onboarding)/precos')}
+      />
       <Button
         label="Ver design system"
         variant="outline"
         iconLeft="Palette"
         onPress={() => router.push('/preview')}
       />
-    </Screen>
+    </AccountScreen>
   );
 }

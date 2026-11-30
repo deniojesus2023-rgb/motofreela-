@@ -20,9 +20,15 @@ importers:
 
   apps/admin:
     dependencies:
+      '@motofreela/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
       '@motofreela/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@motofreela/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@motofreela/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -90,9 +96,15 @@ importers:
       '@expo-google-fonts/plus-jakarta-sans':
         specifier: ^0.4.2
         version: 0.4.2
+      '@motofreela/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
       '@motofreela/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@motofreela/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@motofreela/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -153,6 +165,9 @@ importers:
       react-native-svg:
         specifier: 15.12.1
         version: 15.12.1(react-native@0.81.5(@babel/core@7.29.16)(@types/react@19.1.17)(react@19.1.0))(react@19.1.0)
+      react-native-url-polyfill:
+        specifier: ^2.0.0
+        version: 2.0.0(react-native@0.81.5(@babel/core@7.29.16)(@types/react@19.1.17)(react@19.1.0))
       react-native-web:
         specifier: ~0.21.0
         version: 0.21.4(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
@@ -187,9 +202,15 @@ importers:
       '@expo-google-fonts/plus-jakarta-sans':
         specifier: ^0.4.2
         version: 0.4.2
+      '@motofreela/auth':
+        specifier: workspace:*
+        version: link:../../packages/auth
       '@motofreela/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@motofreela/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       '@motofreela/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -208,6 +229,9 @@ importers:
       expo-font:
         specifier: ~14.0.12
         version: 14.0.12(expo@54.0.38)(react-native@0.81.5(@babel/core@7.29.16)(@types/react@19.1.17)(react@19.1.0))(react@19.1.0)
+      expo-image-picker:
+        specifier: ~17.0.11
+        version: 17.0.11(expo@54.0.38)
       expo-linking:
         specifier: ~8.0.12
         version: 8.0.12(expo@54.0.38)(react-native@0.81.5(@babel/core@7.29.16)(@types/react@19.1.17)(react@19.1.0))(react@19.1.0)
@@ -250,6 +274,9 @@ importers:
       react-native-svg:
         specifier: 15.12.1
         version: 15.12.1(react-native@0.81.5(@babel/core@7.29.16)(@types/react@19.1.17)(react@19.1.0))(react@19.1.0)
+      react-native-url-polyfill:
+        specifier: ^2.0.0
+        version: 2.0.0(react-native@0.81.5(@babel/core@7.29.16)(@types/react@19.1.17)(react@19.1.0))
       react-native-web:
         specifier: ~0.21.0
         version: 0.21.4(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
@@ -272,6 +299,31 @@ importers:
       tailwindcss:
         specifier: ^3.4.17
         version: 3.4.19(yaml@2.9.1)
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+
+  packages/auth:
+    dependencies:
+      '@motofreela/db':
+        specifier: workspace:*
+        version: link:../db
+      '@supabase/supabase-js':
+        specifier: ^2.58.0
+        version: 2.119.2
+    devDependencies:
+      '@motofreela/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/react':
+        specifier: ~19.1.10
+        version: 19.1.17
+      eslint:
+        specifier: ^9.36.0
+        version: 9.39.5(jiti@1.21.7)
+      react:
+        specifier: 19.1.0
+        version: 19.1.0
       typescript:
         specifier: ~5.9.3
         version: 5.9.3
@@ -2915,6 +2967,16 @@ packages:
       react: '*'
       react-native: '*'
 
+  expo-image-loader@6.0.0:
+    resolution: {integrity: sha512-nKs/xnOGw6ACb4g26xceBD57FKLFkSwEUTDXEDF3Gtcu3MqF3ZIYd3YM+sSb1/z9AKV1dYT7rMSGVNgsveXLIQ==}
+    peerDependencies:
+      expo: '*'
+
+  expo-image-picker@17.0.11:
+    resolution: {integrity: sha512-/apkoyukDvsCHHb9fzP+F34A1uQqSzUtYH/2P/xJACNEwq+mwEXjXvVU8bzlJq6ih0Qo1+tpVivIa7B9kYSwOQ==}
+    peerDependencies:
+      expo: '*'
+
   expo-keep-awake@15.0.8:
     resolution: {integrity: sha512-YK9M1VrnoH1vLJiQzChZgzDvVimVoriibiDIFLbQMpjYBnvyfUeHJcin/Gx1a+XgupNXy92EQJLgI/9ZuXajYQ==}
     peerDependencies:
@@ -4202,6 +4264,11 @@ packages:
     resolution: {integrity: sha512-vCuZJDf8a5aNC2dlMovEv4Z0jjEUET53lm/iILFnFewa15b4atjVxU6Wirm6O9y6dEsdjDZVD7Q3QM4T1wlI8g==}
     peerDependencies:
       react: '*'
+      react-native: '*'
+
+  react-native-url-polyfill@2.0.0:
+    resolution: {integrity: sha512-My330Do7/DvKnEvwQc0WdcBnFPploYKp9CYlefDXzIdEaA+PAhDYllkvGeEroEzvc4Kzzj2O4yVdz8v6fjRvhA==}
+    peerDependencies:
       react-native: '*'
 
   react-native-web@0.21.4:
@@ -7798,6 +7865,15 @@ snapshots:
       react: 19.1.0
       react-native: 0.81.5(@babel/core@7.29.16)(@types/react@19.1.17)(react@19.1.0)
 
+  expo-image-loader@6.0.0(expo@54.0.38):
+    dependencies:
+      expo: 54.0.38(@babel/core@7.29.16)(@expo/metro-runtime@6.1.2)(expo-router@6.0.24)(react-native@0.81.5(@babel/core@7.29.16)(@types/react@19.1.17)(react@19.1.0))(react@19.1.0)(typescript@5.9.3)
+
+  expo-image-picker@17.0.11(expo@54.0.38):
+    dependencies:
+      expo: 54.0.38(@babel/core@7.29.16)(@expo/metro-runtime@6.1.2)(expo-router@6.0.24)(react-native@0.81.5(@babel/core@7.29.16)(@types/react@19.1.17)(react@19.1.0))(react@19.1.0)(typescript@5.9.3)
+      expo-image-loader: 6.0.0(expo@54.0.38)
+
   expo-keep-awake@15.0.8(expo@54.0.38)(react@19.1.0):
     dependencies:
       expo: 54.0.38(@babel/core@7.29.16)(@expo/metro-runtime@6.1.2)(expo-router@6.0.24)(react-native@0.81.5(@babel/core@7.29.16)(@types/react@19.1.17)(react@19.1.0))(react@19.1.0)(typescript@5.9.3)
@@ -9262,6 +9338,11 @@ snapshots:
       react: 19.1.0
       react-native: 0.81.5(@babel/core@7.29.16)(@types/react@19.1.17)(react@19.1.0)
       warn-once: 0.1.1
+
+  react-native-url-polyfill@2.0.0(react-native@0.81.5(@babel/core@7.29.16)(@types/react@19.1.17)(react@19.1.0)):
+    dependencies:
+      react-native: 0.81.5(@babel/core@7.29.16)(@types/react@19.1.17)(react@19.1.0)
+      whatwg-url-without-unicode: 8.0.0-3
 
   react-native-web@0.21.4(react-dom@19.1.0(react@19.1.0))(react@19.1.0):
     dependencies:

@@ -213,6 +213,51 @@ export type Database = {
           },
         ];
       };
+      company_invites: {
+        Row: {
+          accepted_at: string | null;
+          company_id: string;
+          created_at: string;
+          id: string;
+          invited_by: string | null;
+          monthly_limit: number | null;
+          phone: string;
+        };
+        Insert: {
+          accepted_at?: string | null;
+          company_id: string;
+          created_at?: string;
+          id?: string;
+          invited_by?: string | null;
+          monthly_limit?: number | null;
+          phone: string;
+        };
+        Update: {
+          accepted_at?: string | null;
+          company_id?: string;
+          created_at?: string;
+          id?: string;
+          invited_by?: string | null;
+          monthly_limit?: number | null;
+          phone?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'company_invites_company_id_fkey';
+            columns: ['company_id'];
+            isOneToOne: false;
+            referencedRelation: 'companies';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'company_invites_invited_by_fkey';
+            columns: ['invited_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       company_members: {
         Row: {
           accepted_at: string | null;
@@ -1176,6 +1221,7 @@ export type Database = {
           admin_role: Database['public']['Enums']['admin_role'] | null;
           avatar_url: string | null;
           city_id: string | null;
+          contact_email: string | null;
           cpf_encrypted: string | null;
           cpf_index: string | null;
           cpf_masked: string | null;
@@ -1192,6 +1238,7 @@ export type Database = {
           admin_role?: Database['public']['Enums']['admin_role'] | null;
           avatar_url?: string | null;
           city_id?: string | null;
+          contact_email?: string | null;
           cpf_encrypted?: string | null;
           cpf_index?: string | null;
           cpf_masked?: string | null;
@@ -1208,6 +1255,7 @@ export type Database = {
           admin_role?: Database['public']['Enums']['admin_role'] | null;
           avatar_url?: string | null;
           city_id?: string | null;
+          contact_email?: string | null;
           cpf_encrypted?: string | null;
           cpf_index?: string | null;
           cpf_masked?: string | null;
@@ -1809,6 +1857,45 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      attach_phone: {
+        Args: {
+          p_phone: string;
+          p_role: Database['public']['Enums']['user_role'];
+          p_user: string;
+        };
+        Returns: undefined;
+      };
+      complete_signup: {
+        Args: {
+          p_cpf?: string;
+          p_email?: string;
+          p_full_name: string;
+          p_terms_version?: string;
+        };
+        Returns: {
+          admin_role: Database['public']['Enums']['admin_role'] | null;
+          avatar_url: string | null;
+          city_id: string | null;
+          contact_email: string | null;
+          cpf_encrypted: string | null;
+          cpf_index: string | null;
+          cpf_masked: string | null;
+          created_at: string;
+          deleted_at: string | null;
+          full_name: string;
+          id: string;
+          phone: string | null;
+          role: Database['public']['Enums']['user_role'];
+          theme: Database['public']['Enums']['theme_pref'];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'profiles';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       courier_catalog: {
         Args: { p_city: string; p_lat?: number; p_lng?: number };
         Returns: {
@@ -1831,12 +1918,70 @@ export type Database = {
           years_exp: number;
         }[];
       };
+      courier_onboarding: { Args: never; Returns: Json };
+      create_company: {
+        Args: {
+          p_cnpj: string;
+          p_district: string;
+          p_lat?: number;
+          p_legal_name: string;
+          p_lng?: number;
+          p_monthly_limit?: number;
+          p_number: string;
+          p_street: string;
+          p_trade_name: string;
+        };
+        Returns: {
+          city_id: string | null;
+          cnpj: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          legal_name: string;
+          main_address_id: string | null;
+          monthly_limit_default: number | null;
+          trade_name: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'companies';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       custom_access_token_hook: { Args: { event: Json }; Returns: Json };
+      delete_my_account: { Args: never; Returns: undefined };
       get_security_code: { Args: { p_order_id: string }; Returns: string };
       haversine_km: {
         Args: { lat1: number; lat2: number; lng1: number; lng2: number };
         Returns: number;
       };
+      invite_company_member: {
+        Args: { p_company: string; p_monthly_limit?: number; p_phone: string };
+        Returns: {
+          accepted_at: string | null;
+          company_id: string;
+          created_at: string;
+          id: string;
+          invited_by: string | null;
+          monthly_limit: number | null;
+          phone: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'company_invites';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      is_valid_cnpj: { Args: { p: string }; Returns: boolean };
+      is_valid_cpf: { Args: { p: string }; Returns: boolean };
+      otp_consume: {
+        Args: { p_code: string; p_phone: string };
+        Returns: string;
+      };
+      otp_issue: { Args: { p_phone: string }; Returns: string };
+      profile_id_by_phone: { Args: { p_phone: string }; Returns: string };
       quote_express: {
         Args: {
           p_at?: string;
@@ -1868,6 +2013,10 @@ export type Database = {
         };
       };
       set_my_cpf: { Args: { p_cpf: string }; Returns: undefined };
+      submit_courier_application: {
+        Args: never;
+        Returns: Database['public']['Enums']['courier_status'];
+      };
       transition_order: {
         Args: {
           p_lat?: number;
