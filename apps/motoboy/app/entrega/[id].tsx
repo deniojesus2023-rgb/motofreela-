@@ -272,6 +272,12 @@ export default function Entrega() {
           onPress={() => router.replace('/(tabs)')}
           style={styles.full}
         />
+        <Button
+          label="Problema com o cliente? Denunciar"
+          variant="ghost"
+          size="sm"
+          onPress={() => router.push({ pathname: '/denuncia', params: { pedido: order.id } })}
+        />
       </SafeAreaView>
     );
   }

@@ -1765,18 +1765,21 @@ export type Database = {
           id: string;
           order_id: string | null;
           shift_id: string | null;
+          ticket_id: string | null;
         };
         Insert: {
           created_at?: string;
           id?: string;
           order_id?: string | null;
           shift_id?: string | null;
+          ticket_id?: string | null;
         };
         Update: {
           created_at?: string;
           id?: string;
           order_id?: string | null;
           shift_id?: string | null;
+          ticket_id?: string | null;
         };
         Relationships: [
           {
@@ -1791,6 +1794,13 @@ export type Database = {
             columns: ['shift_id'];
             isOneToOne: true;
             referencedRelation: 'shifts';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'threads_ticket_id_fkey';
+            columns: ['ticket_id'];
+            isOneToOne: true;
+            referencedRelation: 'support_tickets';
             referencedColumns: ['id'];
           },
         ];
@@ -2264,6 +2274,16 @@ export type Database = {
           lng: number;
         }[];
       };
+      open_ticket: {
+        Args: {
+          p_category: string;
+          p_message: string;
+          p_order?: string;
+          p_shift?: string;
+          p_subject: string;
+        };
+        Returns: Json;
+      };
       otp_consume: {
         Args: { p_code: string; p_phone: string };
         Returns: string;
@@ -2287,6 +2307,27 @@ export type Database = {
           p_start: string;
         };
         Returns: Json;
+      };
+      request_payout: {
+        Args: { p_amount: number; p_pix_key?: string };
+        Returns: {
+          amount: number;
+          courier_id: string;
+          failure_reason: string | null;
+          fee: number;
+          id: string;
+          paid_at: string | null;
+          pix_key_id: string;
+          provider_ref: string | null;
+          requested_at: string;
+          status: Database['public']['Enums']['payout_status'];
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'payouts';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       respond_offer: {
         Args: { p_accept: boolean; p_offer_id: string };
@@ -2328,6 +2369,7 @@ export type Database = {
         Args: never;
         Returns: Database['public']['Enums']['courier_status'];
       };
+      ticket_thread: { Args: { p_ticket: string }; Returns: Json };
       transition_order: {
         Args: {
           p_lat?: number;

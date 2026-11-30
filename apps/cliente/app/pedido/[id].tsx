@@ -351,8 +351,21 @@ export default function Acompanhamento() {
             <Button
               label="Falar com o suporte"
               variant="secondary"
-              onPress={() => setSoon('O suporte pelo app chega na Etapa 7.')}
+              onPress={() =>
+                router.push({
+                  pathname: '/suporte/novo',
+                  params: { pedido: order.id, codigo: order.code },
+                })
+              }
             />
+            {order.courier_id ? (
+              <Button
+                label="Denunciar"
+                variant="ghost"
+                size="sm"
+                onPress={() => router.push({ pathname: '/denuncia', params: { pedido: order.id } })}
+              />
+            ) : null}
           </>
         ) : null}
 

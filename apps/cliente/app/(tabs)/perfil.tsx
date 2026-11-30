@@ -24,6 +24,18 @@ export default function Perfil() {
       onDeleteAccount={() => deleteAccount(client)}
     >
       <Button
+        label="Suporte"
+        variant="outline"
+        iconLeft="LifeBuoy"
+        onPress={() => router.push('/suporte')}
+      />
+      <Button
+        label="Contratar motoboy por turno"
+        variant="outline"
+        iconLeft="UserRoundPlus"
+        onPress={() => router.push('/turno/catalogo')}
+      />
+      <Button
         label="Ver design system"
         variant="outline"
         iconLeft="Palette"

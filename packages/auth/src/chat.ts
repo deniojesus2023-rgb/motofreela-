@@ -13,7 +13,7 @@ export function useOrderChat(
   client: MotoFreelaClient,
   orderId: string | undefined,
   myId: string | undefined,
-  kind: 'order' | 'shift' = 'order',
+  kind: 'order' | 'shift' | 'ticket' = 'order',
 ) {
   const [threadId, setThreadId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);

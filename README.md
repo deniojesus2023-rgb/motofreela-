@@ -168,6 +168,15 @@ pnpm --filter @motofreela/db gen:types
 - **Simulação:** com `EXPO_PUBLIC_SIMULATION=true`, o profissional aceita a proposta depois de 30 s (`dev_simulate_shift`), para testar sem um segundo celular.
 - Testes: `supabase/tests/shifts.test.sql` (15 verificações).
 
+## Ganhos, saque, avaliações, documentos e suporte (Etapa 7)
+
+- **Ganhos:** hoje, últimos 7 dias e mês (com gráfico), saldo disponível, chave Pix, **saque via Pix** (`request_payout`: mínimo de R$ 10, 1º saque do dia grátis, depois R$ 1,50; o pagamento simulado paga na hora) e extrato de `wallet_entries` com exportação em CSV.
+- **Avaliações recebidas:** média, distribuição por estrelas, elogios mais citados e filtros.
+- **Documentação:** situação de cada documento (aprovado, em análise, recusado com motivo, vencendo, vencido) e envio de foto nova. Documento recusado, vencido ou faltando marca `docs_pending` (gatilho + verificação diária às 3h05) e **bloqueia o online** até o envio.
+- **Suporte (cliente e parceiro):** emergência 190 no app do parceiro, busca nas perguntas frequentes, temas, chamados com **conversa em tempo real** (`open_ticket`; a primeira resposta do plantão chega na hora) e atalho a partir do pedido.
+- **Denúncias:** cliente denuncia o motoboy e o parceiro denuncia o cliente, sempre ligadas a um pedido entre os dois (garantido no banco).
+- Testes: `supabase/tests/wallet_support.test.sql` (11 verificações).
+
 ## Segurança
 
 Nenhum pagamento, mensagem ou contratação real acontece até haver chaves de produção e `PAYMENTS_LIVE=true` / `WHATSAPP_LIVE=true`. Chaves de servidor (Maps, Supabase service role, gateways) só vivem em Edge Functions, nunca nos apps.

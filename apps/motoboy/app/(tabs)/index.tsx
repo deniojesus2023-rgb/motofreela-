@@ -144,6 +144,23 @@ export default function Inicio() {
           />
         </View>
       </Pressable>
+      {profile?.couriers?.docs_pending ? (
+        <Card
+          onPress={() => router.push('/documentacao')}
+          accessibilityLabel="Documentação pendente"
+        >
+          <View style={styles.inline}>
+            <Icon name="TriangleAlert" size={20} color={palette.warning} />
+            <View style={styles.flex}>
+              <Text variant="bodyStrong">Falta um documento para ficar online</Text>
+              <Text variant="small" tone="secondary">
+                Toque para enviar a foto
+              </Text>
+            </View>
+            <Icon name="ChevronRight" size={18} color={colors.textSecondary} />
+          </View>
+        </Card>
+      ) : null}
       <FormError message={error} />
 
       <Card tone="ink">

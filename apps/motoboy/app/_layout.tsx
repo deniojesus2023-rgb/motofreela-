@@ -38,7 +38,10 @@ function useAuthGate() {
       if (group !== '(onboarding)') router.replace('/(onboarding)');
     } else if (courier === 'em_analise') {
       if (group !== '(onboarding)') router.replace('/(onboarding)/analise');
-    } else if (group === '(auth)' || (group === '(onboarding)' && screen !== 'precos')) {
+    } else if (
+      group === '(auth)' ||
+      (group === '(onboarding)' && !['precos', 'pix'].includes(screen ?? ''))
+    ) {
       router.replace('/(tabs)');
     }
   }, [status, profile, segments, router]);
@@ -70,6 +73,9 @@ function ThemedStack() {
       <Stack.Screen name="turno/[id]" />
       <Stack.Screen name="turno/chat/[id]" />
       <Stack.Screen name="perfil-profissional" />
+      <Stack.Screen name="documentacao" />
+      <Stack.Screen name="avaliacoes" />
+      <Stack.Screen name="denuncia" />
       <Stack.Screen name="preview" options={{ presentation: 'modal' }} />
     </Stack>
   );
