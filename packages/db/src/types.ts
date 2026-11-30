@@ -2167,6 +2167,8 @@ export type Database = {
         }[];
       };
       confirm_payment: { Args: { p_order_id: string; p_provider_ref: string }; Returns: undefined };
+      mark_notifications_read: { Args: never; Returns: number };
+      push_vapid_keys: { Args: never; Returns: Json };
       courier_dashboard: { Args: never; Returns: Json };
       courier_next_shift: { Args: never; Returns: Json };
       courier_onboarding: { Args: never; Returns: Json };

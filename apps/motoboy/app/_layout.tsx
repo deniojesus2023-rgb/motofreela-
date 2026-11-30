@@ -4,8 +4,8 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useColorScheme } from 'nativewind';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AuthProvider, useAuth } from '@motofreela/auth';
-import { useAppFonts, useTheme } from '@motofreela/ui/native';
+import { AuthProvider, InboxProvider, useAuth } from '@motofreela/auth';
+import { InstallGuide, useAppFonts, useTheme } from '@motofreela/ui/native';
 import { AppearanceProvider } from '../src/themePreference';
 import { supabase } from '../src/supabase';
 import { usePushRegistration } from '../src/push';
@@ -80,8 +80,28 @@ function ThemedStack() {
       <Stack.Screen name="documentacao" />
       <Stack.Screen name="avaliacoes" />
       <Stack.Screen name="denuncia" />
+      <Stack.Screen name="notificacoes" />
       <Stack.Screen name="preview" options={{ presentation: 'modal' }} />
     </Stack>
+  );
+}
+
+/** Sininho (notificações em tempo real) e guia "instale o app" no navegador. */
+function AppShell({ children }: { children: React.ReactNode }) {
+  const { profile } = useAuth();
+  return (
+    <InboxProvider client={supabase} myId={profile?.id}>
+      {children}
+      <InstallGuide
+        appName="MotoFreela Parceiro"
+        iconUrl="/icons/icon-192.png"
+        benefits={[
+          'Abre direto da tela inicial, sem digitar o site',
+          'Alerta de nova entrega mesmo com o celular bloqueado',
+          'Tela cheia, mais fácil de usar na rua',
+        ]}
+      />
+    </InboxProvider>
   );
 }
 
@@ -92,7 +112,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <AppearanceProvider>
         <AuthProvider client={supabase}>
-          <ThemedStack />
+          <AppShell>
+            <ThemedStack />
+          </AppShell>
         </AuthProvider>
       </AppearanceProvider>
     </SafeAreaProvider>

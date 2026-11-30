@@ -3,9 +3,9 @@ import { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AuthProvider, useAuth } from '@motofreela/auth';
+import { AuthProvider, InboxProvider, useAuth } from '@motofreela/auth';
 import { isProfileComplete } from '@motofreela/db';
-import { ThemeProvider, useAppFonts } from '@motofreela/ui/native';
+import { InstallGuide, ThemeProvider, useAppFonts } from '@motofreela/ui/native';
 import { light } from '@motofreela/ui';
 import { supabase } from '../src/supabase';
 import { usePushRegistration } from '../src/push';
@@ -58,8 +58,28 @@ function Navigator() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: light.bg } }}>
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="notificacoes" />
       <Stack.Screen name="preview" options={{ presentation: 'modal' }} />
     </Stack>
+  );
+}
+
+/** Sininho (notificações em tempo real) e guia "instale o app" no navegador. */
+function AppShell({ children }: { children: React.ReactNode }) {
+  const { profile } = useAuth();
+  return (
+    <InboxProvider client={supabase} myId={profile?.id}>
+      {children}
+      <InstallGuide
+        appName="MotoFreela"
+        iconUrl="/icons/icon-192.png"
+        benefits={[
+          'Abre direto da tela inicial, sem digitar o site',
+          'Aviso quando o motoboy aceitar e entregar',
+          'Tela cheia, mais rápido no dia a dia',
+        ]}
+      />
+    </InboxProvider>
   );
 }
 
@@ -71,7 +91,9 @@ export default function RootLayout() {
       {/* O app do cliente é só claro por enquanto. */}
       <ThemeProvider preference="claro">
         <AuthProvider client={supabase}>
-          <Navigator />
+          <AppShell>
+            <Navigator />
+          </AppShell>
         </AuthProvider>
       </ThemeProvider>
     </SafeAreaProvider>

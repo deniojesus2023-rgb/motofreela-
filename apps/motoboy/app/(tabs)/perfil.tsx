@@ -4,6 +4,7 @@ import { deleteAccount, signOut } from '@motofreela/db';
 import { View } from 'react-native';
 import {
   AccountScreen,
+  InstallAppButton,
   Button,
   Card,
   SectionLabel,
@@ -45,6 +46,7 @@ export default function Perfil() {
           Fica salvo neste aparelho.
         </Text>
       </Card>
+      <InstallAppButton />
       <SectionLabel>Sons</SectionLabel>
       <Card padding={14}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>

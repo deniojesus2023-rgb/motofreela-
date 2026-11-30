@@ -39,3 +39,4 @@ export const SEED = {
 } as const;
 export * from './auth';
 export * from './orders';
+export * from './notifications';
