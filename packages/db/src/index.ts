@@ -1,4 +1,9 @@
-export { channelName, createMotoFreelaClient, type MotoFreelaClient, type ClientConfig } from './client';
+export {
+  channelName,
+  createMotoFreelaClient,
+  type MotoFreelaClient,
+  type ClientConfig,
+} from './client';
 export type { Database, Json, Tables, TablesInsert, TablesUpdate, Enums } from './types';
 
 import type { Database } from './types';
