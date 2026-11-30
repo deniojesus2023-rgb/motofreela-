@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { formatDateTime } from '@motofreela/core';
+import { CATEGORY_LABEL, SIZE_LABEL } from '@motofreela/db';
+import { supabase } from '../../src/supabase';
 import {
   Badge,
   Button,
@@ -14,9 +17,19 @@ import {
   Text,
 } from '@motofreela/ui/native';
 import { OfferCard } from '../../src/OfferCard';
-import { useOffers, useOnline } from '../../src/work';
+import { brl, useOffers, useOnline } from '../../src/work';
 
-type Aba = 'avulsas' | 'turnos';
+type Aba = 'avulsas' | 'turnos' | 'agendados';
+type Upcoming = {
+  at: string;
+  de: string;
+  para: string;
+  km: number;
+  valor: number;
+  recorrente: boolean;
+  categoria: keyof typeof CATEGORY_LABEL;
+  tamanho: keyof typeof SIZE_LABEL;
+};
 
 /** 02 · Central de oportunidades. */
 export default function Oportunidades() {
@@ -29,6 +42,14 @@ export default function Oportunidades() {
   const avulsas = (offers ?? []).filter((o) => o.order_id);
   const turnos = (offers ?? []).filter((o) => !o.order_id);
   const list = aba === 'avulsas' ? avulsas : turnos;
+  const [upcoming, setUpcoming] = useState<Upcoming[] | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      void supabase
+        .rpc('courier_upcoming_scheduled')
+        .then(({ data }) => setUpcoming((data as unknown as Upcoming[]) ?? []));
+    }, []),
+  );
 
   return (
     <Screen bottomInset={TAB_BAR_CLEARANCE}>
@@ -43,6 +64,7 @@ export default function Oportunidades() {
         options={[
           { value: 'avulsas', label: `Avulsas${avulsas.length ? ` · ${avulsas.length}` : ''}` },
           { value: 'turnos', label: `Turnos${turnos.length ? ` · ${turnos.length}` : ''}` },
+          { value: 'agendados', label: 'Agendados' },
         ]}
       />
       {last ? (
@@ -51,7 +73,42 @@ export default function Oportunidades() {
         </Card>
       ) : null}
       <FormError message={error} />
-      {!online && !list.length ? (
+      {aba === 'agendados' ? (
+        upcoming?.length ? (
+          <>
+            <Text variant="small" tone="secondary">
+              Entregas marcadas na cidade. Fique online uns minutos antes: elas são oferecidas a
+              quem estiver mais perto.
+            </Text>
+            {upcoming.map((u, i) => (
+              <Card key={`${u.at}${i}`} padding={14}>
+                <View style={styles.row}>
+                  <Badge label={formatDateTime(new Date(u.at))} tone="dark" />
+                  {u.recorrente ? <Badge label="Recorrente" tone="limeSoft" /> : null}
+                </View>
+                <View style={[styles.row, { marginTop: 8 }]}>
+                  <Text variant="bodyStrong" style={{ flex: 1 }}>
+                    {u.de} → {u.para}
+                  </Text>
+                  <Text variant="title3">{brl(u.valor)}</Text>
+                </View>
+                <Text variant="caption" tone="secondary">
+                  {CATEGORY_LABEL[u.categoria]} · {SIZE_LABEL[u.tamanho]} ·{' '}
+                  {String(u.km).replace('.', ',')} km
+                </Text>
+              </Card>
+            ))}
+          </>
+        ) : (
+          <Card>
+            <EmptyState
+              icon="CalendarClock"
+              title="Nada agendado por enquanto"
+              description="Entregas marcadas pelos clientes aparecem aqui antes do horário."
+            />
+          </Card>
+        )
+      ) : !online && !list.length ? (
         <Card>
           <EmptyState
             icon="Power"
@@ -118,6 +175,7 @@ export default function Oportunidades() {
 }
 
 const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   head: {
     flexDirection: 'row',
     alignItems: 'center',

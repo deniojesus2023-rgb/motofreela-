@@ -21,6 +21,7 @@ import {
 } from '@motofreela/ui/native';
 import { formatPoint, type Point } from '../../src/orders';
 import { brl, dayLabel, hh, initials, isoDay } from '../../src/shifts';
+import { useCompanyMode } from '../../src/company';
 
 const HOURS = Array.from({ length: 16 }, (_, i) => i + 6); // 6h às 21h
 
@@ -28,6 +29,7 @@ const HOURS = Array.from({ length: 16 }, (_, i) => i + 6); // 6h às 21h
 export default function Contratar() {
   const { courier } = useLocalSearchParams<{ courier: string }>();
   const { client, profile } = useAuth();
+  const { company } = useCompanyMode();
   const [c, setC] = useState<CatalogCourier | null>(null);
   const [day, setDay] = useState(isoDay(1));
   const [start, setStart] = useState(18);
@@ -113,6 +115,7 @@ export default function Contratar() {
       p_address,
       p_include_per_delivery: perDelivery,
       p_notes: notes || undefined,
+      p_company: company?.id,
     });
     setBusy(false);
     if (e) return setError(rpcMessage(e));

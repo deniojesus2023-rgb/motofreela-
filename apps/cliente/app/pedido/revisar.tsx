@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import {
@@ -22,6 +22,7 @@ import {
   ListGroup,
   ListItem,
   RouteSummary,
+  Segmented,
   StepProgress,
   Switch,
   Text,
@@ -32,10 +33,13 @@ import {
   draftStore,
   formatPoint,
   PAYMENT_LABEL,
+  scheduledIso,
   SIZE_LABEL,
   useDraft,
   useQuote,
+  WEEKDAYS,
 } from '../../src/orders';
+import { dayLabel, isoDay } from '../../src/shifts';
 
 /** 02 · Etapa 2 de 2 — Revisar e pagar */
 export default function Revisar() {
@@ -60,7 +64,20 @@ export default function Revisar() {
   if (!d.pickup || !d.dropoff || !q) return <Redirect href="/pedido/novo" />;
   const km = estimateRouteKm(d.pickup, d.dropoff);
   const phoneOk = d.recipientPhone === '' || isValidPhoneBR(d.recipientPhone);
-  const ok = d.recipientName.trim().length >= 2 && phoneOk;
+  const days = Array.from({ length: 14 }, (_, i) => isoDay(i));
+  const nowH = Number(
+    new Intl.DateTimeFormat('pt-BR', {
+      hour: 'numeric',
+      hour12: false,
+      timeZone: 'America/Sao_Paulo',
+    }).format(new Date()),
+  );
+  const day = d.scheduledDay ?? isoDay(1);
+  const hourOk = (h: number) => day !== isoDay(0) || h > nowH;
+  const whenOk =
+    d.when === 'agora' ||
+    (hourOk(d.scheduledHour) && (d.when !== 'repetir' || d.repeatDays.length > 0));
+  const ok = d.recipientName.trim().length >= 2 && phoneOk && whenOk;
 
   const submit = async () => {
     if (!ok || !d.pickup || !d.dropoff) return;
@@ -79,12 +96,15 @@ export default function Revisar() {
       p_recipient_phone: d.recipientPhone ? (toE164BR(d.recipientPhone) ?? undefined) : undefined,
       p_notes: d.notes || undefined,
       p_payment_method: d.payment,
+      p_company_id: d.companyId ?? undefined,
+      p_scheduled_for: d.when === 'agora' ? undefined : scheduledIso(day, d.scheduledHour),
+      p_rrule: d.when === 'repetir' ? `FREQ=WEEKLY;BYDAY=${d.repeatDays.join(',')}` : undefined,
     });
     setBusy(false);
     if (e || !data) return setError(rpcMessage(e));
     draftStore.reset();
     router.dismissAll();
-    router.push(`/pedido/${data.id}`);
+    router.push(d.when === 'agora' ? `/pedido/${data.id}` : `/pedido/agendado/${data.id}`);
   };
 
   return (
@@ -97,7 +117,13 @@ export default function Revisar() {
         <>
           <FormError message={error} />
           <Button
-            label="Chamar motoboy"
+            label={
+              d.when === 'agora'
+                ? 'Chamar motoboy'
+                : d.when === 'agendar'
+                  ? 'Agendar entrega'
+                  : 'Criar repetição'
+            }
             trailing={formatBRL(q.total)}
             onPress={submit}
             disabled={!ok}
@@ -139,6 +165,79 @@ export default function Revisar() {
         error={!phoneOk ? 'Confira o número com DDD.' : undefined}
       />
 
+      <Text variant="title3">Quando?</Text>
+      <Segmented
+        accessibilityLabel="Quando"
+        value={d.when}
+        onChange={(v) => draftStore.set({ when: v, scheduledDay: d.scheduledDay ?? isoDay(1) })}
+        options={[
+          { value: 'agora', label: 'Agora' },
+          { value: 'agendar', label: 'Agendar' },
+          { value: 'repetir', label: 'Repetir' },
+        ]}
+      />
+      {d.when !== 'agora' ? (
+        <>
+          {d.when === 'agendar' ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chips}
+            >
+              {days.map((x) => (
+                <Chip
+                  key={x}
+                  size="sm"
+                  label={x === isoDay(0) ? 'Hoje' : dayLabel(x)}
+                  selected={x === day}
+                  onPress={() => draftStore.set({ scheduledDay: x })}
+                />
+              ))}
+            </ScrollView>
+          ) : (
+            <View style={styles.wrap}>
+              {WEEKDAYS.map(([k, l]) => (
+                <Chip
+                  key={k}
+                  size="sm"
+                  label={l}
+                  selected={d.repeatDays.includes(k)}
+                  onPress={() =>
+                    draftStore.set({
+                      repeatDays: d.repeatDays.includes(k)
+                        ? d.repeatDays.filter((x) => x !== k)
+                        : [...d.repeatDays, k],
+                    })
+                  }
+                />
+              ))}
+            </View>
+          )}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.chips}
+          >
+            {Array.from({ length: 16 }, (_, i) => i + 6)
+              .filter((h) => d.when === 'repetir' || hourOk(h))
+              .map((h) => (
+                <Chip
+                  key={h}
+                  size="sm"
+                  label={`${h}h`}
+                  selected={h === d.scheduledHour}
+                  onPress={() => draftStore.set({ scheduledHour: h })}
+                />
+              ))}
+          </ScrollView>
+          <Text variant="caption" tone="secondary">
+            {d.when === 'agendar'
+              ? `Começamos a buscar o motoboy 10 minutos antes: ${dayLabel(day, { weekday: 'long', day: 'numeric', month: 'long' })}, ${d.scheduledHour}h.`
+              : 'Toda semana nesses dias, no mesmo horário. Você pode encerrar quando quiser.'}
+          </Text>
+        </>
+      ) : null}
+
       <RouteSummary pickup={formatPoint(d.pickup)} dropoff={formatPoint(d.dropoff)} />
       <View style={styles.chips}>
         <Chip size="sm" label={CATEGORY_LABEL[d.category]} />
@@ -163,12 +262,22 @@ export default function Revisar() {
 
       <ListGroup>
         <ListItem
-          icon={d.payment === 'pix' ? 'QrCode' : d.payment === 'cartao' ? 'CreditCard' : 'Banknote'}
+          icon={
+            d.payment === 'pix'
+              ? 'QrCode'
+              : d.payment === 'cartao'
+                ? 'CreditCard'
+                : d.payment === 'faturado'
+                  ? 'Building2'
+                  : 'Banknote'
+          }
           title={`Pagamento · ${PAYMENT_LABEL[d.payment]}`}
           subtitle={
             d.payment === 'dinheiro'
               ? 'Pague ao motoboy na entrega'
-              : 'Cobrado só depois que um motoboy aceitar'
+              : d.payment === 'faturado'
+                ? `${d.companyName ?? 'Empresa'} · entra na fatura do mês`
+                : 'Cobrado só depois que um motoboy aceitar'
           }
           chevron
           onPress={() => setSheet(true)}
@@ -179,6 +288,9 @@ export default function Revisar() {
         <ListGroup>
           {(
             [
+              ...(d.companyId
+                ? ([['faturado', 'Building2', 'Fatura mensal da empresa']] as const)
+                : []),
               ['pix', 'QrCode', 'Aprovação na hora'],
               ['cartao', 'CreditCard', 'Crédito ou débito'],
               ['dinheiro', 'Banknote', 'Pague ao motoboy'],
@@ -208,7 +320,8 @@ export default function Revisar() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center' },
-  chips: { flexDirection: 'row', gap: 8 },
+  chips: { flexDirection: 'row', gap: 8, paddingRight: 20 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   lines: { gap: 12 },
   line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   dash: { borderTopWidth: 1, borderStyle: 'dashed', marginTop: 4 },
