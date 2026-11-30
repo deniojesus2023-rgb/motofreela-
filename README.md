@@ -47,7 +47,7 @@ pnpm dev:motoboy
 pnpm dev:admin     # http://localhost:3000
 ```
 
-A partir da Etapa 2, suba o Supabase local antes (`supabase start`).
+Os apps já apontam para o projeto Supabase de desenvolvimento **motofreela-dev** (`apps/*/.env.development`). Para trabalhar com o banco local em vez dele, veja [Banco de dados](#banco-de-dados-etapa-2).
 
 ### Verificações
 
@@ -69,6 +69,61 @@ pnpm test && pnpm typecheck && pnpm lint
 - `quoteShift`: valor do profissional + horas adicionais + combustível + taxa por entrega + taxa da plataforma (8%).
 - Máquina de estados do pedido com atores, motivo obrigatório para cancelar e código de segurança obrigatório para concluir.
 - Validação de CPF, CNPJ, telefone (E.164), placa; formatação BRL, datas (America/Sao_Paulo), código `MF-#####`.
+
+## Banco de dados (Etapa 2)
+
+Supabase (Postgres 17) com RLS em **todas** as tabelas. Tudo em `packages/db/supabase/`:
+
+| Arquivo                             | O que faz                                                                                                                                                                           |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `migrations/*_base.sql`             | Enums, schema `private`, chave de criptografia no Vault, helpers de papel (claims do JWT)                                                                                           |
+| `migrations/*_tables.sql`           | As 31 tabelas do modelo de dados                                                                                                                                                    |
+| `migrations/*_logic.sql`            | Máquina de estados, ofertas, código de segurança, preço no servidor, CPF/Pix criptografados, auditoria do admin                                                                     |
+| `migrations/*_rls.sql`              | Policies por perfil + catálogo público de motoboys                                                                                                                                  |
+| `migrations/*_storage_realtime.sql` | Buckets (`documentos` e `comprovantes` privados, `avatars` público) e tabelas no Realtime                                                                                           |
+| `migrations/*_auth_hook.sql`        | Hook que coloca `user_role`/`admin_role` no JWT                                                                                                                                     |
+| `seed.sql`                          | Mateus Leme: 12 motoboys (9 aprovados, 3 em análise), 8 clientes/membros, 4 admins, 5 empresas, 9 pedidos, 2 turnos, saques, chamados e denúncias. Gerado por `scripts/gen-seed.py` |
+| `tests/rls.test.sql`                | 35 testes que se passam por cada perfil e conferem o que cada um vê e pode fazer                                                                                                    |
+
+**Regras garantidas pelo banco** (não dá para burlar pelo app):
+
+- Pedido só muda de status pela RPC `transition_order` / `respond_offer`, seguindo a mesma máquina de estados do `packages/core` (um teste compara as duas).
+- Preço calculado no servidor (`quote_express`), igual ao do app.
+- Código de segurança: só o cliente vê (`get_security_code`); o motoboy valida (`verify_security_code`), com 5 tentativas e chamado automático no suporte.
+- Motoboy só fica online com cadastro aprovado; não altera nota, status ou verificação.
+- Ninguém vira admin pelo app; toda ação de admin vai para `admin_audit`.
+- CPF e chave Pix criptografados (pgcrypto + chave no Supabase Vault).
+
+### Usuários do seed
+
+| Perfil                | Quem           | Login (dev)                 |
+| --------------------- | -------------- | --------------------------- |
+| Cliente               | Juliana Silva  | telefone +55 31 99000-2001  |
+| Admin da Padaria Leme | Carlos Pereira | +55 31 99000-2004           |
+| Motoboy               | Rafael Souza   | +55 31 99000-1001           |
+| Super-admin           | Lucas Carvalho | lucas@equipe.motofreela.dev |
+
+No Supabase local, esses telefones aceitam o código `123456` (`config.toml`). O login de verdade chega na Etapa 3.
+
+### Supabase local
+
+Requer Docker e a [Supabase CLI](https://supabase.com/docs/guides/local-development).
+
+```bash
+cd packages/db && supabase start
+```
+
+```bash
+cd packages/db && supabase db reset
+```
+
+O `db reset` aplica as migrations e o seed. Para rodar os testes de acesso, execute `supabase/tests/rls.test.sql` no SQL Editor (ou `psql`).
+
+### Tipos
+
+```bash
+pnpm --filter @motofreela/db gen:types
+```
 
 ## Segurança
 

@@ -1,0 +1,60 @@
+# Supabase local (`supabase start` dentro de packages/db). O projeto remoto de desenvolvimento é
+# motofreela-dev (ref imokibfnwnkgfpeenzaf). Configuração de produção fica no painel.
+project_id = "motofreela"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[realtime]
+enabled = true
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["motofreela://", "motofreela-parceiro://", "http://localhost:8081"]
+jwt_expiry = 3600
+enable_signup = true
+
+# Login por telefone (OTP). Em produção o SMS sai pelo Twilio.
+[auth.sms]
+enable_signup = true
+enable_confirmations = true
+template = "Seu código MotoFreela é {{ .Code }}"
+
+# Números do seed com OTP fixo, só para desenvolvimento local.
+[auth.sms.test_otp]
+5531990002001 = "123456"
+5531990001001 = "123456"
+5531990002004 = "123456"
+
+[auth.sms.twilio]
+enabled = false
+account_sid = "env(TWILIO_ACCOUNT_SID)"
+message_service_sid = "env(TWILIO_MESSAGE_SERVICE_SID)"
+auth_token = "env(TWILIO_AUTH_TOKEN)"
+
+# Admin: TOTP obrigatório (verificado no painel/admin na Etapa 3).
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+# Coloca user_role/admin_role no JWT (as policies de admin dependem disso).
+[auth.hook.custom_access_token]
+enabled = true
+uri = "pg-functions://postgres/public/custom_access_token_hook"
