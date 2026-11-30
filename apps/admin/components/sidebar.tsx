@@ -33,14 +33,15 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { href: '/', label: 'Visão geral', icon: LayoutGrid, ready: true },
-  { href: '/motoboys', label: 'Motoboys', icon: Bike },
-  { href: '/clientes', label: 'Clientes e empresas', icon: Building2 },
-  { href: '/financeiro', label: 'Financeiro', icon: Wallet },
-  { href: '/precos', label: 'Preços e regras', icon: SlidersHorizontal },
-  { href: '/suporte', label: 'Suporte', icon: LifeBuoy },
-  { href: '/avaliacoes', label: 'Avaliações e denúncias', icon: Star },
-  { href: '/relatorios', label: 'Relatórios', icon: FileText },
-  { href: '/configuracoes', label: 'Configurações', icon: Settings },
+  { href: '/mapa', label: 'Mapa ao vivo', icon: MapPin, ready: true },
+  { href: '/motoboys', label: 'Motoboys', icon: Bike, ready: true },
+  { href: '/clientes', label: 'Clientes e empresas', icon: Building2, ready: true },
+  { href: '/financeiro', label: 'Financeiro', icon: Wallet, ready: true },
+  { href: '/precos', label: 'Preços e regras', icon: SlidersHorizontal, ready: true },
+  { href: '/suporte', label: 'Suporte', icon: LifeBuoy, ready: true },
+  { href: '/avaliacoes', label: 'Avaliações e denúncias', icon: Star, ready: true },
+  { href: '/relatorios', label: 'Relatórios', icon: FileText, ready: true },
+  { href: '/configuracoes', label: 'Configurações', icon: Settings, ready: true },
   { href: '/preview', label: 'Design system', icon: Palette, ready: true },
 ];
 

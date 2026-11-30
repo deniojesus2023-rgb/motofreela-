@@ -186,6 +186,23 @@ pnpm --filter @motofreela/db gen:types
 - **Parceiro:** aba "Agendados" na Central com as entregas marcadas na cidade nos próximos 3 dias.
 - Testes: `supabase/tests/company.test.sql` (11 verificações).
 
+## Painel admin (Etapa 9)
+
+Acesso em `apps/admin` (e-mail + senha + TOTP). Cada área chama funções `admin_*` no banco, que conferem o papel; toda alteração feita por admin vai para `admin_audit`.
+
+| Área                   | O que faz                                                                                                                                                                               | Papéis               |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Visão geral            | Entregas de hoje, parceiros online, GMV e receita do mês, gráfico de 14 dias, alertas (fila, documentos, chamados, denúncias, sem profissionais)                                        | todos                |
+| Mapa ao vivo           | Parceiros online (livres/em entrega) e pedidos ativos, atualizado a cada 10 s                                                                                                           | operação, suporte    |
+| Motoboys               | Fila de aprovação, visualizador dos documentos (URL assinada do bucket privado), aprovar/recusar documento com motivo e validade, aprovar cadastro, pedir ajustes, bloquear/desbloquear | operação             |
+| Clientes e empresas    | Busca, pedidos e gasto por cliente; empresas com colaboradores e valor a faturar no mês                                                                                                 | todos                |
+| Financeiro             | Conciliação diária (GMV, receita, ganhos, saques, dinheiro), saldo a pagar, saques com "marcar falha" (estorna ao parceiro), CSV                                                        | financeiro           |
+| Preços e regras        | Regra por cidade com prévia "como o cliente vê"; cada publicação cria uma versão nova (histórico)                                                                                       | operação, financeiro |
+| Suporte                | Chamados por prioridade, conversa em tempo real, respostas rápidas, situação e responsável                                                                                              | suporte, operação    |
+| Avaliações e denúncias | Denúncias (analisar, resolver, descartar, bloquear parceiro) e avaliações (remover)                                                                                                     | suporte, operação    |
+| Relatórios             | CSV de pedidos, turnos, saques e motoboys por período                                                                                                                                   | todos                |
+| Configurações          | Motoboy simulado liga/desliga, taxa e mínimo de saque, papéis da equipe e auditoria                                                                                                     | super-admin          |
+
 ## Segurança
 
 Nenhum pagamento, mensagem ou contratação real acontece até haver chaves de produção e `PAYMENTS_LIVE=true` / `WHATSAPP_LIVE=true`. Chaves de servidor (Maps, Supabase service role, gateways) só vivem em Edge Functions, nunca nos apps.
