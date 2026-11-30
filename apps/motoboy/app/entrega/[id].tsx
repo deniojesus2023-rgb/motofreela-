@@ -4,7 +4,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { estimateMinutes, haversineKm } from '@motofreela/core';
-import { fetchOrder, formatPoint, PAYMENT_LABEL, rpcMessage, type OrderRow } from '@motofreela/db';
+import {
+  fetchOrder,
+  formatPoint,
+  PAYMENT_LABEL,
+  rpcMessage,
+  type OrderRow,
+  channelName,
+} from '@motofreela/db';
 import { palette } from '@motofreela/ui';
 import {
   Badge,
@@ -106,7 +113,7 @@ export default function Entrega() {
     void currentPosition().then(setMe);
     if (!id) return;
     const ch = supabase
-      .channel(`entrega-${id}`)
+      .channel(channelName(`entrega-${id}`))
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${id}` },

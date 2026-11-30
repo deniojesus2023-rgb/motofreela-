@@ -5,7 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, InboxProvider, useAuth } from '@motofreela/auth';
 import { isProfileComplete } from '@motofreela/db';
-import { InstallGuide, ThemeProvider, useAppFonts } from '@motofreela/ui/native';
+import { AppErrorScreen, InstallGuide, ThemeProvider, useAppFonts } from '@motofreela/ui/native';
 import { light } from '@motofreela/ui';
 import { supabase } from '../src/supabase';
 import { usePushRegistration } from '../src/push';
@@ -81,6 +81,11 @@ function AppShell({ children }: { children: React.ReactNode }) {
       />
     </InboxProvider>
   );
+}
+
+/** Se uma tela quebrar, mostra o aviso com "Recarregar" em vez de apagar o app. */
+export function ErrorBoundary(props: { error: Error; retry: () => Promise<void> }) {
+  return <AppErrorScreen {...props} />;
 }
 
 export default function RootLayout() {

@@ -1,5 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import { renderNotification, type MotoFreelaClient, type NotificationRow } from '@motofreela/db';
+import {
+  renderNotification,
+  type MotoFreelaClient,
+  type NotificationRow,
+  channelName,
+} from '@motofreela/db';
 
 export interface InboxEntry {
   id: string;
@@ -44,7 +49,7 @@ export function useInbox(client: MotoFreelaClient, myId: string | undefined) {
     void reload();
     if (!myId) return;
     const ch = client
-      .channel(`inbox-${myId}`)
+      .channel(channelName(`inbox-${myId}`))
       .on(
         'postgres_changes',
         {

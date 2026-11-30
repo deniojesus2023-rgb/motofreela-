@@ -23,3 +23,4 @@ export * from './pwa';
 export * from './InstallGuide';
 export * from './Inbox';
 export * from './PushPrompt';
+export * from './ErrorScreen';

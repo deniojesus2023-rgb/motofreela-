@@ -11,6 +11,7 @@ import {
   SHIFT_SELECT,
   type OrderRow,
   type ShiftRow,
+  channelName,
 } from '@motofreela/db';
 import { supabase } from './supabase';
 
@@ -160,7 +161,7 @@ export function useOffers() {
   useEffect(() => {
     if (!profile) return;
     const ch = supabase
-      .channel(`offers-${profile.id}`)
+      .channel(channelName(`offers-${profile.id}`))
       .on(
         'postgres_changes',
         {
@@ -205,7 +206,7 @@ export function useIncomingOffers(enabled: boolean) {
   useEffect(() => {
     if (!enabled || !profile) return;
     const ch = supabase
-      .channel(`incoming-${profile.id}`)
+      .channel(channelName(`incoming-${profile.id}`))
       .on(
         'postgres_changes',
         {
@@ -333,7 +334,7 @@ export function useNotificationSounds() {
   useEffect(() => {
     if (!profile) return;
     const ch = supabase
-      .channel(`avisos-${profile.id}`)
+      .channel(channelName(`avisos-${profile.id}`))
       .on(
         'postgres_changes',
         {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { fetchThreadId, type MotoFreelaClient } from '@motofreela/db';
+import { fetchThreadId, type MotoFreelaClient, channelName } from '@motofreela/db';
 
 export interface ChatMessage {
   id: string;
@@ -46,7 +46,7 @@ export function useOrderChat(
   useEffect(() => {
     if (!threadId) return;
     const ch = client
-      .channel(`chat-${threadId}`)
+      .channel(channelName(`chat-${threadId}`))
       .on(
         'postgres_changes',
         {

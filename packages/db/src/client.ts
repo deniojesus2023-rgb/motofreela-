@@ -34,3 +34,10 @@ export function createMotoFreelaClient({
     global: { headers: { 'x-client-info': 'motofreela' } },
   });
 }
+
+/**
+ * Nome único para um canal de tempo real. O Supabase devolve o canal existente quando o nome
+ * se repete; se duas telas usam o mesmo nome, a segunda quebra ("cannot add callbacks after
+ * subscribe") e uma derruba a outra ao sair. Use sempre: `client.channel(channelName('ofertas'))`.
+ */
+export const channelName = (base: string) => `${base}-${Math.random().toString(36).slice(2, 10)}`;
