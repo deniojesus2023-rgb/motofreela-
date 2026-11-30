@@ -1,0 +1,536 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Linking, ScrollView, StyleSheet, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '@motofreela/auth';
+import { formatBRL, formatTime, toCents, type OrderStatus } from '@motofreela/core';
+import { rpcMessage } from '@motofreela/db';
+import { palette, radius } from '@motofreela/ui';
+import {
+  Button,
+  Chip,
+  CourierCard,
+  EtaBadge,
+  FormError,
+  Icon,
+  IconButton,
+  Input,
+  MiniMap,
+  Modal,
+  RouteSummary,
+  SecurityCodeCard,
+  Skeleton,
+  Text,
+  TrackProgress,
+  useTheme,
+  type IconName,
+} from '@motofreela/ui/native';
+import {
+  draftStore,
+  fetchCourier,
+  fetchOrder,
+  formatPoint,
+  type CourierInfo,
+  type OrderRow,
+} from '../../src/orders';
+
+const SIMULATION = process.env.EXPO_PUBLIC_SIMULATION === 'true';
+const STEP: Partial<Record<OrderStatus, number>> = {
+  aceita: 1,
+  a_caminho_retirada: 2,
+  coletado: 3,
+  em_transito: 4,
+  entregue: 5,
+};
+const CANCEL_REASONS = [
+  'Mudei de ideia',
+  'Demorou demais',
+  'Endereço errado',
+  'Vou levar eu mesmo',
+];
+
+/** 03/04 · Acompanhamento do pedido (todos os estados) */
+export default function Acompanhamento() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { client } = useAuth();
+  const { colors } = useTheme();
+  const [order, setOrder] = useState<OrderRow | null>(null);
+  const [courier, setCourier] = useState<CourierInfo | null>(null);
+  const [code, setCode] = useState<string | null>(null);
+  const [eta, setEta] = useState<number | null>(null);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [reason, setReason] = useState(CANCEL_REASONS[0]!);
+  const [other, setOther] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [soon, setSoon] = useState<string | null>(null);
+  const courierId = useRef<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    if (!id) return;
+    const o = await fetchOrder(client, id);
+    setOrder(o);
+    if (o?.courier_id) {
+      courierId.current = o.courier_id;
+      setCourier(await fetchCourier(client, o.courier_id));
+    }
+  }, [client, id]);
+
+  useEffect(() => {
+    void refresh();
+    if (id)
+      client.rpc('get_security_code', { p_order_id: id }).then(({ data }) => setCode(data ?? null));
+  }, [client, id, refresh]);
+
+  // Tempo real: mudanças do pedido e da posição do motoboy.
+  useEffect(() => {
+    if (!id) return;
+    const ch = client
+      .channel(`pedido-${id}`)
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${id}` },
+        () => void refresh(),
+      )
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'couriers' }, (p) => {
+        const row = p.new as { profile_id?: string; last_lat?: number; last_lng?: number };
+        if (row.profile_id && row.profile_id === courierId.current) {
+          setCourier((c) =>
+            c ? { ...c, lat: row.last_lat ?? c.lat, lng: row.last_lng ?? c.lng } : c,
+          );
+        }
+      })
+      .subscribe();
+    return () => {
+      void client.removeChannel(ch);
+    };
+  }, [client, id, refresh]);
+
+  // Motoboy simulado (ambiente de testes): avança uma etapa a cada 4 s.
+  const status = order?.status;
+  useEffect(() => {
+    if (
+      !SIMULATION ||
+      !id ||
+      !status ||
+      ['entregue', 'cancelada', 'sem_profissionais'].includes(status)
+    )
+      return;
+    const t = setInterval(async () => {
+      const { data } = await client.rpc('dev_simulate_step', { p_order_id: id });
+      const r = data as { eta_min?: number | null } | null;
+      setEta(r?.eta_min ?? null);
+      await refresh();
+    }, 4000);
+    return () => clearInterval(t);
+  }, [client, id, status, refresh]);
+
+  if (!order) {
+    return (
+      <SafeAreaView style={[styles.flex, { backgroundColor: colors.bg }]}>
+        <Skeleton height={320} rounded={0} />
+        <View style={styles.sheetBody}>
+          <Skeleton width="60%" height={24} />
+          <Skeleton width="40%" height={16} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const pickupText = formatPoint(order.pickup);
+  const dropoffText = formatPoint(order.dropoff);
+  const s = order.status;
+  const minutes = eta ?? (s === 'coletado' || s === 'em_transito' ? (order.duration_min ?? 10) : 6);
+  const first = courier?.name.split(' ')[0] ?? 'O motoboy';
+
+  const run = async (fn: () => PromiseLike<{ error: { message?: string } | null }>) => {
+    setBusy(true);
+    setError(null);
+    const { error: e } = await fn();
+    setBusy(false);
+    if (e) setError(rpcMessage(e));
+    await refresh();
+  };
+
+  const cancel = () =>
+    run(() =>
+      client.rpc('transition_order', {
+        p_order_id: order.id,
+        p_to: 'cancelada',
+        p_reason: reason === 'Outro' ? other || 'Outro' : reason,
+      }),
+    ).then(() => setCancelOpen(false));
+
+  const orderAgain = () => {
+    if (order.pickup && order.dropoff) {
+      draftStore.reset({
+        pickup: { ...order.pickup, address_id: order.pickup_address_id },
+        dropoff: { ...order.dropoff, address_id: order.dropoff_address_id },
+        category: order.category,
+        size: order.size,
+        recipientName: order.recipient_name,
+      });
+    }
+    router.replace('/pedido/novo');
+  };
+
+  const head: { title: string; sub: string; right?: React.ReactNode } = (() => {
+    switch (s) {
+      case 'pendente':
+      case 'buscando':
+        return { title: 'Buscando motoboy', sub: 'Avisando os profissionais mais próximos' };
+      case 'aceita':
+        return {
+          title: 'Pedido aceito',
+          sub: `${first} está saindo para a retirada`,
+          right: <EtaBadge minutes={minutes} />,
+        };
+      case 'a_caminho_retirada':
+        return {
+          title: 'A caminho da retirada',
+          sub: `Chegando em ${order.pickup?.street ?? 'retirada'}`,
+          right: <EtaBadge minutes={minutes} />,
+        };
+      case 'coletado':
+        return {
+          title: 'Objeto coletado',
+          sub: `Retirado às ${order.picked_up_at ? formatTime(new Date(order.picked_up_at)) : '—'} · saindo para o destino`,
+          right: <EtaBadge minutes={minutes} />,
+        };
+      case 'em_transito':
+        return {
+          title: 'Em trânsito',
+          sub: `Previsão de entrega às ${formatTime(new Date(Date.now() + minutes * 60000))}`,
+          right: <EtaBadge minutes={minutes} />,
+        };
+      case 'entregue':
+        return {
+          title: 'Entregue',
+          sub: `Às ${order.delivered_at ? formatTime(new Date(order.delivered_at)) : '—'} · código ${code ?? ''} confirmado`,
+          right: <StatusIcon name="CircleCheck" bg={palette.successBg} fg={palette.success} />,
+        };
+      case 'cancelada':
+        return {
+          title: 'Pedido cancelado',
+          sub: `Cancelado às ${formatTime(new Date(order.updated_at))}${order.picked_up_at ? '' : ', antes da coleta'}`,
+          right: <StatusIcon name="CircleX" bg={palette.errorBg} fg={palette.error} />,
+        };
+      case 'sem_profissionais':
+        return {
+          title: 'Ninguém disponível agora',
+          sub: 'Horário de pico na região. Escolha como continuar:',
+          right: <StatusIcon name="TriangleAlert" bg={palette.warningBg} fg={palette.warning} />,
+        };
+    }
+  })();
+
+  const showCourier =
+    courier && ['aceita', 'a_caminho_retirada', 'coletado', 'em_transito', 'entregue'].includes(s);
+  const canCancel = [
+    'pendente',
+    'buscando',
+    'aceita',
+    'a_caminho_retirada',
+    'sem_profissionais',
+  ].includes(s);
+
+  return (
+    <View style={[styles.flex, { backgroundColor: colors.bg }]}>
+      <View>
+        <MiniMap
+          pickup={order.pickup}
+          dropoff={order.dropoff}
+          courier={
+            showCourier && s !== 'entregue' && courier?.lat != null
+              ? { lat: courier.lat, lng: courier.lng ?? 0 }
+              : null
+          }
+          route={s === 'cancelada' || s === 'sem_profissionais' ? 'dashed' : 'solid'}
+          height={300}
+        />
+        <SafeAreaView edges={['top']} style={styles.mapBar}>
+          <IconButton
+            icon="ArrowLeft"
+            accessibilityLabel="Voltar"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
+          />
+          <View style={[styles.codePill, { backgroundColor: colors.surface }]}>
+            <Text variant="caption" style={styles.mono}>
+              #{order.code}
+            </Text>
+          </View>
+        </SafeAreaView>
+      </View>
+
+      <ScrollView
+        style={[styles.sheet, { backgroundColor: colors.surface }]}
+        contentContainerStyle={styles.sheetBody}
+      >
+        <View style={[styles.handle, { backgroundColor: colors.inputBorder }]} />
+        <View style={styles.headRow}>
+          <View style={styles.flex}>
+            <Text variant="title2">{head.title}</Text>
+            <Text variant="small" tone="secondary">
+              {head.sub}
+            </Text>
+          </View>
+          {head.right}
+        </View>
+        <TrackProgress
+          done={STEP[s] ?? 0}
+          tone={
+            s === 'entregue'
+              ? 'success'
+              : s === 'cancelada' || s === 'sem_profissionais'
+                ? 'muted'
+                : 'dark'
+          }
+        />
+
+        {s === 'buscando' || s === 'pendente' ? (
+          <>
+            <View style={styles.row}>
+              <Skeleton width={48} height={48} rounded={14} />
+              <View style={styles.skLines}>
+                <Skeleton width="55%" height={14} />
+                <Skeleton width="80%" height={12} />
+              </View>
+            </View>
+            <Text variant="small" tone="secondary">
+              Normalmente alguém aceita em menos de 1 minuto.{' '}
+              {order.payment_method === 'dinheiro'
+                ? 'Você paga ao motoboy na entrega.'
+                : 'Você só paga depois que um motoboy aceitar.'}
+            </Text>
+          </>
+        ) : null}
+
+        {showCourier && courier ? (
+          <CourierCard
+            name={courier.name}
+            rating={courier.rating}
+            deliveries={courier.deliveries}
+            vehicle={courier.vehicle}
+            plate={courier.plate}
+            onChat={() =>
+              setSoon(
+                'O chat com o motoboy chega na Etapa 5, junto com o app do parceiro em tempo real.',
+              )
+            }
+            onCall={courier.phone ? () => void Linking.openURL(`tel:${courier.phone}`) : undefined}
+          />
+        ) : null}
+
+        {(s === 'coletado' || s === 'em_transito') && code ? (
+          <SecurityCodeCard code={code} />
+        ) : null}
+
+        {s === 'entregue' ? (
+          <Button
+            label="Ver comprovante e avaliar"
+            onPress={() =>
+              router.push({ pathname: '/pedido/comprovante', params: { id: order.id } })
+            }
+          />
+        ) : null}
+
+        {s === 'cancelada' ? (
+          <>
+            <View style={styles.kv}>
+              <Text tone="tertiary">Motivo</Text>
+              <Text variant="bodyStrong">{order.cancel_reason ?? 'Cancelado'}</Text>
+            </View>
+            {order.payment_status === 'estornado' ||
+            (order.payment_method !== 'dinheiro' && order.payment_status === 'pago') ? (
+              <View style={styles.kv}>
+                <Text tone="tertiary">
+                  Estorno {order.payment_method === 'pix' ? 'Pix' : 'cartão'}
+                </Text>
+                <Text variant="bodyStrong" tone="success">
+                  {formatBRL(toCents(Number(order.price_total)))} · em até 1h
+                </Text>
+              </View>
+            ) : null}
+            <Button label="Pedir de novo" onPress={orderAgain} />
+            <Button
+              label="Falar com o suporte"
+              variant="secondary"
+              onPress={() => setSoon('O suporte pelo app chega na Etapa 7.')}
+            />
+          </>
+        ) : null}
+
+        {s === 'sem_profissionais' ? (
+          <>
+            <View
+              style={[
+                styles.option,
+                { backgroundColor: colors.primarySoft, borderColor: colors.text },
+              ]}
+            >
+              <View style={styles.optionIcon}>
+                <Icon name="TrendingUp" size={18} color={palette.graphite} />
+              </View>
+              <View style={styles.flex}>
+                <Text variant="bodyStrong" color={palette.graphite}>
+                  Aumentar o valor
+                </Text>
+                <Text variant="small" tone="secondary">
+                  Pedidos com bônus são aceitos mais rápido
+                </Text>
+              </View>
+            </View>
+            <View style={styles.bonus}>
+              {[2, 4, 6].map((v) => (
+                <Button
+                  key={v}
+                  label={`+ R$ ${v},00`}
+                  variant="secondary"
+                  size="sm"
+                  fullWidth={false}
+                  style={styles.flex}
+                  disabled={busy}
+                  onPress={() =>
+                    run(() => client.rpc('add_order_bonus', { p_order_id: order.id, p_amount: v }))
+                  }
+                />
+              ))}
+            </View>
+            <Button
+              label="Agendar para mais tarde"
+              variant="secondary"
+              iconLeft="CalendarClock"
+              onPress={() => setSoon('Entregas agendadas chegam na Etapa 8.')}
+            />
+            <Button
+              label="Tentar de novo"
+              variant="secondary"
+              iconLeft="RefreshCw"
+              disabled={busy}
+              onPress={() =>
+                run(() =>
+                  client.rpc('transition_order', { p_order_id: order.id, p_to: 'buscando' }),
+                )
+              }
+            />
+          </>
+        ) : null}
+
+        {canCancel ? (
+          <Button
+            label="Cancelar pedido"
+            variant="danger"
+            size="sm"
+            onPress={() => setCancelOpen(true)}
+          />
+        ) : null}
+        <FormError message={error} />
+
+        <View style={[styles.divider, { backgroundColor: colors.border }]} />
+        <RouteSummary pickup={pickupText} dropoff={dropoffText} />
+        {Number(order.price_bonus) > 0 ? (
+          <Text variant="small" tone="secondary">
+            Inclui bônus de {formatBRL(toCents(Number(order.price_bonus)))} para o motoboy.
+          </Text>
+        ) : null}
+      </ScrollView>
+
+      <Modal
+        visible={cancelOpen}
+        onClose={() => setCancelOpen(false)}
+        icon="TriangleAlert"
+        tone="danger"
+        title="Cancelar pedido?"
+        description={
+          s === 'aceita' || s === 'a_caminho_retirada'
+            ? 'O motoboy já está a caminho da retirada.'
+            : 'Ninguém aceitou ainda. Você não paga nada.'
+        }
+        confirmLabel="Cancelar pedido"
+        onConfirm={cancel}
+      >
+        <View style={styles.reasons}>
+          {[...CANCEL_REASONS, 'Outro'].map((r) => (
+            <Chip
+              key={r}
+              size="sm"
+              label={r}
+              selected={reason === r}
+              onPress={() => setReason(r)}
+            />
+          ))}
+        </View>
+        {reason === 'Outro' ? <Input label="Motivo" value={other} onChangeText={setOther} /> : null}
+      </Modal>
+      <Modal
+        visible={soon !== null}
+        onClose={() => setSoon(null)}
+        icon="Info"
+        title="Em breve"
+        description={soon ?? ''}
+        cancelLabel="Entendi"
+      />
+    </View>
+  );
+}
+
+function StatusIcon({ name, bg, fg }: { name: IconName; bg: string; fg: string }) {
+  return (
+    <View style={[styles.statusIcon, { backgroundColor: bg }]}>
+      <Icon name={name} size={22} color={fg} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  skLines: { flex: 1, gap: 8 },
+  mapBar: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    top: 8,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  codePill: { paddingHorizontal: 12, height: 36, borderRadius: 12, justifyContent: 'center' },
+  mono: { fontWeight: '700', letterSpacing: 0.4 },
+  sheet: {
+    flex: 1,
+    marginTop: -24,
+    borderTopLeftRadius: radius.xxl,
+    borderTopRightRadius: radius.xxl,
+  },
+  sheetBody: { padding: 20, paddingTop: 10, gap: 16 },
+  handle: { width: 40, height: 5, borderRadius: 999, alignSelf: 'center' },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  statusIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: radius.smPlus,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  kv: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 },
+  option: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+  },
+  optionIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: palette.lime,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bonus: { flexDirection: 'row', gap: 8 },
+  divider: { height: 1 },
+  reasons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+});

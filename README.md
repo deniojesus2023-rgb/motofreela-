@@ -139,6 +139,17 @@ pnpm --filter @motofreela/db gen:types
 - **LGPD:** aceite de Termos/Privacidade gravado com versão; Perfil → Excluir conta anonimiza os dados e bloqueia o login.
 - **Papel do usuário:** vem do claim do JWT (hook) e, se ausente, é lido do banco; as regras de acesso funcionam mesmo sem o hook.
 
+## Pedido e acompanhamento (Etapa 4)
+
+- **Início:** saudação, "Enviar objeto", atalhos, motoboys online no mapa, endereços favoritos, entregas recentes e a entrega em andamento.
+- **Solicitação em 2 etapas:** retirada e destino (busca em endereços salvos e lugares de Mateus Leme), categoria, tamanho, observações, quem recebe, detalhamento do preço e forma de pagamento.
+- **`create_express_order`:** o servidor calcula distância (linha reta × 1,3 até o Google Maps) e preço, salva endereços novos e já coloca o pedido em `buscando`. Pix e cartão são aprovados pelo pagamento simulado; dinheiro fica pendente.
+- **Acompanhamento ao vivo (Realtime):** buscando, aceito, a caminho, coletado, em trânsito (com código de entrega), entregue, cancelado (com motivo e estorno) e sem profissionais (bônus de R$ 2/4/6, tentar de novo).
+- **Comprovante e avaliação** (estrelas e elogios) e **Atividade** com filtros.
+- **Motoboy simulado** (`dev_simulate_step`): escolhe o parceiro online e livre mais próximo, que aceita, se desloca, coleta e entrega com o código, tudo pela máquina de estados real. Só funciona com `EXPO_PUBLIC_SIMULATION=true` no app **e** a configuração `simulation` ligada no banco (`private.settings`). Em produção, deixe as duas desligadas.
+- **Mapa:** desenho estilizado com as posições reais, até existir a chave do Google Maps.
+- Testes: `supabase/tests/order_flow.test.sql` (14 verificações do fluxo, desfeitas no fim).
+
 ## Segurança
 
 Nenhum pagamento, mensagem ou contratação real acontece até haver chaves de produção e `PAYMENTS_LIVE=true` / `WHATSAPP_LIVE=true`. Chaves de servidor (Maps, Supabase service role, gateways) só vivem em Edge Functions, nunca nos apps.

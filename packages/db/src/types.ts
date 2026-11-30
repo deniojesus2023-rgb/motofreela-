@@ -883,6 +883,7 @@ export type Database = {
           pickup_address_id: string;
           platform_amount: number;
           price_base: number;
+          price_bonus: number;
           price_distance: number;
           price_fees: number;
           price_night: number;
@@ -926,6 +927,7 @@ export type Database = {
           pickup_address_id: string;
           platform_amount: number;
           price_base: number;
+          price_bonus?: number;
           price_distance: number;
           price_fees: number;
           price_night?: number;
@@ -969,6 +971,7 @@ export type Database = {
           pickup_address_id?: string;
           platform_amount?: number;
           price_base?: number;
+          price_bonus?: number;
           price_distance?: number;
           price_fees?: number;
           price_night?: number;
@@ -1148,6 +1151,44 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'couriers';
             referencedColumns: ['profile_id'];
+          },
+        ];
+      };
+      places: {
+        Row: {
+          city_id: string;
+          district: string;
+          id: string;
+          kind: string;
+          lat: number;
+          lng: number;
+          name: string;
+        };
+        Insert: {
+          city_id: string;
+          district: string;
+          id?: string;
+          kind?: string;
+          lat: number;
+          lng: number;
+          name: string;
+        };
+        Update: {
+          city_id?: string;
+          district?: string;
+          id?: string;
+          kind?: string;
+          lat?: number;
+          lng?: number;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'places_city_id_fkey';
+            columns: ['city_id'];
+            isOneToOne: false;
+            referencedRelation: 'cities';
+            referencedColumns: ['id'];
           },
         ];
       };
@@ -1836,6 +1877,59 @@ export type Database = {
       };
     };
     Functions: {
+      add_order_bonus: {
+        Args: { p_amount: number; p_order_id: string };
+        Returns: {
+          accepted_at: string | null;
+          cancel_reason: string | null;
+          cancelled_by: string | null;
+          category: Database['public']['Enums']['delivery_category'];
+          city_id: string;
+          code: string;
+          company_id: string | null;
+          courier_amount: number;
+          courier_id: string | null;
+          created_at: string;
+          customer_id: string;
+          delivered_at: string | null;
+          distance_km: number;
+          dropoff_address_id: string;
+          duration_min: number | null;
+          expired_offers: number;
+          id: string;
+          notes: string | null;
+          parent_order_id: string | null;
+          payment_method: Database['public']['Enums']['payment_method'];
+          payment_status: Database['public']['Enums']['payment_status'];
+          picked_up_at: string | null;
+          pickup_address_id: string;
+          platform_amount: number;
+          price_base: number;
+          price_bonus: number;
+          price_distance: number;
+          price_fees: number;
+          price_night: number;
+          price_service: number;
+          price_total: number;
+          pricing_rule_id: string | null;
+          recipient_id: string | null;
+          recipient_name: string;
+          recipient_phone: string | null;
+          recurrence_rule: string | null;
+          scheduled_for: string | null;
+          size: Database['public']['Enums']['package_size'];
+          status: Database['public']['Enums']['order_status'];
+          type: Database['public']['Enums']['order_type'];
+          updated_at: string;
+          weight_kg: number | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'orders';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       add_pix_key: {
         Args: {
           p_key: string;
@@ -1949,8 +2043,72 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      create_express_order: {
+        Args: {
+          p_category: Database['public']['Enums']['delivery_category'];
+          p_company_id?: string;
+          p_dropoff: Json;
+          p_notes?: string;
+          p_payment_method?: Database['public']['Enums']['payment_method'];
+          p_pickup: Json;
+          p_recipient_name: string;
+          p_recipient_phone?: string;
+          p_size: Database['public']['Enums']['package_size'];
+        };
+        Returns: {
+          accepted_at: string | null;
+          cancel_reason: string | null;
+          cancelled_by: string | null;
+          category: Database['public']['Enums']['delivery_category'];
+          city_id: string;
+          code: string;
+          company_id: string | null;
+          courier_amount: number;
+          courier_id: string | null;
+          created_at: string;
+          customer_id: string;
+          delivered_at: string | null;
+          distance_km: number;
+          dropoff_address_id: string;
+          duration_min: number | null;
+          expired_offers: number;
+          id: string;
+          notes: string | null;
+          parent_order_id: string | null;
+          payment_method: Database['public']['Enums']['payment_method'];
+          payment_status: Database['public']['Enums']['payment_status'];
+          picked_up_at: string | null;
+          pickup_address_id: string;
+          platform_amount: number;
+          price_base: number;
+          price_bonus: number;
+          price_distance: number;
+          price_fees: number;
+          price_night: number;
+          price_service: number;
+          price_total: number;
+          pricing_rule_id: string | null;
+          recipient_id: string | null;
+          recipient_name: string;
+          recipient_phone: string | null;
+          recurrence_rule: string | null;
+          scheduled_for: string | null;
+          size: Database['public']['Enums']['package_size'];
+          status: Database['public']['Enums']['order_status'];
+          type: Database['public']['Enums']['order_type'];
+          updated_at: string;
+          weight_kg: number | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'orders';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       custom_access_token_hook: { Args: { event: Json }; Returns: Json };
       delete_my_account: { Args: never; Returns: undefined };
+      dev_simulate_step: { Args: { p_order_id: string }; Returns: Json };
       get_security_code: { Args: { p_order_id: string }; Returns: string };
       haversine_km: {
         Args: { lat1: number; lat2: number; lng1: number; lng2: number };
@@ -1976,6 +2134,13 @@ export type Database = {
       };
       is_valid_cnpj: { Args: { p: string }; Returns: boolean };
       is_valid_cpf: { Args: { p: string }; Returns: boolean };
+      nearby_couriers: {
+        Args: { p_city: string };
+        Returns: {
+          lat: number;
+          lng: number;
+        }[];
+      };
       otp_consume: {
         Args: { p_code: string; p_phone: string };
         Returns: string;
@@ -2011,6 +2176,19 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      search_places: {
+        Args: { p_city?: string; p_query: string };
+        Returns: {
+          address_id: string;
+          district: string;
+          label: string;
+          lat: number;
+          lng: number;
+          number: string;
+          source: string;
+          street: string;
+        }[];
       };
       set_my_cpf: { Args: { p_cpf: string }; Returns: undefined };
       submit_courier_application: {
@@ -2051,6 +2229,7 @@ export type Database = {
           pickup_address_id: string;
           platform_amount: number;
           price_base: number;
+          price_bonus: number;
           price_distance: number;
           price_fees: number;
           price_night: number;
