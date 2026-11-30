@@ -1,0 +1,265 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
+import * as Location from 'expo-location';
+import { router, useFocusEffect } from 'expo-router';
+import { useAuth } from '@motofreela/auth';
+import { formatBRL, haversineKm, toCents } from '@motofreela/core';
+import { ORDER_SELECT, rpcMessage, type OrderRow } from '@motofreela/db';
+import { supabase } from './supabase';
+
+/** Centro de Mateus Leme: posição usada quando o GPS não está disponível (web/teste). */
+export const CITY_CENTER = { lat: -20.0019, lng: -44.4258 };
+/** Só envia posições dentro da área atendida. */
+const MAX_KM_FROM_CITY = 50;
+
+export const ACTIVE_STATUSES = ['aceita', 'a_caminho_retirada', 'coletado', 'em_transito'] as const;
+
+export interface Dashboard {
+  hoje: number;
+  semana: number;
+  mes: number;
+  saldo: number;
+  entregas_hoje: number;
+  ofertas_abertas: number;
+}
+
+export type OfferRow = {
+  id: string;
+  response: 'aceita' | 'recusada' | 'expirada' | null;
+  amount: number;
+  distance_km: number | null;
+  expires_at: string;
+  created_at: string;
+  order_id: string | null;
+  order: OrderRow | null;
+};
+
+const OFFER_SELECT = `id, response, amount, distance_km, expires_at, created_at, order_id, order:orders(${ORDER_SELECT})`;
+
+export async function currentPosition(): Promise<{ lat: number; lng: number }> {
+  try {
+    const perm = await Location.requestForegroundPermissionsAsync();
+    if (perm.status === 'granted') {
+      const p = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      const here = { lat: p.coords.latitude, lng: p.coords.longitude };
+      if (haversineKm(here, CITY_CENTER) <= MAX_KM_FROM_CITY) return here;
+    }
+  } catch {
+    // Sem GPS: usa o centro da cidade.
+  }
+  // Pequena variação para não empilhar parceiros de teste no mesmo ponto.
+  return {
+    lat: CITY_CENTER.lat + (Math.random() - 0.5) * 0.01,
+    lng: CITY_CENTER.lng + (Math.random() - 0.5) * 0.01,
+  };
+}
+
+/** Status online do parceiro, com a posição enviada ao ficar online. */
+export function useOnline() {
+  const { profile, refreshProfile } = useAuth();
+  const [online, setOnline] = useState(Boolean(profile?.couriers?.online));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => setOnline(Boolean(profile?.couriers?.online)), [profile?.couriers?.online]);
+
+  const toggle = useCallback(async () => {
+    if (!profile || busy) return;
+    setBusy(true);
+    setError(null);
+    const next = !online;
+    setOnline(next);
+    const patch: { online: boolean; last_lat?: number; last_lng?: number } = { online: next };
+    if (next) {
+      const p = await currentPosition();
+      patch.last_lat = p.lat;
+      patch.last_lng = p.lng;
+    }
+    const { error: e } = await supabase.from('couriers').update(patch).eq('profile_id', profile.id);
+    if (e) {
+      setOnline(!next);
+      setError(rpcMessage(e));
+    } else {
+      await refreshProfile();
+    }
+    setBusy(false);
+  }, [profile, online, busy, refreshProfile]);
+
+  return { online, toggle, busy, error };
+}
+
+/** Envia a posição a cada 10 s enquanto o parceiro está online. */
+export function useLocationSender(online: boolean) {
+  const { profile } = useAuth();
+  useEffect(() => {
+    if (!online || !profile) return;
+    let stop = false;
+    const send = async () => {
+      if (Platform.OS === 'web') return; // no navegador a posição fica a do momento em que ficou online
+      const p = await currentPosition();
+      if (!stop)
+        await supabase
+          .from('couriers')
+          .update({ last_lat: p.lat, last_lng: p.lng })
+          .eq('profile_id', profile.id);
+    };
+    const t = setInterval(() => void send(), 10_000);
+    return () => {
+      stop = true;
+      clearInterval(t);
+    };
+  }, [online, profile]);
+}
+
+/** Ganhos e contadores (RPC courier_dashboard). */
+export function useDashboard() {
+  const [data, setData] = useState<Dashboard | null>(null);
+  const reload = useCallback(async () => {
+    const { data: d } = await supabase.rpc('courier_dashboard');
+    setData((d as unknown as Dashboard) ?? null);
+  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      void reload();
+    }, [reload]),
+  );
+  return { data, reload };
+}
+
+/** Ofertas abertas para o parceiro, em tempo real. */
+export function useOffers() {
+  const { profile } = useAuth();
+  const [offers, setOffers] = useState<OfferRow[] | null>(null);
+  const reload = useCallback(async () => {
+    if (!profile) return;
+    await supabase.rpc('expire_offers');
+    const { data } = await supabase
+      .from('order_offers')
+      .select(OFFER_SELECT)
+      .eq('courier_id', profile.id)
+      .is('response', null)
+      .gt('expires_at', new Date().toISOString())
+      .order('created_at', { ascending: false });
+    setOffers((data as unknown as OfferRow[]) ?? []);
+  }, [profile]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void reload();
+    }, [reload]),
+  );
+  useEffect(() => {
+    if (!profile) return;
+    const ch = supabase
+      .channel(`offers-${profile.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'order_offers',
+          filter: `courier_id=eq.${profile.id}`,
+        },
+        () => void reload(),
+      )
+      .subscribe();
+    // Remove da lista as que venceram enquanto a tela está aberta.
+    const t = setInterval(
+      () => setOffers((l) => l?.filter((o) => new Date(o.expires_at).getTime() > Date.now()) ?? l),
+      1000,
+    );
+    return () => {
+      clearInterval(t);
+      void supabase.removeChannel(ch);
+    };
+  }, [profile, reload]);
+
+  const respond = useCallback(
+    async (offerId: string, accept: boolean) => {
+      const { error } = await supabase.rpc('respond_offer', {
+        p_offer_id: offerId,
+        p_accept: accept,
+      });
+      await reload();
+      if (error) throw new Error(rpcMessage(error));
+    },
+    [reload],
+  );
+
+  return { offers, reload, respond };
+}
+
+/** Abre a tela cheia quando chega uma oferta nova (enquanto o app está aberto). */
+export function useIncomingOffers(enabled: boolean) {
+  const { profile } = useAuth();
+  const shown = useRef(new Set<string>());
+  useEffect(() => {
+    if (!enabled || !profile) return;
+    const ch = supabase
+      .channel(`incoming-${profile.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'order_offers',
+          filter: `courier_id=eq.${profile.id}`,
+        },
+        (p) => {
+          const id = (p.new as { id: string }).id;
+          if (shown.current.has(id)) return;
+          shown.current.add(id);
+          router.push({ pathname: '/oferta/[id]', params: { id } });
+        },
+      )
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(ch);
+    };
+  }, [enabled, profile]);
+}
+
+/** Entrega em andamento do parceiro, se houver. */
+export function useActiveOrder() {
+  const { profile } = useAuth();
+  const [order, setOrder] = useState<OrderRow | null | undefined>(undefined);
+  const reload = useCallback(async () => {
+    if (!profile) return;
+    const { data } = await supabase
+      .from('orders')
+      .select(ORDER_SELECT)
+      .eq('courier_id', profile.id)
+      .in('status', [...ACTIVE_STATUSES])
+      .order('accepted_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    setOrder((data as unknown as OrderRow) ?? null);
+  }, [profile]);
+  useFocusEffect(
+    useCallback(() => {
+      void reload();
+    }, [reload]),
+  );
+  return { order, reload };
+}
+
+export async function fetchOffer(id: string): Promise<OfferRow | null> {
+  const { data } = await supabase
+    .from('order_offers')
+    .select(OFFER_SELECT)
+    .eq('id', id)
+    .maybeSingle();
+  return (data as unknown as OfferRow) ?? null;
+}
+
+export const firstName = (n?: string | null) => (n ?? '').trim().split(/\s+/)[0] ?? '';
+export const initials = (n?: string | null) =>
+  (n ?? '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join('');
+
+/** Valor em reais (numeric do banco) formatado como R$. */
+export const brl = (v: number | string | null | undefined) => formatBRL(toCents(Number(v ?? 0)));

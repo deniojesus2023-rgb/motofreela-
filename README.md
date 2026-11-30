@@ -150,6 +150,16 @@ pnpm --filter @motofreela/db gen:types
 - **Mapa:** desenho estilizado com as posições reais, até existir a chave do Google Maps.
 - Testes: `supabase/tests/order_flow.test.sql` (14 verificações do fluxo, desfeitas no fim).
 
+## App do parceiro em tempo real (Etapa 5)
+
+- **Despacho automático:** ao entrar em `buscando`, o pedido gera ofertas para os 3 parceiros online, aprovados e livres mais perto da retirada (30 s para responder). Venceu ou recusou, vai para os próximos; depois de 5 sem resposta, vira `sem_profissionais`. O `pg_cron` vence ofertas a cada 15 s (`expire_offers`).
+- **Início:** ficar online/offline (envia a posição; GPS a cada 10 s no celular, só dentro da área atendida), ganhos de hoje/semana/mês (`courier_dashboard`), entrega em andamento, solicitações com Recusar/Aceitar e reputação.
+- **Ofertas:** central com avulsas e turnos, estados offline e vazio. Oferta nova abre em **tela cheia** com contagem de 30 s, mapa, valores e Aceitar/Recusar (Realtime em `order_offers`).
+- **Execução em 5 etapas:** retirada → coleta → em trânsito → código do cliente (teclado, 5 tentativas, bloqueio com chamado no suporte) → concluída, com quem recebeu e foto opcional (bucket `comprovantes`). Navegar (Google Maps/Apple Maps), ligar, chat e SOS.
+- **Chat do pedido** entre cliente e parceiro (tabela `messages`, Realtime), com respostas rápidas, nos dois apps.
+- **WhatsApp (simulação):** cada oferta registra em `notifications` a mensagem que iria pelo WhatsApp Business; a tela mostra a conversa com os botões Aceitar, Recusar e Ver detalhes funcionando.
+- Testes: `supabase/tests/dispatch.test.sql` (15 verificações: ofertas, recusa, vencimento, entrega com código, ganhos).
+
 ## Segurança
 
 Nenhum pagamento, mensagem ou contratação real acontece até haver chaves de produção e `PAYMENTS_LIVE=true` / `WHATSAPP_LIVE=true`. Chaves de servidor (Maps, Supabase service role, gateways) só vivem em Edge Functions, nunca nos apps.

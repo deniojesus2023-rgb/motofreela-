@@ -1,0 +1,122 @@
+import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { CATEGORY_LABEL, formatPoint, PAYMENT_LABEL, SIZE_LABEL } from '@motofreela/db';
+import { Badge, Button, Card, Icon, Text, useTheme } from '@motofreela/ui/native';
+import { brl, type OfferRow } from './work';
+
+/** Segundos que faltam até a oferta vencer. */
+export function useSecondsLeft(expiresAt?: string) {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => tick((n) => n + 1), 500);
+    return () => clearInterval(t);
+  }, []);
+  return expiresAt
+    ? Math.max(0, Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 1000))
+    : 0;
+}
+
+/** Card de oportunidade (Central e Início): valor, rota e Recusar/Aceitar. */
+export function OfferCard({
+  offer,
+  onRespond,
+  onOpen,
+  compact,
+}: {
+  offer: OfferRow;
+  onRespond: (accept: boolean) => Promise<void>;
+  onOpen?: () => void;
+  compact?: boolean;
+}) {
+  const { colors } = useTheme();
+  const left = useSecondsLeft(offer.expires_at);
+  const [busy, setBusy] = useState<'sim' | 'nao' | null>(null);
+  const o = offer.order;
+  const act = async (accept: boolean) => {
+    setBusy(accept ? 'sim' : 'nao');
+    try {
+      await onRespond(accept);
+    } finally {
+      setBusy(null);
+    }
+  };
+  return (
+    <Card onPress={onOpen} accessibilityLabel={`Oportunidade ${o?.code ?? ''}`}>
+      <View style={styles.row}>
+        <View style={styles.flex}>
+          <Text variant="caption" tone="secondary">
+            Você recebe
+          </Text>
+          <Text variant="title2">{brl(offer.amount)}</Text>
+        </View>
+        <Badge label={`${left}s`} tone={left <= 10 ? 'error' : 'warning'} icon="Timer" />
+      </View>
+      <View style={styles.tags}>
+        <Badge label="Entrega avulsa" tone="limeSoft" />
+        {o ? (
+          <Badge label={`${CATEGORY_LABEL[o.category]} · ${SIZE_LABEL[o.size]}`} tone="neutral" />
+        ) : null}
+        {offer.distance_km != null ? (
+          <Badge
+            label={`${String(offer.distance_km).replace('.', ',')} km até a retirada`}
+            tone="neutral"
+          />
+        ) : null}
+      </View>
+      {o && !compact ? (
+        <View style={styles.route}>
+          <View style={styles.point}>
+            <Icon name="CircleDot" size={16} color={colors.text} />
+            <Text variant="small" style={styles.flex} numberOfLines={1}>
+              {formatPoint(o.pickup)}
+            </Text>
+          </View>
+          <View style={styles.point}>
+            <Icon name="MapPin" size={16} color={colors.text} />
+            <Text variant="small" style={styles.flex} numberOfLines={1}>
+              {formatPoint(o.dropoff)}
+            </Text>
+          </View>
+          <View style={[styles.point, { opacity: 0.8 }]}>
+            <Icon name="Info" size={14} color={colors.textSecondary} />
+            <Text variant="caption" tone="secondary" style={styles.flex}>
+              {String(o.distance_km).replace('.', ',')} km de rota ·{' '}
+              {PAYMENT_LABEL[o.payment_method]}
+              {o.payment_method === 'dinheiro' ? ' (receber do cliente)' : ' · pago no app'}
+            </Text>
+          </View>
+        </View>
+      ) : null}
+      <View style={styles.actions}>
+        <Button
+          label="Recusar"
+          variant="outline"
+          size="sm"
+          iconLeft="X"
+          style={styles.flex}
+          loading={busy === 'nao'}
+          disabled={busy !== null}
+          onPress={() => void act(false)}
+        />
+        <Button
+          label="Aceitar"
+          size="sm"
+          iconLeft="Check"
+          style={styles.flex}
+          loading={busy === 'sim'}
+          disabled={busy !== null || left === 0}
+          onPress={() => void act(true)}
+        />
+      </View>
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
+  route: { gap: 8, marginTop: 12 },
+  point: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  actions: { flexDirection: 'row', gap: 10, marginTop: 14 },
+});

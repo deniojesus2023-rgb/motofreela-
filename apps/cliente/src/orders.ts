@@ -6,7 +6,8 @@ import {
   type PackageSize,
   type PaymentMethod,
 } from '@motofreela/core';
-import type { MotoFreelaClient, Tables } from '@motofreela/db';
+import type { MotoFreelaClient } from '@motofreela/db';
+export { CATEGORY_LABEL, fetchOrder, formatPoint, ORDER_SELECT, PAYMENT_LABEL, SIZE_LABEL, type OrderRow } from '@motofreela/db';
 
 /** Ponto do pedido: endereço salvo (address_id) ou escolhido na busca. */
 export interface Point {
@@ -19,10 +20,6 @@ export interface Point {
   lng: number;
 }
 
-export const formatPoint = (
-  p: Pick<Point, 'street' | 'number' | 'district'> | null | undefined,
-): string =>
-  p ? `${p.street}${p.number && p.number !== 's/n' ? `, ${p.number}` : ''} — ${p.district}` : '';
 
 // ─── Rascunho do pedido (compartilhado entre as telas da solicitação) ───────
 
@@ -73,14 +70,6 @@ export function useDraft(): OrderDraft {
   return useSyncExternalStore(draftStore.subscribe, draftStore.get, draftStore.get);
 }
 
-// ─── Leitura de pedidos ─────────────────────────────────────────────────────
-
-const ADDR = 'street, number, district, lat, lng';
-export const ORDER_SELECT = `*, pickup:addresses!orders_pickup_address_id_fkey(${ADDR}), dropoff:addresses!orders_dropoff_address_id_fkey(${ADDR})`;
-
-type Addr = Pick<Tables<'addresses'>, 'street' | 'number' | 'district' | 'lat' | 'lng'>;
-export type OrderRow = Tables<'orders'> & { pickup: Addr | null; dropoff: Addr | null };
-
 export interface CourierInfo {
   name: string;
   phone: string | null;
@@ -92,10 +81,6 @@ export interface CourierInfo {
   plate: string | null;
 }
 
-export async function fetchOrder(client: MotoFreelaClient, id: string): Promise<OrderRow | null> {
-  const { data } = await client.from('orders').select(ORDER_SELECT).eq('id', id).maybeSingle();
-  return (data as unknown as OrderRow | null) ?? null;
-}
 
 export async function fetchCourier(
   client: MotoFreelaClient,
@@ -129,21 +114,8 @@ export async function fetchCourier(
   };
 }
 
-export const CATEGORY_LABEL: Record<DeliveryCategory, string> = {
-  documentos: 'Documentos',
-  compras: 'Compras',
-  pecas: 'Peças',
-  presente: 'Presente',
-  outros: 'Outros',
-};
 
-export const SIZE_LABEL: Record<PackageSize, string> = { P: 'Pequeno', M: 'Médio', G: 'Grande' };
 
-export const PAYMENT_LABEL: Record<PaymentMethod, string> = {
-  pix: 'Pix',
-  cartao: 'Cartão',
-  dinheiro: 'Dinheiro',
-};
 
 /** Saudação pelo horário de Mateus Leme. */
 export function greeting(now = new Date()): string {

@@ -1,2455 +1,2511 @@
 // GERADO a partir do projeto Supabase motofreela-dev (generate_typescript_types). Não edite à mão.
 // Regenerar: pnpm --filter @motofreela/db gen:types (ver README).
 
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: '17.1';
-  };
+    PostgrestVersion: "17.1"
+  }
   public: {
     Tables: {
       addresses: {
         Row: {
-          city_id: string;
-          company_id: string | null;
-          complement: string | null;
-          created_at: string;
-          district: string;
-          id: string;
-          is_favorite: boolean;
-          label: string | null;
-          lat: number;
-          lng: number;
-          notes: string | null;
-          number: string;
-          owner_profile_id: string | null;
-          street: string;
-        };
+          city_id: string
+          company_id: string | null
+          complement: string | null
+          created_at: string
+          district: string
+          id: string
+          is_favorite: boolean
+          label: string | null
+          lat: number
+          lng: number
+          notes: string | null
+          number: string
+          owner_profile_id: string | null
+          street: string
+        }
         Insert: {
-          city_id: string;
-          company_id?: string | null;
-          complement?: string | null;
-          created_at?: string;
-          district: string;
-          id?: string;
-          is_favorite?: boolean;
-          label?: string | null;
-          lat: number;
-          lng: number;
-          notes?: string | null;
-          number?: string;
-          owner_profile_id?: string | null;
-          street: string;
-        };
+          city_id: string
+          company_id?: string | null
+          complement?: string | null
+          created_at?: string
+          district: string
+          id?: string
+          is_favorite?: boolean
+          label?: string | null
+          lat: number
+          lng: number
+          notes?: string | null
+          number?: string
+          owner_profile_id?: string | null
+          street: string
+        }
         Update: {
-          city_id?: string;
-          company_id?: string | null;
-          complement?: string | null;
-          created_at?: string;
-          district?: string;
-          id?: string;
-          is_favorite?: boolean;
-          label?: string | null;
-          lat?: number;
-          lng?: number;
-          notes?: string | null;
-          number?: string;
-          owner_profile_id?: string | null;
-          street?: string;
-        };
+          city_id?: string
+          company_id?: string | null
+          complement?: string | null
+          created_at?: string
+          district?: string
+          id?: string
+          is_favorite?: boolean
+          label?: string | null
+          lat?: number
+          lng?: number
+          notes?: string | null
+          number?: string
+          owner_profile_id?: string | null
+          street?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'addresses_city_id_fkey';
-            columns: ['city_id'];
-            isOneToOne: false;
-            referencedRelation: 'cities';
-            referencedColumns: ['id'];
+            foreignKeyName: "addresses_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'addresses_company_id_fkey';
-            columns: ['company_id'];
-            isOneToOne: false;
-            referencedRelation: 'companies';
-            referencedColumns: ['id'];
+            foreignKeyName: "addresses_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'addresses_owner_profile_id_fkey';
-            columns: ['owner_profile_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "addresses_owner_profile_id_fkey"
+            columns: ["owner_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       admin_audit: {
         Row: {
-          action: string;
-          admin_id: string | null;
-          created_at: string;
-          diff: Json | null;
-          entity: string;
-          entity_id: string | null;
-          id: number;
-        };
+          action: string
+          admin_id: string | null
+          created_at: string
+          diff: Json | null
+          entity: string
+          entity_id: string | null
+          id: number
+        }
         Insert: {
-          action: string;
-          admin_id?: string | null;
-          created_at?: string;
-          diff?: Json | null;
-          entity: string;
-          entity_id?: string | null;
-          id?: never;
-        };
+          action: string
+          admin_id?: string | null
+          created_at?: string
+          diff?: Json | null
+          entity: string
+          entity_id?: string | null
+          id?: never
+        }
         Update: {
-          action?: string;
-          admin_id?: string | null;
-          created_at?: string;
-          diff?: Json | null;
-          entity?: string;
-          entity_id?: string | null;
-          id?: never;
-        };
+          action?: string
+          admin_id?: string | null
+          created_at?: string
+          diff?: Json | null
+          entity?: string
+          entity_id?: string | null
+          id?: never
+        }
         Relationships: [
           {
-            foreignKeyName: 'admin_audit_admin_id_fkey';
-            columns: ['admin_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "admin_audit_admin_id_fkey"
+            columns: ["admin_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       cities: {
         Row: {
-          active: boolean;
-          center_lat: number | null;
-          center_lng: number | null;
-          created_at: string;
-          id: string;
-          name: string;
-          timezone: string;
-          uf: string;
-        };
+          active: boolean
+          center_lat: number | null
+          center_lng: number | null
+          created_at: string
+          id: string
+          name: string
+          timezone: string
+          uf: string
+        }
         Insert: {
-          active?: boolean;
-          center_lat?: number | null;
-          center_lng?: number | null;
-          created_at?: string;
-          id?: string;
-          name: string;
-          timezone?: string;
-          uf: string;
-        };
+          active?: boolean
+          center_lat?: number | null
+          center_lng?: number | null
+          created_at?: string
+          id?: string
+          name: string
+          timezone?: string
+          uf: string
+        }
         Update: {
-          active?: boolean;
-          center_lat?: number | null;
-          center_lng?: number | null;
-          created_at?: string;
-          id?: string;
-          name?: string;
-          timezone?: string;
-          uf?: string;
-        };
-        Relationships: [];
-      };
+          active?: boolean
+          center_lat?: number | null
+          center_lng?: number | null
+          created_at?: string
+          id?: string
+          name?: string
+          timezone?: string
+          uf?: string
+        }
+        Relationships: []
+      }
       companies: {
         Row: {
-          city_id: string | null;
-          cnpj: string;
-          created_at: string;
-          created_by: string | null;
-          id: string;
-          legal_name: string;
-          main_address_id: string | null;
-          monthly_limit_default: number | null;
-          trade_name: string;
-        };
+          city_id: string | null
+          cnpj: string
+          created_at: string
+          created_by: string | null
+          id: string
+          legal_name: string
+          main_address_id: string | null
+          monthly_limit_default: number | null
+          trade_name: string
+        }
         Insert: {
-          city_id?: string | null;
-          cnpj: string;
-          created_at?: string;
-          created_by?: string | null;
-          id?: string;
-          legal_name: string;
-          main_address_id?: string | null;
-          monthly_limit_default?: number | null;
-          trade_name: string;
-        };
+          city_id?: string | null
+          cnpj: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          legal_name: string
+          main_address_id?: string | null
+          monthly_limit_default?: number | null
+          trade_name: string
+        }
         Update: {
-          city_id?: string | null;
-          cnpj?: string;
-          created_at?: string;
-          created_by?: string | null;
-          id?: string;
-          legal_name?: string;
-          main_address_id?: string | null;
-          monthly_limit_default?: number | null;
-          trade_name?: string;
-        };
+          city_id?: string | null
+          cnpj?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          legal_name?: string
+          main_address_id?: string | null
+          monthly_limit_default?: number | null
+          trade_name?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'companies_city_id_fkey';
-            columns: ['city_id'];
-            isOneToOne: false;
-            referencedRelation: 'cities';
-            referencedColumns: ['id'];
+            foreignKeyName: "companies_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'companies_created_by_fkey';
-            columns: ['created_by'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "companies_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'companies_main_address_fk';
-            columns: ['main_address_id'];
-            isOneToOne: false;
-            referencedRelation: 'addresses';
-            referencedColumns: ['id'];
+            foreignKeyName: "companies_main_address_fk"
+            columns: ["main_address_id"]
+            isOneToOne: false
+            referencedRelation: "addresses"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       company_invites: {
         Row: {
-          accepted_at: string | null;
-          company_id: string;
-          created_at: string;
-          id: string;
-          invited_by: string | null;
-          monthly_limit: number | null;
-          phone: string;
-        };
+          accepted_at: string | null
+          company_id: string
+          created_at: string
+          id: string
+          invited_by: string | null
+          monthly_limit: number | null
+          phone: string
+        }
         Insert: {
-          accepted_at?: string | null;
-          company_id: string;
-          created_at?: string;
-          id?: string;
-          invited_by?: string | null;
-          monthly_limit?: number | null;
-          phone: string;
-        };
+          accepted_at?: string | null
+          company_id: string
+          created_at?: string
+          id?: string
+          invited_by?: string | null
+          monthly_limit?: number | null
+          phone: string
+        }
         Update: {
-          accepted_at?: string | null;
-          company_id?: string;
-          created_at?: string;
-          id?: string;
-          invited_by?: string | null;
-          monthly_limit?: number | null;
-          phone?: string;
-        };
+          accepted_at?: string | null
+          company_id?: string
+          created_at?: string
+          id?: string
+          invited_by?: string | null
+          monthly_limit?: number | null
+          phone?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'company_invites_company_id_fkey';
-            columns: ['company_id'];
-            isOneToOne: false;
-            referencedRelation: 'companies';
-            referencedColumns: ['id'];
+            foreignKeyName: "company_invites_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'company_invites_invited_by_fkey';
-            columns: ['invited_by'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "company_invites_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       company_members: {
         Row: {
-          accepted_at: string | null;
-          company_id: string;
-          invited_at: string;
-          monthly_limit: number | null;
-          profile_id: string;
-          role: Database['public']['Enums']['member_role'];
-        };
+          accepted_at: string | null
+          company_id: string
+          invited_at: string
+          monthly_limit: number | null
+          profile_id: string
+          role: Database["public"]["Enums"]["member_role"]
+        }
         Insert: {
-          accepted_at?: string | null;
-          company_id: string;
-          invited_at?: string;
-          monthly_limit?: number | null;
-          profile_id: string;
-          role?: Database['public']['Enums']['member_role'];
-        };
+          accepted_at?: string | null
+          company_id: string
+          invited_at?: string
+          monthly_limit?: number | null
+          profile_id: string
+          role?: Database["public"]["Enums"]["member_role"]
+        }
         Update: {
-          accepted_at?: string | null;
-          company_id?: string;
-          invited_at?: string;
-          monthly_limit?: number | null;
-          profile_id?: string;
-          role?: Database['public']['Enums']['member_role'];
-        };
+          accepted_at?: string | null
+          company_id?: string
+          invited_at?: string
+          monthly_limit?: number | null
+          profile_id?: string
+          role?: Database["public"]["Enums"]["member_role"]
+        }
         Relationships: [
           {
-            foreignKeyName: 'company_members_company_id_fkey';
-            columns: ['company_id'];
-            isOneToOne: false;
-            referencedRelation: 'companies';
-            referencedColumns: ['id'];
+            foreignKeyName: "company_members_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'company_members_profile_id_fkey';
-            columns: ['profile_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "company_members_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       courier_availability: {
         Row: {
-          courier_id: string;
-          created_at: string;
-          date: string | null;
-          end_time: string;
-          id: string;
-          kind: Database['public']['Enums']['availability_kind'];
-          shift_id: string | null;
-          start_time: string;
-          weekday: number | null;
-        };
+          courier_id: string
+          created_at: string
+          date: string | null
+          end_time: string
+          id: string
+          kind: Database["public"]["Enums"]["availability_kind"]
+          shift_id: string | null
+          start_time: string
+          weekday: number | null
+        }
         Insert: {
-          courier_id: string;
-          created_at?: string;
-          date?: string | null;
-          end_time: string;
-          id?: string;
-          kind?: Database['public']['Enums']['availability_kind'];
-          shift_id?: string | null;
-          start_time: string;
-          weekday?: number | null;
-        };
+          courier_id: string
+          created_at?: string
+          date?: string | null
+          end_time: string
+          id?: string
+          kind?: Database["public"]["Enums"]["availability_kind"]
+          shift_id?: string | null
+          start_time: string
+          weekday?: number | null
+        }
         Update: {
-          courier_id?: string;
-          created_at?: string;
-          date?: string | null;
-          end_time?: string;
-          id?: string;
-          kind?: Database['public']['Enums']['availability_kind'];
-          shift_id?: string | null;
-          start_time?: string;
-          weekday?: number | null;
-        };
+          courier_id?: string
+          created_at?: string
+          date?: string | null
+          end_time?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["availability_kind"]
+          shift_id?: string | null
+          start_time?: string
+          weekday?: number | null
+        }
         Relationships: [
           {
-            foreignKeyName: 'courier_availability_courier_id_fkey';
-            columns: ['courier_id'];
-            isOneToOne: false;
-            referencedRelation: 'couriers';
-            referencedColumns: ['profile_id'];
+            foreignKeyName: "courier_availability_courier_id_fkey"
+            columns: ["courier_id"]
+            isOneToOne: false
+            referencedRelation: "couriers"
+            referencedColumns: ["profile_id"]
           },
           {
-            foreignKeyName: 'courier_availability_shift_id_fkey';
-            columns: ['shift_id'];
-            isOneToOne: false;
-            referencedRelation: 'shifts';
-            referencedColumns: ['id'];
+            foreignKeyName: "courier_availability_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "shifts"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       courier_documents: {
         Row: {
-          courier_id: string;
-          created_at: string;
-          expires_at: string | null;
-          id: string;
-          kind: Database['public']['Enums']['document_kind'];
-          reason: string | null;
-          reviewed_at: string | null;
-          reviewer_id: string | null;
-          status: Database['public']['Enums']['document_status'];
-          storage_path: string;
-        };
+          courier_id: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          kind: Database["public"]["Enums"]["document_kind"]
+          reason: string | null
+          reviewed_at: string | null
+          reviewer_id: string | null
+          status: Database["public"]["Enums"]["document_status"]
+          storage_path: string
+        }
         Insert: {
-          courier_id: string;
-          created_at?: string;
-          expires_at?: string | null;
-          id?: string;
-          kind: Database['public']['Enums']['document_kind'];
-          reason?: string | null;
-          reviewed_at?: string | null;
-          reviewer_id?: string | null;
-          status?: Database['public']['Enums']['document_status'];
-          storage_path: string;
-        };
+          courier_id: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          kind: Database["public"]["Enums"]["document_kind"]
+          reason?: string | null
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          status?: Database["public"]["Enums"]["document_status"]
+          storage_path: string
+        }
         Update: {
-          courier_id?: string;
-          created_at?: string;
-          expires_at?: string | null;
-          id?: string;
-          kind?: Database['public']['Enums']['document_kind'];
-          reason?: string | null;
-          reviewed_at?: string | null;
-          reviewer_id?: string | null;
-          status?: Database['public']['Enums']['document_status'];
-          storage_path?: string;
-        };
+          courier_id?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["document_kind"]
+          reason?: string | null
+          reviewed_at?: string | null
+          reviewer_id?: string | null
+          status?: Database["public"]["Enums"]["document_status"]
+          storage_path?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'courier_documents_courier_id_fkey';
-            columns: ['courier_id'];
-            isOneToOne: false;
-            referencedRelation: 'couriers';
-            referencedColumns: ['profile_id'];
+            foreignKeyName: "courier_documents_courier_id_fkey"
+            columns: ["courier_id"]
+            isOneToOne: false
+            referencedRelation: "couriers"
+            referencedColumns: ["profile_id"]
           },
           {
-            foreignKeyName: 'courier_documents_reviewer_id_fkey';
-            columns: ['reviewer_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "courier_documents_reviewer_id_fkey"
+            columns: ["reviewer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       courier_equipment: {
         Row: {
-          courier_id: string;
-          item: string;
-        };
+          courier_id: string
+          item: string
+        }
         Insert: {
-          courier_id: string;
-          item: string;
-        };
+          courier_id: string
+          item: string
+        }
         Update: {
-          courier_id?: string;
-          item?: string;
-        };
+          courier_id?: string
+          item?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'courier_equipment_courier_id_fkey';
-            columns: ['courier_id'];
-            isOneToOne: false;
-            referencedRelation: 'couriers';
-            referencedColumns: ['profile_id'];
+            foreignKeyName: "courier_equipment_courier_id_fkey"
+            columns: ["courier_id"]
+            isOneToOne: false
+            referencedRelation: "couriers"
+            referencedColumns: ["profile_id"]
           },
-        ];
-      };
+        ]
+      }
       courier_pricing: {
         Row: {
-          courier_id: string;
-          extra_hour: number;
-          fuel_allowance: number;
-          fuel_rule: Database['public']['Enums']['fuel_rule'];
-          min_delivery: number;
-          per_delivery_package: number;
-          per_km: number;
-          shift_hours: number;
-          shift_price: number;
-          updated_at: string;
-        };
+          courier_id: string
+          extra_hour: number
+          fuel_allowance: number
+          fuel_rule: Database["public"]["Enums"]["fuel_rule"]
+          min_delivery: number
+          per_delivery_package: number
+          per_km: number
+          shift_hours: number
+          shift_price: number
+          updated_at: string
+        }
         Insert: {
-          courier_id: string;
-          extra_hour: number;
-          fuel_allowance?: number;
-          fuel_rule?: Database['public']['Enums']['fuel_rule'];
-          min_delivery: number;
-          per_delivery_package?: number;
-          per_km: number;
-          shift_hours?: number;
-          shift_price: number;
-          updated_at?: string;
-        };
+          courier_id: string
+          extra_hour: number
+          fuel_allowance?: number
+          fuel_rule?: Database["public"]["Enums"]["fuel_rule"]
+          min_delivery: number
+          per_delivery_package?: number
+          per_km: number
+          shift_hours?: number
+          shift_price: number
+          updated_at?: string
+        }
         Update: {
-          courier_id?: string;
-          extra_hour?: number;
-          fuel_allowance?: number;
-          fuel_rule?: Database['public']['Enums']['fuel_rule'];
-          min_delivery?: number;
-          per_delivery_package?: number;
-          per_km?: number;
-          shift_hours?: number;
-          shift_price?: number;
-          updated_at?: string;
-        };
+          courier_id?: string
+          extra_hour?: number
+          fuel_allowance?: number
+          fuel_rule?: Database["public"]["Enums"]["fuel_rule"]
+          min_delivery?: number
+          per_delivery_package?: number
+          per_km?: number
+          shift_hours?: number
+          shift_price?: number
+          updated_at?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'courier_pricing_courier_id_fkey';
-            columns: ['courier_id'];
-            isOneToOne: true;
-            referencedRelation: 'couriers';
-            referencedColumns: ['profile_id'];
+            foreignKeyName: "courier_pricing_courier_id_fkey"
+            columns: ["courier_id"]
+            isOneToOne: true
+            referencedRelation: "couriers"
+            referencedColumns: ["profile_id"]
           },
-        ];
-      };
+        ]
+      }
       courier_vehicles: {
         Row: {
-          color: string | null;
-          courier_id: string;
-          created_at: string;
-          crlv_doc_id: string | null;
-          id: string;
-          model: string;
-          plate: string;
-          year: number | null;
-        };
+          color: string | null
+          courier_id: string
+          created_at: string
+          crlv_doc_id: string | null
+          id: string
+          model: string
+          plate: string
+          year: number | null
+        }
         Insert: {
-          color?: string | null;
-          courier_id: string;
-          created_at?: string;
-          crlv_doc_id?: string | null;
-          id?: string;
-          model: string;
-          plate: string;
-          year?: number | null;
-        };
+          color?: string | null
+          courier_id: string
+          created_at?: string
+          crlv_doc_id?: string | null
+          id?: string
+          model: string
+          plate: string
+          year?: number | null
+        }
         Update: {
-          color?: string | null;
-          courier_id?: string;
-          created_at?: string;
-          crlv_doc_id?: string | null;
-          id?: string;
-          model?: string;
-          plate?: string;
-          year?: number | null;
-        };
+          color?: string | null
+          courier_id?: string
+          created_at?: string
+          crlv_doc_id?: string | null
+          id?: string
+          model?: string
+          plate?: string
+          year?: number | null
+        }
         Relationships: [
           {
-            foreignKeyName: 'courier_vehicles_courier_id_fkey';
-            columns: ['courier_id'];
-            isOneToOne: false;
-            referencedRelation: 'couriers';
-            referencedColumns: ['profile_id'];
+            foreignKeyName: "courier_vehicles_courier_id_fkey"
+            columns: ["courier_id"]
+            isOneToOne: false
+            referencedRelation: "couriers"
+            referencedColumns: ["profile_id"]
           },
           {
-            foreignKeyName: 'courier_vehicles_crlv_doc_id_fkey';
-            columns: ['crlv_doc_id'];
-            isOneToOne: false;
-            referencedRelation: 'courier_documents';
-            referencedColumns: ['id'];
+            foreignKeyName: "courier_vehicles_crlv_doc_id_fkey"
+            columns: ["crlv_doc_id"]
+            isOneToOne: false
+            referencedRelation: "courier_documents"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       couriers: {
         Row: {
-          bio: string | null;
-          created_at: string;
-          deliveries_count: number;
-          docs_pending: boolean;
-          last_lat: number | null;
-          last_lng: number | null;
-          last_seen_at: string | null;
-          online: boolean;
-          profile_id: string;
-          rating_avg: number;
-          rating_count: number;
-          show_rate: number;
-          status: Database['public']['Enums']['courier_status'];
-          updated_at: string;
-          verified_at: string | null;
-          years_exp: number;
-        };
+          bio: string | null
+          created_at: string
+          deliveries_count: number
+          docs_pending: boolean
+          last_lat: number | null
+          last_lng: number | null
+          last_seen_at: string | null
+          online: boolean
+          profile_id: string
+          rating_avg: number
+          rating_count: number
+          show_rate: number
+          status: Database["public"]["Enums"]["courier_status"]
+          updated_at: string
+          verified_at: string | null
+          years_exp: number
+        }
         Insert: {
-          bio?: string | null;
-          created_at?: string;
-          deliveries_count?: number;
-          docs_pending?: boolean;
-          last_lat?: number | null;
-          last_lng?: number | null;
-          last_seen_at?: string | null;
-          online?: boolean;
-          profile_id: string;
-          rating_avg?: number;
-          rating_count?: number;
-          show_rate?: number;
-          status?: Database['public']['Enums']['courier_status'];
-          updated_at?: string;
-          verified_at?: string | null;
-          years_exp?: number;
-        };
+          bio?: string | null
+          created_at?: string
+          deliveries_count?: number
+          docs_pending?: boolean
+          last_lat?: number | null
+          last_lng?: number | null
+          last_seen_at?: string | null
+          online?: boolean
+          profile_id: string
+          rating_avg?: number
+          rating_count?: number
+          show_rate?: number
+          status?: Database["public"]["Enums"]["courier_status"]
+          updated_at?: string
+          verified_at?: string | null
+          years_exp?: number
+        }
         Update: {
-          bio?: string | null;
-          created_at?: string;
-          deliveries_count?: number;
-          docs_pending?: boolean;
-          last_lat?: number | null;
-          last_lng?: number | null;
-          last_seen_at?: string | null;
-          online?: boolean;
-          profile_id?: string;
-          rating_avg?: number;
-          rating_count?: number;
-          show_rate?: number;
-          status?: Database['public']['Enums']['courier_status'];
-          updated_at?: string;
-          verified_at?: string | null;
-          years_exp?: number;
-        };
+          bio?: string | null
+          created_at?: string
+          deliveries_count?: number
+          docs_pending?: boolean
+          last_lat?: number | null
+          last_lng?: number | null
+          last_seen_at?: string | null
+          online?: boolean
+          profile_id?: string
+          rating_avg?: number
+          rating_count?: number
+          show_rate?: number
+          status?: Database["public"]["Enums"]["courier_status"]
+          updated_at?: string
+          verified_at?: string | null
+          years_exp?: number
+        }
         Relationships: [
           {
-            foreignKeyName: 'couriers_profile_id_fkey';
-            columns: ['profile_id'];
-            isOneToOne: true;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "couriers_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       legal_acceptances: {
         Row: {
-          accepted_at: string;
-          document: string;
-          id: string;
-          profile_id: string;
-          user_agent: string | null;
-          version: string;
-        };
+          accepted_at: string
+          document: string
+          id: string
+          profile_id: string
+          user_agent: string | null
+          version: string
+        }
         Insert: {
-          accepted_at?: string;
-          document: string;
-          id?: string;
-          profile_id: string;
-          user_agent?: string | null;
-          version: string;
-        };
+          accepted_at?: string
+          document: string
+          id?: string
+          profile_id: string
+          user_agent?: string | null
+          version: string
+        }
         Update: {
-          accepted_at?: string;
-          document?: string;
-          id?: string;
-          profile_id?: string;
-          user_agent?: string | null;
-          version?: string;
-        };
+          accepted_at?: string
+          document?: string
+          id?: string
+          profile_id?: string
+          user_agent?: string | null
+          version?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'legal_acceptances_profile_id_fkey';
-            columns: ['profile_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "legal_acceptances_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       messages: {
         Row: {
-          body: string;
-          created_at: string;
-          id: string;
-          read_at: string | null;
-          sender_id: string;
-          thread_id: string;
-        };
+          body: string
+          created_at: string
+          id: string
+          read_at: string | null
+          sender_id: string
+          thread_id: string
+        }
         Insert: {
-          body: string;
-          created_at?: string;
-          id?: string;
-          read_at?: string | null;
-          sender_id: string;
-          thread_id: string;
-        };
+          body: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          sender_id: string
+          thread_id: string
+        }
         Update: {
-          body?: string;
-          created_at?: string;
-          id?: string;
-          read_at?: string | null;
-          sender_id?: string;
-          thread_id?: string;
-        };
+          body?: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          sender_id?: string
+          thread_id?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'messages_sender_id_fkey';
-            columns: ['sender_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'messages_thread_id_fkey';
-            columns: ['thread_id'];
-            isOneToOne: false;
-            referencedRelation: 'threads';
-            referencedColumns: ['id'];
+            foreignKeyName: "messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "threads"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       notifications: {
         Row: {
-          channel: Database['public']['Enums']['notification_channel'];
-          created_at: string;
-          id: string;
-          payload: Json;
-          profile_id: string;
-          read_at: string | null;
-          sent_at: string | null;
-          status: Database['public']['Enums']['notification_status'];
-          template: string;
-        };
+          channel: Database["public"]["Enums"]["notification_channel"]
+          created_at: string
+          id: string
+          payload: Json
+          profile_id: string
+          read_at: string | null
+          sent_at: string | null
+          status: Database["public"]["Enums"]["notification_status"]
+          template: string
+        }
         Insert: {
-          channel: Database['public']['Enums']['notification_channel'];
-          created_at?: string;
-          id?: string;
-          payload?: Json;
-          profile_id: string;
-          read_at?: string | null;
-          sent_at?: string | null;
-          status?: Database['public']['Enums']['notification_status'];
-          template: string;
-        };
+          channel: Database["public"]["Enums"]["notification_channel"]
+          created_at?: string
+          id?: string
+          payload?: Json
+          profile_id: string
+          read_at?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["notification_status"]
+          template: string
+        }
         Update: {
-          channel?: Database['public']['Enums']['notification_channel'];
-          created_at?: string;
-          id?: string;
-          payload?: Json;
-          profile_id?: string;
-          read_at?: string | null;
-          sent_at?: string | null;
-          status?: Database['public']['Enums']['notification_status'];
-          template?: string;
-        };
+          channel?: Database["public"]["Enums"]["notification_channel"]
+          created_at?: string
+          id?: string
+          payload?: Json
+          profile_id?: string
+          read_at?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["notification_status"]
+          template?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'notifications_profile_id_fkey';
-            columns: ['profile_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "notifications_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       order_events: {
         Row: {
-          actor_id: string | null;
-          actor_kind: string;
-          created_at: string;
-          id: number;
-          lat: number | null;
-          lng: number | null;
-          note: string | null;
-          order_id: string;
-          status: Database['public']['Enums']['order_status'];
-        };
+          actor_id: string | null
+          actor_kind: string
+          created_at: string
+          id: number
+          lat: number | null
+          lng: number | null
+          note: string | null
+          order_id: string
+          status: Database["public"]["Enums"]["order_status"]
+        }
         Insert: {
-          actor_id?: string | null;
-          actor_kind: string;
-          created_at?: string;
-          id?: never;
-          lat?: number | null;
-          lng?: number | null;
-          note?: string | null;
-          order_id: string;
-          status: Database['public']['Enums']['order_status'];
-        };
+          actor_id?: string | null
+          actor_kind: string
+          created_at?: string
+          id?: never
+          lat?: number | null
+          lng?: number | null
+          note?: string | null
+          order_id: string
+          status: Database["public"]["Enums"]["order_status"]
+        }
         Update: {
-          actor_id?: string | null;
-          actor_kind?: string;
-          created_at?: string;
-          id?: never;
-          lat?: number | null;
-          lng?: number | null;
-          note?: string | null;
-          order_id?: string;
-          status?: Database['public']['Enums']['order_status'];
-        };
+          actor_id?: string | null
+          actor_kind?: string
+          created_at?: string
+          id?: never
+          lat?: number | null
+          lng?: number | null
+          note?: string | null
+          order_id?: string
+          status?: Database["public"]["Enums"]["order_status"]
+        }
         Relationships: [
           {
-            foreignKeyName: 'order_events_actor_id_fkey';
-            columns: ['actor_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "order_events_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'order_events_order_id_fkey';
-            columns: ['order_id'];
-            isOneToOne: false;
-            referencedRelation: 'orders';
-            referencedColumns: ['id'];
+            foreignKeyName: "order_events_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       order_offers: {
         Row: {
-          amount: number;
-          courier_id: string;
-          created_at: string;
-          distance_km: number | null;
-          expires_at: string;
-          id: string;
-          order_id: string | null;
-          responded_at: string | null;
-          response: Database['public']['Enums']['offer_response'] | null;
-          shift_id: string | null;
-        };
+          amount: number
+          courier_id: string
+          created_at: string
+          distance_km: number | null
+          expires_at: string
+          id: string
+          order_id: string | null
+          responded_at: string | null
+          response: Database["public"]["Enums"]["offer_response"] | null
+          shift_id: string | null
+        }
         Insert: {
-          amount: number;
-          courier_id: string;
-          created_at?: string;
-          distance_km?: number | null;
-          expires_at: string;
-          id?: string;
-          order_id?: string | null;
-          responded_at?: string | null;
-          response?: Database['public']['Enums']['offer_response'] | null;
-          shift_id?: string | null;
-        };
+          amount: number
+          courier_id: string
+          created_at?: string
+          distance_km?: number | null
+          expires_at: string
+          id?: string
+          order_id?: string | null
+          responded_at?: string | null
+          response?: Database["public"]["Enums"]["offer_response"] | null
+          shift_id?: string | null
+        }
         Update: {
-          amount?: number;
-          courier_id?: string;
-          created_at?: string;
-          distance_km?: number | null;
-          expires_at?: string;
-          id?: string;
-          order_id?: string | null;
-          responded_at?: string | null;
-          response?: Database['public']['Enums']['offer_response'] | null;
-          shift_id?: string | null;
-        };
+          amount?: number
+          courier_id?: string
+          created_at?: string
+          distance_km?: number | null
+          expires_at?: string
+          id?: string
+          order_id?: string | null
+          responded_at?: string | null
+          response?: Database["public"]["Enums"]["offer_response"] | null
+          shift_id?: string | null
+        }
         Relationships: [
           {
-            foreignKeyName: 'order_offers_courier_id_fkey';
-            columns: ['courier_id'];
-            isOneToOne: false;
-            referencedRelation: 'couriers';
-            referencedColumns: ['profile_id'];
+            foreignKeyName: "order_offers_courier_id_fkey"
+            columns: ["courier_id"]
+            isOneToOne: false
+            referencedRelation: "couriers"
+            referencedColumns: ["profile_id"]
           },
           {
-            foreignKeyName: 'order_offers_order_id_fkey';
-            columns: ['order_id'];
-            isOneToOne: false;
-            referencedRelation: 'orders';
-            referencedColumns: ['id'];
+            foreignKeyName: "order_offers_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'order_offers_shift_id_fkey';
-            columns: ['shift_id'];
-            isOneToOne: false;
-            referencedRelation: 'shifts';
-            referencedColumns: ['id'];
+            foreignKeyName: "order_offers_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "shifts"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       order_secrets: {
         Row: {
-          attempts: number;
-          code_encrypted: string;
-          code_hash: string;
-          locked: boolean;
-          order_id: string;
-          verified_at: string | null;
-        };
+          attempts: number
+          code_encrypted: string
+          code_hash: string
+          locked: boolean
+          order_id: string
+          verified_at: string | null
+        }
         Insert: {
-          attempts?: number;
-          code_encrypted: string;
-          code_hash: string;
-          locked?: boolean;
-          order_id: string;
-          verified_at?: string | null;
-        };
+          attempts?: number
+          code_encrypted: string
+          code_hash: string
+          locked?: boolean
+          order_id: string
+          verified_at?: string | null
+        }
         Update: {
-          attempts?: number;
-          code_encrypted?: string;
-          code_hash?: string;
-          locked?: boolean;
-          order_id?: string;
-          verified_at?: string | null;
-        };
+          attempts?: number
+          code_encrypted?: string
+          code_hash?: string
+          locked?: boolean
+          order_id?: string
+          verified_at?: string | null
+        }
         Relationships: [
           {
-            foreignKeyName: 'order_secrets_order_id_fkey';
-            columns: ['order_id'];
-            isOneToOne: true;
-            referencedRelation: 'orders';
-            referencedColumns: ['id'];
+            foreignKeyName: "order_secrets_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       orders: {
         Row: {
-          accepted_at: string | null;
-          cancel_reason: string | null;
-          cancelled_by: string | null;
-          category: Database['public']['Enums']['delivery_category'];
-          city_id: string;
-          code: string;
-          company_id: string | null;
-          courier_amount: number;
-          courier_id: string | null;
-          created_at: string;
-          customer_id: string;
-          delivered_at: string | null;
-          distance_km: number;
-          dropoff_address_id: string;
-          duration_min: number | null;
-          expired_offers: number;
-          id: string;
-          notes: string | null;
-          parent_order_id: string | null;
-          payment_method: Database['public']['Enums']['payment_method'];
-          payment_status: Database['public']['Enums']['payment_status'];
-          picked_up_at: string | null;
-          pickup_address_id: string;
-          platform_amount: number;
-          price_base: number;
-          price_bonus: number;
-          price_distance: number;
-          price_fees: number;
-          price_night: number;
-          price_service: number;
-          price_total: number;
-          pricing_rule_id: string | null;
-          recipient_id: string | null;
-          recipient_name: string;
-          recipient_phone: string | null;
-          recurrence_rule: string | null;
-          scheduled_for: string | null;
-          size: Database['public']['Enums']['package_size'];
-          status: Database['public']['Enums']['order_status'];
-          type: Database['public']['Enums']['order_type'];
-          updated_at: string;
-          weight_kg: number | null;
-        };
+          accepted_at: string | null
+          cancel_reason: string | null
+          cancelled_by: string | null
+          category: Database["public"]["Enums"]["delivery_category"]
+          city_id: string
+          code: string
+          company_id: string | null
+          courier_amount: number
+          courier_id: string | null
+          created_at: string
+          customer_id: string
+          delivered_at: string | null
+          distance_km: number
+          dropoff_address_id: string
+          duration_min: number | null
+          expired_offers: number
+          id: string
+          notes: string | null
+          parent_order_id: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          payment_status: Database["public"]["Enums"]["payment_status"]
+          picked_up_at: string | null
+          pickup_address_id: string
+          platform_amount: number
+          price_base: number
+          price_bonus: number
+          price_distance: number
+          price_fees: number
+          price_night: number
+          price_service: number
+          price_total: number
+          pricing_rule_id: string | null
+          recipient_id: string | null
+          recipient_name: string
+          recipient_phone: string | null
+          recurrence_rule: string | null
+          scheduled_for: string | null
+          simulated: boolean
+          size: Database["public"]["Enums"]["package_size"]
+          status: Database["public"]["Enums"]["order_status"]
+          type: Database["public"]["Enums"]["order_type"]
+          updated_at: string
+          weight_kg: number | null
+        }
         Insert: {
-          accepted_at?: string | null;
-          cancel_reason?: string | null;
-          cancelled_by?: string | null;
-          category: Database['public']['Enums']['delivery_category'];
-          city_id: string;
-          code?: string;
-          company_id?: string | null;
-          courier_amount: number;
-          courier_id?: string | null;
-          created_at?: string;
-          customer_id: string;
-          delivered_at?: string | null;
-          distance_km: number;
-          dropoff_address_id: string;
-          duration_min?: number | null;
-          expired_offers?: number;
-          id?: string;
-          notes?: string | null;
-          parent_order_id?: string | null;
-          payment_method: Database['public']['Enums']['payment_method'];
-          payment_status?: Database['public']['Enums']['payment_status'];
-          picked_up_at?: string | null;
-          pickup_address_id: string;
-          platform_amount: number;
-          price_base: number;
-          price_bonus?: number;
-          price_distance: number;
-          price_fees: number;
-          price_night?: number;
-          price_service?: number;
-          price_total: number;
-          pricing_rule_id?: string | null;
-          recipient_id?: string | null;
-          recipient_name: string;
-          recipient_phone?: string | null;
-          recurrence_rule?: string | null;
-          scheduled_for?: string | null;
-          size: Database['public']['Enums']['package_size'];
-          status?: Database['public']['Enums']['order_status'];
-          type?: Database['public']['Enums']['order_type'];
-          updated_at?: string;
-          weight_kg?: number | null;
-        };
+          accepted_at?: string | null
+          cancel_reason?: string | null
+          cancelled_by?: string | null
+          category: Database["public"]["Enums"]["delivery_category"]
+          city_id: string
+          code?: string
+          company_id?: string | null
+          courier_amount: number
+          courier_id?: string | null
+          created_at?: string
+          customer_id: string
+          delivered_at?: string | null
+          distance_km: number
+          dropoff_address_id: string
+          duration_min?: number | null
+          expired_offers?: number
+          id?: string
+          notes?: string | null
+          parent_order_id?: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          payment_status?: Database["public"]["Enums"]["payment_status"]
+          picked_up_at?: string | null
+          pickup_address_id: string
+          platform_amount: number
+          price_base: number
+          price_bonus?: number
+          price_distance: number
+          price_fees: number
+          price_night?: number
+          price_service?: number
+          price_total: number
+          pricing_rule_id?: string | null
+          recipient_id?: string | null
+          recipient_name: string
+          recipient_phone?: string | null
+          recurrence_rule?: string | null
+          scheduled_for?: string | null
+          simulated?: boolean
+          size: Database["public"]["Enums"]["package_size"]
+          status?: Database["public"]["Enums"]["order_status"]
+          type?: Database["public"]["Enums"]["order_type"]
+          updated_at?: string
+          weight_kg?: number | null
+        }
         Update: {
-          accepted_at?: string | null;
-          cancel_reason?: string | null;
-          cancelled_by?: string | null;
-          category?: Database['public']['Enums']['delivery_category'];
-          city_id?: string;
-          code?: string;
-          company_id?: string | null;
-          courier_amount?: number;
-          courier_id?: string | null;
-          created_at?: string;
-          customer_id?: string;
-          delivered_at?: string | null;
-          distance_km?: number;
-          dropoff_address_id?: string;
-          duration_min?: number | null;
-          expired_offers?: number;
-          id?: string;
-          notes?: string | null;
-          parent_order_id?: string | null;
-          payment_method?: Database['public']['Enums']['payment_method'];
-          payment_status?: Database['public']['Enums']['payment_status'];
-          picked_up_at?: string | null;
-          pickup_address_id?: string;
-          platform_amount?: number;
-          price_base?: number;
-          price_bonus?: number;
-          price_distance?: number;
-          price_fees?: number;
-          price_night?: number;
-          price_service?: number;
-          price_total?: number;
-          pricing_rule_id?: string | null;
-          recipient_id?: string | null;
-          recipient_name?: string;
-          recipient_phone?: string | null;
-          recurrence_rule?: string | null;
-          scheduled_for?: string | null;
-          size?: Database['public']['Enums']['package_size'];
-          status?: Database['public']['Enums']['order_status'];
-          type?: Database['public']['Enums']['order_type'];
-          updated_at?: string;
-          weight_kg?: number | null;
-        };
+          accepted_at?: string | null
+          cancel_reason?: string | null
+          cancelled_by?: string | null
+          category?: Database["public"]["Enums"]["delivery_category"]
+          city_id?: string
+          code?: string
+          company_id?: string | null
+          courier_amount?: number
+          courier_id?: string | null
+          created_at?: string
+          customer_id?: string
+          delivered_at?: string | null
+          distance_km?: number
+          dropoff_address_id?: string
+          duration_min?: number | null
+          expired_offers?: number
+          id?: string
+          notes?: string | null
+          parent_order_id?: string | null
+          payment_method?: Database["public"]["Enums"]["payment_method"]
+          payment_status?: Database["public"]["Enums"]["payment_status"]
+          picked_up_at?: string | null
+          pickup_address_id?: string
+          platform_amount?: number
+          price_base?: number
+          price_bonus?: number
+          price_distance?: number
+          price_fees?: number
+          price_night?: number
+          price_service?: number
+          price_total?: number
+          pricing_rule_id?: string | null
+          recipient_id?: string | null
+          recipient_name?: string
+          recipient_phone?: string | null
+          recurrence_rule?: string | null
+          scheduled_for?: string | null
+          simulated?: boolean
+          size?: Database["public"]["Enums"]["package_size"]
+          status?: Database["public"]["Enums"]["order_status"]
+          type?: Database["public"]["Enums"]["order_type"]
+          updated_at?: string
+          weight_kg?: number | null
+        }
         Relationships: [
           {
-            foreignKeyName: 'orders_cancelled_by_fkey';
-            columns: ['cancelled_by'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "orders_cancelled_by_fkey"
+            columns: ["cancelled_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'orders_city_id_fkey';
-            columns: ['city_id'];
-            isOneToOne: false;
-            referencedRelation: 'cities';
-            referencedColumns: ['id'];
+            foreignKeyName: "orders_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'orders_company_id_fkey';
-            columns: ['company_id'];
-            isOneToOne: false;
-            referencedRelation: 'companies';
-            referencedColumns: ['id'];
+            foreignKeyName: "orders_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'orders_courier_id_fkey';
-            columns: ['courier_id'];
-            isOneToOne: false;
-            referencedRelation: 'couriers';
-            referencedColumns: ['profile_id'];
+            foreignKeyName: "orders_courier_id_fkey"
+            columns: ["courier_id"]
+            isOneToOne: false
+            referencedRelation: "couriers"
+            referencedColumns: ["profile_id"]
           },
           {
-            foreignKeyName: 'orders_customer_id_fkey';
-            columns: ['customer_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "orders_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'orders_dropoff_address_id_fkey';
-            columns: ['dropoff_address_id'];
-            isOneToOne: false;
-            referencedRelation: 'addresses';
-            referencedColumns: ['id'];
+            foreignKeyName: "orders_dropoff_address_id_fkey"
+            columns: ["dropoff_address_id"]
+            isOneToOne: false
+            referencedRelation: "addresses"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'orders_parent_order_id_fkey';
-            columns: ['parent_order_id'];
-            isOneToOne: false;
-            referencedRelation: 'orders';
-            referencedColumns: ['id'];
+            foreignKeyName: "orders_parent_order_id_fkey"
+            columns: ["parent_order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'orders_pickup_address_id_fkey';
-            columns: ['pickup_address_id'];
-            isOneToOne: false;
-            referencedRelation: 'addresses';
-            referencedColumns: ['id'];
+            foreignKeyName: "orders_pickup_address_id_fkey"
+            columns: ["pickup_address_id"]
+            isOneToOne: false
+            referencedRelation: "addresses"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'orders_pricing_rule_id_fkey';
-            columns: ['pricing_rule_id'];
-            isOneToOne: false;
-            referencedRelation: 'pricing_rules';
-            referencedColumns: ['id'];
+            foreignKeyName: "orders_pricing_rule_id_fkey"
+            columns: ["pricing_rule_id"]
+            isOneToOne: false
+            referencedRelation: "pricing_rules"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'orders_recipient_id_fkey';
-            columns: ['recipient_id'];
-            isOneToOne: false;
-            referencedRelation: 'recipients';
-            referencedColumns: ['id'];
+            foreignKeyName: "orders_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "recipients"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       payouts: {
         Row: {
-          amount: number;
-          courier_id: string;
-          failure_reason: string | null;
-          fee: number;
-          id: string;
-          paid_at: string | null;
-          pix_key_id: string;
-          provider_ref: string | null;
-          requested_at: string;
-          status: Database['public']['Enums']['payout_status'];
-        };
+          amount: number
+          courier_id: string
+          failure_reason: string | null
+          fee: number
+          id: string
+          paid_at: string | null
+          pix_key_id: string
+          provider_ref: string | null
+          requested_at: string
+          status: Database["public"]["Enums"]["payout_status"]
+        }
         Insert: {
-          amount: number;
-          courier_id: string;
-          failure_reason?: string | null;
-          fee?: number;
-          id?: string;
-          paid_at?: string | null;
-          pix_key_id: string;
-          provider_ref?: string | null;
-          requested_at?: string;
-          status?: Database['public']['Enums']['payout_status'];
-        };
+          amount: number
+          courier_id: string
+          failure_reason?: string | null
+          fee?: number
+          id?: string
+          paid_at?: string | null
+          pix_key_id: string
+          provider_ref?: string | null
+          requested_at?: string
+          status?: Database["public"]["Enums"]["payout_status"]
+        }
         Update: {
-          amount?: number;
-          courier_id?: string;
-          failure_reason?: string | null;
-          fee?: number;
-          id?: string;
-          paid_at?: string | null;
-          pix_key_id?: string;
-          provider_ref?: string | null;
-          requested_at?: string;
-          status?: Database['public']['Enums']['payout_status'];
-        };
+          amount?: number
+          courier_id?: string
+          failure_reason?: string | null
+          fee?: number
+          id?: string
+          paid_at?: string | null
+          pix_key_id?: string
+          provider_ref?: string | null
+          requested_at?: string
+          status?: Database["public"]["Enums"]["payout_status"]
+        }
         Relationships: [
           {
-            foreignKeyName: 'payouts_courier_id_fkey';
-            columns: ['courier_id'];
-            isOneToOne: false;
-            referencedRelation: 'couriers';
-            referencedColumns: ['profile_id'];
+            foreignKeyName: "payouts_courier_id_fkey"
+            columns: ["courier_id"]
+            isOneToOne: false
+            referencedRelation: "couriers"
+            referencedColumns: ["profile_id"]
           },
           {
-            foreignKeyName: 'payouts_pix_key_id_fkey';
-            columns: ['pix_key_id'];
-            isOneToOne: false;
-            referencedRelation: 'pix_keys';
-            referencedColumns: ['id'];
+            foreignKeyName: "payouts_pix_key_id_fkey"
+            columns: ["pix_key_id"]
+            isOneToOne: false
+            referencedRelation: "pix_keys"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       pix_keys: {
         Row: {
-          courier_id: string;
-          created_at: string;
-          id: string;
-          key_encrypted: string;
-          key_masked: string;
-          type: Database['public']['Enums']['pix_key_type'];
-          verified: boolean;
-        };
+          courier_id: string
+          created_at: string
+          id: string
+          key_encrypted: string
+          key_masked: string
+          type: Database["public"]["Enums"]["pix_key_type"]
+          verified: boolean
+        }
         Insert: {
-          courier_id: string;
-          created_at?: string;
-          id?: string;
-          key_encrypted: string;
-          key_masked: string;
-          type: Database['public']['Enums']['pix_key_type'];
-          verified?: boolean;
-        };
+          courier_id: string
+          created_at?: string
+          id?: string
+          key_encrypted: string
+          key_masked: string
+          type: Database["public"]["Enums"]["pix_key_type"]
+          verified?: boolean
+        }
         Update: {
-          courier_id?: string;
-          created_at?: string;
-          id?: string;
-          key_encrypted?: string;
-          key_masked?: string;
-          type?: Database['public']['Enums']['pix_key_type'];
-          verified?: boolean;
-        };
+          courier_id?: string
+          created_at?: string
+          id?: string
+          key_encrypted?: string
+          key_masked?: string
+          type?: Database["public"]["Enums"]["pix_key_type"]
+          verified?: boolean
+        }
         Relationships: [
           {
-            foreignKeyName: 'pix_keys_courier_id_fkey';
-            columns: ['courier_id'];
-            isOneToOne: false;
-            referencedRelation: 'couriers';
-            referencedColumns: ['profile_id'];
+            foreignKeyName: "pix_keys_courier_id_fkey"
+            columns: ["courier_id"]
+            isOneToOne: false
+            referencedRelation: "couriers"
+            referencedColumns: ["profile_id"]
           },
-        ];
-      };
+        ]
+      }
       places: {
         Row: {
-          city_id: string;
-          district: string;
-          id: string;
-          kind: string;
-          lat: number;
-          lng: number;
-          name: string;
-        };
+          city_id: string
+          district: string
+          id: string
+          kind: string
+          lat: number
+          lng: number
+          name: string
+        }
         Insert: {
-          city_id: string;
-          district: string;
-          id?: string;
-          kind?: string;
-          lat: number;
-          lng: number;
-          name: string;
-        };
+          city_id: string
+          district: string
+          id?: string
+          kind?: string
+          lat: number
+          lng: number
+          name: string
+        }
         Update: {
-          city_id?: string;
-          district?: string;
-          id?: string;
-          kind?: string;
-          lat?: number;
-          lng?: number;
-          name?: string;
-        };
+          city_id?: string
+          district?: string
+          id?: string
+          kind?: string
+          lat?: number
+          lng?: number
+          name?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'places_city_id_fkey';
-            columns: ['city_id'];
-            isOneToOne: false;
-            referencedRelation: 'cities';
-            referencedColumns: ['id'];
+            foreignKeyName: "places_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       pricing_rules: {
         Row: {
-          base: number;
-          city_id: string;
-          created_at: string;
-          created_by: string | null;
-          id: string;
-          large_fee: number;
-          medium_fee: number;
-          min_fare: number;
-          night_end: number;
-          night_mult: number;
-          night_start: number;
-          per_km: number;
-          platform_fee_pct: number;
-          service_fee: number;
-          small_fee: number;
-          valid_from: string;
-        };
+          base: number
+          city_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          large_fee: number
+          medium_fee: number
+          min_fare: number
+          night_end: number
+          night_mult: number
+          night_start: number
+          per_km: number
+          platform_fee_pct: number
+          service_fee: number
+          small_fee: number
+          valid_from: string
+        }
         Insert: {
-          base: number;
-          city_id: string;
-          created_at?: string;
-          created_by?: string | null;
-          id?: string;
-          large_fee: number;
-          medium_fee: number;
-          min_fare: number;
-          night_end?: number;
-          night_mult?: number;
-          night_start?: number;
-          per_km: number;
-          platform_fee_pct: number;
-          service_fee?: number;
-          small_fee?: number;
-          valid_from?: string;
-        };
+          base: number
+          city_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          large_fee: number
+          medium_fee: number
+          min_fare: number
+          night_end?: number
+          night_mult?: number
+          night_start?: number
+          per_km: number
+          platform_fee_pct: number
+          service_fee?: number
+          small_fee?: number
+          valid_from?: string
+        }
         Update: {
-          base?: number;
-          city_id?: string;
-          created_at?: string;
-          created_by?: string | null;
-          id?: string;
-          large_fee?: number;
-          medium_fee?: number;
-          min_fare?: number;
-          night_end?: number;
-          night_mult?: number;
-          night_start?: number;
-          per_km?: number;
-          platform_fee_pct?: number;
-          service_fee?: number;
-          small_fee?: number;
-          valid_from?: string;
-        };
+          base?: number
+          city_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          large_fee?: number
+          medium_fee?: number
+          min_fare?: number
+          night_end?: number
+          night_mult?: number
+          night_start?: number
+          per_km?: number
+          platform_fee_pct?: number
+          service_fee?: number
+          small_fee?: number
+          valid_from?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'pricing_rules_city_id_fkey';
-            columns: ['city_id'];
-            isOneToOne: false;
-            referencedRelation: 'cities';
-            referencedColumns: ['id'];
+            foreignKeyName: "pricing_rules_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       profiles: {
         Row: {
-          admin_role: Database['public']['Enums']['admin_role'] | null;
-          avatar_url: string | null;
-          city_id: string | null;
-          contact_email: string | null;
-          cpf_encrypted: string | null;
-          cpf_index: string | null;
-          cpf_masked: string | null;
-          created_at: string;
-          deleted_at: string | null;
-          full_name: string;
-          id: string;
-          phone: string | null;
-          role: Database['public']['Enums']['user_role'];
-          theme: Database['public']['Enums']['theme_pref'];
-          updated_at: string;
-        };
+          admin_role: Database["public"]["Enums"]["admin_role"] | null
+          avatar_url: string | null
+          city_id: string | null
+          contact_email: string | null
+          cpf_encrypted: string | null
+          cpf_index: string | null
+          cpf_masked: string | null
+          created_at: string
+          deleted_at: string | null
+          full_name: string
+          id: string
+          phone: string | null
+          role: Database["public"]["Enums"]["user_role"]
+          theme: Database["public"]["Enums"]["theme_pref"]
+          updated_at: string
+        }
         Insert: {
-          admin_role?: Database['public']['Enums']['admin_role'] | null;
-          avatar_url?: string | null;
-          city_id?: string | null;
-          contact_email?: string | null;
-          cpf_encrypted?: string | null;
-          cpf_index?: string | null;
-          cpf_masked?: string | null;
-          created_at?: string;
-          deleted_at?: string | null;
-          full_name?: string;
-          id: string;
-          phone?: string | null;
-          role?: Database['public']['Enums']['user_role'];
-          theme?: Database['public']['Enums']['theme_pref'];
-          updated_at?: string;
-        };
+          admin_role?: Database["public"]["Enums"]["admin_role"] | null
+          avatar_url?: string | null
+          city_id?: string | null
+          contact_email?: string | null
+          cpf_encrypted?: string | null
+          cpf_index?: string | null
+          cpf_masked?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          full_name?: string
+          id: string
+          phone?: string | null
+          role?: Database["public"]["Enums"]["user_role"]
+          theme?: Database["public"]["Enums"]["theme_pref"]
+          updated_at?: string
+        }
         Update: {
-          admin_role?: Database['public']['Enums']['admin_role'] | null;
-          avatar_url?: string | null;
-          city_id?: string | null;
-          contact_email?: string | null;
-          cpf_encrypted?: string | null;
-          cpf_index?: string | null;
-          cpf_masked?: string | null;
-          created_at?: string;
-          deleted_at?: string | null;
-          full_name?: string;
-          id?: string;
-          phone?: string | null;
-          role?: Database['public']['Enums']['user_role'];
-          theme?: Database['public']['Enums']['theme_pref'];
-          updated_at?: string;
-        };
+          admin_role?: Database["public"]["Enums"]["admin_role"] | null
+          avatar_url?: string | null
+          city_id?: string | null
+          contact_email?: string | null
+          cpf_encrypted?: string | null
+          cpf_index?: string | null
+          cpf_masked?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          full_name?: string
+          id?: string
+          phone?: string | null
+          role?: Database["public"]["Enums"]["user_role"]
+          theme?: Database["public"]["Enums"]["theme_pref"]
+          updated_at?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'profiles_city_id_fkey';
-            columns: ['city_id'];
-            isOneToOne: false;
-            referencedRelation: 'cities';
-            referencedColumns: ['id'];
+            foreignKeyName: "profiles_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       proof_of_delivery: {
         Row: {
-          order_id: string;
-          photo_path: string | null;
-          received_by: string;
-          signed_at: string;
-        };
+          order_id: string
+          photo_path: string | null
+          received_by: string
+          signed_at: string
+        }
         Insert: {
-          order_id: string;
-          photo_path?: string | null;
-          received_by: string;
-          signed_at?: string;
-        };
+          order_id: string
+          photo_path?: string | null
+          received_by: string
+          signed_at?: string
+        }
         Update: {
-          order_id?: string;
-          photo_path?: string | null;
-          received_by?: string;
-          signed_at?: string;
-        };
+          order_id?: string
+          photo_path?: string | null
+          received_by?: string
+          signed_at?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'proof_of_delivery_order_id_fkey';
-            columns: ['order_id'];
-            isOneToOne: true;
-            referencedRelation: 'orders';
-            referencedColumns: ['id'];
+            foreignKeyName: "proof_of_delivery_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       push_tokens: {
         Row: {
-          app: string;
-          created_at: string;
-          id: string;
-          platform: string;
-          profile_id: string;
-          token: string;
-        };
+          app: string
+          created_at: string
+          id: string
+          platform: string
+          profile_id: string
+          token: string
+        }
         Insert: {
-          app: string;
-          created_at?: string;
-          id?: string;
-          platform: string;
-          profile_id: string;
-          token: string;
-        };
+          app: string
+          created_at?: string
+          id?: string
+          platform: string
+          profile_id: string
+          token: string
+        }
         Update: {
-          app?: string;
-          created_at?: string;
-          id?: string;
-          platform?: string;
-          profile_id?: string;
-          token?: string;
-        };
+          app?: string
+          created_at?: string
+          id?: string
+          platform?: string
+          profile_id?: string
+          token?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'push_tokens_profile_id_fkey';
-            columns: ['profile_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "push_tokens_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       ratings: {
         Row: {
-          comment: string | null;
-          created_at: string;
-          from_profile: string;
-          id: string;
-          order_id: string | null;
-          shift_id: string | null;
-          stars: number;
-          tags: string[];
-          to_profile: string;
-        };
+          comment: string | null
+          created_at: string
+          from_profile: string
+          id: string
+          order_id: string | null
+          shift_id: string | null
+          stars: number
+          tags: string[]
+          to_profile: string
+        }
         Insert: {
-          comment?: string | null;
-          created_at?: string;
-          from_profile: string;
-          id?: string;
-          order_id?: string | null;
-          shift_id?: string | null;
-          stars: number;
-          tags?: string[];
-          to_profile: string;
-        };
+          comment?: string | null
+          created_at?: string
+          from_profile: string
+          id?: string
+          order_id?: string | null
+          shift_id?: string | null
+          stars: number
+          tags?: string[]
+          to_profile: string
+        }
         Update: {
-          comment?: string | null;
-          created_at?: string;
-          from_profile?: string;
-          id?: string;
-          order_id?: string | null;
-          shift_id?: string | null;
-          stars?: number;
-          tags?: string[];
-          to_profile?: string;
-        };
+          comment?: string | null
+          created_at?: string
+          from_profile?: string
+          id?: string
+          order_id?: string | null
+          shift_id?: string | null
+          stars?: number
+          tags?: string[]
+          to_profile?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'ratings_from_profile_fkey';
-            columns: ['from_profile'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "ratings_from_profile_fkey"
+            columns: ["from_profile"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'ratings_order_id_fkey';
-            columns: ['order_id'];
-            isOneToOne: false;
-            referencedRelation: 'orders';
-            referencedColumns: ['id'];
+            foreignKeyName: "ratings_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'ratings_shift_id_fkey';
-            columns: ['shift_id'];
-            isOneToOne: false;
-            referencedRelation: 'shifts';
-            referencedColumns: ['id'];
+            foreignKeyName: "ratings_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "shifts"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'ratings_to_profile_fkey';
-            columns: ['to_profile'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "ratings_to_profile_fkey"
+            columns: ["to_profile"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       recipients: {
         Row: {
-          address_id: string | null;
-          company_id: string | null;
-          created_at: string;
-          id: string;
-          name: string;
-          owner_profile_id: string | null;
-          phone: string | null;
-        };
+          address_id: string | null
+          company_id: string | null
+          created_at: string
+          id: string
+          name: string
+          owner_profile_id: string | null
+          phone: string | null
+        }
         Insert: {
-          address_id?: string | null;
-          company_id?: string | null;
-          created_at?: string;
-          id?: string;
-          name: string;
-          owner_profile_id?: string | null;
-          phone?: string | null;
-        };
+          address_id?: string | null
+          company_id?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          owner_profile_id?: string | null
+          phone?: string | null
+        }
         Update: {
-          address_id?: string | null;
-          company_id?: string | null;
-          created_at?: string;
-          id?: string;
-          name?: string;
-          owner_profile_id?: string | null;
-          phone?: string | null;
-        };
+          address_id?: string | null
+          company_id?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          owner_profile_id?: string | null
+          phone?: string | null
+        }
         Relationships: [
           {
-            foreignKeyName: 'recipients_address_id_fkey';
-            columns: ['address_id'];
-            isOneToOne: false;
-            referencedRelation: 'addresses';
-            referencedColumns: ['id'];
+            foreignKeyName: "recipients_address_id_fkey"
+            columns: ["address_id"]
+            isOneToOne: false
+            referencedRelation: "addresses"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'recipients_company_id_fkey';
-            columns: ['company_id'];
-            isOneToOne: false;
-            referencedRelation: 'companies';
-            referencedColumns: ['id'];
+            foreignKeyName: "recipients_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'recipients_owner_profile_id_fkey';
-            columns: ['owner_profile_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "recipients_owner_profile_id_fkey"
+            columns: ["owner_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       reports: {
         Row: {
-          created_at: string;
-          details: string | null;
-          id: string;
-          order_id: string | null;
-          reason: string;
-          reporter_id: string;
-          resolved_at: string | null;
-          resolved_by: string | null;
-          status: Database['public']['Enums']['report_status'];
-          target_profile_id: string;
-        };
+          created_at: string
+          details: string | null
+          id: string
+          order_id: string | null
+          reason: string
+          reporter_id: string
+          resolved_at: string | null
+          resolved_by: string | null
+          status: Database["public"]["Enums"]["report_status"]
+          target_profile_id: string
+        }
         Insert: {
-          created_at?: string;
-          details?: string | null;
-          id?: string;
-          order_id?: string | null;
-          reason: string;
-          reporter_id: string;
-          resolved_at?: string | null;
-          resolved_by?: string | null;
-          status?: Database['public']['Enums']['report_status'];
-          target_profile_id: string;
-        };
+          created_at?: string
+          details?: string | null
+          id?: string
+          order_id?: string | null
+          reason: string
+          reporter_id: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: Database["public"]["Enums"]["report_status"]
+          target_profile_id: string
+        }
         Update: {
-          created_at?: string;
-          details?: string | null;
-          id?: string;
-          order_id?: string | null;
-          reason?: string;
-          reporter_id?: string;
-          resolved_at?: string | null;
-          resolved_by?: string | null;
-          status?: Database['public']['Enums']['report_status'];
-          target_profile_id?: string;
-        };
+          created_at?: string
+          details?: string | null
+          id?: string
+          order_id?: string | null
+          reason?: string
+          reporter_id?: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: Database["public"]["Enums"]["report_status"]
+          target_profile_id?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'reports_order_id_fkey';
-            columns: ['order_id'];
-            isOneToOne: false;
-            referencedRelation: 'orders';
-            referencedColumns: ['id'];
+            foreignKeyName: "reports_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'reports_reporter_id_fkey';
-            columns: ['reporter_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'reports_resolved_by_fkey';
-            columns: ['resolved_by'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "reports_resolved_by_fkey"
+            columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'reports_target_profile_id_fkey';
-            columns: ['target_profile_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "reports_target_profile_id_fkey"
+            columns: ["target_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       shifts: {
         Row: {
-          address_id: string;
-          cancel_reason: string | null;
-          city_id: string;
-          company_id: string | null;
-          courier_amount: number;
-          courier_id: string;
-          created_at: string;
-          customer_id: string;
-          date: string;
-          end_time: string;
-          extra_amount: number;
-          extra_hours: number;
-          fees: number;
-          fuel_amount: number;
-          fuel_included: boolean;
-          id: string;
-          notes: string | null;
-          per_delivery_amount: number;
-          per_delivery_fee_included: boolean;
-          respond_by: string;
-          start_time: string;
-          status: Database['public']['Enums']['shift_status'];
-          total: number;
-          updated_at: string;
-        };
+          address_id: string
+          cancel_reason: string | null
+          city_id: string
+          company_id: string | null
+          courier_amount: number
+          courier_id: string
+          created_at: string
+          customer_id: string
+          date: string
+          end_time: string
+          extra_amount: number
+          extra_hours: number
+          fees: number
+          fuel_amount: number
+          fuel_included: boolean
+          id: string
+          notes: string | null
+          per_delivery_amount: number
+          per_delivery_fee_included: boolean
+          respond_by: string
+          start_time: string
+          status: Database["public"]["Enums"]["shift_status"]
+          total: number
+          updated_at: string
+        }
         Insert: {
-          address_id: string;
-          cancel_reason?: string | null;
-          city_id: string;
-          company_id?: string | null;
-          courier_amount: number;
-          courier_id: string;
-          created_at?: string;
-          customer_id: string;
-          date: string;
-          end_time: string;
-          extra_amount?: number;
-          extra_hours?: number;
-          fees: number;
-          fuel_amount?: number;
-          fuel_included: boolean;
-          id?: string;
-          notes?: string | null;
-          per_delivery_amount?: number;
-          per_delivery_fee_included: boolean;
-          respond_by: string;
-          start_time: string;
-          status?: Database['public']['Enums']['shift_status'];
-          total: number;
-          updated_at?: string;
-        };
+          address_id: string
+          cancel_reason?: string | null
+          city_id: string
+          company_id?: string | null
+          courier_amount: number
+          courier_id: string
+          created_at?: string
+          customer_id: string
+          date: string
+          end_time: string
+          extra_amount?: number
+          extra_hours?: number
+          fees: number
+          fuel_amount?: number
+          fuel_included: boolean
+          id?: string
+          notes?: string | null
+          per_delivery_amount?: number
+          per_delivery_fee_included: boolean
+          respond_by: string
+          start_time: string
+          status?: Database["public"]["Enums"]["shift_status"]
+          total: number
+          updated_at?: string
+        }
         Update: {
-          address_id?: string;
-          cancel_reason?: string | null;
-          city_id?: string;
-          company_id?: string | null;
-          courier_amount?: number;
-          courier_id?: string;
-          created_at?: string;
-          customer_id?: string;
-          date?: string;
-          end_time?: string;
-          extra_amount?: number;
-          extra_hours?: number;
-          fees?: number;
-          fuel_amount?: number;
-          fuel_included?: boolean;
-          id?: string;
-          notes?: string | null;
-          per_delivery_amount?: number;
-          per_delivery_fee_included?: boolean;
-          respond_by?: string;
-          start_time?: string;
-          status?: Database['public']['Enums']['shift_status'];
-          total?: number;
-          updated_at?: string;
-        };
+          address_id?: string
+          cancel_reason?: string | null
+          city_id?: string
+          company_id?: string | null
+          courier_amount?: number
+          courier_id?: string
+          created_at?: string
+          customer_id?: string
+          date?: string
+          end_time?: string
+          extra_amount?: number
+          extra_hours?: number
+          fees?: number
+          fuel_amount?: number
+          fuel_included?: boolean
+          id?: string
+          notes?: string | null
+          per_delivery_amount?: number
+          per_delivery_fee_included?: boolean
+          respond_by?: string
+          start_time?: string
+          status?: Database["public"]["Enums"]["shift_status"]
+          total?: number
+          updated_at?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'shifts_address_id_fkey';
-            columns: ['address_id'];
-            isOneToOne: false;
-            referencedRelation: 'addresses';
-            referencedColumns: ['id'];
+            foreignKeyName: "shifts_address_id_fkey"
+            columns: ["address_id"]
+            isOneToOne: false
+            referencedRelation: "addresses"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'shifts_city_id_fkey';
-            columns: ['city_id'];
-            isOneToOne: false;
-            referencedRelation: 'cities';
-            referencedColumns: ['id'];
+            foreignKeyName: "shifts_city_id_fkey"
+            columns: ["city_id"]
+            isOneToOne: false
+            referencedRelation: "cities"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'shifts_company_id_fkey';
-            columns: ['company_id'];
-            isOneToOne: false;
-            referencedRelation: 'companies';
-            referencedColumns: ['id'];
+            foreignKeyName: "shifts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'shifts_courier_id_fkey';
-            columns: ['courier_id'];
-            isOneToOne: false;
-            referencedRelation: 'couriers';
-            referencedColumns: ['profile_id'];
+            foreignKeyName: "shifts_courier_id_fkey"
+            columns: ["courier_id"]
+            isOneToOne: false
+            referencedRelation: "couriers"
+            referencedColumns: ["profile_id"]
           },
           {
-            foreignKeyName: 'shifts_customer_id_fkey';
-            columns: ['customer_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "shifts_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       support_tickets: {
         Row: {
-          assignee_id: string | null;
-          category: string;
-          created_at: string;
-          id: string;
-          opener_id: string;
-          order_id: string | null;
-          priority: Database['public']['Enums']['ticket_priority'];
-          shift_id: string | null;
-          status: Database['public']['Enums']['ticket_status'];
-          subject: string;
-          updated_at: string;
-        };
+          assignee_id: string | null
+          category: string
+          created_at: string
+          id: string
+          opener_id: string
+          order_id: string | null
+          priority: Database["public"]["Enums"]["ticket_priority"]
+          shift_id: string | null
+          status: Database["public"]["Enums"]["ticket_status"]
+          subject: string
+          updated_at: string
+        }
         Insert: {
-          assignee_id?: string | null;
-          category: string;
-          created_at?: string;
-          id?: string;
-          opener_id: string;
-          order_id?: string | null;
-          priority?: Database['public']['Enums']['ticket_priority'];
-          shift_id?: string | null;
-          status?: Database['public']['Enums']['ticket_status'];
-          subject: string;
-          updated_at?: string;
-        };
+          assignee_id?: string | null
+          category: string
+          created_at?: string
+          id?: string
+          opener_id: string
+          order_id?: string | null
+          priority?: Database["public"]["Enums"]["ticket_priority"]
+          shift_id?: string | null
+          status?: Database["public"]["Enums"]["ticket_status"]
+          subject: string
+          updated_at?: string
+        }
         Update: {
-          assignee_id?: string | null;
-          category?: string;
-          created_at?: string;
-          id?: string;
-          opener_id?: string;
-          order_id?: string | null;
-          priority?: Database['public']['Enums']['ticket_priority'];
-          shift_id?: string | null;
-          status?: Database['public']['Enums']['ticket_status'];
-          subject?: string;
-          updated_at?: string;
-        };
+          assignee_id?: string | null
+          category?: string
+          created_at?: string
+          id?: string
+          opener_id?: string
+          order_id?: string | null
+          priority?: Database["public"]["Enums"]["ticket_priority"]
+          shift_id?: string | null
+          status?: Database["public"]["Enums"]["ticket_status"]
+          subject?: string
+          updated_at?: string
+        }
         Relationships: [
           {
-            foreignKeyName: 'support_tickets_assignee_id_fkey';
-            columns: ['assignee_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "support_tickets_assignee_id_fkey"
+            columns: ["assignee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'support_tickets_opener_id_fkey';
-            columns: ['opener_id'];
-            isOneToOne: false;
-            referencedRelation: 'profiles';
-            referencedColumns: ['id'];
+            foreignKeyName: "support_tickets_opener_id_fkey"
+            columns: ["opener_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'support_tickets_order_id_fkey';
-            columns: ['order_id'];
-            isOneToOne: false;
-            referencedRelation: 'orders';
-            referencedColumns: ['id'];
+            foreignKeyName: "support_tickets_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'support_tickets_shift_id_fkey';
-            columns: ['shift_id'];
-            isOneToOne: false;
-            referencedRelation: 'shifts';
-            referencedColumns: ['id'];
+            foreignKeyName: "support_tickets_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "shifts"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       threads: {
         Row: {
-          created_at: string;
-          id: string;
-          order_id: string | null;
-          shift_id: string | null;
-        };
+          created_at: string
+          id: string
+          order_id: string | null
+          shift_id: string | null
+        }
         Insert: {
-          created_at?: string;
-          id?: string;
-          order_id?: string | null;
-          shift_id?: string | null;
-        };
+          created_at?: string
+          id?: string
+          order_id?: string | null
+          shift_id?: string | null
+        }
         Update: {
-          created_at?: string;
-          id?: string;
-          order_id?: string | null;
-          shift_id?: string | null;
-        };
+          created_at?: string
+          id?: string
+          order_id?: string | null
+          shift_id?: string | null
+        }
         Relationships: [
           {
-            foreignKeyName: 'threads_order_id_fkey';
-            columns: ['order_id'];
-            isOneToOne: true;
-            referencedRelation: 'orders';
-            referencedColumns: ['id'];
+            foreignKeyName: "threads_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'threads_shift_id_fkey';
-            columns: ['shift_id'];
-            isOneToOne: true;
-            referencedRelation: 'shifts';
-            referencedColumns: ['id'];
+            foreignKeyName: "threads_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: true
+            referencedRelation: "shifts"
+            referencedColumns: ["id"]
           },
-        ];
-      };
+        ]
+      }
       wallet_entries: {
         Row: {
-          amount: number;
-          courier_id: string;
-          created_at: string;
-          description: string | null;
-          id: string;
-          kind: Database['public']['Enums']['wallet_kind'];
-          order_id: string | null;
-          payout_id: string | null;
-          shift_id: string | null;
-        };
+          amount: number
+          courier_id: string
+          created_at: string
+          description: string | null
+          id: string
+          kind: Database["public"]["Enums"]["wallet_kind"]
+          order_id: string | null
+          payout_id: string | null
+          shift_id: string | null
+        }
         Insert: {
-          amount: number;
-          courier_id: string;
-          created_at?: string;
-          description?: string | null;
-          id?: string;
-          kind: Database['public']['Enums']['wallet_kind'];
-          order_id?: string | null;
-          payout_id?: string | null;
-          shift_id?: string | null;
-        };
+          amount: number
+          courier_id: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          kind: Database["public"]["Enums"]["wallet_kind"]
+          order_id?: string | null
+          payout_id?: string | null
+          shift_id?: string | null
+        }
         Update: {
-          amount?: number;
-          courier_id?: string;
-          created_at?: string;
-          description?: string | null;
-          id?: string;
-          kind?: Database['public']['Enums']['wallet_kind'];
-          order_id?: string | null;
-          payout_id?: string | null;
-          shift_id?: string | null;
-        };
+          amount?: number
+          courier_id?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          kind?: Database["public"]["Enums"]["wallet_kind"]
+          order_id?: string | null
+          payout_id?: string | null
+          shift_id?: string | null
+        }
         Relationships: [
           {
-            foreignKeyName: 'wallet_entries_courier_id_fkey';
-            columns: ['courier_id'];
-            isOneToOne: false;
-            referencedRelation: 'couriers';
-            referencedColumns: ['profile_id'];
+            foreignKeyName: "wallet_entries_courier_id_fkey"
+            columns: ["courier_id"]
+            isOneToOne: false
+            referencedRelation: "couriers"
+            referencedColumns: ["profile_id"]
           },
           {
-            foreignKeyName: 'wallet_entries_order_id_fkey';
-            columns: ['order_id'];
-            isOneToOne: false;
-            referencedRelation: 'orders';
-            referencedColumns: ['id'];
+            foreignKeyName: "wallet_entries_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'wallet_entries_payout_id_fkey';
-            columns: ['payout_id'];
-            isOneToOne: false;
-            referencedRelation: 'payouts';
-            referencedColumns: ['id'];
+            foreignKeyName: "wallet_entries_payout_id_fkey"
+            columns: ["payout_id"]
+            isOneToOne: false
+            referencedRelation: "payouts"
+            referencedColumns: ["id"]
           },
           {
-            foreignKeyName: 'wallet_entries_shift_id_fkey';
-            columns: ['shift_id'];
-            isOneToOne: false;
-            referencedRelation: 'shifts';
-            referencedColumns: ['id'];
+            foreignKeyName: "wallet_entries_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "shifts"
+            referencedColumns: ["id"]
           },
-        ];
-      };
-    };
+        ]
+      }
+    }
     Views: {
       courier_wallet_balance: {
         Row: {
-          balance: number | null;
-          courier_id: string | null;
-          last_entry_at: string | null;
-        };
+          balance: number | null
+          courier_id: string | null
+          last_entry_at: string | null
+        }
         Relationships: [
           {
-            foreignKeyName: 'wallet_entries_courier_id_fkey';
-            columns: ['courier_id'];
-            isOneToOne: false;
-            referencedRelation: 'couriers';
-            referencedColumns: ['profile_id'];
+            foreignKeyName: "wallet_entries_courier_id_fkey"
+            columns: ["courier_id"]
+            isOneToOne: false
+            referencedRelation: "couriers"
+            referencedColumns: ["profile_id"]
           },
-        ];
-      };
-    };
+        ]
+      }
+    }
     Functions: {
       add_order_bonus: {
-        Args: { p_amount: number; p_order_id: string };
+        Args: { p_amount: number; p_order_id: string }
         Returns: {
-          accepted_at: string | null;
-          cancel_reason: string | null;
-          cancelled_by: string | null;
-          category: Database['public']['Enums']['delivery_category'];
-          city_id: string;
-          code: string;
-          company_id: string | null;
-          courier_amount: number;
-          courier_id: string | null;
-          created_at: string;
-          customer_id: string;
-          delivered_at: string | null;
-          distance_km: number;
-          dropoff_address_id: string;
-          duration_min: number | null;
-          expired_offers: number;
-          id: string;
-          notes: string | null;
-          parent_order_id: string | null;
-          payment_method: Database['public']['Enums']['payment_method'];
-          payment_status: Database['public']['Enums']['payment_status'];
-          picked_up_at: string | null;
-          pickup_address_id: string;
-          platform_amount: number;
-          price_base: number;
-          price_bonus: number;
-          price_distance: number;
-          price_fees: number;
-          price_night: number;
-          price_service: number;
-          price_total: number;
-          pricing_rule_id: string | null;
-          recipient_id: string | null;
-          recipient_name: string;
-          recipient_phone: string | null;
-          recurrence_rule: string | null;
-          scheduled_for: string | null;
-          size: Database['public']['Enums']['package_size'];
-          status: Database['public']['Enums']['order_status'];
-          type: Database['public']['Enums']['order_type'];
-          updated_at: string;
-          weight_kg: number | null;
-        };
+          accepted_at: string | null
+          cancel_reason: string | null
+          cancelled_by: string | null
+          category: Database["public"]["Enums"]["delivery_category"]
+          city_id: string
+          code: string
+          company_id: string | null
+          courier_amount: number
+          courier_id: string | null
+          created_at: string
+          customer_id: string
+          delivered_at: string | null
+          distance_km: number
+          dropoff_address_id: string
+          duration_min: number | null
+          expired_offers: number
+          id: string
+          notes: string | null
+          parent_order_id: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          payment_status: Database["public"]["Enums"]["payment_status"]
+          picked_up_at: string | null
+          pickup_address_id: string
+          platform_amount: number
+          price_base: number
+          price_bonus: number
+          price_distance: number
+          price_fees: number
+          price_night: number
+          price_service: number
+          price_total: number
+          pricing_rule_id: string | null
+          recipient_id: string | null
+          recipient_name: string
+          recipient_phone: string | null
+          recurrence_rule: string | null
+          scheduled_for: string | null
+          simulated: boolean
+          size: Database["public"]["Enums"]["package_size"]
+          status: Database["public"]["Enums"]["order_status"]
+          type: Database["public"]["Enums"]["order_type"]
+          updated_at: string
+          weight_kg: number | null
+        }
         SetofOptions: {
-          from: '*';
-          to: 'orders';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
+          from: "*"
+          to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       add_pix_key: {
         Args: {
-          p_key: string;
-          p_type: Database['public']['Enums']['pix_key_type'];
-        };
+          p_key: string
+          p_type: Database["public"]["Enums"]["pix_key_type"]
+        }
         Returns: {
-          courier_id: string;
-          created_at: string;
-          id: string;
-          key_encrypted: string;
-          key_masked: string;
-          type: Database['public']['Enums']['pix_key_type'];
-          verified: boolean;
-        };
+          courier_id: string
+          created_at: string
+          id: string
+          key_encrypted: string
+          key_masked: string
+          type: Database["public"]["Enums"]["pix_key_type"]
+          verified: boolean
+        }
         SetofOptions: {
-          from: '*';
-          to: 'pix_keys';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
+          from: "*"
+          to: "pix_keys"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       attach_phone: {
         Args: {
-          p_phone: string;
-          p_role: Database['public']['Enums']['user_role'];
-          p_user: string;
-        };
-        Returns: undefined;
-      };
+          p_phone: string
+          p_role: Database["public"]["Enums"]["user_role"]
+          p_user: string
+        }
+        Returns: undefined
+      }
       complete_signup: {
         Args: {
-          p_cpf?: string;
-          p_email?: string;
-          p_full_name: string;
-          p_terms_version?: string;
-        };
+          p_cpf?: string
+          p_email?: string
+          p_full_name: string
+          p_terms_version?: string
+        }
         Returns: {
-          admin_role: Database['public']['Enums']['admin_role'] | null;
-          avatar_url: string | null;
-          city_id: string | null;
-          contact_email: string | null;
-          cpf_encrypted: string | null;
-          cpf_index: string | null;
-          cpf_masked: string | null;
-          created_at: string;
-          deleted_at: string | null;
-          full_name: string;
-          id: string;
-          phone: string | null;
-          role: Database['public']['Enums']['user_role'];
-          theme: Database['public']['Enums']['theme_pref'];
-          updated_at: string;
-        };
+          admin_role: Database["public"]["Enums"]["admin_role"] | null
+          avatar_url: string | null
+          city_id: string | null
+          contact_email: string | null
+          cpf_encrypted: string | null
+          cpf_index: string | null
+          cpf_masked: string | null
+          created_at: string
+          deleted_at: string | null
+          full_name: string
+          id: string
+          phone: string | null
+          role: Database["public"]["Enums"]["user_role"]
+          theme: Database["public"]["Enums"]["theme_pref"]
+          updated_at: string
+        }
         SetofOptions: {
-          from: '*';
-          to: 'profiles';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
+          from: "*"
+          to: "profiles"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       courier_catalog: {
-        Args: { p_city: string; p_lat?: number; p_lng?: number };
+        Args: { p_city: string; p_lat?: number; p_lng?: number }
         Returns: {
-          avatar_url: string;
-          bio: string;
-          courier_id: string;
-          deliveries_count: number;
-          distance_km: number;
-          equipment: string[];
-          extra_hour: number;
-          fuel_rule: Database['public']['Enums']['fuel_rule'];
-          full_name: string;
-          online: boolean;
-          rating_avg: number;
-          rating_count: number;
-          shift_hours: number;
-          shift_price: number;
-          show_rate: number;
-          vehicle_model: string;
-          years_exp: number;
-        }[];
-      };
-      courier_onboarding: { Args: never; Returns: Json };
+          avatar_url: string
+          bio: string
+          courier_id: string
+          deliveries_count: number
+          distance_km: number
+          equipment: string[]
+          extra_hour: number
+          fuel_rule: Database["public"]["Enums"]["fuel_rule"]
+          full_name: string
+          online: boolean
+          rating_avg: number
+          rating_count: number
+          shift_hours: number
+          shift_price: number
+          show_rate: number
+          vehicle_model: string
+          years_exp: number
+        }[]
+      }
+      courier_dashboard: { Args: never; Returns: Json }
+      courier_onboarding: { Args: never; Returns: Json }
       create_company: {
         Args: {
-          p_cnpj: string;
-          p_district: string;
-          p_lat?: number;
-          p_legal_name: string;
-          p_lng?: number;
-          p_monthly_limit?: number;
-          p_number: string;
-          p_street: string;
-          p_trade_name: string;
-        };
+          p_cnpj: string
+          p_district: string
+          p_lat?: number
+          p_legal_name: string
+          p_lng?: number
+          p_monthly_limit?: number
+          p_number: string
+          p_street: string
+          p_trade_name: string
+        }
         Returns: {
-          city_id: string | null;
-          cnpj: string;
-          created_at: string;
-          created_by: string | null;
-          id: string;
-          legal_name: string;
-          main_address_id: string | null;
-          monthly_limit_default: number | null;
-          trade_name: string;
-        };
+          city_id: string | null
+          cnpj: string
+          created_at: string
+          created_by: string | null
+          id: string
+          legal_name: string
+          main_address_id: string | null
+          monthly_limit_default: number | null
+          trade_name: string
+        }
         SetofOptions: {
-          from: '*';
-          to: 'companies';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
+          from: "*"
+          to: "companies"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       create_express_order: {
         Args: {
-          p_category: Database['public']['Enums']['delivery_category'];
-          p_company_id?: string;
-          p_dropoff: Json;
-          p_notes?: string;
-          p_payment_method?: Database['public']['Enums']['payment_method'];
-          p_pickup: Json;
-          p_recipient_name: string;
-          p_recipient_phone?: string;
-          p_size: Database['public']['Enums']['package_size'];
-        };
+          p_category: Database["public"]["Enums"]["delivery_category"]
+          p_company_id?: string
+          p_dropoff: Json
+          p_notes?: string
+          p_payment_method?: Database["public"]["Enums"]["payment_method"]
+          p_pickup: Json
+          p_recipient_name: string
+          p_recipient_phone?: string
+          p_size: Database["public"]["Enums"]["package_size"]
+        }
         Returns: {
-          accepted_at: string | null;
-          cancel_reason: string | null;
-          cancelled_by: string | null;
-          category: Database['public']['Enums']['delivery_category'];
-          city_id: string;
-          code: string;
-          company_id: string | null;
-          courier_amount: number;
-          courier_id: string | null;
-          created_at: string;
-          customer_id: string;
-          delivered_at: string | null;
-          distance_km: number;
-          dropoff_address_id: string;
-          duration_min: number | null;
-          expired_offers: number;
-          id: string;
-          notes: string | null;
-          parent_order_id: string | null;
-          payment_method: Database['public']['Enums']['payment_method'];
-          payment_status: Database['public']['Enums']['payment_status'];
-          picked_up_at: string | null;
-          pickup_address_id: string;
-          platform_amount: number;
-          price_base: number;
-          price_bonus: number;
-          price_distance: number;
-          price_fees: number;
-          price_night: number;
-          price_service: number;
-          price_total: number;
-          pricing_rule_id: string | null;
-          recipient_id: string | null;
-          recipient_name: string;
-          recipient_phone: string | null;
-          recurrence_rule: string | null;
-          scheduled_for: string | null;
-          size: Database['public']['Enums']['package_size'];
-          status: Database['public']['Enums']['order_status'];
-          type: Database['public']['Enums']['order_type'];
-          updated_at: string;
-          weight_kg: number | null;
-        };
+          accepted_at: string | null
+          cancel_reason: string | null
+          cancelled_by: string | null
+          category: Database["public"]["Enums"]["delivery_category"]
+          city_id: string
+          code: string
+          company_id: string | null
+          courier_amount: number
+          courier_id: string | null
+          created_at: string
+          customer_id: string
+          delivered_at: string | null
+          distance_km: number
+          dropoff_address_id: string
+          duration_min: number | null
+          expired_offers: number
+          id: string
+          notes: string | null
+          parent_order_id: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          payment_status: Database["public"]["Enums"]["payment_status"]
+          picked_up_at: string | null
+          pickup_address_id: string
+          platform_amount: number
+          price_base: number
+          price_bonus: number
+          price_distance: number
+          price_fees: number
+          price_night: number
+          price_service: number
+          price_total: number
+          pricing_rule_id: string | null
+          recipient_id: string | null
+          recipient_name: string
+          recipient_phone: string | null
+          recurrence_rule: string | null
+          scheduled_for: string | null
+          simulated: boolean
+          size: Database["public"]["Enums"]["package_size"]
+          status: Database["public"]["Enums"]["order_status"]
+          type: Database["public"]["Enums"]["order_type"]
+          updated_at: string
+          weight_kg: number | null
+        }
         SetofOptions: {
-          from: '*';
-          to: 'orders';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
-      custom_access_token_hook: { Args: { event: Json }; Returns: Json };
-      delete_my_account: { Args: never; Returns: undefined };
-      dev_simulate_step: { Args: { p_order_id: string }; Returns: Json };
-      get_security_code: { Args: { p_order_id: string }; Returns: string };
+          from: "*"
+          to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      custom_access_token_hook: { Args: { event: Json }; Returns: Json }
+      delete_my_account: { Args: never; Returns: undefined }
+      dev_simulate_step: { Args: { p_order_id: string }; Returns: Json }
+      expire_offers: { Args: never; Returns: number }
+      get_security_code: { Args: { p_order_id: string }; Returns: string }
       haversine_km: {
-        Args: { lat1: number; lat2: number; lng1: number; lng2: number };
-        Returns: number;
-      };
+        Args: { lat1: number; lat2: number; lng1: number; lng2: number }
+        Returns: number
+      }
       invite_company_member: {
-        Args: { p_company: string; p_monthly_limit?: number; p_phone: string };
+        Args: { p_company: string; p_monthly_limit?: number; p_phone: string }
         Returns: {
-          accepted_at: string | null;
-          company_id: string;
-          created_at: string;
-          id: string;
-          invited_by: string | null;
-          monthly_limit: number | null;
-          phone: string;
-        };
+          accepted_at: string | null
+          company_id: string
+          created_at: string
+          id: string
+          invited_by: string | null
+          monthly_limit: number | null
+          phone: string
+        }
         SetofOptions: {
-          from: '*';
-          to: 'company_invites';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
-      is_valid_cnpj: { Args: { p: string }; Returns: boolean };
-      is_valid_cpf: { Args: { p: string }; Returns: boolean };
+          from: "*"
+          to: "company_invites"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      is_valid_cnpj: { Args: { p: string }; Returns: boolean }
+      is_valid_cpf: { Args: { p: string }; Returns: boolean }
       nearby_couriers: {
-        Args: { p_city: string };
+        Args: { p_city: string }
         Returns: {
-          lat: number;
-          lng: number;
-        }[];
-      };
+          lat: number
+          lng: number
+        }[]
+      }
       otp_consume: {
-        Args: { p_code: string; p_phone: string };
-        Returns: string;
-      };
-      otp_issue: { Args: { p_phone: string }; Returns: string };
-      profile_id_by_phone: { Args: { p_phone: string }; Returns: string };
+        Args: { p_code: string; p_phone: string }
+        Returns: string
+      }
+      otp_issue: { Args: { p_phone: string }; Returns: string }
+      profile_id_by_phone: { Args: { p_phone: string }; Returns: string }
       quote_express: {
         Args: {
-          p_at?: string;
-          p_city: string;
-          p_distance_km: number;
-          p_size: Database['public']['Enums']['package_size'];
-        };
-        Returns: Json;
-      };
+          p_at?: string
+          p_city: string
+          p_distance_km: number
+          p_size: Database["public"]["Enums"]["package_size"]
+        }
+        Returns: Json
+      }
       respond_offer: {
-        Args: { p_accept: boolean; p_offer_id: string };
+        Args: { p_accept: boolean; p_offer_id: string }
         Returns: {
-          amount: number;
-          courier_id: string;
-          created_at: string;
-          distance_km: number | null;
-          expires_at: string;
-          id: string;
-          order_id: string | null;
-          responded_at: string | null;
-          response: Database['public']['Enums']['offer_response'] | null;
-          shift_id: string | null;
-        };
+          amount: number
+          courier_id: string
+          created_at: string
+          distance_km: number | null
+          expires_at: string
+          id: string
+          order_id: string | null
+          responded_at: string | null
+          response: Database["public"]["Enums"]["offer_response"] | null
+          shift_id: string | null
+        }
         SetofOptions: {
-          from: '*';
-          to: 'order_offers';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
+          from: "*"
+          to: "order_offers"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       search_places: {
-        Args: { p_city?: string; p_query: string };
+        Args: { p_city?: string; p_query: string }
         Returns: {
-          address_id: string;
-          district: string;
-          label: string;
-          lat: number;
-          lng: number;
-          number: string;
-          source: string;
-          street: string;
-        }[];
-      };
-      set_my_cpf: { Args: { p_cpf: string }; Returns: undefined };
+          address_id: string
+          district: string
+          label: string
+          lat: number
+          lng: number
+          number: string
+          source: string
+          street: string
+        }[]
+      }
+      set_my_cpf: { Args: { p_cpf: string }; Returns: undefined }
       submit_courier_application: {
-        Args: never;
-        Returns: Database['public']['Enums']['courier_status'];
-      };
+        Args: never
+        Returns: Database["public"]["Enums"]["courier_status"]
+      }
       transition_order: {
         Args: {
-          p_lat?: number;
-          p_lng?: number;
-          p_order_id: string;
-          p_reason?: string;
-          p_to: Database['public']['Enums']['order_status'];
-        };
+          p_lat?: number
+          p_lng?: number
+          p_order_id: string
+          p_reason?: string
+          p_to: Database["public"]["Enums"]["order_status"]
+        }
         Returns: {
-          accepted_at: string | null;
-          cancel_reason: string | null;
-          cancelled_by: string | null;
-          category: Database['public']['Enums']['delivery_category'];
-          city_id: string;
-          code: string;
-          company_id: string | null;
-          courier_amount: number;
-          courier_id: string | null;
-          created_at: string;
-          customer_id: string;
-          delivered_at: string | null;
-          distance_km: number;
-          dropoff_address_id: string;
-          duration_min: number | null;
-          expired_offers: number;
-          id: string;
-          notes: string | null;
-          parent_order_id: string | null;
-          payment_method: Database['public']['Enums']['payment_method'];
-          payment_status: Database['public']['Enums']['payment_status'];
-          picked_up_at: string | null;
-          pickup_address_id: string;
-          platform_amount: number;
-          price_base: number;
-          price_bonus: number;
-          price_distance: number;
-          price_fees: number;
-          price_night: number;
-          price_service: number;
-          price_total: number;
-          pricing_rule_id: string | null;
-          recipient_id: string | null;
-          recipient_name: string;
-          recipient_phone: string | null;
-          recurrence_rule: string | null;
-          scheduled_for: string | null;
-          size: Database['public']['Enums']['package_size'];
-          status: Database['public']['Enums']['order_status'];
-          type: Database['public']['Enums']['order_type'];
-          updated_at: string;
-          weight_kg: number | null;
-        };
+          accepted_at: string | null
+          cancel_reason: string | null
+          cancelled_by: string | null
+          category: Database["public"]["Enums"]["delivery_category"]
+          city_id: string
+          code: string
+          company_id: string | null
+          courier_amount: number
+          courier_id: string | null
+          created_at: string
+          customer_id: string
+          delivered_at: string | null
+          distance_km: number
+          dropoff_address_id: string
+          duration_min: number | null
+          expired_offers: number
+          id: string
+          notes: string | null
+          parent_order_id: string | null
+          payment_method: Database["public"]["Enums"]["payment_method"]
+          payment_status: Database["public"]["Enums"]["payment_status"]
+          picked_up_at: string | null
+          pickup_address_id: string
+          platform_amount: number
+          price_base: number
+          price_bonus: number
+          price_distance: number
+          price_fees: number
+          price_night: number
+          price_service: number
+          price_total: number
+          pricing_rule_id: string | null
+          recipient_id: string | null
+          recipient_name: string
+          recipient_phone: string | null
+          recurrence_rule: string | null
+          scheduled_for: string | null
+          simulated: boolean
+          size: Database["public"]["Enums"]["package_size"]
+          status: Database["public"]["Enums"]["order_status"]
+          type: Database["public"]["Enums"]["order_type"]
+          updated_at: string
+          weight_kg: number | null
+        }
         SetofOptions: {
-          from: '*';
-          to: 'orders';
-          isOneToOne: true;
-          isSetofReturn: false;
-        };
-      };
+          from: "*"
+          to: "orders"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       verify_security_code: {
-        Args: { p_code: string; p_order_id: string };
-        Returns: Json;
-      };
-    };
+        Args: { p_code: string; p_order_id: string }
+        Returns: Json
+      }
+    }
     Enums: {
-      admin_role: 'super_admin' | 'operacao' | 'financeiro' | 'suporte';
-      availability_kind: 'disponivel' | 'bloqueado';
-      courier_status: 'pendente' | 'em_analise' | 'aprovado' | 'bloqueado';
-      delivery_category: 'documentos' | 'compras' | 'pecas' | 'presente' | 'outros';
-      document_kind: 'cnh_frente' | 'cnh_verso' | 'crlv' | 'selfie';
-      document_status: 'enviado' | 'em_analise' | 'aprovado' | 'recusado';
-      fuel_rule: 'incluso' | 'parte';
-      member_role: 'admin' | 'solicitante';
-      notification_channel: 'push' | 'whatsapp' | 'sms';
-      notification_status: 'pendente' | 'enviada' | 'falhou' | 'simulada';
-      offer_response: 'aceita' | 'recusada' | 'expirada';
+      admin_role: "super_admin" | "operacao" | "financeiro" | "suporte"
+      availability_kind: "disponivel" | "bloqueado"
+      courier_status: "pendente" | "em_analise" | "aprovado" | "bloqueado"
+      delivery_category:
+        | "documentos"
+        | "compras"
+        | "pecas"
+        | "presente"
+        | "outros"
+      document_kind: "cnh_frente" | "cnh_verso" | "crlv" | "selfie"
+      document_status: "enviado" | "em_analise" | "aprovado" | "recusado"
+      fuel_rule: "incluso" | "parte"
+      member_role: "admin" | "solicitante"
+      notification_channel: "push" | "whatsapp" | "sms"
+      notification_status: "pendente" | "enviada" | "falhou" | "simulada"
+      offer_response: "aceita" | "recusada" | "expirada"
       order_status:
-        | 'pendente'
-        | 'buscando'
-        | 'aceita'
-        | 'a_caminho_retirada'
-        | 'coletado'
-        | 'em_transito'
-        | 'entregue'
-        | 'cancelada'
-        | 'sem_profissionais';
-      order_type: 'express' | 'empresa' | 'agendada' | 'recorrente';
-      package_size: 'P' | 'M' | 'G';
-      payment_method: 'pix' | 'cartao' | 'dinheiro';
-      payment_status: 'pendente' | 'autorizado' | 'pago' | 'estornado' | 'falhou';
-      payout_status: 'solicitado' | 'processando' | 'pago' | 'falhou';
-      pix_key_type: 'cpf' | 'cnpj' | 'email' | 'telefone' | 'aleatoria';
-      report_status: 'aberta' | 'em_analise' | 'resolvida' | 'descartada';
-      shift_status: 'aguardando' | 'confirmado' | 'recusado' | 'cancelado' | 'concluido';
-      theme_pref: 'claro' | 'escuro' | 'sistema';
-      ticket_priority: 'baixa' | 'media' | 'alta';
-      ticket_status: 'aberto' | 'em_andamento' | 'aguardando_usuario' | 'resolvido';
-      user_role: 'cliente' | 'empresa_membro' | 'motoboy' | 'admin';
-      wallet_kind: 'ganho' | 'taxa' | 'saque' | 'ajuste';
-    };
+        | "pendente"
+        | "buscando"
+        | "aceita"
+        | "a_caminho_retirada"
+        | "coletado"
+        | "em_transito"
+        | "entregue"
+        | "cancelada"
+        | "sem_profissionais"
+      order_type: "express" | "empresa" | "agendada" | "recorrente"
+      package_size: "P" | "M" | "G"
+      payment_method: "pix" | "cartao" | "dinheiro"
+      payment_status:
+        | "pendente"
+        | "autorizado"
+        | "pago"
+        | "estornado"
+        | "falhou"
+      payout_status: "solicitado" | "processando" | "pago" | "falhou"
+      pix_key_type: "cpf" | "cnpj" | "email" | "telefone" | "aleatoria"
+      report_status: "aberta" | "em_analise" | "resolvida" | "descartada"
+      shift_status:
+        | "aguardando"
+        | "confirmado"
+        | "recusado"
+        | "cancelado"
+        | "concluido"
+      theme_pref: "claro" | "escuro" | "sistema"
+      ticket_priority: "baixa" | "media" | "alta"
+      ticket_status:
+        | "aberto"
+        | "em_andamento"
+        | "aguardando_usuario"
+        | "resolvido"
+      user_role: "cliente" | "empresa_membro" | "motoboy" | "admin"
+      wallet_kind: "ganho" | "taxa" | "saque" | "ajuste"
+    }
     CompositeTypes: {
-      [_ in never]: never;
-    };
-  };
-};
+      [_ in never]: never
+    }
+  }
+}
 
-type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>];
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
-    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
-        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
+  schema: keyof DatabaseWithoutInternals
 }
-  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
-      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
-      Row: infer R;
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
-    ? (DefaultSchema['Tables'] & DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
-        Row: infer R;
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
       }
       ? R
       : never
-    : never;
+    : never
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
+  schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
-      Insert: infer I;
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
     }
     ? I
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
-    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
-        Insert: infer I;
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
       }
       ? I
       : never
-    : never;
+    : never
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
+  schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
-      Update: infer U;
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
     }
     ? U
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
-    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
-        Update: infer U;
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
       }
       ? U
       : never
-    : never;
+    : never
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
+  schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
-  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
-    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
-    : never;
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    keyof DefaultSchema['CompositeTypes'] | { schema: keyof DatabaseWithoutInternals },
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals;
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals;
+  schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
-    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
-    : never;
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
 
 export const Constants = {
   public: {
     Enums: {
-      admin_role: ['super_admin', 'operacao', 'financeiro', 'suporte'],
-      availability_kind: ['disponivel', 'bloqueado'],
-      courier_status: ['pendente', 'em_analise', 'aprovado', 'bloqueado'],
-      delivery_category: ['documentos', 'compras', 'pecas', 'presente', 'outros'],
-      document_kind: ['cnh_frente', 'cnh_verso', 'crlv', 'selfie'],
-      document_status: ['enviado', 'em_analise', 'aprovado', 'recusado'],
-      fuel_rule: ['incluso', 'parte'],
-      member_role: ['admin', 'solicitante'],
-      notification_channel: ['push', 'whatsapp', 'sms'],
-      notification_status: ['pendente', 'enviada', 'falhou', 'simulada'],
-      offer_response: ['aceita', 'recusada', 'expirada'],
-      order_status: [
-        'pendente',
-        'buscando',
-        'aceita',
-        'a_caminho_retirada',
-        'coletado',
-        'em_transito',
-        'entregue',
-        'cancelada',
-        'sem_profissionais',
+      admin_role: ["super_admin", "operacao", "financeiro", "suporte"],
+      availability_kind: ["disponivel", "bloqueado"],
+      courier_status: ["pendente", "em_analise", "aprovado", "bloqueado"],
+      delivery_category: [
+        "documentos",
+        "compras",
+        "pecas",
+        "presente",
+        "outros",
       ],
-      order_type: ['express', 'empresa', 'agendada', 'recorrente'],
-      package_size: ['P', 'M', 'G'],
-      payment_method: ['pix', 'cartao', 'dinheiro'],
-      payment_status: ['pendente', 'autorizado', 'pago', 'estornado', 'falhou'],
-      payout_status: ['solicitado', 'processando', 'pago', 'falhou'],
-      pix_key_type: ['cpf', 'cnpj', 'email', 'telefone', 'aleatoria'],
-      report_status: ['aberta', 'em_analise', 'resolvida', 'descartada'],
-      shift_status: ['aguardando', 'confirmado', 'recusado', 'cancelado', 'concluido'],
-      theme_pref: ['claro', 'escuro', 'sistema'],
-      ticket_priority: ['baixa', 'media', 'alta'],
-      ticket_status: ['aberto', 'em_andamento', 'aguardando_usuario', 'resolvido'],
-      user_role: ['cliente', 'empresa_membro', 'motoboy', 'admin'],
-      wallet_kind: ['ganho', 'taxa', 'saque', 'ajuste'],
+      document_kind: ["cnh_frente", "cnh_verso", "crlv", "selfie"],
+      document_status: ["enviado", "em_analise", "aprovado", "recusado"],
+      fuel_rule: ["incluso", "parte"],
+      member_role: ["admin", "solicitante"],
+      notification_channel: ["push", "whatsapp", "sms"],
+      notification_status: ["pendente", "enviada", "falhou", "simulada"],
+      offer_response: ["aceita", "recusada", "expirada"],
+      order_status: [
+        "pendente",
+        "buscando",
+        "aceita",
+        "a_caminho_retirada",
+        "coletado",
+        "em_transito",
+        "entregue",
+        "cancelada",
+        "sem_profissionais",
+      ],
+      order_type: ["express", "empresa", "agendada", "recorrente"],
+      package_size: ["P", "M", "G"],
+      payment_method: ["pix", "cartao", "dinheiro"],
+      payment_status: ["pendente", "autorizado", "pago", "estornado", "falhou"],
+      payout_status: ["solicitado", "processando", "pago", "falhou"],
+      pix_key_type: ["cpf", "cnpj", "email", "telefone", "aleatoria"],
+      report_status: ["aberta", "em_analise", "resolvida", "descartada"],
+      shift_status: [
+        "aguardando",
+        "confirmado",
+        "recusado",
+        "cancelado",
+        "concluido",
+      ],
+      theme_pref: ["claro", "escuro", "sistema"],
+      ticket_priority: ["baixa", "media", "alta"],
+      ticket_status: [
+        "aberto",
+        "em_andamento",
+        "aguardando_usuario",
+        "resolvido",
+      ],
+      user_role: ["cliente", "empresa_membro", "motoboy", "admin"],
+      wallet_kind: ["ganho", "taxa", "saque", "ajuste"],
     },
   },
-} as const;
+} as const

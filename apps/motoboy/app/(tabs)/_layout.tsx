@@ -1,8 +1,13 @@
 import { Tabs } from 'expo-router';
 import { TabBar } from '@motofreela/ui/native';
 import { MOTOBOY_TABS, type MotoboyTab } from '../../src/tabs';
+import { useIncomingOffers, useLocationSender, useOnline } from '../../src/work';
 
 export default function TabsLayout() {
+  const { online } = useOnline();
+  // Posição a cada 10 s e oferta nova em tela cheia, em qualquer aba.
+  useLocationSender(online);
+  useIncomingOffers(online);
   return (
     <Tabs
       screenOptions={{ headerShown: false }}
