@@ -32,6 +32,10 @@ begin
     code := public.get_security_code(o.id);
     res := res || format('Cliente vê o código de segurança|%s|%s', code ~ '^\d{4}$', 'código de 4 dígitos');
 
+    -- O simulador espera 20 s por um parceiro real; no teste, "envelhece" a busca.
+    perform set_config('role', 'postgres', true);
+    update public.order_events set created_at = now() - interval '30 seconds' where order_id = o.id;
+    perform set_config('role', 'authenticated', true);
     for i in 1..30 loop
       r := public.dev_simulate_step(o.id);
       if not (r ->> 'status' = any (seen)) then seen := seen || (r ->> 'status'); end if;

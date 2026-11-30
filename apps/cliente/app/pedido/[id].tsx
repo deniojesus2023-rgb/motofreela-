@@ -312,11 +312,7 @@ export default function Acompanhamento() {
             deliveries={courier.deliveries}
             vehicle={courier.vehicle}
             plate={courier.plate}
-            onChat={() =>
-              setSoon(
-                'O chat com o motoboy chega na Etapa 5, junto com o app do parceiro em tempo real.',
-              )
-            }
+            onChat={() => router.push({ pathname: '/pedido/chat/[id]', params: { id: order.id } })}
             onCall={courier.phone ? () => void Linking.openURL(`tel:${courier.phone}`) : undefined}
           />
         ) : null}

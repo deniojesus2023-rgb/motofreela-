@@ -36,6 +36,18 @@
           "resizeMode": "contain",
           "backgroundColor": "#131713"
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "A MotoFreela usa sua localização para mostrar oportunidades perto de você e o trajeto da entrega ao cliente."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "A MotoFreela usa a câmera para você fotografar seus documentos e o comprovante de entrega."
+        }
       ]
     ],
     "experiments": {

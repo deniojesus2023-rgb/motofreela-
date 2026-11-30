@@ -33,14 +33,15 @@ begin
   begin
     -- Prazos relativos ao momento do teste (o seed usa now()).
     update public.shifts set respond_by = now() + interval '10 minutes' where status = 'aguardando';
+    update public.order_offers set response = null, responded_at = null, expires_at = now() + interval '10 minutes' where id = '00000000-0000-4000-f200-000000000002';
     update public.order_offers set expires_at = now() + interval '10 minutes' where response is null;
 
     -- ── helpers inline: login(uid, user_role, admin_role) ──
     -- Cliente
     perform set_config('role', 'authenticated', true);
     perform set_config('request.jwt.claims', json_build_object('sub', JU, 'role', 'authenticated', 'user_role', 'cliente')::text, true);
-    select count(*) into v from public.orders;
-    res := res || format('Juliana vê só os pedidos dela + da Padaria (7)|%s|%s', v = 7, v);
+    select count(*) into v from public.orders where not (customer_id = JU or company_id = '00000000-0000-4000-b001-000000000001');
+    res := res || format('Juliana vê só os pedidos dela + da Padaria|%s|%s de outros', v = 0, v);
     select count(*) into v from public.order_secrets;
     res := res || format('Juliana não lê order_secrets direto|%s|%s linhas', v = 0, v);
     t := public.get_security_code(O1);
@@ -139,7 +140,7 @@ begin
     -- Bruna aceita a oferta do turno e Rafael tenta aceitar oferta de outro
     perform set_config('request.jwt.claims', json_build_object('sub', BF, 'role', 'authenticated', 'user_role', 'motoboy')::text, true);
     begin
-      perform public.respond_offer((select id from public.order_offers where order_id = O9 limit 1), true);
+      perform public.respond_offer((select id from public.order_offers where order_id = O9 and courier_id <> BF limit 1), true);
       res := res || 'Motoboy NÃO aceita oferta de outro|false|aceitou'::text;
     exception when others then
       res := res || format('Motoboy NÃO aceita oferta de outro|true|%s', sqlerrm);

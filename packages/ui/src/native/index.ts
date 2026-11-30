@@ -16,3 +16,4 @@ export * from './Form';
 export * from './AuthSteps';
 export * from './Account';
 export * from './Tracking';
+export * from './Chat';

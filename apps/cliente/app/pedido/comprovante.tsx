@@ -66,15 +66,13 @@ export default function Comprovante() {
     if (!order.courier_id || !profile || !stars) return;
     setBusy(true);
     setError(null);
-    const { error: e } = await client
-      .from('ratings')
-      .insert({
-        order_id: order.id,
-        from_profile: profile.id,
-        to_profile: order.courier_id,
-        stars,
-        tags,
-      });
+    const { error: e } = await client.from('ratings').insert({
+      order_id: order.id,
+      from_profile: profile.id,
+      to_profile: order.courier_id,
+      stars,
+      tags,
+    });
     setBusy(false);
     if (e) return setError(rpcMessage(e));
     setSent(true);

@@ -93,3 +93,4 @@ export function useAuth(): AuthValue {
 export function useSupabase(): MotoFreelaClient {
   return useAuth().client;
 }
+export { useOrderChat, type ChatMessage } from './chat';
