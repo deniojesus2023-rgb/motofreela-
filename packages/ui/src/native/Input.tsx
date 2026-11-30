@@ -166,6 +166,8 @@ const styles = StyleSheet.create({
   },
   inner: { flex: 1, gap: 2 },
   input: {
+    // No navegador, o foco já aparece na borda da caixa; remove o anel padrão do input.
+    outlineWidth: 0,
     fontFamily: fontFamily.bodyMedium,
     fontSize: fontSize.body,
     padding: 0,

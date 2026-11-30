@@ -14,3 +14,9 @@
   --mf-text-tertiary: 71 75 71;
   --mf-primary-soft: 237 248 210;
 }
+
+/* Web: o foco dos campos já aparece na borda da caixa do componente Input. */
+input:focus,
+textarea:focus {
+  outline: none;
+}

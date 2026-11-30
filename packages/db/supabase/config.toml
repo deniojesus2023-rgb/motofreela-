@@ -58,3 +58,11 @@ verify_enabled = true
 [auth.hook.custom_access_token]
 enabled = true
 uri = "pg-functions://postgres/public/custom_access_token_hook"
+
+# Login por código: chamada por visitantes (sem JWT); a função faz a própria validação.
+[functions.auth-otp]
+verify_jwt = false
+
+[edge_runtime.secrets]
+# SMS real só com chaves do Twilio. Sem isso, o código aparece na tela ("Teste com …").
+SMS_LIVE = "env(SMS_LIVE)"

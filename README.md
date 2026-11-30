@@ -125,6 +125,20 @@ O `db reset` aplica as migrations e o seed. Para rodar os testes de acesso, exec
 pnpm --filter @motofreela/db gen:types
 ```
 
+## Login e cadastro (Etapa 3)
+
+| App      | Fluxo                                                                                                                                                                                                                    |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Cliente  | Boas-vindas → perfil (cliente/empresa) → celular → código → seus dados (CPF, e-mail, aceite dos Termos) → conta criada. Empresa: + dados da empresa (CNPJ preenchido pela BrasilAPI) → equipe (convites e limite mensal) |
+| Parceiro | Boas-vindas → celular → código → etapas: dados, moto, 4 documentos (foto, bucket privado), chave Pix, preços (com "como o cliente vê") → em análise. Só entra nas abas com cadastro aprovado                             |
+| Admin    | E-mail + senha → TOTP obrigatório (QR code no primeiro acesso). Painel só abre com papel `admin` e nível `aal2`                                                                                                          |
+
+- **Código por SMS:** Edge Function `auth-otp` (`packages/db/supabase/functions`). Gera e confere códigos de 6 dígitos (10 min, 5 tentativas, 5 envios/hora). Enquanto `SMS_LIVE` não for `true` (com chaves do Twilio), a tela mostra o código: "Teste com 482731".
+- **Google e Apple:** botões prontos; ligados quando houver as credenciais de produção.
+- **Porteiro de rotas** em cada app: leva cada pessoa ao lugar certo (acesso, cadastro, análise ou app) conforme a sessão, o papel e o status.
+- **LGPD:** aceite de Termos/Privacidade gravado com versão; Perfil → Excluir conta anonimiza os dados e bloqueia o login.
+- **Papel do usuário:** vem do claim do JWT (hook) e, se ausente, é lido do banco; as regras de acesso funcionam mesmo sem o hook.
+
 ## Segurança
 
 Nenhum pagamento, mensagem ou contratação real acontece até haver chaves de produção e `PAYMENTS_LIVE=true` / `WHATSAPP_LIVE=true`. Chaves de servidor (Maps, Supabase service role, gateways) só vivem em Edge Functions, nunca nos apps.

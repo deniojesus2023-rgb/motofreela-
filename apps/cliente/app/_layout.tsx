@@ -1,30 +1,74 @@
 import '../global.css';
 import { useEffect } from 'react';
-import { Stack } from 'expo-router';
+import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AuthProvider, useAuth } from '@motofreela/auth';
+import { isProfileComplete } from '@motofreela/db';
 import { ThemeProvider, useAppFonts } from '@motofreela/ui/native';
 import { light } from '@motofreela/ui';
+import { supabase } from '../src/supabase';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
-export default function RootLayout() {
-  const [loaded, error] = useAppFonts();
+/** Telas de "depois do cadastro" que um usuário já completo ainda pode ver. */
+const POST_SIGNUP = ['cadastro', 'pronto', 'empresa', 'equipe'];
+
+/** Leva cada pessoa para o lugar certo: acesso, cadastro ou app. */
+function useAuthGate() {
+  const { status, profile } = useAuth();
+  const segments = useSegments() as string[];
+  const router = useRouter();
 
   useEffect(() => {
-    if (loaded || error) SplashScreen.hideAsync().catch(() => undefined);
-  }, [loaded, error]);
+    if (status === 'carregando') return;
+    const group = segments[0];
+    const screen = segments[1];
+    if (group === 'preview') return;
 
+    if (status === 'deslogado') {
+      if (group !== '(auth)') router.replace('/(auth)');
+      return;
+    }
+    if (!profile) return;
+    if (profile.role === 'motoboy') {
+      if (screen !== 'parceiro') router.replace('/(auth)/parceiro');
+      return;
+    }
+    if (!isProfileComplete(profile)) {
+      if (screen !== 'cadastro') router.replace('/(auth)/cadastro');
+      return;
+    }
+    if (group === '(auth)' && !POST_SIGNUP.includes(screen ?? '')) router.replace('/(tabs)');
+  }, [status, profile, segments, router]);
+
+  return status;
+}
+
+function Navigator() {
+  const status = useAuthGate();
+  useEffect(() => {
+    if (status !== 'carregando') SplashScreen.hideAsync().catch(() => undefined);
+  }, [status]);
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: light.bg } }}>
+      <Stack.Screen name="(auth)" />
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="preview" options={{ presentation: 'modal' }} />
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  const [loaded, error] = useAppFonts();
   if (!loaded && !error) return null;
-
   return (
     <SafeAreaProvider>
       {/* O app do cliente é só claro por enquanto. */}
       <ThemeProvider preference="claro">
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: light.bg } }}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="preview" options={{ presentation: 'modal' }} />
-        </Stack>
+        <AuthProvider client={supabase}>
+          <Navigator />
+        </AuthProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );
