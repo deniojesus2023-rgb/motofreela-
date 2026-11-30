@@ -1,0 +1,110 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import {
+  Bike,
+  Building2,
+  ChevronDown,
+  FileText,
+  LayoutGrid,
+  LifeBuoy,
+  LogOut,
+  MapPin,
+  Palette,
+  Settings,
+  SlidersHorizontal,
+  Star,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Logo } from '@/components/ui/logo';
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  /** Rotas que ainda não existem ficam desabilitadas até a Etapa 9. */
+  ready?: boolean;
+}
+
+const NAV: NavItem[] = [
+  { href: '/', label: 'Visão geral', icon: LayoutGrid, ready: true },
+  { href: '/motoboys', label: 'Motoboys', icon: Bike },
+  { href: '/clientes', label: 'Clientes e empresas', icon: Building2 },
+  { href: '/financeiro', label: 'Financeiro', icon: Wallet },
+  { href: '/precos', label: 'Preços e regras', icon: SlidersHorizontal },
+  { href: '/suporte', label: 'Suporte', icon: LifeBuoy },
+  { href: '/avaliacoes', label: 'Avaliações e denúncias', icon: Star },
+  { href: '/relatorios', label: 'Relatórios', icon: FileText },
+  { href: '/configuracoes', label: 'Configurações', icon: Settings },
+  { href: '/preview', label: 'Design system', icon: Palette, ready: true },
+];
+
+export function Sidebar() {
+  const pathname = usePathname();
+  return (
+    <aside className="sticky top-0 flex h-screen w-[248px] shrink-0 flex-col gap-5 border-r border-hairline bg-surface px-4 py-6">
+      <div className="flex items-center justify-between px-2">
+        <Logo size={19} />
+        <span className="rounded-md bg-graphite px-2 py-0.5 text-caption font-semibold text-lime">
+          Admin
+        </span>
+      </div>
+
+      <button
+        type="button"
+        className="flex h-11 items-center gap-2.5 rounded-sm-plus border border-hairline bg-bg px-3 text-sm font-semibold"
+        aria-label="Cidade: Mateus Leme, MG"
+      >
+        <MapPin className="size-[18px]" strokeWidth={1.6} />
+        <span className="flex-1 text-left">Mateus Leme, MG</span>
+        <ChevronDown className="size-4 text-fg-secondary" strokeWidth={1.6} />
+      </button>
+
+      <nav aria-label="Principal" className="flex flex-1 flex-col gap-1">
+        {NAV.map(({ href, label, icon: Icon, ready }) => {
+          const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
+          const cls = cn(
+            'flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors',
+            active ? 'bg-lime font-semibold text-graphite' : 'text-fg hover:bg-fill',
+            !ready && 'cursor-not-allowed opacity-45 hover:bg-transparent',
+          );
+          const content = (
+            <>
+              <Icon className="size-[18px] shrink-0" strokeWidth={1.6} />
+              <span className="flex-1">{label}</span>
+            </>
+          );
+          return ready ? (
+            <Link key={href} href={href} className={cls} aria-current={active ? 'page' : undefined}>
+              {content}
+            </Link>
+          ) : (
+            <span key={href} className={cls} aria-disabled title="Disponível na Etapa 9">
+              {content}
+            </span>
+          );
+        })}
+      </nav>
+
+      <div className="flex items-center gap-3 border-t border-hairline px-2 pt-4">
+        <span className="grid size-9 place-items-center rounded-full bg-lime-soft text-caption font-bold">
+          LC
+        </span>
+        <div className="flex-1 leading-tight">
+          <div className="text-sm font-semibold">Equipe MotoFreela</div>
+          <div className="text-caption text-fg-secondary">Super-admin</div>
+        </div>
+        <button
+          type="button"
+          aria-label="Sair"
+          className="grid size-9 place-items-center rounded-xl text-fg-secondary hover:bg-fill"
+        >
+          <LogOut className="size-[18px]" strokeWidth={1.6} />
+        </button>
+      </div>
+    </aside>
+  );
+}

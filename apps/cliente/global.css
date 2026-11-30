@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --mf-bg: 247 247 245;
+  --mf-surface: 255 255 255;
+  --mf-ink: 19 23 19;
+  --mf-fill: 236 238 234;
+  --mf-border: 238 240 236;
+  --mf-input-border: 227 231 224;
+  --mf-text: 19 23 19;
+  --mf-text-secondary: 116 121 116;
+  --mf-text-tertiary: 71 75 71;
+  --mf-primary-soft: 237 248 210;
+}
