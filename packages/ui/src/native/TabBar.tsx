@@ -1,4 +1,13 @@
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Animated,
+  Easing,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+} from 'react-native';
 import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fontFamily, palette, sizes, tabBarLayout, tabBarShadow } from '../tokens';
@@ -20,14 +29,107 @@ export interface TabBarProps<K extends string> {
   onChange: (key: K) => void;
 }
 
+/** Fundo translúcido da barra: deixa o conteúdo aparecer desfocado por trás. */
+const GLASS = { light: 'rgba(255,255,255,0.72)', dark: 'rgba(26,31,26,0.72)' };
+const SPRING = { damping: 18, stiffness: 220, mass: 0.9 };
+
+function TabButton({
+  item,
+  on,
+  onPress,
+  onLayout,
+}: {
+  item: TabItem;
+  on: boolean;
+  onPress: () => void;
+  onLayout: (e: LayoutChangeEvent) => void;
+}) {
+  const { colors } = useTheme();
+  const label = useRef(new Animated.Value(on ? 1 : 0)).current;
+  const press = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    Animated.timing(label, {
+      toValue: on ? 1 : 0,
+      duration: on ? 260 : 120,
+      delay: on ? 60 : 0,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: Platform.OS !== 'web',
+    }).start();
+  }, [on, label]);
+  const bounce = (to: number) =>
+    Animated.spring(press, {
+      toValue: to,
+      ...SPRING,
+      useNativeDriver: Platform.OS !== 'web',
+    }).start();
+
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityLabel={item.badge && !on ? `${item.label}, há novidades` : item.label}
+      accessibilityState={{ selected: on }}
+      onPress={onPress}
+      onPressIn={() => bounce(0.92)}
+      onPressOut={() => bounce(1)}
+      onLayout={onLayout}
+      style={[styles.item, on ? styles.itemOn : null]}
+    >
+      <Animated.View style={[styles.itemInner, { transform: [{ scale: press }] }]}>
+        <View>
+          <Icon name={item.icon} size={20} color={on ? palette.graphite : colors.textSecondary} />
+          {item.badge && !on ? (
+            <View style={[styles.dot, { borderColor: colors.surface }]} />
+          ) : null}
+        </View>
+        {on ? (
+          <Animated.View
+            style={{
+              opacity: label,
+              transform: [
+                { translateX: label.interpolate({ inputRange: [0, 1], outputRange: [-6, 0] }) },
+              ],
+            }}
+          >
+            <Text style={styles.label} numberOfLines={1}>
+              {item.label}
+            </Text>
+          </Animated.View>
+        ) : null}
+      </Animated.View>
+    </Pressable>
+  );
+}
+
 /**
- * Barra inferior padrão 2a: pílula flutuante branca 94% com blur, 58px de altura,
- * 20px das laterais e 24px do fundo. Item ativo vira pílula verde-limão com ícone + rótulo.
+ * Barra inferior padrão 2a: pílula flutuante translúcida com blur, 58px de altura,
+ * 20px das laterais e 24px do fundo. A pílula verde-limão desliza até a aba ativa (mola).
  */
 export function TabBar<K extends string>({ items, active, onChange }: TabBarProps<K>) {
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const bottom = Math.max(tabBarLayout.bottomInset, insets.bottom + 8);
+  const [layouts, setLayouts] = useState<Partial<Record<K, { x: number; width: number }>>>({});
+  const x = useRef(new Animated.Value(0)).current;
+  const width = useRef(new Animated.Value(0)).current;
+  const ready = useRef(false);
+
+  const target = layouts[active];
+  useEffect(() => {
+    if (!target) return;
+    if (!ready.current) {
+      // Primeira medida: posiciona sem animar.
+      x.setValue(target.x);
+      width.setValue(target.width);
+      ready.current = true;
+      return;
+    }
+    Animated.parallel([
+      Animated.spring(x, { toValue: target.x, ...SPRING, useNativeDriver: false }),
+      Animated.spring(width, { toValue: target.width, ...SPRING, useNativeDriver: false }),
+    ]).start();
+  }, [target?.x, target?.width, x, width, target]);
+
+  const glass = scheme === 'dark' ? GLASS.dark : GLASS.light;
   return (
     <View
       accessibilityRole="tablist"
@@ -37,48 +139,49 @@ export function TabBar<K extends string>({ items, active, onChange }: TabBarProp
         {
           bottom,
           borderColor: colors.border,
-          backgroundColor: Platform.OS === 'ios' ? 'transparent' : colors.tabBar,
+          backgroundColor:
+            Platform.OS === 'ios' ? 'transparent' : Platform.OS === 'web' ? glass : colors.tabBar,
         },
         Platform.OS === 'web' ? webBlur : null,
       ]}
     >
       {Platform.OS === 'ios' ? (
         <BlurView
-          intensity={40}
+          intensity={60}
           tint={scheme === 'dark' ? 'dark' : 'light'}
-          style={[StyleSheet.absoluteFill, styles.blur, { backgroundColor: colors.tabBar }]}
+          style={[StyleSheet.absoluteFill, styles.blur, { backgroundColor: glass }]}
         />
       ) : null}
-      {items.map((it) => {
-        const on = it.key === active;
-        return (
-          <Pressable
-            key={it.key}
-            accessibilityRole="tab"
-            accessibilityLabel={it.badge && !on ? `${it.label}, há novidades` : it.label}
-            accessibilityState={{ selected: on }}
-            onPress={() => onChange(it.key)}
-            style={[
-              styles.item,
-              on ? { backgroundColor: palette.lime, paddingLeft: 12, paddingRight: 16 } : null,
-            ]}
-          >
-            <View>
-              <Icon name={it.icon} size={20} color={on ? palette.graphite : colors.textSecondary} />
-              {it.badge && !on ? (
-                <View style={[styles.dot, { borderColor: colors.surface }]} />
-              ) : null}
-            </View>
-            {on ? <Text style={styles.label}>{it.label}</Text> : null}
-          </Pressable>
-        );
-      })}
+      {target ? (
+        <Animated.View pointerEvents="none" style={[styles.pill, { left: x, width }]} />
+      ) : null}
+      {items.map((it) => (
+        <TabButton
+          key={it.key}
+          item={it}
+          on={it.key === active}
+          onPress={() => onChange(it.key)}
+          onLayout={(e) => {
+            const { x: lx, width: lw } = e.nativeEvent.layout;
+            setLayouts((l) =>
+              l[it.key]?.x === lx && l[it.key]?.width === lw
+                ? l
+                : { ...l, [it.key]: { x: lx, width: lw } },
+            );
+          }}
+        />
+      ))}
     </View>
   );
 }
 
-// No web o blur vem do CSS (RN Web repassa propriedades desconhecidas ao estilo).
-const webBlur = { backdropFilter: `blur(${tabBarLayout.blur}px)` } as object;
+// No web o blur vem do CSS (RN Web repassa propriedades desconhecidas ao estilo); o prefixo -webkit é para o Safari.
+const webBlur = {
+  backdropFilter: `saturate(180%) blur(${tabBarLayout.blur}px)`,
+  WebkitBackdropFilter: `saturate(180%) blur(${tabBarLayout.blur}px)`,
+  transitionProperty: 'background-color',
+  transitionDuration: '200ms',
+} as object;
 
 /** Espaço a reservar no fim das listas para não ficar atrás da barra. */
 export const TAB_BAR_CLEARANCE = sizes.tabBar + tabBarLayout.bottomInset + 24;
@@ -97,15 +200,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
   },
   blur: { borderRadius: 999, overflow: 'hidden' },
+  pill: {
+    position: 'absolute',
+    top: (sizes.tabBar - 2 - sizes.tabItem) / 2,
+    height: sizes.tabItem,
+    borderRadius: 999,
+    backgroundColor: palette.lime,
+  },
   item: {
     height: sizes.tabItem,
     minWidth: sizes.tabItem,
     borderRadius: 999,
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 7,
   },
+  itemOn: { paddingLeft: 12, paddingRight: 16 },
+  itemInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
   label: { fontFamily: fontFamily.bodySemibold, fontSize: 13, color: palette.graphite },
   dot: {
     position: 'absolute',
