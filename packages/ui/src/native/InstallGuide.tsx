@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, Modal as RNModal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { palette, radius } from '../tokens';
 import { Button } from './Button';
@@ -196,6 +196,22 @@ export function InstallAppButton({ label = 'Instalar o app na tela inicial' }: {
 }
 
 const styles = StyleSheet.create({
+  banner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    backgroundColor: palette.graphite,
+  },
+  bannerBtn: {
+    backgroundColor: palette.lime,
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    minHeight: 34,
+    justifyContent: 'center',
+  },
+  bannerBtnText: { fontWeight: '600' },
   flex: { flex: 1 },
   backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(19,23,19,0.45)' },
   sheet: {
@@ -229,3 +245,44 @@ const styles = StyleSheet.create({
   },
   footer: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24, gap: 6 },
 });
+
+/**
+ * Aviso no topo da tela (Android, no navegador): sugere instalar o app.
+ * "Instalar" abre a instalação do Chrome ou, se não houver, o passo a passo.
+ * O X esconde até a próxima vez que o app for aberto.
+ */
+export function InstallBanner({ appName }: { appName: string }) {
+  const { canPrompt, device, standalone, web } = useInstallState();
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    // Espera a animação de abertura terminar.
+    const t = setTimeout(() => setVisible(true), 2200);
+    return () => clearTimeout(t);
+  }, []);
+  if (!web || standalone || device !== 'android' || !visible) return null;
+  return (
+    <View style={styles.banner} accessibilityRole="alert">
+      <Icon name="Download" size={20} color={palette.lime} />
+      <Text variant="small" color={palette.white} style={styles.flex}>
+        Para usar melhor o {appName}, instale o app no celular.
+      </Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => (canPrompt ? void installGuide.install() : installGuide.open())}
+        style={styles.bannerBtn}
+      >
+        <Text variant="small" color={palette.graphite} style={styles.bannerBtnText}>
+          Instalar
+        </Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Fechar aviso"
+        hitSlop={10}
+        onPress={() => setVisible(false)}
+      >
+        <Icon name="X" size={18} color={palette.white} />
+      </Pressable>
+    </View>
+  );
+}

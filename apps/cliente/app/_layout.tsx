@@ -1,5 +1,6 @@
 import '../global.css';
 import { useEffect } from 'react';
+import { View } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -7,6 +8,7 @@ import { AuthProvider, InboxProvider, useAuth } from '@motofreela/auth';
 import { isProfileComplete } from '@motofreela/db';
 import {
   AppErrorScreen,
+  InstallBanner,
   InstallGuide,
   IntroSplash,
   ThemeProvider,
@@ -77,7 +79,10 @@ function AppShell({ children }: { children: React.ReactNode }) {
   const { profile } = useAuth();
   return (
     <InboxProvider client={supabase} myId={profile?.id}>
-      {children}
+      <View style={{ flex: 1 }}>
+        <InstallBanner appName="MotoFreela" />
+        <View style={{ flex: 1 }}>{children}</View>
+      </View>
       <InstallGuide
         appName="MotoFreela"
         iconUrl="/icons/icon-192.png"

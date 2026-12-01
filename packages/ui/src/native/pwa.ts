@@ -62,9 +62,11 @@ export function webDevice(): WebDevice {
 const KEY = 'mf.install';
 const SNOOZE_DAYS = 3;
 
-/** Mostra o guia sozinho? (celular, fora do app instalado, sem "agora não" recente). */
+/** Mostra o guia sozinho? (iPhone ou computador com instalação, fora do app instalado, sem "agora não" recente). */
 export function shouldAutoShowInstallGuide(): boolean {
   if (!isWeb || isStandalone()) return false;
+  // No Android fica só o aviso no topo da tela (InstallBanner), sem abrir a janela.
+  if (webDevice() === 'android') return false;
   if (webDevice() === 'desktop' && !installPrompt) return false;
   try {
     const v = localStorage.getItem(KEY);
