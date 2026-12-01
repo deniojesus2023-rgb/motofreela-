@@ -28,6 +28,14 @@ export interface Point {
   lng: number;
 }
 
+export interface DirectPro {
+  courierId: string;
+  slug: string;
+  name: string;
+  rating: number | null;
+  photo: string | null;
+}
+
 // ─── Rascunho do pedido (compartilhado entre as telas da solicitação) ───────
 
 export interface OrderDraft {
@@ -44,6 +52,8 @@ export interface OrderDraft {
   companyId: string | null;
   companyName: string | null;
   when: 'agora' | 'agendar' | 'repetir';
+  /** Contratação pelo perfil: o pedido vai só para este profissional (0% de comissão). */
+  direct: DirectPro | null;
   /** YYYY-MM-DD e hora cheia (horário de Brasília). */
   scheduledDay: string | null;
   scheduledHour: number;
@@ -63,6 +73,7 @@ const initial = (): OrderDraft => ({
   companyId: null,
   companyName: null,
   when: 'agora',
+  direct: null,
   scheduledDay: null,
   scheduledHour: 9,
   repeatDays: ['MO', 'WE', 'FR'],

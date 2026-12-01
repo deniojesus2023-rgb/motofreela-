@@ -1,5 +1,6 @@
 // GERADO a partir do projeto Supabase motofreela-dev (generate_typescript_types). Não edite à mão.
 // Regenerar: pnpm --filter @motofreela/db gen:types (ver README).
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
@@ -2608,6 +2609,79 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      create_direct_order: {
+        Args: {
+          p_category: Database['public']['Enums']['delivery_category'];
+          p_company_id?: string;
+          p_courier: string;
+          p_dropoff: Json;
+          p_notes?: string;
+          p_payment_method?: Database['public']['Enums']['payment_method'];
+          p_pickup: Json;
+          p_recipient_name: string;
+          p_recipient_phone?: string;
+          p_scheduled_for?: string;
+          p_size: Database['public']['Enums']['package_size'];
+          p_slug: string;
+        };
+        Returns: {
+          accepted_at: string | null;
+          cancel_reason: string | null;
+          cancelled_by: string | null;
+          category: Database['public']['Enums']['delivery_category'];
+          city_id: string;
+          code: string;
+          company_id: string | null;
+          courier_amount: number;
+          courier_id: string | null;
+          created_at: string;
+          customer_id: string;
+          delivered_at: string | null;
+          direct_courier_id: string | null;
+          distance_km: number;
+          dropoff_address_id: string;
+          duration_min: number | null;
+          expired_offers: number;
+          id: string;
+          notes: string | null;
+          origin: string;
+          paid_at: string | null;
+          parent_order_id: string | null;
+          payment_method: Database['public']['Enums']['payment_method'];
+          payment_status: Database['public']['Enums']['payment_status'];
+          picked_up_at: string | null;
+          pickup_address_id: string;
+          platform_amount: number;
+          price_base: number;
+          price_bonus: number;
+          price_distance: number;
+          price_fees: number;
+          price_night: number;
+          price_service: number;
+          price_total: number;
+          pricing_rule_id: string | null;
+          processing_fee: number;
+          recipient_id: string | null;
+          recipient_name: string;
+          recipient_phone: string | null;
+          recurrence_rule: string | null;
+          refunded_at: string | null;
+          scheduled_for: string | null;
+          simulated: boolean;
+          size: Database['public']['Enums']['package_size'];
+          source_slug: string | null;
+          status: Database['public']['Enums']['order_status'];
+          type: Database['public']['Enums']['order_type'];
+          updated_at: string;
+          weight_kg: number | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'orders';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       create_express_order: {
         Args: {
           p_category: Database['public']['Enums']['delivery_category'];
@@ -2727,6 +2801,54 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      create_shift_direct: {
+        Args: {
+          p_address: Json;
+          p_company?: string;
+          p_courier: string;
+          p_date: string;
+          p_end: string;
+          p_include_per_delivery?: boolean;
+          p_notes?: string;
+          p_slug: string;
+          p_start: string;
+        };
+        Returns: {
+          address_id: string;
+          cancel_reason: string | null;
+          city_id: string;
+          company_id: string | null;
+          courier_amount: number;
+          courier_id: string;
+          created_at: string;
+          customer_id: string;
+          date: string;
+          end_time: string;
+          extra_amount: number;
+          extra_hours: number;
+          fees: number;
+          fuel_amount: number;
+          fuel_included: boolean;
+          id: string;
+          notes: string | null;
+          origin: string;
+          per_delivery_amount: number;
+          per_delivery_fee_included: boolean;
+          processing_fee: number;
+          respond_by: string;
+          source_slug: string | null;
+          start_time: string;
+          status: Database['public']['Enums']['shift_status'];
+          total: number;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'shifts';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       custom_access_token_hook: { Args: { event: Json }; Returns: Json };
       delete_my_account: {
         Args: Record<PropertyKey, never>;
@@ -2771,6 +2893,7 @@ export type Database = {
         };
       };
       dev_simulate_step: { Args: { p_order_id: string }; Returns: Json };
+      direct_order_options: { Args: { p_order: string }; Returns: Json };
       expire_offers: { Args: Record<PropertyKey, never>; Returns: number };
       get_security_code: { Args: { p_order_id: string }; Returns: string };
       haversine_km: {
@@ -2825,6 +2948,66 @@ export type Database = {
           lng: number;
         }[];
       };
+      open_direct_order: {
+        Args: { p_order: string };
+        Returns: {
+          accepted_at: string | null;
+          cancel_reason: string | null;
+          cancelled_by: string | null;
+          category: Database['public']['Enums']['delivery_category'];
+          city_id: string;
+          code: string;
+          company_id: string | null;
+          courier_amount: number;
+          courier_id: string | null;
+          created_at: string;
+          customer_id: string;
+          delivered_at: string | null;
+          direct_courier_id: string | null;
+          distance_km: number;
+          dropoff_address_id: string;
+          duration_min: number | null;
+          expired_offers: number;
+          id: string;
+          notes: string | null;
+          origin: string;
+          paid_at: string | null;
+          parent_order_id: string | null;
+          payment_method: Database['public']['Enums']['payment_method'];
+          payment_status: Database['public']['Enums']['payment_status'];
+          picked_up_at: string | null;
+          pickup_address_id: string;
+          platform_amount: number;
+          price_base: number;
+          price_bonus: number;
+          price_distance: number;
+          price_fees: number;
+          price_night: number;
+          price_service: number;
+          price_total: number;
+          pricing_rule_id: string | null;
+          processing_fee: number;
+          recipient_id: string | null;
+          recipient_name: string;
+          recipient_phone: string | null;
+          recurrence_rule: string | null;
+          refunded_at: string | null;
+          scheduled_for: string | null;
+          simulated: boolean;
+          size: Database['public']['Enums']['package_size'];
+          source_slug: string | null;
+          status: Database['public']['Enums']['order_status'];
+          type: Database['public']['Enums']['order_type'];
+          updated_at: string;
+          weight_kg: number | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'orders';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       open_ticket: {
         Args: {
           p_category: string;
@@ -2867,6 +3050,14 @@ export type Database = {
         };
       };
       push_vapid_keys: { Args: Record<PropertyKey, never>; Returns: Json };
+      quote_direct: {
+        Args: {
+          p_at?: string;
+          p_distance_km: number;
+          p_size: Database['public']['Enums']['package_size'];
+        };
+        Returns: Json;
+      };
       quote_express: {
         Args: {
           p_at?: string;
@@ -2877,6 +3068,15 @@ export type Database = {
         Returns: Json;
       };
       quote_shift: {
+        Args: {
+          p_courier: string;
+          p_end: string;
+          p_include_per_delivery?: boolean;
+          p_start: string;
+        };
+        Returns: Json;
+      };
+      quote_shift_direct: {
         Args: {
           p_courier: string;
           p_end: string;
@@ -2915,6 +3115,66 @@ export type Database = {
         SetofOptions: {
           from: '*';
           to: 'payouts';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      reschedule_direct_order: {
+        Args: { p_at: string; p_order: string };
+        Returns: {
+          accepted_at: string | null;
+          cancel_reason: string | null;
+          cancelled_by: string | null;
+          category: Database['public']['Enums']['delivery_category'];
+          city_id: string;
+          code: string;
+          company_id: string | null;
+          courier_amount: number;
+          courier_id: string | null;
+          created_at: string;
+          customer_id: string;
+          delivered_at: string | null;
+          direct_courier_id: string | null;
+          distance_km: number;
+          dropoff_address_id: string;
+          duration_min: number | null;
+          expired_offers: number;
+          id: string;
+          notes: string | null;
+          origin: string;
+          paid_at: string | null;
+          parent_order_id: string | null;
+          payment_method: Database['public']['Enums']['payment_method'];
+          payment_status: Database['public']['Enums']['payment_status'];
+          picked_up_at: string | null;
+          pickup_address_id: string;
+          platform_amount: number;
+          price_base: number;
+          price_bonus: number;
+          price_distance: number;
+          price_fees: number;
+          price_night: number;
+          price_service: number;
+          price_total: number;
+          pricing_rule_id: string | null;
+          processing_fee: number;
+          recipient_id: string | null;
+          recipient_name: string;
+          recipient_phone: string | null;
+          recurrence_rule: string | null;
+          refunded_at: string | null;
+          scheduled_for: string | null;
+          simulated: boolean;
+          size: Database['public']['Enums']['package_size'];
+          source_slug: string | null;
+          status: Database['public']['Enums']['order_status'];
+          type: Database['public']['Enums']['order_type'];
+          updated_at: string;
+          weight_kg: number | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'orders';
           isOneToOne: true;
           isSetofReturn: false;
         };

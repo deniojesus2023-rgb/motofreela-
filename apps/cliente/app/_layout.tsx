@@ -19,6 +19,7 @@ import { light } from '@motofreela/ui';
 import { supabase } from '../src/supabase';
 import { usePushRegistration } from '../src/push';
 import { useSoundSetup } from '../src/sounds';
+import { hireIntent } from '../src/hire';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 // Mapa real (Google) quando houver chave; sem ela, o mapa desenhado.
@@ -53,6 +54,11 @@ function useAuthGate() {
       if (screen !== 'cadastro') router.replace('/(auth)/cadastro');
       return;
     }
+    // Veio da página pública de um profissional: continua a contratação depois do login.
+    if (hireIntent.get() && group !== 'contratar' && (group === '(auth)' || group === undefined)) {
+      router.replace('/contratar');
+      return;
+    }
     if (group === '(auth)' && !POST_SIGNUP.includes(screen ?? '')) router.replace('/(tabs)');
   }, [status, profile, segments, router]);
 
@@ -70,6 +76,7 @@ function Navigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="notificacoes" />
         <Stack.Screen name="mapa" />
+        <Stack.Screen name="contratar" />
         <Stack.Screen name="preview" options={{ presentation: 'modal' }} />
       </Stack>
       {/* Abertura animada; esconde a tela de abertura nativa assim que aparece por cima. */}
