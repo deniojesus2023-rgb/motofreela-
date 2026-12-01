@@ -1,4 +1,4 @@
-// Publicação no Cloudflare (Workers com arquivos estáticos).
+// Publicação no Cloudflare Workers (arquivos estáticos), feita pela Cloudflare a cada push na main.
 // No painel: comando da build = pnpm --filter @motofreela/motoboy exec expo export --platform web --output-dir dist ; comando de implantação = npx wrangler deploy --config apps/motoboy/wrangler.jsonc
 {
   "name": "motofreela-parceiro",
