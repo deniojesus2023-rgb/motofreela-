@@ -12,6 +12,7 @@ import {
   Text,
 } from '@motofreela/ui/native';
 import { useSoundPreference } from '../../src/sounds';
+import { pickAndUploadAvatar } from '../../src/avatar';
 
 const ROLE_LABEL: Record<string, string> = {
   cliente: 'Cliente',
@@ -21,7 +22,7 @@ const ROLE_LABEL: Record<string, string> = {
 };
 
 export default function Perfil() {
-  const { client, profile } = useAuth();
+  const { client, profile, refreshProfile } = useAuth();
   const sound = useSoundPreference();
   if (!profile) return null;
   return (
@@ -30,6 +31,10 @@ export default function Perfil() {
       phone={profile.phone}
       email={profile.contact_email}
       cpfMasked={profile.cpf_masked}
+      avatarUrl={profile.avatar_url}
+      onChangePhoto={async () => {
+        if (await pickAndUploadAvatar(profile.id)) await refreshProfile();
+      }}
       roleLabel={ROLE_LABEL[profile.role] ?? profile.role}
       onSignOut={() => signOut(client)}
       onDeleteAccount={() => deleteAccount(client)}

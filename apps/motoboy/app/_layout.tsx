@@ -91,6 +91,13 @@ function ThemedStack() {
         <Stack.Screen name="avaliacoes" />
         <Stack.Screen name="denuncia" />
         <Stack.Screen name="notificacoes" />
+        <Stack.Screen name="pagina/cartao" />
+        <Stack.Screen name="pagina/previa" />
+        <Stack.Screen name="indica/index" />
+        <Stack.Screen name="indica/indicacoes" />
+        <Stack.Screen name="indica/[id]" />
+        <Stack.Screen name="indica/como-funciona" />
+        <Stack.Screen name="indica/regulamento" />
         <Stack.Screen name="preview" options={{ presentation: 'modal' }} />
       </Stack>
       {/* Abertura animada; esconde a tela de abertura nativa assim que aparece por cima. */}

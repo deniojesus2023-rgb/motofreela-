@@ -7,6 +7,7 @@ import { formatBRL, formatTime, toCents, type OrderStatus } from '@motofreela/co
 import { rpcMessage, channelName } from '@motofreela/db';
 import { palette, radius } from '@motofreela/ui';
 import {
+  BottomSheet,
   Button,
   Chip,
   CourierCard,
@@ -14,6 +15,8 @@ import {
   FormError,
   Icon,
   Input,
+  ListGroup,
+  ListItem,
   MapButton,
   MiniMap,
   Modal,
@@ -60,6 +63,19 @@ export default function Acompanhamento() {
   const [code, setCode] = useState<string | null>(null);
   const [eta, setEta] = useState<number | null>(null);
   const route = useRoute(client, order?.pickup, order?.dropoff);
+  const [directOpts, setDirectOpts] = useState<{ name: string; next_at: string | null } | null>(
+    null,
+  );
+  const [sheet08, setSheet08] = useState(true);
+  const isDirect = order?.origin === 'perfil' && !!order.direct_courier_id;
+  useEffect(() => {
+    if (!isDirect || !order) return;
+    void client
+      .rpc('direct_order_options', { p_order: order.id })
+      .then(({ data }) =>
+        setDirectOpts((data as { name: string; next_at: string | null }) ?? null),
+      );
+  }, [client, isDirect, order?.id, order?.status]);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [reason, setReason] = useState(CANCEL_REASONS[0]!);
   const [other, setOther] = useState('');
@@ -164,6 +180,17 @@ export default function Acompanhamento() {
   const s = order.status;
   const minutes = eta ?? (s === 'coletado' || s === 'em_transito' ? (order.duration_min ?? 10) : 6);
   const first = courier?.name.split(' ')[0] ?? 'O motoboy';
+  const proFirst = directOpts?.name.split(' ')[0] ?? 'O profissional';
+  const nextLabel = directOpts?.next_at
+    ? new Intl.DateTimeFormat('pt-BR', {
+        weekday: 'long',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'America/Sao_Paulo',
+      }).format(new Date(directOpts.next_at))
+    : null;
+  const goTo = (id: string, scheduled: boolean) =>
+    router.replace(scheduled ? `/pedido/agendado/${id}` : `/pedido/${id}`);
 
   const run = async (fn: () => PromiseLike<{ error: { message?: string } | null }>) => {
     setBusy(true);
@@ -206,7 +233,12 @@ export default function Acompanhamento() {
     switch (s) {
       case 'pendente':
       case 'buscando':
-        return { title: 'Buscando motoboy', sub: 'Avisando os profissionais mais próximos' };
+        return isDirect
+          ? {
+              title: `Aguardando ${proFirst}`,
+              sub: 'A solicitação foi direto para ele no app Parceiro.',
+            }
+          : { title: 'Buscando motoboy', sub: 'Avisando os profissionais mais próximos' };
       case 'aceita':
         return {
           title: 'Pedido aceito',
@@ -244,6 +276,12 @@ export default function Acompanhamento() {
           right: <StatusIcon name="CircleX" bg={palette.errorBg} fg={palette.error} />,
         };
       case 'sem_profissionais':
+        if (isDirect)
+          return {
+            title: `${proFirst} não pode agora`,
+            sub: 'Ele recusou ou está fora do horário. Nada foi cobrado.',
+            right: <StatusIcon name="TriangleAlert" bg={palette.warningBg} fg={palette.warning} />,
+          };
         return {
           title: 'Ninguém disponível agora',
           sub: 'Horário de pico na região. Escolha como continuar:',
@@ -328,7 +366,9 @@ export default function Acompanhamento() {
               </View>
             </View>
             <Text variant="small" tone="secondary">
-              Normalmente alguém aceita em menos de 1 minuto.{' '}
+              {isDirect
+                ? `${proFirst} tem 30 segundos para responder.`
+                : 'Normalmente alguém aceita em menos de 1 minuto.'}{' '}
               {order.payment_method === 'dinheiro'
                 ? 'Você paga ao motoboy na entrega.'
                 : 'Você só paga depois que um motoboy aceitar.'}
@@ -400,7 +440,10 @@ export default function Acompanhamento() {
           </>
         ) : null}
 
-        {s === 'sem_profissionais' ? (
+        {s === 'sem_profissionais' && isDirect ? (
+          <Button label="Ver opções" iconLeft="ListChecks" onPress={() => setSheet08(true)} />
+        ) : null}
+        {s === 'sem_profissionais' && !isDirect ? (
           <>
             <View
               style={[
@@ -483,6 +526,75 @@ export default function Acompanhamento() {
         ) : null}
       </ScrollView>
 
+      <BottomSheet
+        visible={isDirect && s === 'sem_profissionais' && sheet08}
+        onClose={() => setSheet08(false)}
+        title={`${proFirst} não pode agora`}
+      >
+        <View style={styles.sheet08}>
+          <Text tone="secondary">
+            Ele recusou ou está fora do horário. Nada foi cobrado. Como prefere seguir?
+          </Text>
+          <ListGroup>
+            <ListItem
+              icon="CalendarClock"
+              title={`Agendar com ${proFirst}`}
+              subtitle={
+                nextLabel
+                  ? `Próximo horário livre: ${nextLabel}`
+                  : 'Sem horário livre nos próximos 7 dias'
+              }
+              chevron={!!nextLabel}
+              onPress={
+                directOpts?.next_at
+                  ? () =>
+                      void client
+                        .rpc('reschedule_direct_order', {
+                          p_order: order.id,
+                          p_at: directOpts.next_at as string,
+                        })
+                        .then(({ data, error: e }) =>
+                          e || !data
+                            ? setError(rpcMessage(e))
+                            : goTo((data as { id: string }).id, true),
+                        )
+                  : undefined
+              }
+            />
+            <ListItem
+              icon="Users"
+              title="Procurar outro profissional"
+              subtitle="Motoboys disponíveis perto da retirada"
+              chevron
+              onPress={() =>
+                void client
+                  .rpc('open_direct_order', { p_order: order.id })
+                  .then(({ data, error: e }) =>
+                    e || !data ? setError(rpcMessage(e)) : goTo((data as { id: string }).id, false),
+                  )
+              }
+            />
+          </ListGroup>
+          <Text variant="caption" tone="secondary">
+            Com outro profissional, vale o preço normal da MotoFreela (sem o benefício de 0% do
+            perfil).
+          </Text>
+          <FormError message={error} />
+          <Button
+            label="Cancelar solicitação"
+            variant="ghost"
+            onPress={() =>
+              void client
+                .rpc('transition_order', {
+                  p_order_id: order.id,
+                  p_to: 'cancelada',
+                  p_reason: 'Profissional indisponível',
+                })
+                .then(() => refresh())
+            }
+          />
+        </View>
+      </BottomSheet>
       <Modal
         visible={cancelOpen}
         onClose={() => setCancelOpen(false)}
@@ -531,6 +643,7 @@ function StatusIcon({ name, bg, fg }: { name: IconName; bg: string; fg: string }
 }
 
 const styles = StyleSheet.create({
+  sheet08: { gap: 14 },
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   skLines: { flex: 1, gap: 8 },

@@ -6,6 +6,7 @@ import { rpcMessage } from '@motofreela/db';
 import { palette } from '@motofreela/ui';
 import {
   AuthLayout,
+  Avatar,
   Button,
   Card,
   Chip,
@@ -18,6 +19,7 @@ import {
 } from '@motofreela/ui/native';
 import { supabase } from '../src/supabase';
 import { initials } from '../src/work';
+import { PageBlock } from '../src/PageBlock';
 
 const EQUIPAMENTOS = [
   'Baú',
@@ -117,12 +119,26 @@ export default function PerfilProfissional() {
         <Skeleton height={200} rounded={18} />
       ) : (
         <>
+          {profile ? (
+            <PageBlock
+              courierId={profile.id}
+              fullName={profile.full_name}
+              initials={initials(profile.full_name)}
+              summary={{
+                bio:
+                  [years ? `${years} ${years === 1 ? 'ano' : 'anos'}` : null, bio.trim() || null]
+                    .filter(Boolean)
+                    .join(' · ')
+                    .slice(0, 90) || 'Conte sua experiência abaixo',
+                equipment:
+                  [moto?.split(' · ')[0], ...equip].filter(Boolean).join(' · ') ||
+                  'Cadastre abaixo',
+              }}
+            />
+          ) : null}
+          <SectionLabel>Dados do perfil</SectionLabel>
           <View style={styles.head}>
-            <View style={styles.avatar}>
-              <Text variant="title1" color={palette.lime}>
-                {initials(profile?.full_name)}
-              </Text>
-            </View>
+            <Avatar url={profile?.avatar_url} name={profile?.full_name} size={84} radius={42} />
             <Text variant="title2">{profile?.full_name}</Text>
             <Text tone="secondary">Parceiro desde {since} · Mateus Leme</Text>
           </View>

@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Platform, Share, StyleSheet, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { formatDateTime } from '@motofreela/core';
 import { rpcMessage } from '@motofreela/db';
@@ -30,7 +30,7 @@ import { brl, dayLabel, isoDay } from '../../src/work';
 
 type Entry = {
   id: string;
-  kind: 'ganho' | 'taxa' | 'saque' | 'ajuste';
+  kind: 'ganho' | 'taxa' | 'saque' | 'ajuste' | 'indicacao';
   amount: number;
   description: string | null;
   created_at: string;
@@ -45,13 +45,21 @@ const KIND_ICON = {
   ajuste: 'Plus',
   saque: 'ArrowUpRight',
   taxa: 'Receipt',
+  indicacao: 'Gift',
 } as const;
+type Filtro = 'todos' | 'servicos' | 'indicacoes';
+type Pending = { id: string; company: string; kind: string; amount: number; release_at: string };
 
 /** 07 · Ganhos: período, saldo, saque via Pix e extrato. */
 export default function Ganhos() {
   const { profile } = useAuth();
   const { colors } = useTheme();
   const [periodo, setPeriodo] = useState<Periodo>('semana');
+  const params = useLocalSearchParams<{ filtro?: string }>();
+  const [filtro, setFiltro] = useState<Filtro>(
+    params.filtro === 'indicacoes' ? 'indicacoes' : 'todos',
+  );
+  const [pending, setPending] = useState<Pending[]>([]);
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [balance, setBalance] = useState(0);
   const [pix, setPix] = useState<{ key_masked: string; type: string } | null>(null);
@@ -65,6 +73,9 @@ export default function Ganhos() {
   const load = useCallback(async () => {
     if (!profile) return;
     const since = new Date(Date.now() - 62 * 86_400_000).toISOString();
+    void supabase
+      .rpc('my_pending_referral_commissions')
+      .then(({ data }) => setPending((data as unknown as Pending[]) ?? []));
     const [e, b, k, p] = await Promise.all([
       supabase
         .from('wallet_entries')
@@ -249,6 +260,16 @@ export default function Ganhos() {
           </View>
           <Badge label="Pix na hora" tone="limeSoft" icon="Zap" />
         </View>
+        {pending.length ? (
+          <View style={styles.row}>
+            <Text variant="small" tone="secondary" style={styles.flex}>
+              Pendente: {brl(pending.reduce((t, x) => t + Number(x.amount), 0))} (fora do saldo)
+            </Text>
+            <Text variant="caption" tone="secondary">
+              Inclui indicações liberadas
+            </Text>
+          </View>
+        ) : null}
         <View style={[styles.row, styles.pix, { borderColor: colors.border }]}>
           <Icon name="KeyRound" size={18} color={colors.text} />
           <View style={styles.flex}>
@@ -288,19 +309,53 @@ export default function Ganhos() {
           onPress={() => void exportCsv()}
         />
       </View>
+      <Segmented<Filtro>
+        accessibilityLabel="Filtrar extrato"
+        value={filtro}
+        onChange={setFiltro}
+        options={[
+          { value: 'todos', label: 'Todos' },
+          { value: 'servicos', label: 'Serviços' },
+          { value: 'indicacoes', label: 'Indicações' },
+        ]}
+      />
       {entries === null ? (
         <Skeleton height={200} rounded={18} />
-      ) : entries.length ? (
+      ) : entries.length || pending.length ? (
         <ListGroup>
-          {entries.slice(0, 40).map((x) => (
-            <ListItem
-              key={x.id}
-              icon={KIND_ICON[x.kind]}
-              title={x.description ?? x.kind}
-              subtitle={formatDateTime(new Date(x.created_at))}
-              value={`${Number(x.amount) > 0 ? '+ ' : '− '}${brl(Math.abs(Number(x.amount)))}`}
-            />
-          ))}
+          {filtro !== 'servicos'
+            ? pending.map((x) => (
+                <ListItem
+                  key={x.id}
+                  icon="Gift"
+                  title={`${x.kind === 'ajuste' ? 'Ajuste de indicação' : 'Comissão de indicação'} — ${x.company}`}
+                  subtitle={`Pendente até ${dayLabel(x.release_at.slice(0, 10))}`}
+                  value={`${Number(x.amount) > 0 ? '+ ' : '− '}${brl(Math.abs(Number(x.amount)))}`}
+                  right={<Badge label="Pendente" tone="neutral" />}
+                />
+              ))
+            : null}
+          {entries
+            .filter((x) =>
+              filtro === 'todos'
+                ? true
+                : filtro === 'indicacoes'
+                  ? x.kind === 'indicacao'
+                  : x.kind !== 'indicacao',
+            )
+            .slice(0, 40)
+            .map((x) => (
+              <ListItem
+                key={x.id}
+                icon={KIND_ICON[x.kind]}
+                title={x.description ?? x.kind}
+                subtitle={`${formatDateTime(new Date(x.created_at))}${x.kind === 'indicacao' ? ' · liberada' : ''}`}
+                value={`${Number(x.amount) > 0 ? '+ ' : '− '}${brl(Math.abs(Number(x.amount)))}`}
+                right={
+                  x.kind === 'indicacao' ? <Badge label="Indicação" tone="limeSoft" /> : undefined
+                }
+              />
+            ))}
         </ListGroup>
       ) : (
         <Card>

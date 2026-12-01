@@ -13,6 +13,8 @@ import {
 import { rpcMessage } from '@motofreela/db';
 import {
   AuthLayout,
+  Avatar,
+  Badge,
   BottomSheet,
   Button,
   Card,
@@ -22,6 +24,7 @@ import {
   ListGroup,
   ListItem,
   RouteSummary,
+  Skeleton,
   playSound,
   Segmented,
   StepProgress,
@@ -51,6 +54,17 @@ export default function Revisar() {
   const [sheet, setSheet] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dq, setDq] = useState<DirectQuote | null>(null);
+  const direct = d.direct;
+  const directKm = d.pickup && d.dropoff ? estimateRouteKm(d.pickup, d.dropoff) : null;
+
+  // Contratação pelo perfil: valor do parceiro + processamento (0% de comissão), calculado no servidor.
+  useEffect(() => {
+    if (!direct || directKm == null) return;
+    void client
+      .rpc('quote_direct', { p_distance_km: directKm, p_size: d.size })
+      .then(({ data }) => setDq((data as unknown as DirectQuote) ?? null));
+  }, [client, direct, directKm, d.size]);
 
   useEffect(() => {
     if (d.recipientSelf && profile) {
@@ -101,6 +115,29 @@ export default function Revisar() {
         .catch(() => undefined),
       new Promise((r) => setTimeout(r, 3000)),
     ]);
+    if (direct) {
+      const { data: od, error: ed } = await client.rpc('create_direct_order', {
+        p_courier: direct.courierId,
+        p_slug: direct.slug,
+        p_pickup: point(d.pickup),
+        p_dropoff: point(d.dropoff),
+        p_category: d.category,
+        p_size: d.size,
+        p_recipient_name: d.recipientName.trim(),
+        p_recipient_phone: d.recipientPhone ? (toE164BR(d.recipientPhone) ?? undefined) : undefined,
+        p_notes: d.notes || undefined,
+        p_payment_method: d.payment,
+        p_company_id: d.companyId ?? undefined,
+        p_scheduled_for: d.when === 'agora' ? undefined : scheduledIso(day, d.scheduledHour),
+      });
+      setBusy(false);
+      if (ed || !od) return setError(rpcMessage(ed));
+      playSound(d.when === 'agora' ? 'enviado' : 'confirmar');
+      draftStore.reset();
+      router.dismissAll();
+      router.push(d.when === 'agora' ? `/pedido/${od.id}` : `/pedido/agendado/${od.id}`);
+      return;
+    }
     const { data, error: e } = await client.rpc('create_express_order', {
       p_pickup: point(d.pickup),
       p_dropoff: point(d.dropoff),
@@ -126,27 +163,42 @@ export default function Revisar() {
     <AuthLayout
       onBack={() => router.back()}
       step="2/2"
-      headerTitle="Revisar e pagar"
+      headerTitle={direct ? 'Revisar entrega' : 'Revisar e pagar'}
       top={<StepProgress total={2} current={2} done={1} />}
       footer={
         <>
           <FormError message={error} />
           <Button
             label={
-              d.when === 'agora'
-                ? 'Chamar motoboy'
-                : d.when === 'agendar'
-                  ? 'Agendar entrega'
-                  : 'Criar repetição'
+              direct
+                ? `Confirmar com ${direct.name.split(' ')[0]}`
+                : d.when === 'agora'
+                  ? 'Chamar motoboy'
+                  : d.when === 'agendar'
+                    ? 'Agendar entrega'
+                    : 'Criar repetição'
             }
-            trailing={formatBRL(q.total)}
+            trailing={direct ? (dq ? brlNum(dq.total) : '…') : formatBRL(q.total)}
             onPress={submit}
-            disabled={!ok}
+            disabled={!ok || (!!direct && !dq)}
             loading={busy}
           />
         </>
       }
     >
+      {direct ? (
+        <Card padding={14} style={styles.pro}>
+          <Avatar url={direct.photo} name={direct.name} size={48} radius={16} />
+          <View style={styles.flex}>
+            <Text variant="bodyStrong">{direct.name}</Text>
+            <Text variant="small" tone="secondary">
+              Selecionado pelo perfil
+              {direct.rating ? ` · ${direct.rating.toFixed(1).replace('.', ',')} ★` : ''}
+            </Text>
+          </View>
+          <Badge label="Direto" tone="lime" />
+        </Card>
+      ) : null}
       <Text variant="title3">Quem vai receber?</Text>
       <Card padding={14} style={styles.row}>
         <Text variant="bodyMedium" style={styles.flex}>
@@ -188,7 +240,7 @@ export default function Revisar() {
         options={[
           { value: 'agora', label: 'Agora' },
           { value: 'agendar', label: 'Agendar' },
-          { value: 'repetir', label: 'Repetir' },
+          ...(direct ? [] : [{ value: 'repetir' as const, label: 'Repetir' }]),
         ]}
       />
       {d.when !== 'agora' ? (
@@ -260,8 +312,43 @@ export default function Revisar() {
         <Chip size="sm" label={formatKm(km)} />
       </View>
 
-      <Text variant="title3">Preço</Text>
-      <View style={styles.lines}>
+      {direct ? (
+        <>
+          <Text variant="title3">Valores</Text>
+          {dq ? (
+            <View style={styles.lines}>
+              {[
+                [`Valor do ${direct.name.split(' ')[0]}`, brlNum(dq.courier_amount)],
+                ['Comissão MotoFreela', brlNum(0)],
+                [
+                  `Processamento do pagamento (${PAYMENT_LABEL[d.payment]})`,
+                  brlNum(d.payment === 'dinheiro' ? 0 : dq.processing_fee),
+                ],
+              ].map(([l, v]) => (
+                <View key={l} style={styles.line}>
+                  <Text tone="tertiary">{l}</Text>
+                  <Text variant="bodyStrong">{v}</Text>
+                </View>
+              ))}
+              <View style={[styles.dash, { borderColor: colors.inputBorder }]} />
+              <View style={styles.line}>
+                <Text variant="bodyStrong">Total</Text>
+                <Text variant="title1">
+                  {brlNum(d.payment === 'dinheiro' ? dq.courier_amount : dq.total)}
+                </Text>
+              </View>
+            </View>
+          ) : (
+            <Skeleton height={120} rounded={16} />
+          )}
+          <Text variant="small" tone="secondary">
+            A solicitação vai direto para o {direct.name.split(' ')[0]} no app Parceiro. Se ele não
+            puder, você escolhe o que fazer. Nada é cobrado antes do aceite.
+          </Text>
+        </>
+      ) : null}
+      {direct ? null : <Text variant="title3">Preço</Text>}
+      <View style={[styles.lines, direct ? styles.hidden : null]}>
         {q.lines.map((l) => (
           <View key={l.label} style={styles.line}>
             <Text tone="tertiary">{l.label}</Text>
@@ -340,4 +427,13 @@ const styles = StyleSheet.create({
   lines: { gap: 12 },
   line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   dash: { borderTopWidth: 1, borderStyle: 'dashed', marginTop: 4 },
+  pro: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  hidden: { display: 'none' },
 });
+
+interface DirectQuote {
+  courier_amount: number;
+  processing_fee: number;
+  total: number;
+}
+const brlNum = (v: number) => formatBRL(Math.round(Number(v) * 100));

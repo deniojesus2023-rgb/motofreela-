@@ -27,7 +27,9 @@ const HOURS = Array.from({ length: 16 }, (_, i) => i + 6); // 6h às 21h
 
 /** 09 · Contratação por turno. */
 export default function Contratar() {
-  const { courier } = useLocalSearchParams<{ courier: string }>();
+  const { courier, slug } = useLocalSearchParams<{ courier: string; slug?: string }>();
+  /** Contratação pelo perfil público: 0% de comissão, processamento do pagamento à parte. */
+  const direct = !!slug;
   const { client, profile } = useAuth();
   const { company } = useCompanyMode();
   const [c, setC] = useState<CatalogCourier | null>(null);
@@ -78,7 +80,7 @@ export default function Contratar() {
     if (!courier) return;
     setQuote(null);
     void client
-      .rpc('quote_shift', {
+      .rpc(direct ? 'quote_shift_direct' : 'quote_shift', {
         p_courier: courier,
         p_start: hh(start),
         p_end: end >= 24 ? '23:59' : hh(end),
@@ -91,7 +93,7 @@ export default function Contratar() {
           setQuote(data as unknown as ShiftQuoteResult);
         }
       });
-  }, [client, courier, start, end, perDelivery]);
+  }, [client, courier, start, end, perDelivery, direct]);
 
   const submit = async () => {
     if (!courier || !place) return;
@@ -107,7 +109,7 @@ export default function Contratar() {
           lng: place.lng,
           label: place.label,
         };
-    const { data, error: e } = await client.rpc('create_shift', {
+    const args = {
       p_courier: courier,
       p_date: day,
       p_start: hh(start),
@@ -116,7 +118,19 @@ export default function Contratar() {
       p_include_per_delivery: perDelivery,
       p_notes: notes || undefined,
       p_company: company?.id,
-    });
+    };
+    const { data, error: e } = direct
+      ? await client.rpc('create_shift_direct', { ...args, p_slug: slug })
+      : await client.rpc('create_shift', {
+          p_courier: courier,
+          p_date: day,
+          p_start: hh(start),
+          p_end: end >= 24 ? '23:59' : hh(end),
+          p_address,
+          p_include_per_delivery: perDelivery,
+          p_notes: notes || undefined,
+          p_company: company?.id,
+        });
     setBusy(false);
     if (e) return setError(rpcMessage(e));
     router.replace({ pathname: '/turno/[id]', params: { id: (data as { id: string }).id } });
@@ -287,7 +301,17 @@ export default function Contratar() {
               'Taxa por entrega',
               quote.per_delivery_amount ? brl(quote.per_delivery_amount) : 'Não incluída',
             ],
-            [`Taxa da plataforma (${Math.round(quote.platform_fee_pct * 100)}%)`, brl(quote.fees)],
+            ...(direct
+              ? [
+                  ['Comissão MotoFreela', brl(0)],
+                  ['Processamento do pagamento', brl(quote.fees)],
+                ]
+              : [
+                  [
+                    `Taxa da plataforma (${Math.round(quote.platform_fee_pct * 100)}%)`,
+                    brl(quote.fees),
+                  ],
+                ]),
           ].map(([k, v]) => (
             <View key={k} style={styles.line}>
               <Text tone="secondary" style={styles.flex}>

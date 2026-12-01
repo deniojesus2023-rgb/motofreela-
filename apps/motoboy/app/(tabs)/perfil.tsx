@@ -14,9 +14,10 @@ import {
 } from '@motofreela/ui/native';
 import { useAppearance } from '../../src/themePreference';
 import { useSoundPreference } from '../../src/sounds';
+import { pickAndUploadAvatar } from '../../src/avatar';
 
 export default function Perfil() {
-  const { client, profile } = useAuth();
+  const { client, profile, refreshProfile } = useAuth();
   const { preference, setPreference } = useAppearance();
   const sound = useSoundPreference();
   if (!profile) return null;
@@ -26,6 +27,10 @@ export default function Perfil() {
       phone={profile.phone}
       email={profile.contact_email}
       cpfMasked={profile.cpf_masked}
+      avatarUrl={profile.avatar_url}
+      onChangePhoto={async () => {
+        if (await pickAndUploadAvatar(profile.id)) await refreshProfile();
+      }}
       roleLabel="Parceiro"
       onSignOut={() => signOut(client)}
       onDeleteAccount={() => deleteAccount(client)}
@@ -82,6 +87,12 @@ export default function Perfil() {
         variant="outline"
         iconLeft="IdCard"
         onPress={() => router.push('/perfil-profissional')}
+      />
+      <Button
+        label="MotoFreela Indica"
+        variant="outline"
+        iconLeft="Gift"
+        onPress={() => router.push('/indica')}
       />
       <Button
         label="Meus preços"

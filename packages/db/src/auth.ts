@@ -135,3 +135,27 @@ export function rpcMessage(
   const m = error?.message ?? '';
   return m && !m.startsWith('{') && m.length < 160 ? m : fallback;
 }
+
+/**
+ * Envia a foto de perfil para o bucket público `avatars/{id}/` e grava em `profiles.avatar_url`.
+ * Apaga as fotos antigas da pessoa (melhor esforço).
+ */
+export async function uploadAvatar(
+  client: MotoFreelaClient,
+  userId: string,
+  file: { uri: string; mimeType: string; ext: string },
+): Promise<string> {
+  const body = await (await fetch(file.uri)).arrayBuffer();
+  const name = `avatar-${Date.now()}.${file.ext}`;
+  const up = await client.storage
+    .from('avatars')
+    .upload(`${userId}/${name}`, body, { contentType: file.mimeType, upsert: false });
+  if (up.error) throw new AuthError('Não foi possível enviar a foto. Tente de novo.', 'foto');
+  const url = client.storage.from('avatars').getPublicUrl(`${userId}/${name}`).data.publicUrl;
+  const { error } = await client.from('profiles').update({ avatar_url: url }).eq('id', userId);
+  if (error) throw new AuthError('Não foi possível salvar a foto. Tente de novo.', 'foto');
+  const old = await client.storage.from('avatars').list(userId);
+  const stale = (old.data ?? []).filter((f) => f.name !== name).map((f) => `${userId}/${f.name}`);
+  if (stale.length) await client.storage.from('avatars').remove(stale);
+  return url;
+}

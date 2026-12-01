@@ -28,6 +28,7 @@ export type Database = {
           owner_profile_id: string | null;
           street: string;
         };
+        ComputedFields: never;
         Insert: {
           city_id: string;
           company_id?: string | null;
@@ -94,6 +95,7 @@ export type Database = {
           entity_id: string | null;
           id: number;
         };
+        ComputedFields: never;
         Insert: {
           action: string;
           admin_id?: string | null;
@@ -133,6 +135,7 @@ export type Database = {
           timezone: string;
           uf: string;
         };
+        ComputedFields: never;
         Insert: {
           active?: boolean;
           center_lat?: number | null;
@@ -161,17 +164,20 @@ export type Database = {
           cnpj: string;
           created_at: string;
           created_by: string | null;
+          free_until: string | null;
           id: string;
           legal_name: string;
           main_address_id: string | null;
           monthly_limit_default: number | null;
           trade_name: string;
         };
+        ComputedFields: never;
         Insert: {
           city_id?: string | null;
           cnpj: string;
           created_at?: string;
           created_by?: string | null;
+          free_until?: string | null;
           id?: string;
           legal_name: string;
           main_address_id?: string | null;
@@ -183,6 +189,7 @@ export type Database = {
           cnpj?: string;
           created_at?: string;
           created_by?: string | null;
+          free_until?: string | null;
           id?: string;
           legal_name?: string;
           main_address_id?: string | null;
@@ -223,6 +230,7 @@ export type Database = {
           monthly_limit: number | null;
           phone: string;
         };
+        ComputedFields: never;
         Insert: {
           accepted_at?: string | null;
           company_id: string;
@@ -267,6 +275,7 @@ export type Database = {
           profile_id: string;
           role: Database['public']['Enums']['member_role'];
         };
+        ComputedFields: never;
         Insert: {
           accepted_at?: string | null;
           company_id: string;
@@ -312,6 +321,7 @@ export type Database = {
           start_time: string;
           weekday: number | null;
         };
+        ComputedFields: never;
         Insert: {
           courier_id: string;
           created_at?: string;
@@ -364,6 +374,7 @@ export type Database = {
           status: Database['public']['Enums']['document_status'];
           storage_path: string;
         };
+        ComputedFields: never;
         Insert: {
           courier_id: string;
           created_at?: string;
@@ -410,6 +421,7 @@ export type Database = {
           courier_id: string;
           item: string;
         };
+        ComputedFields: never;
         Insert: {
           courier_id: string;
           item: string;
@@ -441,6 +453,7 @@ export type Database = {
           shift_price: number;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           courier_id: string;
           extra_hour: number;
@@ -475,6 +488,48 @@ export type Database = {
           },
         ];
       };
+      courier_public_pages: {
+        Row: {
+          courier_id: string;
+          created_at: string;
+          display_name: string;
+          published_at: string | null;
+          services: string[];
+          slug: string;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          courier_id: string;
+          created_at?: string;
+          display_name: string;
+          published_at?: string | null;
+          services?: string[];
+          slug: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          courier_id?: string;
+          created_at?: string;
+          display_name?: string;
+          published_at?: string | null;
+          services?: string[];
+          slug?: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'courier_public_pages_courier_id_fkey';
+            columns: ['courier_id'];
+            isOneToOne: true;
+            referencedRelation: 'couriers';
+            referencedColumns: ['profile_id'];
+          },
+        ];
+      };
       courier_vehicles: {
         Row: {
           color: string | null;
@@ -486,6 +541,7 @@ export type Database = {
           plate: string;
           year: number | null;
         };
+        ComputedFields: never;
         Insert: {
           color?: string | null;
           courier_id: string;
@@ -542,6 +598,7 @@ export type Database = {
           verified_at: string | null;
           years_exp: number;
         };
+        ComputedFields: never;
         Insert: {
           bio?: string | null;
           created_at?: string;
@@ -597,6 +654,7 @@ export type Database = {
           user_agent: string | null;
           version: string;
         };
+        ComputedFields: never;
         Insert: {
           accepted_at?: string;
           document: string;
@@ -632,6 +690,7 @@ export type Database = {
           sender_id: string;
           thread_id: string;
         };
+        ComputedFields: never;
         Insert: {
           body: string;
           created_at?: string;
@@ -670,18 +729,19 @@ export type Database = {
           channel: Database['public']['Enums']['notification_channel'];
           created_at: string;
           id: string;
-          payload: Json;
+          payload: NonNullable<Json>;
           profile_id: string;
           read_at: string | null;
           sent_at: string | null;
           status: Database['public']['Enums']['notification_status'];
           template: string;
         };
+        ComputedFields: never;
         Insert: {
           channel: Database['public']['Enums']['notification_channel'];
           created_at?: string;
           id?: string;
-          payload?: Json;
+          payload?: NonNullable<Json>;
           profile_id: string;
           read_at?: string | null;
           sent_at?: string | null;
@@ -692,7 +752,7 @@ export type Database = {
           channel?: Database['public']['Enums']['notification_channel'];
           created_at?: string;
           id?: string;
-          payload?: Json;
+          payload?: NonNullable<Json>;
           profile_id?: string;
           read_at?: string | null;
           sent_at?: string | null;
@@ -721,6 +781,7 @@ export type Database = {
           order_id: string;
           status: Database['public']['Enums']['order_status'];
         };
+        ComputedFields: never;
         Insert: {
           actor_id?: string | null;
           actor_kind: string;
@@ -773,6 +834,7 @@ export type Database = {
           response: Database['public']['Enums']['offer_response'] | null;
           shift_id: string | null;
         };
+        ComputedFields: never;
         Insert: {
           amount: number;
           courier_id: string;
@@ -830,6 +892,7 @@ export type Database = {
           order_id: string;
           verified_at: string | null;
         };
+        ComputedFields: never;
         Insert: {
           attempts?: number;
           code_encrypted: string;
@@ -870,12 +933,15 @@ export type Database = {
           created_at: string;
           customer_id: string;
           delivered_at: string | null;
+          direct_courier_id: string | null;
           distance_km: number;
           dropoff_address_id: string;
           duration_min: number | null;
           expired_offers: number;
           id: string;
           notes: string | null;
+          origin: string;
+          paid_at: string | null;
           parent_order_id: string | null;
           payment_method: Database['public']['Enums']['payment_method'];
           payment_status: Database['public']['Enums']['payment_status'];
@@ -890,18 +956,22 @@ export type Database = {
           price_service: number;
           price_total: number;
           pricing_rule_id: string | null;
+          processing_fee: number;
           recipient_id: string | null;
           recipient_name: string;
           recipient_phone: string | null;
           recurrence_rule: string | null;
+          refunded_at: string | null;
           scheduled_for: string | null;
           simulated: boolean;
           size: Database['public']['Enums']['package_size'];
+          source_slug: string | null;
           status: Database['public']['Enums']['order_status'];
           type: Database['public']['Enums']['order_type'];
           updated_at: string;
           weight_kg: number | null;
         };
+        ComputedFields: never;
         Insert: {
           accepted_at?: string | null;
           cancel_reason?: string | null;
@@ -915,12 +985,15 @@ export type Database = {
           created_at?: string;
           customer_id: string;
           delivered_at?: string | null;
+          direct_courier_id?: string | null;
           distance_km: number;
           dropoff_address_id: string;
           duration_min?: number | null;
           expired_offers?: number;
           id?: string;
           notes?: string | null;
+          origin?: string;
+          paid_at?: string | null;
           parent_order_id?: string | null;
           payment_method: Database['public']['Enums']['payment_method'];
           payment_status?: Database['public']['Enums']['payment_status'];
@@ -935,13 +1008,16 @@ export type Database = {
           price_service?: number;
           price_total: number;
           pricing_rule_id?: string | null;
+          processing_fee?: number;
           recipient_id?: string | null;
           recipient_name: string;
           recipient_phone?: string | null;
           recurrence_rule?: string | null;
+          refunded_at?: string | null;
           scheduled_for?: string | null;
           simulated?: boolean;
           size: Database['public']['Enums']['package_size'];
+          source_slug?: string | null;
           status?: Database['public']['Enums']['order_status'];
           type?: Database['public']['Enums']['order_type'];
           updated_at?: string;
@@ -960,12 +1036,15 @@ export type Database = {
           created_at?: string;
           customer_id?: string;
           delivered_at?: string | null;
+          direct_courier_id?: string | null;
           distance_km?: number;
           dropoff_address_id?: string;
           duration_min?: number | null;
           expired_offers?: number;
           id?: string;
           notes?: string | null;
+          origin?: string;
+          paid_at?: string | null;
           parent_order_id?: string | null;
           payment_method?: Database['public']['Enums']['payment_method'];
           payment_status?: Database['public']['Enums']['payment_status'];
@@ -980,13 +1059,16 @@ export type Database = {
           price_service?: number;
           price_total?: number;
           pricing_rule_id?: string | null;
+          processing_fee?: number;
           recipient_id?: string | null;
           recipient_name?: string;
           recipient_phone?: string | null;
           recurrence_rule?: string | null;
+          refunded_at?: string | null;
           scheduled_for?: string | null;
           simulated?: boolean;
           size?: Database['public']['Enums']['package_size'];
+          source_slug?: string | null;
           status?: Database['public']['Enums']['order_status'];
           type?: Database['public']['Enums']['order_type'];
           updated_at?: string;
@@ -1027,6 +1109,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'orders_direct_courier_id_fkey';
+            columns: ['direct_courier_id'];
+            isOneToOne: false;
+            referencedRelation: 'couriers';
+            referencedColumns: ['profile_id'];
           },
           {
             foreignKeyName: 'orders_dropoff_address_id_fkey';
@@ -1078,6 +1167,7 @@ export type Database = {
           requested_at: string;
           status: Database['public']['Enums']['payout_status'];
         };
+        ComputedFields: never;
         Insert: {
           amount: number;
           courier_id: string;
@@ -1129,6 +1219,7 @@ export type Database = {
           type: Database['public']['Enums']['pix_key_type'];
           verified: boolean;
         };
+        ComputedFields: never;
         Insert: {
           courier_id: string;
           created_at?: string;
@@ -1167,6 +1258,7 @@ export type Database = {
           lng: number;
           name: string;
         };
+        ComputedFields: never;
         Insert: {
           city_id: string;
           district: string;
@@ -1214,6 +1306,7 @@ export type Database = {
           small_fee: number;
           valid_from: string;
         };
+        ComputedFields: never;
         Insert: {
           base: number;
           city_id: string;
@@ -1278,6 +1371,7 @@ export type Database = {
           theme: Database['public']['Enums']['theme_pref'];
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           admin_role?: Database['public']['Enums']['admin_role'] | null;
           avatar_url?: string | null;
@@ -1329,6 +1423,7 @@ export type Database = {
           received_by: string;
           signed_at: string;
         };
+        ComputedFields: never;
         Insert: {
           order_id: string;
           photo_path?: string | null;
@@ -1351,6 +1446,39 @@ export type Database = {
           },
         ];
       };
+      public_page_events: {
+        Row: {
+          courier_id: string;
+          created_at: string;
+          id: number;
+          kind: string;
+          session_hash: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          courier_id: string;
+          created_at?: string;
+          id?: never;
+          kind: string;
+          session_hash?: string | null;
+        };
+        Update: {
+          courier_id?: string;
+          created_at?: string;
+          id?: never;
+          kind?: string;
+          session_hash?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'public_page_events_courier_id_fkey';
+            columns: ['courier_id'];
+            isOneToOne: false;
+            referencedRelation: 'couriers';
+            referencedColumns: ['profile_id'];
+          },
+        ];
+      };
       push_tokens: {
         Row: {
           app: string;
@@ -1360,6 +1488,7 @@ export type Database = {
           profile_id: string;
           token: string;
         };
+        ComputedFields: never;
         Insert: {
           app: string;
           created_at?: string;
@@ -1398,6 +1527,7 @@ export type Database = {
           tags: string[];
           to_profile: string;
         };
+        ComputedFields: never;
         Insert: {
           comment?: string | null;
           created_at?: string;
@@ -1461,6 +1591,7 @@ export type Database = {
           owner_profile_id: string | null;
           phone: string | null;
         };
+        ComputedFields: never;
         Insert: {
           address_id?: string | null;
           company_id?: string | null;
@@ -1503,6 +1634,210 @@ export type Database = {
           },
         ];
       };
+      referral_codes: {
+        Row: {
+          active: boolean;
+          blocked_reason: string | null;
+          code: string;
+          courier_id: string;
+          created_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          blocked_reason?: string | null;
+          code: string;
+          courier_id: string;
+          created_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          blocked_reason?: string | null;
+          code?: string;
+          courier_id?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'referral_codes_courier_id_fkey';
+            columns: ['courier_id'];
+            isOneToOne: true;
+            referencedRelation: 'couriers';
+            referencedColumns: ['profile_id'];
+          },
+        ];
+      };
+      referral_commissions: {
+        Row: {
+          amount: number;
+          created_at: string;
+          eligible_revenue: number;
+          id: string;
+          kind: string;
+          month: string;
+          order_ids: string[];
+          referral_id: string;
+          release_at: string;
+          released_at: string | null;
+          status: string;
+          updated_at: string;
+          wallet_entry_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount?: number;
+          created_at?: string;
+          eligible_revenue?: number;
+          id?: string;
+          kind?: string;
+          month: string;
+          order_ids?: string[];
+          referral_id: string;
+          release_at: string;
+          released_at?: string | null;
+          status?: string;
+          updated_at?: string;
+          wallet_entry_id?: string | null;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          eligible_revenue?: number;
+          id?: string;
+          kind?: string;
+          month?: string;
+          order_ids?: string[];
+          referral_id?: string;
+          release_at?: string;
+          released_at?: string | null;
+          status?: string;
+          updated_at?: string;
+          wallet_entry_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'referral_commissions_referral_id_fkey';
+            columns: ['referral_id'];
+            isOneToOne: false;
+            referencedRelation: 'referrals';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'referral_commissions_wallet_fk';
+            columns: ['wallet_entry_id'];
+            isOneToOne: false;
+            referencedRelation: 'wallet_entries';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      referral_rule_versions: {
+        Row: {
+          id: string;
+          months: number;
+          pct: number;
+          published_at: string;
+          published_by: string | null;
+          release_days: number;
+          starts_on: string;
+          version: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          months: number;
+          pct: number;
+          published_at?: string;
+          published_by?: string | null;
+          release_days: number;
+          starts_on?: string;
+          version: string;
+        };
+        Update: {
+          id?: string;
+          months?: number;
+          pct?: number;
+          published_at?: string;
+          published_by?: string | null;
+          release_days?: number;
+          starts_on?: string;
+          version?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'referral_rule_versions_published_by_fkey';
+            columns: ['published_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      referrals: {
+        Row: {
+          code: string;
+          company_id: string;
+          courier_id: string;
+          created_at: string;
+          first_revenue_at: string | null;
+          flagged_reason: string | null;
+          id: string;
+          period_end: string | null;
+          rule_version_id: string;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          company_id: string;
+          courier_id: string;
+          created_at?: string;
+          first_revenue_at?: string | null;
+          flagged_reason?: string | null;
+          id?: string;
+          period_end?: string | null;
+          rule_version_id: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          code?: string;
+          company_id?: string;
+          courier_id?: string;
+          created_at?: string;
+          first_revenue_at?: string | null;
+          flagged_reason?: string | null;
+          id?: string;
+          period_end?: string | null;
+          rule_version_id?: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'referrals_company_id_fkey';
+            columns: ['company_id'];
+            isOneToOne: true;
+            referencedRelation: 'companies';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'referrals_courier_id_fkey';
+            columns: ['courier_id'];
+            isOneToOne: false;
+            referencedRelation: 'couriers';
+            referencedColumns: ['profile_id'];
+          },
+          {
+            foreignKeyName: 'referrals_rule_version_id_fkey';
+            columns: ['rule_version_id'];
+            isOneToOne: false;
+            referencedRelation: 'referral_rule_versions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       reports: {
         Row: {
           created_at: string;
@@ -1516,6 +1851,7 @@ export type Database = {
           status: Database['public']['Enums']['report_status'];
           target_profile_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           details?: string | null;
@@ -1571,6 +1907,37 @@ export type Database = {
           },
         ];
       };
+      route_cache: {
+        Row: {
+          created_at: string;
+          from_lat: number;
+          from_lng: number;
+          km: number;
+          minutes: number | null;
+          to_lat: number;
+          to_lng: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          from_lat: number;
+          from_lng: number;
+          km: number;
+          minutes?: number | null;
+          to_lat: number;
+          to_lng: number;
+        };
+        Update: {
+          created_at?: string;
+          from_lat?: number;
+          from_lng?: number;
+          km?: number;
+          minutes?: number | null;
+          to_lat?: number;
+          to_lng?: number;
+        };
+        Relationships: [];
+      };
       shifts: {
         Row: {
           address_id: string;
@@ -1590,14 +1957,18 @@ export type Database = {
           fuel_included: boolean;
           id: string;
           notes: string | null;
+          origin: string;
           per_delivery_amount: number;
           per_delivery_fee_included: boolean;
+          processing_fee: number;
           respond_by: string;
+          source_slug: string | null;
           start_time: string;
           status: Database['public']['Enums']['shift_status'];
           total: number;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           address_id: string;
           cancel_reason?: string | null;
@@ -1616,9 +1987,12 @@ export type Database = {
           fuel_included: boolean;
           id?: string;
           notes?: string | null;
+          origin?: string;
           per_delivery_amount?: number;
           per_delivery_fee_included: boolean;
+          processing_fee?: number;
           respond_by: string;
+          source_slug?: string | null;
           start_time: string;
           status?: Database['public']['Enums']['shift_status'];
           total: number;
@@ -1642,9 +2016,12 @@ export type Database = {
           fuel_included?: boolean;
           id?: string;
           notes?: string | null;
+          origin?: string;
           per_delivery_amount?: number;
           per_delivery_fee_included?: boolean;
+          processing_fee?: number;
           respond_by?: string;
+          source_slug?: string | null;
           start_time?: string;
           status?: Database['public']['Enums']['shift_status'];
           total?: number;
@@ -1702,6 +2079,7 @@ export type Database = {
           subject: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           assignee_id?: string | null;
           category: string;
@@ -1767,6 +2145,7 @@ export type Database = {
           shift_id: string | null;
           ticket_id: string | null;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -1815,8 +2194,10 @@ export type Database = {
           kind: Database['public']['Enums']['wallet_kind'];
           order_id: string | null;
           payout_id: string | null;
+          referral_commission_id: string | null;
           shift_id: string | null;
         };
+        ComputedFields: never;
         Insert: {
           amount: number;
           courier_id: string;
@@ -1826,6 +2207,7 @@ export type Database = {
           kind: Database['public']['Enums']['wallet_kind'];
           order_id?: string | null;
           payout_id?: string | null;
+          referral_commission_id?: string | null;
           shift_id?: string | null;
         };
         Update: {
@@ -1837,6 +2219,7 @@ export type Database = {
           kind?: Database['public']['Enums']['wallet_kind'];
           order_id?: string | null;
           payout_id?: string | null;
+          referral_commission_id?: string | null;
           shift_id?: string | null;
         };
         Relationships: [
@@ -1862,6 +2245,13 @@ export type Database = {
             referencedColumns: ['id'];
           },
           {
+            foreignKeyName: 'wallet_entries_referral_commission_id_fkey';
+            columns: ['referral_commission_id'];
+            isOneToOne: false;
+            referencedRelation: 'referral_commissions';
+            referencedColumns: ['id'];
+          },
+          {
             foreignKeyName: 'wallet_entries_shift_id_fkey';
             columns: ['shift_id'];
             isOneToOne: false;
@@ -1878,6 +2268,7 @@ export type Database = {
           courier_id: string | null;
           last_entry_at: string | null;
         };
+        ComputedFields: never;
         Relationships: [
           {
             foreignKeyName: 'wallet_entries_courier_id_fkey';
@@ -1905,12 +2296,15 @@ export type Database = {
           created_at: string;
           customer_id: string;
           delivered_at: string | null;
+          direct_courier_id: string | null;
           distance_km: number;
           dropoff_address_id: string;
           duration_min: number | null;
           expired_offers: number;
           id: string;
           notes: string | null;
+          origin: string;
+          paid_at: string | null;
           parent_order_id: string | null;
           payment_method: Database['public']['Enums']['payment_method'];
           payment_status: Database['public']['Enums']['payment_status'];
@@ -1925,13 +2319,16 @@ export type Database = {
           price_service: number;
           price_total: number;
           pricing_rule_id: string | null;
+          processing_fee: number;
           recipient_id: string | null;
           recipient_name: string;
           recipient_phone: string | null;
           recurrence_rule: string | null;
+          refunded_at: string | null;
           scheduled_for: string | null;
           simulated: boolean;
           size: Database['public']['Enums']['package_size'];
+          source_slug: string | null;
           status: Database['public']['Enums']['order_status'];
           type: Database['public']['Enums']['order_type'];
           updated_at: string;
@@ -1965,6 +2362,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_confirm_invoice: {
+        Args: { p_company: string; p_month: string };
+        Returns: number;
+      };
       admin_courier_detail: { Args: { p_courier: string }; Returns: Json };
       admin_couriers: {
         Args: { p_filter?: string; p_q?: string };
@@ -1993,9 +2394,33 @@ export type Database = {
         };
       };
       admin_finance: { Args: { p_from: string; p_to: string }; Returns: Json };
-      admin_live: { Args: never; Returns: Json };
-      admin_overview: { Args: never; Returns: Json };
-      admin_reports: { Args: never; Returns: Json };
+      admin_live: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_overview: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_publish_referral_rules: {
+        Args: { p_months: number; p_pct: number; p_release_days: number };
+        Returns: {
+          id: string;
+          months: number;
+          pct: number;
+          published_at: string;
+          published_by: string | null;
+          release_days: number;
+          starts_on: string;
+          version: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'referral_rule_versions';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_referral_action: {
+        Args: { p_action: string; p_note?: string; p_referral: string };
+        Returns: undefined;
+      };
+      admin_referrals: { Args: { p_month?: string }; Returns: Json };
+      admin_reports: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_review_document: {
         Args: {
           p_approve: boolean;
@@ -2021,6 +2446,10 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      admin_set_company_free_until: {
+        Args: { p_company: string; p_until: string };
+        Returns: undefined;
       };
       admin_set_courier_status: {
         Args: {
@@ -2064,9 +2493,13 @@ export type Database = {
         Args: { p_key: string; p_value: Json };
         Returns: undefined;
       };
-      admin_settings: { Args: never; Returns: Json };
-      admin_team: { Args: never; Returns: Json };
+      admin_settings: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_team: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_tickets: { Args: { p_status?: string }; Returns: Json };
+      admin_unblock_referral_code: {
+        Args: { p_courier: string };
+        Returns: undefined;
+      };
       attach_phone: {
         Args: {
           p_phone: string;
@@ -2095,9 +2528,12 @@ export type Database = {
           fuel_included: boolean;
           id: string;
           notes: string | null;
+          origin: string;
           per_delivery_amount: number;
           per_delivery_fee_included: boolean;
+          processing_fee: number;
           respond_by: string;
+          source_slug: string | null;
           start_time: string;
           status: Database['public']['Enums']['shift_status'];
           total: number;
@@ -2110,9 +2546,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      cnpj_available: { Args: { p_cnpj: string }; Returns: boolean };
       company_dashboard: { Args: { p_company: string }; Returns: Json };
       company_team: { Args: { p_company: string }; Returns: Json };
-      complete_shifts: { Args: never; Returns: number };
+      complete_shifts: { Args: Record<PropertyKey, never>; Returns: number };
       complete_signup: {
         Args: {
           p_cpf?: string;
@@ -2144,6 +2581,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      confirm_payment: {
+        Args: { p_order_id: string; p_provider_ref: string };
+        Returns: undefined;
+      };
       courier_catalog: {
         Args: { p_city: string; p_lat?: number; p_lng?: number };
         Returns: {
@@ -2166,13 +2607,13 @@ export type Database = {
           years_exp: number;
         }[];
       };
-      confirm_payment: { Args: { p_order_id: string; p_provider_ref: string }; Returns: undefined };
-      mark_notifications_read: { Args: never; Returns: number };
-      push_vapid_keys: { Args: never; Returns: Json };
-      courier_dashboard: { Args: never; Returns: Json };
-      courier_next_shift: { Args: never; Returns: Json };
-      courier_onboarding: { Args: never; Returns: Json };
-      courier_upcoming_scheduled: { Args: never; Returns: Json };
+      courier_dashboard: { Args: Record<PropertyKey, never>; Returns: Json };
+      courier_next_shift: { Args: Record<PropertyKey, never>; Returns: Json };
+      courier_onboarding: { Args: Record<PropertyKey, never>; Returns: Json };
+      courier_upcoming_scheduled: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
       create_company: {
         Args: {
           p_cnpj: string;
@@ -2182,6 +2623,7 @@ export type Database = {
           p_lng?: number;
           p_monthly_limit?: number;
           p_number: string;
+          p_referral_code?: string;
           p_street: string;
           p_trade_name: string;
         };
@@ -2190,6 +2632,7 @@ export type Database = {
           cnpj: string;
           created_at: string;
           created_by: string | null;
+          free_until: string | null;
           id: string;
           legal_name: string;
           main_address_id: string | null;
@@ -2199,6 +2642,79 @@ export type Database = {
         SetofOptions: {
           from: '*';
           to: 'companies';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      create_direct_order: {
+        Args: {
+          p_category: Database['public']['Enums']['delivery_category'];
+          p_company_id?: string;
+          p_courier: string;
+          p_dropoff: Json;
+          p_notes?: string;
+          p_payment_method?: Database['public']['Enums']['payment_method'];
+          p_pickup: Json;
+          p_recipient_name: string;
+          p_recipient_phone?: string;
+          p_scheduled_for?: string;
+          p_size: Database['public']['Enums']['package_size'];
+          p_slug: string;
+        };
+        Returns: {
+          accepted_at: string | null;
+          cancel_reason: string | null;
+          cancelled_by: string | null;
+          category: Database['public']['Enums']['delivery_category'];
+          city_id: string;
+          code: string;
+          company_id: string | null;
+          courier_amount: number;
+          courier_id: string | null;
+          created_at: string;
+          customer_id: string;
+          delivered_at: string | null;
+          direct_courier_id: string | null;
+          distance_km: number;
+          dropoff_address_id: string;
+          duration_min: number | null;
+          expired_offers: number;
+          id: string;
+          notes: string | null;
+          origin: string;
+          paid_at: string | null;
+          parent_order_id: string | null;
+          payment_method: Database['public']['Enums']['payment_method'];
+          payment_status: Database['public']['Enums']['payment_status'];
+          picked_up_at: string | null;
+          pickup_address_id: string;
+          platform_amount: number;
+          price_base: number;
+          price_bonus: number;
+          price_distance: number;
+          price_fees: number;
+          price_night: number;
+          price_service: number;
+          price_total: number;
+          pricing_rule_id: string | null;
+          processing_fee: number;
+          recipient_id: string | null;
+          recipient_name: string;
+          recipient_phone: string | null;
+          recurrence_rule: string | null;
+          refunded_at: string | null;
+          scheduled_for: string | null;
+          simulated: boolean;
+          size: Database['public']['Enums']['package_size'];
+          source_slug: string | null;
+          status: Database['public']['Enums']['order_status'];
+          type: Database['public']['Enums']['order_type'];
+          updated_at: string;
+          weight_kg: number | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'orders';
           isOneToOne: true;
           isSetofReturn: false;
         };
@@ -2230,12 +2746,15 @@ export type Database = {
           created_at: string;
           customer_id: string;
           delivered_at: string | null;
+          direct_courier_id: string | null;
           distance_km: number;
           dropoff_address_id: string;
           duration_min: number | null;
           expired_offers: number;
           id: string;
           notes: string | null;
+          origin: string;
+          paid_at: string | null;
           parent_order_id: string | null;
           payment_method: Database['public']['Enums']['payment_method'];
           payment_status: Database['public']['Enums']['payment_status'];
@@ -2250,13 +2769,16 @@ export type Database = {
           price_service: number;
           price_total: number;
           pricing_rule_id: string | null;
+          processing_fee: number;
           recipient_id: string | null;
           recipient_name: string;
           recipient_phone: string | null;
           recurrence_rule: string | null;
+          refunded_at: string | null;
           scheduled_for: string | null;
           simulated: boolean;
           size: Database['public']['Enums']['package_size'];
+          source_slug: string | null;
           status: Database['public']['Enums']['order_status'];
           type: Database['public']['Enums']['order_type'];
           updated_at: string;
@@ -2298,9 +2820,60 @@ export type Database = {
           fuel_included: boolean;
           id: string;
           notes: string | null;
+          origin: string;
           per_delivery_amount: number;
           per_delivery_fee_included: boolean;
+          processing_fee: number;
           respond_by: string;
+          source_slug: string | null;
+          start_time: string;
+          status: Database['public']['Enums']['shift_status'];
+          total: number;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'shifts';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      create_shift_direct: {
+        Args: {
+          p_address: Json;
+          p_company?: string;
+          p_courier: string;
+          p_date: string;
+          p_end: string;
+          p_include_per_delivery?: boolean;
+          p_notes?: string;
+          p_slug: string;
+          p_start: string;
+        };
+        Returns: {
+          address_id: string;
+          cancel_reason: string | null;
+          city_id: string;
+          company_id: string | null;
+          courier_amount: number;
+          courier_id: string;
+          created_at: string;
+          customer_id: string;
+          date: string;
+          end_time: string;
+          extra_amount: number;
+          extra_hours: number;
+          fees: number;
+          fuel_amount: number;
+          fuel_included: boolean;
+          id: string;
+          notes: string | null;
+          origin: string;
+          per_delivery_amount: number;
+          per_delivery_fee_included: boolean;
+          processing_fee: number;
+          respond_by: string;
+          source_slug: string | null;
           start_time: string;
           status: Database['public']['Enums']['shift_status'];
           total: number;
@@ -2314,7 +2887,10 @@ export type Database = {
         };
       };
       custom_access_token_hook: { Args: { event: Json }; Returns: Json };
-      delete_my_account: { Args: never; Returns: undefined };
+      delete_my_account: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
       dev_simulate_shift: {
         Args: { p_shift: string };
         Returns: {
@@ -2335,9 +2911,12 @@ export type Database = {
           fuel_included: boolean;
           id: string;
           notes: string | null;
+          origin: string;
           per_delivery_amount: number;
           per_delivery_fee_included: boolean;
+          processing_fee: number;
           respond_by: string;
+          source_slug: string | null;
           start_time: string;
           status: Database['public']['Enums']['shift_status'];
           total: number;
@@ -2351,7 +2930,8 @@ export type Database = {
         };
       };
       dev_simulate_step: { Args: { p_order_id: string }; Returns: Json };
-      expire_offers: { Args: never; Returns: number };
+      direct_order_options: { Args: { p_order: string }; Returns: Json };
+      expire_offers: { Args: Record<PropertyKey, never>; Returns: number };
       get_security_code: { Args: { p_order_id: string }; Returns: string };
       haversine_km: {
         Args: { lat1: number; lat2: number; lng1: number; lng2: number };
@@ -2377,12 +2957,99 @@ export type Database = {
       };
       is_valid_cnpj: { Args: { p: string }; Returns: boolean };
       is_valid_cpf: { Args: { p: string }; Returns: boolean };
+      mark_notifications_read: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
+      my_page_stats: { Args: { p_days?: number }; Returns: Json };
+      my_pending_referral_commissions: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      my_referral_code: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          active: boolean;
+          blocked_reason: string | null;
+          code: string;
+          courier_id: string;
+          created_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'referral_codes';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      my_referral_summary: { Args: Record<PropertyKey, never>; Returns: Json };
+      my_referrals: { Args: Record<PropertyKey, never>; Returns: Json };
       nearby_couriers: {
         Args: { p_city: string };
         Returns: {
           lat: number;
           lng: number;
         }[];
+      };
+      open_direct_order: {
+        Args: { p_order: string };
+        Returns: {
+          accepted_at: string | null;
+          cancel_reason: string | null;
+          cancelled_by: string | null;
+          category: Database['public']['Enums']['delivery_category'];
+          city_id: string;
+          code: string;
+          company_id: string | null;
+          courier_amount: number;
+          courier_id: string | null;
+          created_at: string;
+          customer_id: string;
+          delivered_at: string | null;
+          direct_courier_id: string | null;
+          distance_km: number;
+          dropoff_address_id: string;
+          duration_min: number | null;
+          expired_offers: number;
+          id: string;
+          notes: string | null;
+          origin: string;
+          paid_at: string | null;
+          parent_order_id: string | null;
+          payment_method: Database['public']['Enums']['payment_method'];
+          payment_status: Database['public']['Enums']['payment_status'];
+          picked_up_at: string | null;
+          pickup_address_id: string;
+          platform_amount: number;
+          price_base: number;
+          price_bonus: number;
+          price_distance: number;
+          price_fees: number;
+          price_night: number;
+          price_service: number;
+          price_total: number;
+          pricing_rule_id: string | null;
+          processing_fee: number;
+          recipient_id: string | null;
+          recipient_name: string;
+          recipient_phone: string | null;
+          recurrence_rule: string | null;
+          refunded_at: string | null;
+          scheduled_for: string | null;
+          simulated: boolean;
+          size: Database['public']['Enums']['package_size'];
+          source_slug: string | null;
+          status: Database['public']['Enums']['order_status'];
+          type: Database['public']['Enums']['order_type'];
+          updated_at: string;
+          weight_kg: number | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'orders';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       open_ticket: {
         Args: {
@@ -2400,6 +3067,40 @@ export type Database = {
       };
       otp_issue: { Args: { p_phone: string }; Returns: string };
       profile_id_by_phone: { Args: { p_phone: string }; Returns: string };
+      public_page: { Args: { p_slug: string }; Returns: Json };
+      publish_page: {
+        Args: {
+          p_display_name: string;
+          p_services: string[];
+          p_slug: string;
+          p_status?: string;
+        };
+        Returns: {
+          courier_id: string;
+          created_at: string;
+          display_name: string;
+          published_at: string | null;
+          services: string[];
+          slug: string;
+          status: string;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'courier_public_pages';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      push_vapid_keys: { Args: Record<PropertyKey, never>; Returns: Json };
+      quote_direct: {
+        Args: {
+          p_at?: string;
+          p_distance_km: number;
+          p_size: Database['public']['Enums']['package_size'];
+        };
+        Returns: Json;
+      };
       quote_express: {
         Args: {
           p_at?: string;
@@ -2418,8 +3119,29 @@ export type Database = {
         };
         Returns: Json;
       };
-      refresh_all_docs_pending: { Args: never; Returns: number };
-      release_scheduled_orders: { Args: never; Returns: number };
+      quote_shift_direct: {
+        Args: {
+          p_courier: string;
+          p_end: string;
+          p_include_per_delivery?: boolean;
+          p_start: string;
+        };
+        Returns: Json;
+      };
+      record_page_event: {
+        Args: { p_kind: string; p_session?: string; p_slug: string };
+        Returns: undefined;
+      };
+      referral_code_owner: { Args: { p_code: string }; Returns: Json };
+      referral_detail: { Args: { p_referral: string }; Returns: Json };
+      refresh_all_docs_pending: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
+      release_scheduled_orders: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       request_payout: {
         Args: { p_amount: number; p_pix_key?: string };
         Returns: {
@@ -2437,6 +3159,66 @@ export type Database = {
         SetofOptions: {
           from: '*';
           to: 'payouts';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      reschedule_direct_order: {
+        Args: { p_at: string; p_order: string };
+        Returns: {
+          accepted_at: string | null;
+          cancel_reason: string | null;
+          cancelled_by: string | null;
+          category: Database['public']['Enums']['delivery_category'];
+          city_id: string;
+          code: string;
+          company_id: string | null;
+          courier_amount: number;
+          courier_id: string | null;
+          created_at: string;
+          customer_id: string;
+          delivered_at: string | null;
+          direct_courier_id: string | null;
+          distance_km: number;
+          dropoff_address_id: string;
+          duration_min: number | null;
+          expired_offers: number;
+          id: string;
+          notes: string | null;
+          origin: string;
+          paid_at: string | null;
+          parent_order_id: string | null;
+          payment_method: Database['public']['Enums']['payment_method'];
+          payment_status: Database['public']['Enums']['payment_status'];
+          picked_up_at: string | null;
+          pickup_address_id: string;
+          platform_amount: number;
+          price_base: number;
+          price_bonus: number;
+          price_distance: number;
+          price_fees: number;
+          price_night: number;
+          price_service: number;
+          price_total: number;
+          pricing_rule_id: string | null;
+          processing_fee: number;
+          recipient_id: string | null;
+          recipient_name: string;
+          recipient_phone: string | null;
+          recurrence_rule: string | null;
+          refunded_at: string | null;
+          scheduled_for: string | null;
+          simulated: boolean;
+          size: Database['public']['Enums']['package_size'];
+          source_slug: string | null;
+          status: Database['public']['Enums']['order_status'];
+          type: Database['public']['Enums']['order_type'];
+          updated_at: string;
+          weight_kg: number | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'orders';
           isOneToOne: true;
           isSetofReturn: false;
         };
@@ -2477,8 +3259,9 @@ export type Database = {
       };
       set_my_cpf: { Args: { p_cpf: string }; Returns: undefined };
       shift_parties: { Args: { p_shift: string }; Returns: Json };
+      slug_available: { Args: { p_slug: string }; Returns: boolean };
       submit_courier_application: {
-        Args: never;
+        Args: Record<PropertyKey, never>;
         Returns: Database['public']['Enums']['courier_status'];
       };
       ticket_thread: { Args: { p_ticket: string }; Returns: Json };
@@ -2503,12 +3286,15 @@ export type Database = {
           created_at: string;
           customer_id: string;
           delivered_at: string | null;
+          direct_courier_id: string | null;
           distance_km: number;
           dropoff_address_id: string;
           duration_min: number | null;
           expired_offers: number;
           id: string;
           notes: string | null;
+          origin: string;
+          paid_at: string | null;
           parent_order_id: string | null;
           payment_method: Database['public']['Enums']['payment_method'];
           payment_status: Database['public']['Enums']['payment_status'];
@@ -2523,13 +3309,16 @@ export type Database = {
           price_service: number;
           price_total: number;
           pricing_rule_id: string | null;
+          processing_fee: number;
           recipient_id: string | null;
           recipient_name: string;
           recipient_phone: string | null;
           recurrence_rule: string | null;
+          refunded_at: string | null;
           scheduled_for: string | null;
           simulated: boolean;
           size: Database['public']['Enums']['package_size'];
+          source_slug: string | null;
           status: Database['public']['Enums']['order_status'];
           type: Database['public']['Enums']['order_type'];
           updated_at: string;
@@ -2581,7 +3370,7 @@ export type Database = {
       ticket_priority: 'baixa' | 'media' | 'alta';
       ticket_status: 'aberto' | 'em_andamento' | 'aguardando_usuario' | 'resolvido';
       user_role: 'cliente' | 'empresa_membro' | 'motoboy' | 'admin';
-      wallet_kind: 'ganho' | 'taxa' | 'saque' | 'ajuste';
+      wallet_kind: 'ganho' | 'taxa' | 'saque' | 'ajuste' | 'indicacao';
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -2737,7 +3526,7 @@ export const Constants = {
       ticket_priority: ['baixa', 'media', 'alta'],
       ticket_status: ['aberto', 'em_andamento', 'aguardando_usuario', 'resolvido'],
       user_role: ['cliente', 'empresa_membro', 'motoboy', 'admin'],
-      wallet_kind: ['ganho', 'taxa', 'saque', 'ajuste'],
+      wallet_kind: ['ganho', 'taxa', 'saque', 'ajuste', 'indicacao'],
     },
   },
 } as const;
