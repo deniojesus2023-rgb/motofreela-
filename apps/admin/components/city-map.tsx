@@ -1,11 +1,13 @@
 'use client';
 
+import { GoogleCityMap } from './google-city-map';
+
 /** Mapa estilizado (SVG) com posições reais projetadas; troca pelo Google Maps quando houver chave. */
 export interface MapPoint {
   lat: number;
   lng: number;
 }
-export function CityMap({
+export function DrawnCityMap({
   couriers,
   orders,
   height = 460,
@@ -134,5 +136,15 @@ export function CityMap({
         </g>
       ))}
     </svg>
+  );
+}
+
+/** Mapa ao vivo: Google Maps no estilo 17a quando há chave; sem ela, o mapa desenhado. */
+export function CityMap(props: Parameters<typeof DrawnCityMap>[0]) {
+  const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY;
+  return key ? (
+    <GoogleCityMap {...props} apiKey={key} fallback={<DrawnCityMap {...props} />} />
+  ) : (
+    <DrawnCityMap {...props} />
   );
 }

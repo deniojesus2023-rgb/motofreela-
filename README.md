@@ -290,3 +290,17 @@ Site para usar no computador, para as empresas clientes. A pessoa entra com a me
 - **Faturas** (só administrador): entregas concluídas e turnos faturados do mês, total, planilha e impressão em PDF.
 
 Tudo usa as RPCs e as regras de acesso (RLS) que já existem: `company_dashboard`, `company_team`, `invite_company_member`, `create_express_order`, `transition_order` e `search_places`. Publicação no Cloudflare Workers pelo `apps/empresa/wrangler.jsonc`.
+
+## Mapas (17a claro · 17c escuro)
+
+Os mapas usam o Google Maps no estilo da marca: `packages/ui/maps` traz os estilos (`mapa-claro.json`, `mapa-escuro.json`), os marcadores, as cores da rota e o carregador do SDK.
+
+- **Onde aparecem:**
+  - Apps no navegador: `MiniMap`, que usa o Google quando há `EXPO_PUBLIC_GOOGLE_MAPS_KEY`.
+  - Painel admin: `CityMap`, que usa o Google quando há `NEXT_PUBLIC_GOOGLE_MAPS_KEY`.
+  - Sem chave, aparece o mapa desenhado.
+- **Rota:** a Edge Function `maps` (ação `route`) devolve `polyline` pela Routes API quando os secrets `MAPS_LIVE=true` e `GOOGLE_MAPS_KEY` estão no Supabase. O trecho já percorrido fica em cinza.
+- **Cores por app:**
+  - Cliente e painéis: sempre 17a (claro).
+  - Parceiro: segue o tema do app (17a no claro, 17c no escuro).
+- **App de loja (nativo):** por enquanto mostra o mapa desenhado; o mapa real entra com `react-native-maps` quando houver build para as lojas.

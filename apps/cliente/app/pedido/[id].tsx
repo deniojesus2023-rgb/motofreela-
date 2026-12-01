@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useAuth } from '@motofreela/auth';
+import { arrivalLabel, useAuth, useRoute } from '@motofreela/auth';
 import { formatBRL, formatTime, toCents, type OrderStatus } from '@motofreela/core';
 import { rpcMessage, channelName } from '@motofreela/db';
 import { palette, radius } from '@motofreela/ui';
@@ -13,8 +13,8 @@ import {
   EtaBadge,
   FormError,
   Icon,
-  IconButton,
   Input,
+  MapButton,
   MiniMap,
   Modal,
   RouteSummary,
@@ -59,6 +59,7 @@ export default function Acompanhamento() {
   const [courier, setCourier] = useState<CourierInfo | null>(null);
   const [code, setCode] = useState<string | null>(null);
   const [eta, setEta] = useState<number | null>(null);
+  const route = useRoute(client, order?.pickup, order?.dropoff);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [reason, setReason] = useState(CANCEL_REASONS[0]!);
   const [other, setOther] = useState('');
@@ -273,19 +274,22 @@ export default function Acompanhamento() {
               : null
           }
           route={s === 'cancelada' || s === 'sem_profissionais' ? 'dashed' : 'solid'}
+          path={route?.path}
+          eta={
+            ['aceita', 'a_caminho_retirada', 'coletado', 'em_transito'].includes(s)
+              ? arrivalLabel(minutes)
+              : null
+          }
+          padding={{ bottom: 96 }}
           height={300}
         />
         <SafeAreaView edges={['top']} style={styles.mapBar}>
-          <IconButton
+          <MapButton
             icon="ArrowLeft"
             accessibilityLabel="Voltar"
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
           />
-          <View style={[styles.codePill, { backgroundColor: colors.surface }]}>
-            <Text variant="caption" style={styles.mono}>
-              #{order.code}
-            </Text>
-          </View>
+          <MapButton label={`#${order.code}`} />
         </SafeAreaView>
       </View>
 
@@ -539,8 +543,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  codePill: { paddingHorizontal: 12, height: 36, borderRadius: 12, justifyContent: 'center' },
-  mono: { fontWeight: '700', letterSpacing: 0.4 },
   sheet: {
     flex: 1,
     marginTop: -24,

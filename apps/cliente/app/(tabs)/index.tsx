@@ -13,6 +13,7 @@ import {
   ListGroup,
   ListItem,
   Logo,
+  MapChips,
   MiniMap,
   Modal,
   PushPromptCard,
@@ -236,7 +237,23 @@ export default function Inicio() {
               motoboys disponíveis
             </Text>
           </View>
-          <MiniMap others={couriers} route="none" height={150} rounded={radius.lg} />
+          <MiniMap
+            others={couriers}
+            route="none"
+            height={190}
+            rounded={22}
+            interactive={false}
+            padding={{ top: 40, bottom: 56, left: 40, right: 40 }}
+            onPress={() => router.push('/mapa')}
+            overlay={
+              <MapChips
+                items={[
+                  { label: `${couriers.length} disponíveis`, dot: true },
+                  { label: 'Coleta ~6 min' },
+                ]}
+              />
+            }
+          />
 
           {favs.length ? (
             <>

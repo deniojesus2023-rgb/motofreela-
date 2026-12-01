@@ -33,6 +33,7 @@ import {
   playSound,
 } from '@motofreela/ui/native';
 import { compressPhoto } from '../../src/photo';
+import { arrivalLabel, useRoute } from '@motofreela/auth';
 import { supabase } from '../../src/supabase';
 import { brl, currentPosition, useDashboard } from '../../src/work';
 
@@ -78,7 +79,7 @@ function openNavigation(p: { lat: number; lng: number } | null) {
 /** 04 · Execução da entrega em 5 etapas, pela máquina de estados do servidor. */
 export default function Entrega() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const { data: dash, reload: reloadDash } = useDashboard();
   const [order, setOrder] = useState<OrderRow | null | undefined>(undefined);
   const [atDoor, setAtDoor] = useState(false);
@@ -91,6 +92,7 @@ export default function Entrega() {
   const [photo, setPhoto] = useState<ImagePicker.ImagePickerAsset | null>(null);
   const [sos, setSos] = useState(false);
   const [me, setMe] = useState<{ lat: number; lng: number } | null>(null);
+  const route = useRoute(supabase, order?.pickup, order?.dropoff);
 
   // Cliente cancelou enquanto o parceiro executava: alerta forte.
   const lastStatus = useRef<string | null>(null);
@@ -310,7 +312,16 @@ export default function Entrega() {
   return (
     <SafeAreaView edges={['top', 'bottom']} style={[styles.flex, { backgroundColor: colors.bg }]}>
       <View style={styles.map}>
-        <MiniMap pickup={order.pickup} dropoff={order.dropoff} courier={me} height={220} />
+        <MiniMap
+          pickup={order.pickup}
+          dropoff={order.dropoff}
+          courier={me}
+          path={route?.path}
+          eta={route ? arrivalLabel(route.minutes) : null}
+          variant={scheme === 'dark' ? 'dark' : 'light'}
+          padding={{ top: 80, bottom: 40 }}
+          height={220}
+        />
         <View style={styles.mapTop}>
           <IconButton icon="ArrowLeft" accessibilityLabel="Voltar" onPress={back} />
           <View style={[styles.pill, { backgroundColor: palette.graphite }]}>

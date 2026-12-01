@@ -1,0 +1,232 @@
+/**
+ * Google Maps JavaScript no navegador (apps web e painéis), sem dependências.
+ * Os tipos do Google ficam como `any` de propósito: o SDK é carregado em tempo de execução.
+ */
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import mapaClaro from './mapa-claro.json';
+import mapaEscuro from './mapa-escuro.json';
+import { MARKER_SVG } from './markers';
+import { MAP_THEME, MARKER_SIZE, type MapVariant, type MarkerKind } from './theme';
+
+export interface LatLng {
+  lat: number;
+  lng: number;
+}
+
+let loading: Promise<any> | null = null;
+
+/** Carrega o SDK uma vez só. Rejeita se a chave faltar ou o script não carregar. */
+export function loadGoogleMaps(key: string): Promise<any> {
+  const w = globalThis as any;
+  if (w.google?.maps?.Map) return Promise.resolve(w.google);
+  if (loading) return loading;
+  loading = new Promise((resolve, reject) => {
+    if (!key || typeof document === 'undefined') return reject(new Error('Sem chave do mapa'));
+    const cb = `__mfMaps${Date.now()}`;
+    w[cb] = () => resolve(w.google);
+    const s = document.createElement('script');
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&language=pt-BR&region=BR&loading=async&callback=${cb}`;
+    s.async = true;
+    s.onerror = () => {
+      loading = null;
+      reject(new Error('Não foi possível carregar o mapa'));
+    };
+    document.head.appendChild(s);
+  });
+  return loading;
+}
+
+export const mapStyles = (v: MapVariant) => (v === 'dark' ? mapaEscuro : mapaClaro);
+
+/** Opções do mapa: estilo da marca, sem a interface padrão do Google. */
+export function mapOptions(v: MapVariant, interactive: boolean) {
+  return {
+    styles: mapStyles(v),
+    backgroundColor: MAP_THEME[v].terrain,
+    disableDefaultUI: true,
+    clickableIcons: false,
+    keyboardShortcuts: interactive,
+    gestureHandling: interactive ? 'greedy' : 'none',
+    draggable: interactive,
+    zoomControl: false,
+    center: { lat: -20.0019, lng: -44.4258 },
+    zoom: 14,
+  };
+}
+
+const svgUrl = (svg: string) => `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+
+/** HTML de um marcador (imagem do SVG no tamanho do design). */
+export function markerHtml(v: MapVariant, kind: MarkerKind): string {
+  const s = MARKER_SIZE[kind];
+  return `<img alt="" src="${svgUrl(MARKER_SVG[v][kind])}" width="${s}" height="${s}" style="display:block;width:${s}px;height:${s}px" />`;
+}
+
+/** Etiqueta-pílula (nome do motoboy, "Chega às 09:12"). */
+export function pillHtml(v: MapVariant, text: string): string {
+  const c = MAP_THEME[v].pill;
+  const safe = text.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+  return `<div style="background:${c.bg};color:${c.fg};font:600 13px/1 Inter,system-ui,sans-serif;padding:6px 10px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.12)">${safe}</div>`;
+}
+
+export interface HtmlMarker {
+  setPosition(p: LatLng, animate?: boolean): void;
+  setHtml(html: string): void;
+  remove(): void;
+}
+
+/**
+ * Marcador com HTML próprio (OverlayView), centralizado no ponto.
+ * `offsetY` desloca para cima (−) ou para baixo (+), em px, para pílulas acima/abaixo do marcador.
+ */
+export function createHtmlMarker(
+  google: any,
+  map: any,
+  opts: { position: LatLng; html: string; zIndex?: number; offsetY?: number; onClick?: () => void },
+): HtmlMarker {
+  const Overlay = class extends google.maps.OverlayView {
+    div: HTMLDivElement;
+    pos: LatLng;
+    raf = 0;
+    constructor() {
+      super();
+      this.pos = opts.position;
+      this.div = document.createElement('div');
+      this.div.style.position = 'absolute';
+      this.div.style.transform = `translate(-50%, calc(-50% + ${opts.offsetY ?? 0}px))`;
+      this.div.style.zIndex = String(opts.zIndex ?? 1);
+      this.div.style.pointerEvents = opts.onClick ? 'auto' : 'none';
+      if (opts.onClick) {
+        this.div.style.cursor = 'pointer';
+        this.div.addEventListener('click', opts.onClick);
+      }
+      this.div.innerHTML = opts.html;
+    }
+    onAdd() {
+      this.getPanes().overlayMouseTarget.appendChild(this.div);
+    }
+    draw() {
+      const p = this.getProjection()?.fromLatLngToDivPixel(new google.maps.LatLng(this.pos));
+      if (!p) return;
+      this.div.style.left = `${p.x}px`;
+      this.div.style.top = `${p.y}px`;
+    }
+    onRemove() {
+      cancelAnimationFrame(this.raf);
+      this.div.remove();
+    }
+  };
+  const o = new Overlay();
+  o.setMap(map);
+  return {
+    setPosition(next, animate = true) {
+      cancelAnimationFrame(o.raf);
+      const from = o.pos;
+      if (!animate || (from.lat === next.lat && from.lng === next.lng)) {
+        o.pos = next;
+        o.draw();
+        return;
+      }
+      // Interpolação de 800 ms entre as posições (sem girar o ícone).
+      const t0 = performance.now();
+      const step = (t: number) => {
+        const k = Math.min(1, (t - t0) / 800);
+        const e = 1 - (1 - k) ** 3;
+        o.pos = {
+          lat: from.lat + (next.lat - from.lat) * e,
+          lng: from.lng + (next.lng - from.lng) * e,
+        };
+        o.draw();
+        if (k < 1) o.raf = requestAnimationFrame(step);
+      };
+      o.raf = requestAnimationFrame(step);
+    },
+    setHtml(html) {
+      o.div.innerHTML = html;
+    },
+    remove() {
+      o.setMap(null);
+    },
+  };
+}
+
+/** Rota com contorno: duas polylines sobrepostas (contorno + linha). */
+export function drawRoute(
+  google: any,
+  map: any,
+  v: MapVariant,
+  path: LatLng[],
+  mode: 'todo' | 'done' | 'searching',
+): any[] {
+  const t = MAP_THEME[v];
+  const base = { map, path, clickable: false, strokeOpacity: 1, geodesic: false };
+  if (mode === 'searching') {
+    return [
+      new google.maps.Polyline({
+        ...base,
+        strokeOpacity: 0,
+        icons: [
+          {
+            icon: {
+              path: 'M 0,-1 0,1',
+              strokeColor: t.searching.color,
+              strokeOpacity: t.searching.opacity,
+              strokeWeight: 5,
+              scale: 1,
+            },
+            offset: '0',
+            repeat: '12px',
+          },
+        ],
+      }),
+    ];
+  }
+  if (mode === 'done') {
+    return [
+      new google.maps.Polyline({ ...base, strokeColor: t.routeDone, strokeWeight: 5, zIndex: 1 }),
+    ];
+  }
+  return [
+    new google.maps.Polyline({ ...base, strokeColor: t.routeCasing, strokeWeight: 9, zIndex: 2 }),
+    new google.maps.Polyline({ ...base, strokeColor: t.routeLine, strokeWeight: 5, zIndex: 3 }),
+  ];
+}
+
+/** Índice do ponto da rota mais próximo de `p` (divide percorrido/restante). */
+export function nearestIndex(path: LatLng[], p: LatLng): number {
+  let best = 0;
+  let bestD = Infinity;
+  path.forEach((q, i) => {
+    const d = (q.lat - p.lat) ** 2 + (q.lng - p.lng) ** 2;
+    if (d < bestD) {
+      bestD = d;
+      best = i;
+    }
+  });
+  return best;
+}
+
+export interface Padding {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+/** Enquadra todos os pontos, sem esconder nada atrás do topo ou da folha inferior. */
+export function fitTo(google: any, map: any, points: LatLng[], padding: Padding) {
+  if (!points.length) return;
+  if (points.length === 1) {
+    map.setCenter(points[0]);
+    map.setZoom(16);
+    return;
+  }
+  const b = new google.maps.LatLngBounds();
+  points.forEach((p) => b.extend(p));
+  map.fitBounds(b, padding);
+}
+
+/** O ponto está dentro da área visível? (para só reenquadrar quando o motoboy sair dela) */
+export function isVisible(map: any, p: LatLng): boolean {
+  return !!map.getBounds()?.contains(p);
+}

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { useAuth } from '@motofreela/auth';
+import { useAuth, useRoute } from '@motofreela/auth';
 import {
   DELIVERY_CATEGORIES,
   formatBRL,
@@ -30,6 +30,7 @@ export default function NovoPedido() {
   const { client, profile } = useAuth();
   const { colors } = useTheme();
   const d = useDraft();
+  const route = useRoute(client, d.pickup, d.dropoff);
   const q = useQuote();
 
   // Retirada padrão: endereço "Casa" do cliente.
@@ -121,6 +122,9 @@ export default function NovoPedido() {
         pickup={d.pickup}
         dropoff={d.dropoff}
         route={d.pickup && d.dropoff ? 'solid' : 'none'}
+        path={route?.path}
+        interactive={false}
+        padding={{ top: 24, bottom: 24, left: 24, right: 24 }}
         height={110}
         rounded={radius.lg}
       />

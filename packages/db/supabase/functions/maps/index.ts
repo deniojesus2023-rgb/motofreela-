@@ -1,5 +1,5 @@
 // MotoFreela · Edge Function maps (MapsProvider)
-//   POST { action: "route", from: {lat,lng}, to: {lat,lng} } → { km, minutes, source }
+//   POST { action: "route", from: {lat,lng}, to: {lat,lng} } → { km, minutes, source, polyline? }
 //        A distância vai para public.route_cache; o servidor usa esse valor no preço.
 //   POST { action: "autocomplete", query, near } → sugestões do Google Places (vazio sem MAPS_LIVE)
 // Exige login (verify_jwt). Sem MAPS_LIVE, usa linha reta × 1,3.

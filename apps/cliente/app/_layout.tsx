@@ -11,6 +11,7 @@ import {
   InstallBanner,
   InstallGuide,
   IntroSplash,
+  setMapsKey,
   ThemeProvider,
   useAppFonts,
 } from '@motofreela/ui/native';
@@ -20,6 +21,8 @@ import { usePushRegistration } from '../src/push';
 import { useSoundSetup } from '../src/sounds';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+// Mapa real (Google) quando houver chave; sem ela, o mapa desenhado.
+setMapsKey(process.env.EXPO_PUBLIC_GOOGLE_MAPS_KEY);
 const hideNativeSplash = () => SplashScreen.hideAsync().catch(() => undefined);
 
 /** Telas de "depois do cadastro" que um usuário já completo ainda pode ver. */
@@ -66,6 +69,7 @@ function Navigator() {
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="notificacoes" />
+        <Stack.Screen name="mapa" />
         <Stack.Screen name="preview" options={{ presentation: 'modal' }} />
       </Stack>
       {/* Abertura animada; esconde a tela de abertura nativa assim que aparece por cima. */}

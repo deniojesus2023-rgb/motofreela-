@@ -11,6 +11,7 @@ import {
   InstallBanner,
   InstallGuide,
   IntroSplash,
+  setMapsKey,
   useAppFonts,
   useTheme,
 } from '@motofreela/ui/native';
@@ -20,6 +21,8 @@ import { usePushRegistration } from '../src/push';
 import { useSoundSetup } from '../src/sounds';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+// Mapa real (Google) quando houver chave; sem ela, o mapa desenhado.
+setMapsKey(process.env.EXPO_PUBLIC_GOOGLE_MAPS_KEY);
 const hideNativeSplash = () => SplashScreen.hideAsync().catch(() => undefined);
 
 /** Leva o parceiro para o lugar certo conforme a conta e o status do cadastro. */

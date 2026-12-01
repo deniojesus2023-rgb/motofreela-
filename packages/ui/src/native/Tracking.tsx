@@ -1,9 +1,12 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import type { ReactNode } from 'react';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, G, Path, Polyline, Rect } from 'react-native-svg';
 import { fontFamily, palette, radius } from '../tokens';
 import { Icon } from './Icon';
 import { Text } from './Text';
 import { useTheme } from './theme';
+import { GoogleMapView } from './GoogleMap';
+import type { MapVariant, Padding } from '../../maps';
 
 export interface LatLng {
   lat: number;
@@ -20,6 +23,61 @@ export interface MiniMapProps {
   route?: 'solid' | 'dashed' | 'none';
   height?: number;
   rounded?: number;
+  /** 17a (claro) ou 17c (escuro). Cliente e painel: sempre claro. */
+  variant?: MapVariant;
+  /** Caminho pelas ruas (fetchRoute); sem ele, a rota liga retirada e destino. */
+  path?: LatLng[];
+  /** Etiqueta abaixo do destino, ex.: "Chega às 09:12". */
+  eta?: string | null;
+  /** Arrastar e dar zoom (padrão: sim). */
+  interactive?: boolean;
+  /** Folga do enquadramento (ex.: altura da folha inferior em `bottom`). */
+  padding?: Partial<Padding>;
+  onPress?: () => void;
+  /** Chips e botões por cima do mapa. */
+  overlay?: ReactNode;
+}
+
+let mapsKey = '';
+/** Chave do Google Maps (EXPO_PUBLIC_GOOGLE_MAPS_KEY). Sem chave, o mapa é desenhado. */
+export function setMapsKey(key: string | undefined) {
+  mapsKey = key ?? '';
+}
+
+/** Mapa da entrega: Google Maps no estilo da marca, ou o mapa desenhado (sem chave / nativo). */
+export function MiniMap(props: MiniMapProps) {
+  const { height = 240, rounded = 0, variant = 'light' } = props;
+  const drawn = <DrawnMap {...props} />;
+  if (Platform.OS !== 'web' || !mapsKey) {
+    return props.overlay || props.onPress ? (
+      <Pressable disabled={!props.onPress} onPress={props.onPress} style={{ position: 'relative' }}>
+        {drawn}
+        {props.overlay}
+      </Pressable>
+    ) : (
+      drawn
+    );
+  }
+  return (
+    <GoogleMapView
+      apiKey={mapsKey}
+      variant={variant}
+      pickup={props.pickup}
+      dropoff={props.dropoff}
+      courier={props.courier}
+      others={props.others}
+      route={props.route}
+      path={props.path}
+      eta={props.eta}
+      height={height}
+      rounded={rounded}
+      interactive={props.interactive}
+      padding={props.padding}
+      onPress={props.onPress}
+      overlay={props.overlay}
+      fallback={drawn}
+    />
+  );
 }
 
 const W = 360;
@@ -28,7 +86,7 @@ const W = 360;
  * Mapa estilizado (como nas referências) com posições reais projetadas.
  * Será trocado por react-native-maps com Google quando houver chave (Etapa 10).
  */
-export function MiniMap({
+function DrawnMap({
   pickup,
   dropoff,
   courier,
@@ -370,6 +428,36 @@ export function StarRating({ value, onChange }: { value: number; onChange: (v: n
 }
 
 const styles = StyleSheet.create({
+  chips: { position: 'absolute', left: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+  },
+  chipDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 8,
+    backgroundColor: palette.lime,
+    borderWidth: 1.5,
+    borderColor: palette.graphite,
+  },
+  mapBtn: {
+    minWidth: 44,
+    height: 44,
+    borderRadius: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
   flex: { flex: 1 },
   flexShrink: { flexShrink: 1 },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -455,3 +543,78 @@ const styles = StyleSheet.create({
   digitText: { fontFamily: fontFamily.display, fontSize: 26, color: palette.graphite },
   stars: { flexDirection: 'row', gap: 10 },
 });
+
+/** Chips por cima do mapa (canto inferior esquerdo): "● 4 disponíveis", "Coleta ~6 min". */
+export function MapChips({
+  items,
+  variant = 'light',
+  corner = 'bottomLeft',
+}: {
+  items: { label: string; dot?: boolean }[];
+  variant?: MapVariant;
+  corner?: 'bottomLeft' | 'topLeft';
+}) {
+  const dark = variant === 'dark';
+  return (
+    <View
+      pointerEvents="none"
+      style={[styles.chips, corner === 'topLeft' ? { top: 12 } : { bottom: 12 }]}
+    >
+      {items.map((c) => (
+        <View
+          key={c.label}
+          style={[styles.chip, { backgroundColor: dark ? '#1C211C' : '#FFFFFF' }]}
+        >
+          {c.dot ? <View style={styles.chipDot} /> : null}
+          <Text
+            variant="small"
+            style={{ fontFamily: fontFamily.bodySemibold }}
+            color={dark ? '#FFFFFF' : palette.graphite}
+          >
+            {c.label}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Botão quadrado por cima do mapa (voltar, #MF-XXXX): 44 px, raio 14. */
+export function MapButton({
+  variant = 'light',
+  label,
+  icon,
+  onPress,
+  accessibilityLabel,
+}: {
+  variant?: MapVariant;
+  label?: string;
+  icon?: 'ArrowLeft' | 'X';
+  onPress?: () => void;
+  accessibilityLabel?: string;
+}) {
+  const dark = variant === 'dark';
+  return (
+    <Pressable
+      accessibilityRole={onPress ? 'button' : 'text'}
+      accessibilityLabel={accessibilityLabel ?? label}
+      disabled={!onPress}
+      onPress={onPress}
+      style={[
+        styles.mapBtn,
+        { backgroundColor: dark ? '#1C211C' : '#FFFFFF', paddingHorizontal: label ? 14 : 0 },
+      ]}
+    >
+      {icon ? <Icon name={icon} size={20} color={dark ? '#FFFFFF' : palette.graphite} /> : null}
+      {label ? (
+        <Text
+          variant="small"
+          style={{ fontFamily: fontFamily.bodySemibold }}
+          color={dark ? '#FFFFFF' : palette.graphite}
+        >
+          {label}
+        </Text>
+      ) : null}
+    </Pressable>
+  );
+}

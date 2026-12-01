@@ -26,7 +26,9 @@ import {
   startLoop,
   stopLoop,
   Text,
+  useTheme,
 } from '@motofreela/ui/native';
+import { useRoute } from '@motofreela/auth';
 import { useSecondsLeft } from '../../src/OfferCard';
 import { supabase } from '../../src/supabase';
 import { brl, dayLabel, fetchOffer, type OfferRow } from '../../src/work';
@@ -72,6 +74,9 @@ type Result = 'aceita' | 'recusada' | 'expirada' | 'indisponivel' | null;
 export default function Oferta() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [offer, setOffer] = useState<OfferRow | null | undefined>(undefined);
+  const { scheme } = useTheme();
+  const variant = scheme === 'dark' ? 'dark' : 'light';
+  const route = useRoute(supabase, offer?.order?.pickup, offer?.order?.dropoff);
   const [who, setWho] = useState<string>('Cliente MotoFreela');
   const [result, setResult] = useState<Result>(null);
   const [busy, setBusy] = useState<'sim' | 'nao' | null>(null);
@@ -258,10 +263,28 @@ export default function Oferta() {
             </View>
           ))}
         </View>
-        {o ? <MiniMap pickup={o.pickup} dropoff={o.dropoff} height={170} rounded={18} /> : null}
+        {o ? (
+          <MiniMap
+            pickup={o.pickup}
+            dropoff={o.dropoff}
+            path={route?.path}
+            variant={variant}
+            interactive={false}
+            padding={{ top: 28, bottom: 28, left: 28, right: 28 }}
+            height={170}
+            rounded={18}
+          />
+        ) : null}
         {offer?.shift ? (
           <>
-            <MiniMap pickup={offer.shift.address} height={170} rounded={18} route="none" />
+            <MiniMap
+              pickup={offer.shift.address}
+              variant={variant}
+              interactive={false}
+              height={170}
+              rounded={18}
+              route="none"
+            />
             <View style={styles.point}>
               <Icon name="MapPin" size={16} color={palette.lime} />
               <Text color="#FFFFFF" style={styles.flex}>

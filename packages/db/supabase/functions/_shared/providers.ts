@@ -28,18 +28,18 @@ export function haversineKm(a: LatLng, b: LatLng): number {
   return 2 * R * Math.asin(Math.sqrt(s));
 }
 
-/** Distância de rota em km (Google Routes API) ou linha reta × 1,3. */
+/** Distância de rota em km e o desenho do caminho (Google Routes API), ou linha reta × 1,3. */
 export async function routeKm(
   a: LatLng,
   b: LatLng,
-): Promise<{ km: number; minutes: number; source: 'google' | 'estimativa' }> {
+): Promise<{ km: number; minutes: number; source: 'google' | 'estimativa'; polyline?: string }> {
   if (FLAGS.maps) {
     const res = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'X-Goog-Api-Key': env('GOOGLE_MAPS_KEY'),
-        'X-Goog-FieldMask': 'routes.distanceMeters,routes.duration',
+        'X-Goog-FieldMask': 'routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline',
       },
       body: JSON.stringify({
         origin: { location: { latLng: { latitude: a.lat, longitude: a.lng } } },
@@ -55,6 +55,7 @@ export async function routeKm(
           km: Math.round(r.distanceMeters / 100) / 10,
           minutes: Math.ceil(parseInt(r.duration ?? '0', 10) / 60),
           source: 'google',
+          polyline: r.polyline?.encodedPolyline,
         };
       }
     }
