@@ -85,3 +85,6 @@ export const shortDate = (iso: string) =>
 export const fullDate = (iso: string) =>
   new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' }).format(new Date(iso));
 export const pctLabel = (p: number) => `${Math.round(Number(p) * 100)}%`;
+
+/** Marca que o parceiro já abriu o Indica (some o selo "Novo" no Perfil). */
+export const INDICA_SEEN_KEY = 'mf.indica.visto';

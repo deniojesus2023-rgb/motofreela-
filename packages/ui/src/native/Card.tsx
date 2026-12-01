@@ -55,17 +55,37 @@ export function Card({
 export function ListGroup({
   children,
   style,
+  compact,
 }: {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
+  /** Lista compacta (Perfil 20c): raio 20 e divisória de ponta a ponta. */
+  compact?: boolean;
 }) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const items = Children.toArray(children).filter(isValidElement);
   return (
-    <View style={[styles.group, { backgroundColor: colors.surface }, style]}>
+    <View
+      style={[
+        styles.group,
+        compact && styles.groupCompact,
+        { backgroundColor: colors.surface },
+        style,
+      ]}
+    >
       {items.map((child, i) => (
         <Fragment key={child.key ?? i}>
-          {i > 0 ? <View style={[styles.divider, { backgroundColor: colors.border }]} /> : null}
+          {i > 0 ? (
+            <View
+              style={[
+                styles.divider,
+                compact && styles.dividerCompact,
+                {
+                  backgroundColor: compact && scheme === 'light' ? '#F0F2EE' : colors.border,
+                },
+              ]}
+            />
+          ) : null}
           {child}
         </Fragment>
       ))}
@@ -83,6 +103,8 @@ export interface ListItemProps {
   chevron?: boolean;
   onPress?: () => void;
   destructive?: boolean;
+  /** Item compacto (Perfil 20c): 52 px, ícone 17 em quadrado 34×34. */
+  compact?: boolean;
 }
 
 export function ListItem({
@@ -94,38 +116,72 @@ export function ListItem({
   chevron,
   onPress,
   destructive,
+  compact,
 }: ListItemProps) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
+  const light = scheme === 'light';
+  const tileBg =
+    destructive && compact
+      ? light
+        ? '#FEF2F2'
+        : 'rgba(239,68,68,0.14)'
+      : compact && light
+        ? '#F3F4F1'
+        : colors.fill;
   const content = (
     <>
       {icon ? (
-        <View style={[styles.tile, { backgroundColor: colors.fill }]}>
-          <Icon name={icon} size={18} color={destructive ? colors.error : colors.text} />
+        <View style={[styles.tile, compact && styles.tileCompact, { backgroundColor: tileBg }]}>
+          <Icon
+            name={icon}
+            size={compact ? 17 : 18}
+            color={destructive ? (light && compact ? '#DC2626' : colors.error) : colors.text}
+          />
         </View>
       ) : null}
       <View style={styles.texts}>
-        <Text variant="bodyMedium" tone={destructive ? 'error' : 'primary'} numberOfLines={1}>
+        <Text
+          variant="bodyMedium"
+          tone={destructive ? undefined : 'primary'}
+          color={destructive ? (light && compact ? '#DC2626' : colors.error) : undefined}
+          numberOfLines={1}
+          style={compact ? styles.titleCompact : undefined}
+        >
           {title}
         </Text>
         {subtitle ? (
-          <Text variant="small" tone="secondary" numberOfLines={2}>
+          <Text variant={compact ? 'caption' : 'small'} tone="secondary" numberOfLines={2}>
             {subtitle}
           </Text>
         ) : null}
       </View>
-      {value ? <Text variant="bodyStrong">{value}</Text> : null}
+      {value ? (
+        <Text
+          variant={compact ? 'small' : 'bodyStrong'}
+          style={compact ? styles.valueCompact : undefined}
+        >
+          {value}
+        </Text>
+      ) : null}
       {right}
-      {chevron ? <Icon name="ChevronRight" size={18} color={colors.textSecondary} /> : null}
+      {chevron ? (
+        <Icon
+          name="ChevronRight"
+          size={compact ? 16 : 18}
+          color={compact ? (light ? '#B4B8B3' : colors.textSecondary) : colors.textSecondary}
+        />
+      ) : null}
     </>
   );
-  if (!onPress) return <View style={styles.item}>{content}</View>;
+  const itemStyle = [styles.item, compact && styles.itemCompact];
+  if (!onPress) return <View style={itemStyle}>{content}</View>;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.item,
+        ...itemStyle,
         { backgroundColor: pressed ? colors.fill : 'transparent' },
       ]}
     >
@@ -148,4 +204,10 @@ const styles = StyleSheet.create({
   },
   tile: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   texts: { flex: 1, gap: 2 },
+  groupCompact: { borderRadius: 20 },
+  dividerCompact: { marginLeft: 0 },
+  itemCompact: { minHeight: 52, paddingHorizontal: 14, paddingVertical: 9, gap: 12 },
+  tileCompact: { width: 34, height: 34, borderRadius: 11 },
+  titleCompact: { fontSize: 14 },
+  valueCompact: { fontWeight: '500' },
 });

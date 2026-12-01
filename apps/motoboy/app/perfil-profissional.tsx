@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { rpcMessage } from '@motofreela/db';
 import { palette } from '@motofreela/ui';
@@ -41,6 +41,7 @@ type Info = {
 
 /** 08 · Perfil profissional: o que os clientes veem no catálogo. */
 export default function PerfilProfissional() {
+  const { publicar } = useLocalSearchParams<{ publicar?: string }>();
   const { profile } = useAuth();
   const [info, setInfo] = useState<Info | null>(null);
   const [bio, setBio] = useState('');
@@ -122,6 +123,7 @@ export default function PerfilProfissional() {
           {profile ? (
             <PageBlock
               courierId={profile.id}
+              autoPublish={publicar === '1'}
               fullName={profile.full_name}
               initials={initials(profile.full_name)}
               summary={{

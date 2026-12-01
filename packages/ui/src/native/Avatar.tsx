@@ -19,6 +19,7 @@ export function Avatar({
   radius,
   onPress,
   busy,
+  ringColor = '#FFFFFF',
 }: {
   url?: string | null;
   name?: string | null;
@@ -26,6 +27,8 @@ export function Avatar({
   radius?: number;
   onPress?: () => void;
   busy?: boolean;
+  /** Cor da borda do selo da câmera (use a cor do fundo da tela). */
+  ringColor?: string;
 }) {
   const r = radius ?? Math.round(size * 0.33);
   const body = (
@@ -58,7 +61,7 @@ export function Avatar({
       style={styles.wrap}
     >
       {body}
-      <View style={styles.badge}>
+      <View style={[styles.badge, { borderColor: ringColor }]}>
         <Icon name="Camera" size={14} color={palette.graphite} />
       </View>
     </Pressable>
