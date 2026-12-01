@@ -24,3 +24,4 @@ export * from './InstallGuide';
 export * from './Inbox';
 export * from './PushPrompt';
 export * from './ErrorScreen';
+export * from './IntroSplash';

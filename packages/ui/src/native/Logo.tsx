@@ -9,7 +9,16 @@ export type LogoOn = 'claro' | 'escuro' | 'limao';
  * Símbolo "Traço" (arco + pílula inclinada + ponto), grid 48×48, traço 7.
  * Sobre branco: grafite. Sobre grafite: branco com ponto verde-limão. Sobre limão: grafite.
  */
-export function LogoSymbol({ size = 34, on = 'claro' }: { size?: number; on?: LogoOn }) {
+export function LogoSymbol({
+  size = 34,
+  on = 'claro',
+  dot: showDot = true,
+}: {
+  size?: number;
+  on?: LogoOn;
+  /** false = sem o ponto (a animação de abertura desenha o ponto à parte). */
+  dot?: boolean;
+}) {
   const stroke = on === 'escuro' ? palette.white : palette.graphite;
   const dot = on === 'escuro' ? palette.lime : palette.graphite;
   return (
@@ -23,7 +32,7 @@ export function LogoSymbol({ size = 34, on = 'claro' }: { size?: number; on?: Lo
         strokeLinejoin="round"
       />
       <Path d="M31.5 11 L40 36" fill="none" stroke={stroke} strokeWidth={7} strokeLinecap="round" />
-      <Circle cx={8} cy={37} r={4} fill={dot} />
+      {showDot ? <Circle cx={8} cy={37} r={4} fill={dot} /> : null}
     </Svg>
   );
 }
