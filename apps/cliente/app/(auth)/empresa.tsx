@@ -171,7 +171,9 @@ export default function Empresa() {
         value={cnpj}
         onChangeText={(t) => setCnpj(maskCNPJInput(t))}
         keyboardType="number-pad"
-        helper={looking ? 'Buscando dados da empresa…' : isNew ? 'Empresa nova na MotoFreela' : undefined}
+        helper={
+          looking ? 'Buscando dados da empresa…' : isNew ? 'Empresa nova na MotoFreela' : undefined
+        }
         error={
           cnpj.replace(/\D/g, '').length === 14 && !cnpjOk
             ? 'CNPJ inválido'
