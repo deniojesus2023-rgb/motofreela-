@@ -1,0 +1,10 @@
+// Publicação no Cloudflare (Workers com arquivos estáticos).
+// No painel: comando da build = pnpm --filter @motofreela/motoboy exec expo export --platform web --output-dir dist ; comando de implantação = npx wrangler deploy --config apps/motoboy/wrangler.jsonc
+{
+  "name": "motofreela-parceiro",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+  },
+}
