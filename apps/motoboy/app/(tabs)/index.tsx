@@ -54,6 +54,7 @@ export default function Inicio() {
   const next = useNextShift();
   const [rating, setRating] = useState<{ avg: number; count: number } | null>(null);
   const { unread } = useInboxContext();
+  const [indicaMonth, setIndicaMonth] = useState<number | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -65,6 +66,11 @@ export default function Inicio() {
         .maybeSingle()
         .then(
           ({ data: c }) => c && setRating({ avg: Number(c.rating_avg), count: c.rating_count }),
+        );
+      void supabase
+        .rpc('my_referral_summary')
+        .then(({ data: s }) =>
+          setIndicaMonth(Number((s as { month_amount?: number } | null)?.month_amount ?? 0)),
         );
     }, [profile]),
   );
@@ -326,6 +332,40 @@ export default function Inicio() {
         />
       ) : null}
 
+      <SectionLabel>Atalhos</SectionLabel>
+      <View style={styles.shortcuts}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Minha página profissional"
+          onPress={() => router.push('/perfil-profissional')}
+          style={[styles.shortcut, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        >
+          <Icon name="Globe" size={20} color={colors.text} />
+          <Text variant="small" style={styles.bold}>
+            Minha página profissional
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`MotoFreela Indica. Indique empresas e ganhe comissões. ${brl(indicaMonth ?? 0)} este mês`}
+          onPress={() => router.push('/indica')}
+          style={[styles.shortcut, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        >
+          <Icon name="Gift" size={20} color={colors.text} />
+          <Text variant="small" style={styles.bold}>
+            MotoFreela Indica
+          </Text>
+          <Text variant="caption" tone="secondary" numberOfLines={2}>
+            Indique empresas e ganhe comissões
+          </Text>
+          {indicaMonth ? (
+            <Text variant="caption" color={colors.success}>
+              {brl(indicaMonth)} este mês
+            </Text>
+          ) : null}
+        </Pressable>
+      </View>
+
       <SectionLabel>Sua reputação</SectionLabel>
       <Card>
         <View style={styles.inline}>
@@ -354,6 +394,9 @@ export default function Inicio() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  bold: { fontWeight: '700' },
+  shortcuts: { flexDirection: 'row', gap: 8 },
+  shortcut: { flex: 1, gap: 6, padding: 14, borderRadius: 18, borderWidth: 1, minHeight: 96 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8 },
   avatar: {
     width: 44,

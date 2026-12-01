@@ -89,6 +89,12 @@ export default function Perfil() {
         onPress={() => router.push('/perfil-profissional')}
       />
       <Button
+        label="MotoFreela Indica"
+        variant="outline"
+        iconLeft="Gift"
+        onPress={() => router.push('/indica')}
+      />
+      <Button
         label="Meus preços"
         variant="outline"
         iconLeft="Wallet"
