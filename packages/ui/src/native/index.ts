@@ -16,6 +16,7 @@ export * from './Form';
 export * from './AuthSteps';
 export * from './BrandAuth';
 export * from './Account';
+export * from './Avatar';
 export * from './Tracking';
 export * from './Chat';
 export * from './Support';

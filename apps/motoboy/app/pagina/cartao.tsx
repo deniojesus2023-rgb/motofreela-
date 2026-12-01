@@ -9,6 +9,7 @@ import { useAuth } from '@motofreela/auth';
 import { palette } from '@motofreela/ui';
 import {
   AuthLayout,
+  Avatar,
   Button,
   EmptyState,
   FormError,
@@ -194,16 +195,23 @@ export default function Cartao() {
               </View>
             </View>
             <View style={styles.who}>
-              <View
-                style={[
-                  styles.avatar,
-                  { backgroundColor: tema === 'grafite' ? palette.lime : palette.graphite },
-                ]}
-              >
-                <Text variant="title2" color={tema === 'grafite' ? palette.graphite : palette.lime}>
-                  {initials(profile?.full_name)}
-                </Text>
-              </View>
+              {profile?.avatar_url ? (
+                <Avatar url={profile.avatar_url} name={profile.full_name} size={56} radius={18} />
+              ) : (
+                <View
+                  style={[
+                    styles.avatar,
+                    { backgroundColor: tema === 'grafite' ? palette.lime : palette.graphite },
+                  ]}
+                >
+                  <Text
+                    variant="title2"
+                    color={tema === 'grafite' ? palette.graphite : palette.lime}
+                  >
+                    {initials(profile?.full_name)}
+                  </Text>
+                </View>
+              )}
               <View style={styles.flex}>
                 <Text variant="title2" color={t.fg}>
                   {page.display_name}

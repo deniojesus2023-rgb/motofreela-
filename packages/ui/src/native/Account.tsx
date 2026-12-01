@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { formatPhone } from '@motofreela/core';
-import { palette, radius } from '../tokens';
+import { radius } from '../tokens';
+import { Avatar } from './Avatar';
 import { Badge } from './Chip';
 import { ListGroup, ListItem } from './Card';
 import { FormError } from './Form';
@@ -16,6 +17,10 @@ export interface AccountScreenProps {
   email?: string | null;
   cpfMasked?: string | null;
   roleLabel: string;
+  /** Foto do perfil (URL pública). */
+  avatarUrl?: string | null;
+  /** Escolher e enviar a foto; deve lançar Error com mensagem amigável se falhar. */
+  onChangePhoto?: () => Promise<void>;
   /** Blocos extras (Aparência no app do motoboy, empresa no cliente…). */
   children?: ReactNode;
   onSignOut: () => Promise<void>;
@@ -30,32 +35,52 @@ export function AccountScreen({
   email,
   cpfMasked,
   roleLabel,
+  avatarUrl,
+  onChangePhoto,
   children,
   onSignOut,
   onDeleteAccount,
 }: AccountScreenProps) {
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const initials = name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase())
-    .join('');
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const changePhoto = onChangePhoto
+    ? async () => {
+        setPhotoBusy(true);
+        setPhotoError(null);
+        try {
+          await onChangePhoto();
+        } catch (e) {
+          setPhotoError(e instanceof Error ? e.message : 'Não foi possível trocar a foto.');
+        } finally {
+          setPhotoBusy(false);
+        }
+      }
+    : undefined;
 
   return (
     <Screen bottomInset={TAB_BAR_CLEARANCE}>
       <View style={styles.head}>
-        <View style={styles.avatar}>
-          <Text variant="title3" color={palette.lime}>
-            {initials || '•'}
-          </Text>
-        </View>
+        <Avatar
+          url={avatarUrl}
+          name={name}
+          size={64}
+          radius={radius.lg}
+          busy={photoBusy}
+          onPress={changePhoto ? () => void changePhoto() : undefined}
+        />
         <View style={styles.flex}>
           <Text variant="title2">{name}</Text>
           <Badge label={roleLabel} tone="limeSoft" />
         </View>
       </View>
+      {changePhoto && !avatarUrl ? (
+        <Text variant="small" tone="secondary">
+          Toque na foto para adicionar uma imagem sua. Ela aparece para clientes e parceiros.
+        </Text>
+      ) : null}
+      <FormError message={photoError} />
 
       <SectionLabel>Conta</SectionLabel>
       <ListGroup>
@@ -108,12 +133,4 @@ export function AccountScreen({
 const styles = StyleSheet.create({
   flex: { flex: 1, gap: 6 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 16, marginBottom: 8 },
-  avatar: {
-    width: 60,
-    height: 60,
-    borderRadius: radius.lg,
-    backgroundColor: palette.graphite,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 });

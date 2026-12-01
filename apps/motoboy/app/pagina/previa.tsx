@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Linking, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@motofreela/auth';
@@ -76,11 +76,15 @@ export default function Previa() {
           ) : data ? (
             <>
               <View style={styles.who}>
-                <View style={styles.photo}>
-                  <Text variant="title1" color={palette.graphite}>
-                    {initials(profile?.full_name)}
-                  </Text>
-                </View>
+                {profile?.avatar_url ? (
+                  <Image source={{ uri: profile.avatar_url }} style={styles.photo} />
+                ) : (
+                  <View style={styles.photo}>
+                    <Text variant="title1" color={palette.graphite}>
+                      {initials(profile?.full_name)}
+                    </Text>
+                  </View>
+                )}
                 <View style={styles.flex}>
                   {data.available_until ? (
                     <View style={styles.avail}>

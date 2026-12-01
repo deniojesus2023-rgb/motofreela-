@@ -43,7 +43,14 @@
           "color": "#131713"
         }
       ],
-      "expo-audio"
+      "expo-audio",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "A MotoFreela usa suas fotos para você escolher a foto do perfil.",
+          "cameraPermission": "A MotoFreela usa a câmera para você tirar a foto do perfil."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
