@@ -1,0 +1,38 @@
+@import '@motofreela/ui/theme.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-bg font-sans text-fg;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-graphite ring-offset-2 ring-offset-bg;
+  }
+  /* Campos dentro da moldura do Input: o destaque de foco fica na moldura. */
+  input:focus-visible {
+    @apply ring-0 ring-offset-0;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: #9ca09c;
+  }
+}
+
+@keyframes mf-shimmer {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.animate-mf-shimmer {
+  animation: mf-shimmer 1.4s ease-in-out infinite;
+}
