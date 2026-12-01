@@ -5,10 +5,11 @@ import { supabase } from '../../src/supabase';
 
 /** 16b · Código (cliente). Depois de confirmar, o porteiro do app decide o próximo passo. */
 export default function Codigo() {
-  const { phone, perfil, modo } = useLocalSearchParams<{
+  const { phone, perfil, modo, dev } = useLocalSearchParams<{
     phone: string;
     perfil?: string;
     modo?: string;
+    dev?: string;
   }>();
   return (
     <CodeStep
@@ -17,6 +18,7 @@ export default function Codigo() {
       onBack={() => router.back()}
       onChangePhone={() => router.back()}
       phone={phone ?? ''}
+      devCode={dev || undefined}
       onVerify={async (code) => {
         await verifyCode(
           supabase,

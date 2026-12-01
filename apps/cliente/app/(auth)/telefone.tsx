@@ -15,10 +15,10 @@ export default function Telefone() {
         showSteps={modo !== 'entrar'}
         onBack={() => router.back()}
         onSubmit={async (phone) => {
-          await sendCode(supabase, phone);
+          const r = await sendCode(supabase, phone);
           router.push({
             pathname: '/(auth)/codigo',
-            params: { phone, perfil: perfil ?? 'cliente', modo: modo ?? '' },
+            params: { phone, perfil: perfil ?? 'cliente', modo: modo ?? '', dev: r.devCode ?? '' },
           });
         }}
         onGoogle={() => setSocial('Google')}

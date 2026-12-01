@@ -18,6 +18,7 @@ export function LoginForm() {
   const [phone, setPhone] = useState('');
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState('');
+  const [devCode, setDevCode] = useState<string | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -47,7 +48,8 @@ export function LoginForm() {
       return;
     }
     void run(async () => {
-      await sendCode(client, phone);
+      const r = await sendCode(client, phone);
+      setDevCode(r.devCode ?? null);
       setSent(true);
       setCode('');
     });
@@ -115,6 +117,12 @@ export function LoginForm() {
               Alterar
             </button>
           </p>
+          {devCode ? (
+            <p className="flex items-center justify-between rounded-md border border-hairline bg-surface px-4 py-3 text-sm text-fg-secondary">
+              Código de teste (SMS ainda desligado)
+              <strong className="font-mono text-lg tracking-[0.3em] text-fg">{devCode}</strong>
+            </p>
+          ) : null}
           <Input
             label="Código de 6 números"
             value={code}
