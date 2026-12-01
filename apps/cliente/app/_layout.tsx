@@ -20,6 +20,8 @@ import { supabase } from '../src/supabase';
 import { usePushRegistration } from '../src/push';
 import { useSoundSetup } from '../src/sounds';
 import { hireIntent } from '../src/hire';
+// Guarda o código de indicação que veio pelo link /i/{código} (30 dias).
+import '../src/referral';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 // Mapa real (Google) quando houver chave; sem ela, o mapa desenhado.

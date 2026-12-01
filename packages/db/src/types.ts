@@ -2362,6 +2362,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_confirm_invoice: {
+        Args: { p_company: string; p_month: string };
+        Returns: number;
+      };
       admin_courier_detail: { Args: { p_courier: string }; Returns: Json };
       admin_couriers: {
         Args: { p_filter?: string; p_q?: string };
@@ -2392,6 +2396,30 @@ export type Database = {
       admin_finance: { Args: { p_from: string; p_to: string }; Returns: Json };
       admin_live: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_overview: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_publish_referral_rules: {
+        Args: { p_months: number; p_pct: number; p_release_days: number };
+        Returns: {
+          id: string;
+          months: number;
+          pct: number;
+          published_at: string;
+          published_by: string | null;
+          release_days: number;
+          starts_on: string;
+          version: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'referral_rule_versions';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_referral_action: {
+        Args: { p_action: string; p_note?: string; p_referral: string };
+        Returns: undefined;
+      };
+      admin_referrals: { Args: { p_month?: string }; Returns: Json };
       admin_reports: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_review_document: {
         Args: {
@@ -2418,6 +2446,10 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      admin_set_company_free_until: {
+        Args: { p_company: string; p_until: string };
+        Returns: undefined;
       };
       admin_set_courier_status: {
         Args: {
@@ -2464,6 +2496,10 @@ export type Database = {
       admin_settings: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_team: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_tickets: { Args: { p_status?: string }; Returns: Json };
+      admin_unblock_referral_code: {
+        Args: { p_courier: string };
+        Returns: undefined;
+      };
       attach_phone: {
         Args: {
           p_phone: string;
@@ -2510,6 +2546,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      cnpj_available: { Args: { p_cnpj: string }; Returns: boolean };
       company_dashboard: { Args: { p_company: string }; Returns: Json };
       company_team: { Args: { p_company: string }; Returns: Json };
       complete_shifts: { Args: Record<PropertyKey, never>; Returns: number };

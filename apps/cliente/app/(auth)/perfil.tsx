@@ -1,13 +1,18 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { AuthLayout, Button, ComingSoonNote, RadioCard } from '@motofreela/ui/native';
+import { referral } from '../../src/referral';
 
 type Perfil = 'cliente' | 'empresa' | 'motoboy';
 
 /** A2 · Escolha do perfil */
 export default function EscolhaPerfil() {
-  const [perfil, setPerfil] = useState<Perfil>('cliente');
+  const [perfil, setPerfil] = useState<Perfil>(referral.get() ? 'empresa' : 'cliente');
+  // Quem chegou pelo link de indicação de um parceiro provavelmente tem uma empresa.
+  useEffect(() => {
+    void referral.ready.then(() => referral.get() && setPerfil('empresa'));
+  }, []);
   return (
     <AuthLayout
       onBack={() => router.back()}
