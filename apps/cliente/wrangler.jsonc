@@ -1,10 +1,19 @@
-// Publicação no Cloudflare Workers (arquivos estáticos), feita pela Cloudflare a cada push na main.
+// Publicação no Cloudflare Workers, feita pela Cloudflare a cada push na main.
 // No painel: comando da build = pnpm --filter @motofreela/cliente exec expo export --platform web --output-dir dist ; comando de implantação = npx wrangler deploy --config apps/cliente/wrangler.jsonc
+// O Worker (worker/index.ts) gera a página pública /p/{slug} e trata /i/{código}; o resto são os arquivos do app.
 {
   "name": "motofreela-cliente",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application",
+    "run_worker_first": ["/p/*", "/i/*"],
+  },
+  // Chave publicável do Supabase: pública por natureza, protegida pelas regras de acesso (RLS).
+  "vars": {
+    "SUPABASE_URL": "https://imokibfnwnkgfpeenzaf.supabase.co",
+    "SUPABASE_KEY": "sb_publishable_ukAYNy-XqXJu89ultzp1dg_CKMAFhhr",
   },
 }
