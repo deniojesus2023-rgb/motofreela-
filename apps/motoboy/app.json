@@ -56,7 +56,15 @@
           "sounds": ["./assets/sounds/oferta.wav"]
         }
       ],
-      "expo-audio"
+      "expo-audio",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Permita o acesso às fotos para salvar o seu cartão digital.",
+          "savePhotosPermission": "Permita salvar o seu cartão digital na galeria.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
