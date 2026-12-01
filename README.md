@@ -267,8 +267,26 @@ Com o app fechado, a notificação push de nova entrega usa o mesmo alerta (cana
   - cliente: https://motofreela-cliente.deniojesus2023.workers.dev (`apps/cliente/dist`)
   - parceiro: https://motofreela-parceiro.deniojesus2023.workers.dev (`apps/motoboy/dist`)
   - admin: https://motofreela-admin.deniojesus2023.workers.dev (`apps/admin/out`, Next com `output: 'export'`)
+  - painel da empresa: https://motofreela-empresa.deniojesus2023.workers.dev (`apps/empresa/out`, Next com `output: 'export'`)
   - No painel da Cloudflare, cada projeto usa o comando da build do `wrangler.jsonc` e `npx wrangler deploy --config apps/<app>/wrangler.jsonc` como comando de implantação. Cabeçalhos ficam em `public/_headers`.
 
 ## Segurança
 
 Nenhum pagamento, mensagem ou contratação real acontece até haver chaves de produção e `PAYMENTS_LIVE=true` / `WHATSAPP_LIVE=true`. Chaves de servidor (Maps, Supabase service role, gateways) só vivem em Edge Functions, nunca nos apps.
+
+## Painel da empresa (`apps/empresa`)
+
+Site para usar no computador, para as empresas clientes. A pessoa entra com a mesma conta do app MotoFreela (celular e código, ou e-mail e senha) e vê só as empresas de que faz parte.
+
+- **Início:** gasto do mês, entregas de hoje, em andamento, equipe, próximas entregas agendadas e os motoboys que mais atendem.
+- **Pedir entrega:**
+  - Retirada e entrega com busca de endereço (salvos da empresa e lugares da cidade).
+  - Tipo, tamanho, quem recebe e observações.
+  - Agora, agendar ou repetir toda semana.
+  - Sempre faturado na empresa.
+- **Entregas:** lista do mês com status ao vivo, filtros, detalhe de cada pedido e planilha (CSV).
+- **Agendadas:** entregas com dia marcado e repetições, com cancelar e encerrar.
+- **Equipe** (só administrador): colaboradores, gasto e limite mensal de cada um, e convite por celular.
+- **Faturas** (só administrador): entregas concluídas e turnos faturados do mês, total, planilha e impressão em PDF.
+
+Tudo usa as RPCs e as regras de acesso (RLS) que já existem: `company_dashboard`, `company_team`, `invite_company_member`, `create_express_order`, `transition_order` e `search_places`. Publicação no Cloudflare Workers pelo `apps/empresa/wrangler.jsonc`.
