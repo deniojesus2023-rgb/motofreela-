@@ -2925,6 +2925,10 @@ export type Database = {
         Returns: number;
       };
       my_page_stats: { Args: { p_days?: number }; Returns: Json };
+      my_pending_referral_commissions: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
       my_referral_code: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -2941,6 +2945,8 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      my_referral_summary: { Args: Record<PropertyKey, never>; Returns: Json };
+      my_referrals: { Args: Record<PropertyKey, never>; Returns: Json };
       nearby_couriers: {
         Args: { p_city: string };
         Returns: {
@@ -3090,6 +3096,7 @@ export type Database = {
         Returns: undefined;
       };
       referral_code_owner: { Args: { p_code: string }; Returns: Json };
+      referral_detail: { Args: { p_referral: string }; Returns: Json };
       refresh_all_docs_pending: {
         Args: Record<PropertyKey, never>;
         Returns: number;
