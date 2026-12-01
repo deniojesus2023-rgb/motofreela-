@@ -4,20 +4,21 @@ import { sendCode } from '@motofreela/db';
 import { Modal, PhoneStep } from '@motofreela/ui/native';
 import { supabase } from '../../src/supabase';
 
-/** A3 · Entrar com telefone */
+/** 16a · Celular (cliente) */
 export default function Telefone() {
   const { perfil, modo } = useLocalSearchParams<{ perfil?: string; modo?: string }>();
   const [social, setSocial] = useState<string | null>(null);
   return (
     <>
       <PhoneStep
-        step={modo === 'entrar' ? undefined : '2 de 3'}
+        variant="light"
+        showSteps={modo !== 'entrar'}
         onBack={() => router.back()}
         onSubmit={async (phone) => {
-          const r = await sendCode(supabase, phone);
+          await sendCode(supabase, phone);
           router.push({
             pathname: '/(auth)/codigo',
-            params: { phone, perfil: perfil ?? 'cliente', dev: r.devCode ?? '' },
+            params: { phone, perfil: perfil ?? 'cliente', modo: modo ?? '' },
           });
         }}
         onGoogle={() => setSocial('Google')}
@@ -29,7 +30,7 @@ export default function Telefone() {
         onClose={() => setSocial(null)}
         icon="Info"
         title={`Entrar com ${social ?? ''}`}
-        description="Esta opção será ligada quando as credenciais de produção forem configuradas. Por enquanto, entre com o celular."
+        description="Esta opção será ligada em breve. Por enquanto, entre com o celular ou com e-mail e senha."
         cancelLabel="Entendi"
       />
     </>

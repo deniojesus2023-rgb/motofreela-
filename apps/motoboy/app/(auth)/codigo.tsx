@@ -3,17 +3,20 @@ import { sendCode, verifyCode } from '@motofreela/db';
 import { CodeStep } from '@motofreela/ui/native';
 import { supabase } from '../../src/supabase';
 
+/** 16d · Código (parceiro, sempre escuro) */
 export default function Codigo() {
-  const { phone, dev } = useLocalSearchParams<{ phone: string; dev?: string }>();
+  const { phone, modo } = useLocalSearchParams<{ phone: string; modo?: string }>();
   return (
     <CodeStep
+      variant="dark"
+      showSteps={modo === 'cadastro'}
       onBack={() => router.back()}
+      onChangePhone={() => router.back()}
       phone={phone ?? ''}
-      devCode={dev || undefined}
       onVerify={async (code) => {
         await verifyCode(supabase, phone ?? '', code, 'motoboy');
       }}
-      onResend={async () => (await sendCode(supabase, phone ?? '')).devCode}
+      onResend={() => sendCode(supabase, phone ?? '')}
     />
   );
 }

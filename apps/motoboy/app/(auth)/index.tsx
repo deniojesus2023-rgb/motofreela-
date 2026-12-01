@@ -1,43 +1,26 @@
-import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { AuthLayout, Button, Logo, Text } from '@motofreela/ui/native';
+import { BrandWelcome, LimeWord } from '@motofreela/ui/native';
 
-/** C1 · Boas-vindas parceiro (fundo grafite) */
+/** 15a · Boas-vindas parceiro (sempre escuro) */
 export default function BoasVindasParceiro() {
   return (
-    <AuthLayout
-      dark
-      top={
-        <View style={styles.top}>
-          <Logo size={22} on="escuro" />
-        </View>
-      }
-      title="Trabalhe quando quiser. Receba no Pix."
-      subtitle="Cadastro gratuito. Você define seus preços e horários."
-      footer={
+    <BrandWelcome
+      variant="dark"
+      badge="Parceiro"
+      title={
         <>
-          <Button
-            label="Quero ser parceiro"
-            onPress={() =>
-              router.push({ pathname: '/(auth)/telefone', params: { modo: 'cadastro' } })
-            }
-          />
-          <Button
-            label="Já tenho cadastro"
-            variant="outlineLight"
-            onPress={() =>
-              router.push({ pathname: '/(auth)/telefone', params: { modo: 'entrar' } })
-            }
-          />
-          <Text variant="small" align="center" color="#9AA09A">
-            Leva cerca de 5 minutos.
-          </Text>
+          Trabalhe quando quiser. Receba no <LimeWord>Pix</LimeWord>.
         </>
       }
+      text="Cadastro gratuito. Você define preço e horário."
+      primary={{
+        label: 'Quero ser parceiro',
+        onPress: () => router.push({ pathname: '/(auth)/telefone', params: { modo: 'cadastro' } }),
+      }}
+      secondary={{
+        label: 'Já tenho cadastro',
+        onPress: () => router.push({ pathname: '/(auth)/telefone', params: { modo: 'entrar' } }),
+      }}
     />
   );
 }
-
-const styles = StyleSheet.create({
-  top: { marginTop: 48, marginBottom: 8 },
-});

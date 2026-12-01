@@ -14,6 +14,7 @@ export * from './Gallery';
 export { useAppFonts } from './fonts';
 export * from './Form';
 export * from './AuthSteps';
+export * from './BrandAuth';
 export * from './Account';
 export * from './Tracking';
 export * from './Chat';

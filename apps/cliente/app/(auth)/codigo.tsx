@@ -3,19 +3,20 @@ import { sendCode, verifyCode } from '@motofreela/db';
 import { CodeStep } from '@motofreela/ui/native';
 import { supabase } from '../../src/supabase';
 
-/** A4 · Código de verificação. Depois de confirmar, o porteiro do app decide o próximo passo. */
+/** 16b · Código (cliente). Depois de confirmar, o porteiro do app decide o próximo passo. */
 export default function Codigo() {
-  const { phone, perfil, dev } = useLocalSearchParams<{
+  const { phone, perfil, modo } = useLocalSearchParams<{
     phone: string;
     perfil?: string;
-    dev?: string;
+    modo?: string;
   }>();
   return (
     <CodeStep
-      step="2 de 3"
+      variant="light"
+      showSteps={modo !== 'entrar'}
       onBack={() => router.back()}
+      onChangePhone={() => router.back()}
       phone={phone ?? ''}
-      devCode={dev || undefined}
       onVerify={async (code) => {
         await verifyCode(
           supabase,
@@ -24,7 +25,7 @@ export default function Codigo() {
           perfil === 'empresa' ? 'empresa_membro' : 'cliente',
         );
       }}
-      onResend={async () => (await sendCode(supabase, phone ?? '')).devCode}
+      onResend={() => sendCode(supabase, phone ?? '')}
     />
   );
 }

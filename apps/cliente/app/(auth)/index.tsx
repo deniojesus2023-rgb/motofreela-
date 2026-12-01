@@ -1,35 +1,26 @@
-import { StyleSheet, View } from 'react-native';
+import { Linking } from 'react-native';
 import { router } from 'expo-router';
-import { AuthLayout, Button, Logo, Text } from '@motofreela/ui/native';
+import { BrandWelcome } from '@motofreela/ui/native';
 
-/** A1 · Boas-vindas */
+const PARCEIRO_URL = 'https://motofreela-parceiro.deniojesus2023.workers.dev';
+
+/** 15b · Boas-vindas cliente (sempre claro) */
 export default function BoasVindas() {
   return (
-    <AuthLayout
-      top={
-        <View style={styles.top}>
-          <Logo size={22} />
-        </View>
-      }
+    <BrandWelcome
+      variant="light"
       title="Entregas e motoboys quando você precisar."
-      subtitle="Mande um objeto, retire uma compra ou contrate um motoboy por turno em Mateus Leme."
-      footer={
-        <>
-          <Button label="Criar conta" onPress={() => router.push('/(auth)/perfil')} />
-          <Button
-            label="Já tenho conta"
-            variant="outline"
-            onPress={() =>
-              router.push({ pathname: '/(auth)/telefone', params: { modo: 'entrar' } })
-            }
-          />
-          <Text variant="small" tone="secondary" align="center">
-            É motoboy? Baixe o app MotoFreela Parceiro.
-          </Text>
-        </>
-      }
+      text="Objetos, compras e turnos, com rastreio ao vivo."
+      primary={{ label: 'Criar conta', onPress: () => router.push('/(auth)/perfil') }}
+      secondary={{
+        label: 'Já tenho conta',
+        onPress: () => router.push({ pathname: '/(auth)/telefone', params: { modo: 'entrar' } }),
+      }}
+      footLink={{
+        text: 'É motoboy?',
+        link: 'Baixe o app Parceiro',
+        onPress: () => void Linking.openURL(PARCEIRO_URL),
+      }}
     />
   );
 }
-
-const styles = StyleSheet.create({ top: { marginTop: 48, marginBottom: 8 } });
