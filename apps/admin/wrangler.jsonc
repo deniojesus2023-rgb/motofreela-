@@ -1,0 +1,10 @@
+// Publicação no Cloudflare (Workers com arquivos estáticos).
+// No painel: comando da build = pnpm --filter @motofreela/admin build ; comando de implantação = npx wrangler deploy --config apps/admin/wrangler.jsonc
+{
+  "name": "motofreela-admin",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page",
+  },
+}
