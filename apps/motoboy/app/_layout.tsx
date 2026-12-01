@@ -5,13 +5,20 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useColorScheme } from 'nativewind';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, InboxProvider, useAuth } from '@motofreela/auth';
-import { AppErrorScreen, InstallGuide, useAppFonts, useTheme } from '@motofreela/ui/native';
+import {
+  AppErrorScreen,
+  InstallGuide,
+  IntroSplash,
+  useAppFonts,
+  useTheme,
+} from '@motofreela/ui/native';
 import { AppearanceProvider } from '../src/themePreference';
 import { supabase } from '../src/supabase';
 import { usePushRegistration } from '../src/push';
 import { useSoundSetup } from '../src/sounds';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+const hideNativeSplash = () => SplashScreen.hideAsync().catch(() => undefined);
 
 /** Leva o parceiro para o lugar certo conforme a conta e o status do cadastro. */
 function useAuthGate() {
@@ -59,30 +66,31 @@ function ThemedStack() {
   useSoundSetup();
   // Mantém as classes `dark:` do NativeWind em sincronia com o tema resolvido.
   useEffect(() => setColorScheme(scheme), [scheme, setColorScheme]);
-  useEffect(() => {
-    if (status !== 'carregando') SplashScreen.hideAsync().catch(() => undefined);
-  }, [status]);
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-      <Stack.Screen name="(auth)" />
-      <Stack.Screen name="(onboarding)" />
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen
-        name="oferta/[id]"
-        options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
-      />
-      <Stack.Screen name="entrega/[id]" />
-      <Stack.Screen name="chat/[id]" />
-      <Stack.Screen name="whatsapp" />
-      <Stack.Screen name="turno/[id]" />
-      <Stack.Screen name="turno/chat/[id]" />
-      <Stack.Screen name="perfil-profissional" />
-      <Stack.Screen name="documentacao" />
-      <Stack.Screen name="avaliacoes" />
-      <Stack.Screen name="denuncia" />
-      <Stack.Screen name="notificacoes" />
-      <Stack.Screen name="preview" options={{ presentation: 'modal' }} />
-    </Stack>
+    <>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(onboarding)" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="oferta/[id]"
+          options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }}
+        />
+        <Stack.Screen name="entrega/[id]" />
+        <Stack.Screen name="chat/[id]" />
+        <Stack.Screen name="whatsapp" />
+        <Stack.Screen name="turno/[id]" />
+        <Stack.Screen name="turno/chat/[id]" />
+        <Stack.Screen name="perfil-profissional" />
+        <Stack.Screen name="documentacao" />
+        <Stack.Screen name="avaliacoes" />
+        <Stack.Screen name="denuncia" />
+        <Stack.Screen name="notificacoes" />
+        <Stack.Screen name="preview" options={{ presentation: 'modal' }} />
+      </Stack>
+      {/* Abertura animada; esconde a tela de abertura nativa assim que aparece por cima. */}
+      <IntroSplash ready={status !== 'carregando'} onShown={hideNativeSplash} />
+    </>
   );
 }
 

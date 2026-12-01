@@ -5,13 +5,20 @@ import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider, InboxProvider, useAuth } from '@motofreela/auth';
 import { isProfileComplete } from '@motofreela/db';
-import { AppErrorScreen, InstallGuide, ThemeProvider, useAppFonts } from '@motofreela/ui/native';
+import {
+  AppErrorScreen,
+  InstallGuide,
+  IntroSplash,
+  ThemeProvider,
+  useAppFonts,
+} from '@motofreela/ui/native';
 import { light } from '@motofreela/ui';
 import { supabase } from '../src/supabase';
 import { usePushRegistration } from '../src/push';
 import { useSoundSetup } from '../src/sounds';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+const hideNativeSplash = () => SplashScreen.hideAsync().catch(() => undefined);
 
 /** Telas de "depois do cadastro" que um usuário já completo ainda pode ver. */
 const POST_SIGNUP = ['cadastro', 'pronto', 'empresa', 'equipe'];
@@ -51,16 +58,17 @@ function Navigator() {
   const status = useAuthGate();
   usePushRegistration();
   useSoundSetup();
-  useEffect(() => {
-    if (status !== 'carregando') SplashScreen.hideAsync().catch(() => undefined);
-  }, [status]);
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: light.bg } }}>
-      <Stack.Screen name="(auth)" />
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="notificacoes" />
-      <Stack.Screen name="preview" options={{ presentation: 'modal' }} />
-    </Stack>
+    <>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: light.bg } }}>
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="notificacoes" />
+        <Stack.Screen name="preview" options={{ presentation: 'modal' }} />
+      </Stack>
+      {/* Abertura animada; esconde a tela de abertura nativa assim que aparece por cima. */}
+      <IntroSplash ready={status !== 'carregando'} onShown={hideNativeSplash} />
+    </>
   );
 }
 
