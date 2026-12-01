@@ -16,8 +16,11 @@ export default function Telefone() {
         text="Enviamos um código por SMS. É por ele que chegam suas oportunidades."
         onBack={() => router.back()}
         onSubmit={async (phone) => {
-          await sendCode(supabase, phone);
-          router.push({ pathname: '/(auth)/codigo', params: { phone, modo: modo ?? '' } });
+          const r = await sendCode(supabase, phone);
+          router.push({
+            pathname: '/(auth)/codigo',
+            params: { phone, modo: modo ?? '', dev: r.devCode ?? '' },
+          });
         }}
         onGoogle={() => setSocial('Google')}
         onApple={() => setSocial('Apple')}

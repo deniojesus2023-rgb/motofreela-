@@ -578,8 +578,10 @@ export interface CodeStepProps {
   /** "Alterar": volta para a tela do celular. */
   onChangePhone?: () => void;
   phone: string;
+  /** Código de teste (enquanto o SMS real não está ligado): aparece na tela. */
+  devCode?: string;
   onVerify: (code: string) => Promise<void>;
-  /** Pede um novo código. */
+  /** Pede um novo código; se o retorno trouxer `devCode`, ele passa a aparecer na tela. */
   onResend: () => Promise<unknown>;
   resendSeconds?: number;
 }
@@ -592,11 +594,13 @@ export function CodeStep({
   onBack,
   onChangePhone,
   phone,
+  devCode,
   onVerify,
   onResend,
   resendSeconds = 60,
 }: CodeStepProps) {
   const t = THEMES[variant];
+  const [testCode, setTestCode] = useState(devCode || undefined);
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -665,7 +669,9 @@ export function CodeStep({
 
   const resend = async () => {
     try {
-      await onResend();
+      const r = await onResend();
+      const next = (r as { devCode?: string } | null | undefined)?.devCode;
+      if (next) setTestCode(next);
       setCode('');
       setError(null);
       setInfo('Enviamos um novo código.');
@@ -707,6 +713,28 @@ export function CodeStep({
           </>
         }
       />
+      {testCode ? (
+        <View
+          accessibilityRole="text"
+          accessibilityLabel={`Código de teste: ${testCode.split('').join(' ')}`}
+          style={[styles.testCode, { backgroundColor: t.surface, borderColor: t.border }]}
+        >
+          <RNText style={{ fontFamily: fontFamily.body, fontSize: 13, color: t.text2 }}>
+            Código de teste (SMS ainda desligado)
+          </RNText>
+          <RNText
+            selectable
+            style={{
+              fontFamily: fontFamily.bodySemibold,
+              fontSize: 20,
+              letterSpacing: 4,
+              color: t.ink,
+            }}
+          >
+            {testCode}
+          </RNText>
+        </View>
+      ) : null}
       <View style={styles.gap10}>
         {/* Campo invisível: recebe o código do SMS automaticamente, sem abrir o teclado. */}
         <TextInput
@@ -827,6 +855,16 @@ const styles = StyleSheet.create({
   lead: { fontFamily: fontFamily.body, fontSize: 15, lineHeight: 22 },
   gap8: { gap: 8 },
   gap10: { gap: 10 },
+  testCode: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    borderWidth: 1,
+  },
   primary: {
     height: 56,
     borderRadius: 18,
