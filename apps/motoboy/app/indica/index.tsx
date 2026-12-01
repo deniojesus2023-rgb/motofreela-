@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { rpcMessage } from '@motofreela/db';
@@ -17,10 +18,20 @@ import {
 import { supabase } from '../../src/supabase';
 import { brl } from '../../src/work';
 import { copyText, shareLink } from '../../src/page';
-import { INVITE_HOST, inviteUrl, monthName, pctLabel, type Summary } from '../../src/indica';
+import {
+  INDICA_SEEN_KEY,
+  INVITE_HOST,
+  inviteUrl,
+  monthName,
+  pctLabel,
+  type Summary,
+} from '../../src/indica';
 
 /** 09 · MotoFreela Indica: ganhos, código/link e acessos. */
 export default function Indica() {
+  useEffect(() => {
+    void AsyncStorage.setItem(INDICA_SEEN_KEY, '1').catch(() => undefined);
+  }, []);
   const [sum, setSum] = useState<Summary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);

@@ -110,6 +110,8 @@ export interface SegmentedProps<T extends string> {
   value: T;
   onChange: (v: T) => void;
   accessibilityLabel: string;
+  /** "sm": 36 px (abas do Perfil 20c e Aparência). */
+  size?: 'md' | 'sm';
 }
 
 /** Controle segmentado (combustível incluso/à parte, Aparência claro/escuro/sistema). */
@@ -118,14 +120,16 @@ export function Segmented<T extends string>({
   value,
   onChange,
   accessibilityLabel,
+  size = 'md',
 }: SegmentedProps<T>) {
+  const sm = size === 'sm';
   const { colors, scheme } = useTheme();
   const selectedBg = scheme === 'dark' ? colors.bg : colors.surface;
   return (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={accessibilityLabel}
-      style={[styles.seg, { backgroundColor: colors.fill }]}
+      style={[styles.seg, sm && styles.segSm, { backgroundColor: colors.fill }]}
     >
       {options.map((o) => {
         const on = o.value === value;
@@ -135,12 +139,16 @@ export function Segmented<T extends string>({
             accessibilityRole="radio"
             accessibilityState={{ selected: on }}
             onPress={() => onChange(o.value)}
-            style={[styles.segItem, { backgroundColor: on ? selectedBg : 'transparent' }]}
+            style={[
+              styles.segItem,
+              sm && styles.segItemSm,
+              { backgroundColor: on ? selectedBg : 'transparent' },
+            ]}
           >
             <Text
               style={{
-                fontFamily: fontFamily.bodyBold,
-                fontSize: fontSize.small,
+                fontFamily: sm ? fontFamily.bodySemibold : fontFamily.bodyBold,
+                fontSize: sm ? 13 : fontSize.small,
                 color: on ? colors.text : colors.textSecondary,
               }}
             >
@@ -186,4 +194,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  segSm: { borderRadius: 13, gap: 2 },
+  segItemSm: { height: 36, borderRadius: 10 },
 });

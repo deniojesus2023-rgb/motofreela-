@@ -40,8 +40,11 @@ export function PageBlock({
   fullName,
   initials,
   summary,
+  autoPublish,
 }: {
   courierId: string;
+  /** Abre "Publicar página" ao entrar (vindo do "Como os clientes te veem" sem página publicada). */
+  autoPublish?: boolean;
   fullName: string;
   initials: string;
   /** Resumos do perfil já carregados pela tela (apresentação, moto e equipamentos). */
@@ -55,6 +58,9 @@ export function PageBlock({
   const [shareOpen, setShareOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [prices, setPrices] = useState<string>('—');
+  useEffect(() => {
+    if (autoPublish && page !== undefined && page?.status !== 'publicada') setPublishOpen(true);
+  }, [autoPublish, page]);
   const [agenda, setAgenda] = useState<string>('—');
 
   useEffect(() => {
