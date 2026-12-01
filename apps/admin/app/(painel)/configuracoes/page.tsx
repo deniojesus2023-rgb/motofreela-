@@ -38,6 +38,7 @@ export default function Configuracoes() {
   const [audit, setAudit] = useState<Audit[] | null>(null);
   const [fee, setFee] = useState('');
   const [min, setMin] = useState('');
+  const [radius, setRadius] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
   const [sons, setSons] = useState(true);
@@ -47,6 +48,7 @@ export default function Configuracoes() {
     if (!settings.data) return;
     setFee(String(settings.data.payout_fee ?? '').replace('.', ','));
     setMin(String(settings.data.payout_min ?? '').replace('.', ','));
+    setRadius(String(settings.data.dispatch_radius_km ?? 15).replace('.', ','));
   }, [settings.data]);
   useEffect(() => {
     if (!isSuper) return;
@@ -135,6 +137,38 @@ export default function Configuracoes() {
               {sons ? 'Desligar' : 'Ligar e testar'}
             </Button>
           </div>
+        </Card>
+        <Card className="flex flex-col gap-3">
+          <CardTitle>Raio das ofertas</CardTitle>
+          <CardDescription>
+            Só recebe a oferta de entrega o motoboy que estiver a até esta distância do local de
+            retirada. Evita mandar oferta para quem está longe da cidade.
+          </CardDescription>
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              label="Distância máxima (km)"
+              value={radius}
+              onChange={(e) => setRadius(e.target.value.replace(/[^\d,]/g, ''))}
+              disabled={!isSuper}
+              inputMode="decimal"
+            />
+          </div>
+          {isSuper ? (
+            <div>
+              <Button
+                size="sm"
+                onClick={() =>
+                  void set(
+                    'dispatch_radius_km',
+                    Number(radius.replace(',', '.')),
+                    'Raio das ofertas',
+                  )
+                }
+              >
+                Salvar
+              </Button>
+            </div>
+          ) : null}
         </Card>
         <Card className="flex flex-col gap-3">
           <CardTitle>Saques via Pix</CardTitle>
