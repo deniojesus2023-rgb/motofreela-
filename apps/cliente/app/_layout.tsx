@@ -20,6 +20,7 @@ import { supabase } from '../src/supabase';
 import { usePushRegistration } from '../src/push';
 import { useSoundSetup } from '../src/sounds';
 import { hireIntent } from '../src/hire';
+import { foodCheckoutIntent } from '../src/food';
 // Guarda o código de indicação que veio pelo link /i/{código} (30 dias).
 import '../src/referral';
 
@@ -44,7 +45,9 @@ function useAuthGate() {
     if (group === 'preview') return;
 
     if (status === 'deslogado') {
-      if (group !== '(auth)') router.replace('/(auth)');
+      // Cardápio online: vitrine, cardápio, produto e sacola abrem sem login.
+      const foodPublic = group === 'food' && screen !== 'finalizar' && screen !== 'pedido';
+      if (group !== '(auth)' && !foodPublic) router.replace('/(auth)');
       return;
     }
     if (!profile) return;
@@ -59,6 +62,12 @@ function useAuthGate() {
     // Veio da página pública de um profissional: continua a contratação depois do login.
     if (hireIntent.get() && group !== 'contratar' && (group === '(auth)' || group === undefined)) {
       router.replace('/contratar');
+      return;
+    }
+    // Saiu da sacola do cardápio online para entrar: volta para a sacola.
+    if (foodCheckoutIntent.get() && (group === '(auth)' || group === undefined)) {
+      foodCheckoutIntent.clear();
+      router.replace('/food/sacola');
       return;
     }
     if (group === '(auth)' && !POST_SIGNUP.includes(screen ?? '')) router.replace('/(tabs)');
@@ -79,6 +88,7 @@ function Navigator() {
         <Stack.Screen name="notificacoes" />
         <Stack.Screen name="mapa" />
         <Stack.Screen name="contratar" />
+        <Stack.Screen name="food" />
         <Stack.Screen name="preview" options={{ presentation: 'modal' }} />
       </Stack>
       {/* Abertura animada; esconde a tela de abertura nativa assim que aparece por cima. */}

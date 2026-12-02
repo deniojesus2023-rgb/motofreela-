@@ -25,6 +25,8 @@ export interface AuthLayoutProps {
   footer?: ReactNode;
   /** C1 (boas-vindas do parceiro) usa fundo grafite. */
   dark?: boolean;
+  /** Ação à direita do título (ex.: "Limpar" na sacola). */
+  headerRight?: ReactNode;
 }
 
 export function AuthLayout({
@@ -37,6 +39,7 @@ export function AuthLayout({
   children,
   footer,
   dark,
+  headerRight,
 }: AuthLayoutProps) {
   const { colors, scheme } = useTheme();
   const bg = dark ? palette.graphite : colors.bg;
@@ -71,6 +74,7 @@ export function AuthLayout({
                   {headerTitle}
                 </Text>
               ) : null}
+              {headerRight ?? null}
               {step ? (
                 <Text
                   variant="caption"
