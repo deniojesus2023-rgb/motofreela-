@@ -23,6 +23,9 @@ export interface RewardCoupon {
   ends_at: string | null;
   description: string | null;
   restaurant: string | null;
+  /** Cupom só do nível da pessoa (aba Exclusivos). */
+  exclusive?: boolean;
+  first_order_only?: boolean;
 }
 
 export interface MyRewards {
@@ -34,6 +37,10 @@ export interface MyRewards {
   tier: RewardTierInfo;
   next_tier: { name: string; min_points_12m: number; multiplier: number } | null;
   next_prize: { id: string; name: string; points_cost: number; photo_path: string | null } | null;
+  /** Custo do prêmio que o saldo já cobre (base do anel). */
+  prev_prize_cost?: number;
+  /** Prêmio mais barato do catálogo. */
+  min_prize_cost?: number | null;
   rule: {
     version: string;
     points_per_real: number;
@@ -174,16 +181,69 @@ export function ledgerDate(iso: string, now = new Date()): string {
   }).format(d);
 }
 
-/** Barra e texto até o próximo prêmio do catálogo. */
+/**
+ * Progresso até o próximo prêmio, medido do prêmio anterior (o que o saldo já cobre) até o próximo.
+ * pct em 0–100; ring em 0–1. Saldo que já cobre o prêmio: anel cheio e "Você já pode resgatar".
+ */
 export function nextPrizeProgress(r: MyRewards) {
   const p = r.next_prize;
-  if (!p) return { pct: 0, text: 'O catálogo de prêmios abre em breve', name: null };
-  const pct = Math.min(100, Math.round((r.balance / p.points_cost) * 100));
-  const text =
-    r.balance >= p.points_cost
-      ? 'Você já pode resgatar!'
-      : `Faltam ${pts(p.points_cost - r.balance)} pts para ${p.name}`;
-  return { pct, text, name: p.name };
+  if (!p)
+    return {
+      pct: 0,
+      ring: 0,
+      text: 'O catálogo de prêmios abre em breve',
+      name: null,
+      missing: 0,
+      can: false,
+    };
+  const can = r.balance >= p.points_cost;
+  const base = Math.min(r.prev_prize_cost ?? 0, p.points_cost);
+  const ring = can
+    ? 1
+    : r.balance <= 0
+      ? 0
+      : Math.max(0, Math.min(1, (r.balance - base) / Math.max(1, p.points_cost - base)));
+  const missing = Math.max(0, p.points_cost - r.balance);
+  const text = can
+    ? `Você já pode resgatar ${p.name}`
+    : `Faltam ${pts(missing)} pts para ${p.name}`;
+  return { pct: Math.round(ring * 100), ring, text, name: p.name, missing, can };
+}
+
+/** Benefício do nível: "Título|Explicação" (a explicação é opcional). */
+export function splitBenefit(b: string) {
+  const [title, ...rest] = b.split('|');
+  return { title: (title ?? '').trim(), detail: rest.join('|').trim() || null };
+}
+
+const ddmm = (iso: string) =>
+  new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    timeZone: 'America/Sao_Paulo',
+  }).format(new Date(iso));
+
+/** Cupom no formato de ticket (27a/27d): canhoto com valor e unidade, título, validade e condição. */
+export function couponTicket(c: RewardCoupon) {
+  const value =
+    c.type === 'frete'
+      ? 'FRETE'
+      : c.type === 'percentual'
+        ? `${Number(c.value).toLocaleString('pt-BR')}%`
+        : `R$ ${Number(c.value).toLocaleString('pt-BR')}`;
+  const unit = c.type === 'frete' ? 'GRÁTIS' : 'OFF';
+  const title =
+    c.description ??
+    (c.restaurant
+      ? `${value === 'FRETE' ? 'Entrega grátis' : `${value} off`} na ${c.restaurant}`
+      : c.code);
+  const parts = [
+    c.ends_at ? `Válido até ${ddmm(c.ends_at)}` : 'Sem prazo',
+    Number(c.min_order) > 0
+      ? `pedido mín. R$ ${Number(c.min_order).toLocaleString('pt-BR')}`
+      : null,
+  ].filter(Boolean);
+  return { value, unit, title, meta: parts.join(' · ') };
 }
 
 /** Cupom no formato do cartão "Benefícios disponíveis" (valor à esquerda, título e detalhe). */

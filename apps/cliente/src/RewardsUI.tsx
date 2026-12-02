@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { bagStore, brl, useBag, type FoodQuote } from './food';
 import { router } from 'expo-router';
 import { fontFamily, palette } from '@motofreela/ui';
-import { Icon, LogoSymbol, Skeleton, Text, useTheme } from '@motofreela/ui/native';
+import { Icon, LogoSymbol, ProgressRing, Skeleton, Text, useTheme } from '@motofreela/ui/native';
 import {
   ledgerDate,
   ledgerIcon,
@@ -42,65 +42,57 @@ export function ProgressBar({
   );
 }
 
-/** Cartão do Início: nível, saldo e quanto falta para o próximo prêmio. */
+/** 26c · Cartão do Rewards no Início: anel com o símbolo, nível, saldo e quanto falta para o próximo prêmio. */
 export function RewardsHomeCard({ data }: { data: MyRewards | null }) {
-  const { colors } = useTheme();
-  if (!data) return <Skeleton height={132} rounded={22} />;
+  if (!data) return <Skeleton height={88} rounded={22} />;
   const next = nextPrizeProgress(data);
   return (
-    <View style={styles.homeWrap}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`MotoFreela Rewards, nível ${data.tier.name}, ${pts(data.balance)} pontos`}
-        onPress={() => router.push('/rewards')}
-        style={styles.home}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`MotoFreela Rewards, nível ${data.tier.name}, ${pts(data.balance)} pontos`}
+      onPress={() => router.push('/rewards')}
+      style={styles.home}
+    >
+      <ProgressRing
+        size={64}
+        stroke={5}
+        inset={10}
+        progress={data.balance > 0 ? next.ring : 0}
+        centerBg={palette.lime}
       >
+        <LogoSymbol size={22} on="limao" />
+      </ProgressRing>
+      <View style={styles.homeText}>
         <View style={styles.row}>
-          <LogoSymbol size={18} on="escuro" />
-          <Text variant="caption" color={palette.lime} style={styles.eyebrow}>
+          <Text style={styles.homeCaps} color="#747974">
             Rewards
           </Text>
-          <View style={styles.tierChip}>
-            <Text variant="caption" color="#FFFFFF" style={styles.bold}>
-              {data.tier.name}
-            </Text>
-          </View>
-          <View style={styles.flex} />
-          <Icon name="ChevronRight" size={18} color={MUTED} />
-        </View>
-        <View style={styles.baseline}>
-          <Text style={styles.homePts} color="#FFFFFF">
-            {pts(data.balance)}
-          </Text>
-          <Text variant="small" color={MUTED}>
-            pontos
+          <View style={styles.sep} />
+          <Text style={styles.homeCaps} color="#747974">
+            {data.tier.name}
           </Text>
         </View>
-        <ProgressBar pct={next.pct} />
-        <Text variant="caption" color="#C9CCC9">
-          {data.pending > 0 ? `${pts(data.pending)} pts pendentes · ` : ''}
-          {next.text}
+        <Text style={styles.homePts} color={palette.graphite}>
+          {pts(data.balance)} pts
         </Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.push('/(tabs)/food')}
-        style={[styles.foodRow, { backgroundColor: colors.surface }]}
-      >
-        <View style={styles.foodIcon}>
-          <Icon name="UtensilsCrossed" size={19} color={palette.graphite} />
-        </View>
-        <View style={styles.flex}>
-          <Text variant="bodyStrong">Peça no Food e acumule {multLabel(data.tier.multiplier)}</Text>
-          <Text variant="caption" tone="secondary">
-            {Number(data.rule.points_per_real) * Number(data.tier.multiplier) === 1
-              ? '1 ponto a cada R$ 1 no pedido'
-              : `${String(Number(data.rule.points_per_real) * Number(data.tier.multiplier)).replace('.', ',')} pontos a cada R$ 1 no pedido`}
-          </Text>
-        </View>
-        <Icon name="ChevronRight" size={17} color={colors.textTertiary} />
-      </Pressable>
-    </View>
+        <Text style={styles.homeMeta} color="#747974" numberOfLines={2}>
+          {next.can || !next.name ? (
+            next.text
+          ) : (
+            <>
+              Faltam{' '}
+              <Text style={[styles.homeMeta, styles.bold]} color={palette.graphite}>
+                {pts(next.missing)} pts
+              </Text>{' '}
+              para {next.name}
+            </>
+          )}
+        </Text>
+      </View>
+      <View style={styles.chev}>
+        <Icon name="ChevronRight" size={17} color={palette.graphite} />
+      </View>
+    </Pressable>
   );
 }
 
@@ -324,32 +316,42 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   baseline: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
   eyebrow: { fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.7 },
-  homeWrap: { gap: 10 },
-  home: { gap: 12, padding: 16, borderRadius: 22, backgroundColor: palette.graphite },
+  home: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    padding: 12,
+    borderRadius: 22,
+    backgroundColor: '#FFFFFF',
+  },
+  homeText: { flex: 1, minWidth: 0, gap: 3 },
+  homeCaps: { fontSize: 11, fontWeight: '600', letterSpacing: 0.66, textTransform: 'uppercase' },
+  sep: { width: 3, height: 3, borderRadius: 2, backgroundColor: '#C9CEC6' },
+  homePts: {
+    fontFamily: fontFamily.display,
+    fontSize: 20,
+    fontWeight: '700',
+    letterSpacing: -0.5,
+    lineHeight: 23,
+  },
+  homeMeta: { fontSize: 12 },
+  chev: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: '#F3F4F1',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   tierChip: {
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
     backgroundColor: '#262C26',
   },
-  homePts: {
-    fontFamily: fontFamily.display,
-    fontSize: 30,
-    fontWeight: '700',
-    letterSpacing: -0.9,
-  },
   track: { height: 6, borderRadius: 999, overflow: 'hidden' },
   trackTall: { height: 10 },
   fill: { height: '100%', borderRadius: 999, backgroundColor: palette.lime },
-  foodRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18 },
-  foodIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 13,
-    backgroundColor: palette.lime,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   ledger: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   ledgerIcon: {
     width: 34,

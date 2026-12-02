@@ -33,6 +33,8 @@ function rewards(balance: number) {
     },
     next_tier: { name: 'Ouro', min_points_12m: 3000, multiplier: 1.5 },
     next_prize: { id: 'p2', name: 'Pizza grande Calabresa', points_cost: 2600, photo_path: null },
+    prev_prize_cost: 1200,
+    min_prize_cost: 400,
     rule: {
       version: '1.0',
       points_per_real: 1,
@@ -236,6 +238,44 @@ async function setup(
       if (path === 'rpc/food_quote') return quote(body, balance);
       if (path === 'restaurants') return { slug: 'brasa-burger' };
       if (path === 'rpc/my_missions') return missions;
+      if (path === 'rpc/my_customer_referral') return { code: 'JULIANA-4K8', points: 500 };
+      if (path === 'reward_tiers')
+        return [
+          {
+            id: 't0',
+            name: 'Bronze',
+            min_points_12m: 0,
+            multiplier: 1,
+            benefits: ['1 ponto a cada R$ 1|Em todo pedido do Food'],
+          },
+          {
+            id: 't1',
+            name: 'Prata',
+            min_points_12m: 1000,
+            multiplier: 1.25,
+            benefits: [
+              '1,25 ponto a cada R$ 1|25% a mais em todo pedido',
+              '1 entrega grátis por mês|Aplicada sozinha no checkout',
+            ],
+          },
+          {
+            id: 't2',
+            name: 'Ouro',
+            min_points_12m: 3000,
+            multiplier: 1.5,
+            benefits: [
+              '1,5 ponto a cada R$ 1|50% a mais em todo pedido',
+              '2 entregas grátis por mês|Aplicadas sozinhas no checkout',
+            ],
+          },
+          {
+            id: 't3',
+            name: 'Black',
+            min_points_12m: 8000,
+            multiplier: 2,
+            benefits: ['2 pontos a cada R$ 1|O dobro em todo pedido'],
+          },
+        ];
       if (path === 'rpc/rewards_claim_mission') {
         missions = missions.map((m) => (m.id === body?.p_mission ? { ...m, claimed_at: 'x' } : m));
         return { points: 250, balance };
@@ -253,7 +293,11 @@ test('Rewards: cartão do Início, Central, resgate com código e uso no checkou
 }) => {
   const calls = await setup(context);
   await page.goto('/');
-  await expect(page.getByText('O que você precisa hoje?', { exact: false })).toBeVisible();
+  await expect(
+    page
+      .getByText('Bom dia, Juliana.', { exact: false })
+      .or(page.getByText(/Boa (tarde|noite), Juliana\./)),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Pedir comida no Food' })).toBeVisible();
   await expect(page.getByText('Juatuba, MG')).toBeVisible();
   await page.waitForTimeout(2600);
@@ -261,10 +305,9 @@ test('Rewards: cartão do Início, Central, resgate com código e uso no checkou
   const card = page.getByRole('button', { name: /MotoFreela Rewards, nível Prata, 2\.480 pontos/ });
   await expect(card).toBeVisible();
   await card.click();
-  await expect(
-    page.getByText('Faltam 120 pts para Pizza grande Calabresa', { exact: true }).last(),
-  ).toBeVisible();
-  await expect(page.getByText('150 pts vencem nos próximos 30 dias')).toBeVisible();
+  await expect(page.getByText('Seu saldo · Prata')).toBeVisible();
+  await page.waitForTimeout(2600);
+  await page.screenshot({ path: 'test-results/visual/rewards-27a.png', fullPage: true });
 
   await page.getByRole('button', { name: 'Catálogo' }).click();
   await page.getByRole('button', { name: /Brasa Clássico, 1\.200 pontos/ }).click();
@@ -292,10 +335,14 @@ test('Rewards: cartão do Início, Central, resgate com código e uso no checkou
 test('Missões: receber uma missão concluída', async ({ context, page }) => {
   const calls = await setup(context);
   await page.goto('/rewards/missoes');
-  await expect(page.getByText('1 de 2')).toBeVisible();
+  await expect(page.getByText('2/2', { exact: true })).toBeVisible();
+  await expect(page.getByText('250 pts ainda disponíveis')).toBeVisible();
+  await page.waitForTimeout(2600);
+  await page.screenshot({ path: 'test-results/visual/rewards-27b.png', fullPage: true });
   await page.getByRole('button', { name: 'Receber: Explorador' }).click();
-  await expect(page.getByText('+250 pts · missão concluída')).toBeVisible();
-  await expect(page.getByText('2 de 2')).toBeVisible();
+  await expect(page.getByText('+250 pts', { exact: true })).toBeVisible();
+  await expect(page.getByText('0 pts ainda disponíveis')).toBeVisible();
+  await expect(page.getByText('Recebido')).toHaveCount(2);
   expect(calls.find((c) => c.path === 'rpc/rewards_claim_mission')?.body).toEqual({
     p_mission: 'm3',
   });
@@ -362,4 +409,22 @@ test('Perfil do cliente: abas Geral e Conta', async ({ context, page }) => {
   await expect(page.getByText('Sons e vibração')).toBeVisible();
   await expect(page.getByText('Excluir conta')).toBeVisible();
   await page.screenshot({ path: 'test-results/visual/cliente-perfil-conta.png', fullPage: true });
+});
+
+test('Rewards v2: Níveis e Meus benefícios', async ({ context, page }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await setup(context);
+  await page.goto('/rewards/niveis');
+  await expect(page.getByText('Você é Prata')).toBeVisible();
+  await expect(page.getByText('Benefícios Ouro')).toBeVisible();
+  await expect(page.getByText('Próximo nível')).toBeVisible();
+  await page.waitForTimeout(2600);
+  await page.screenshot({ path: 'test-results/visual/rewards-27c.png', fullPage: true });
+  await page.goto('/rewards/beneficios');
+  await expect(page.getByText('No Ouro você ganharia', { exact: false })).toBeVisible();
+  await expect(page.getByText('PRIMEIRA10').first()).toBeVisible();
+  await page.waitForTimeout(2600);
+  await page.screenshot({ path: 'test-results/visual/rewards-27d.png', fullPage: true });
+  await page.getByRole('button', { name: 'Copiar código PRIMEIRA10' }).click();
+  await expect(page.getByText('Código copiado')).toBeVisible();
 });

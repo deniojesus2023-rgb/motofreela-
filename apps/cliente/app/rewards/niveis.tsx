@@ -1,24 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useAuth } from '@motofreela/auth';
-import { fontFamily, palette } from '@motofreela/ui';
-import { AuthLayout, Icon, Skeleton, Text, useTheme } from '@motofreela/ui/native';
-import { pts, useMyRewards } from '../../src/rewards';
-import { ProgressBar } from '../../src/RewardsUI';
+import { fontFamily } from '@motofreela/ui';
+import { AuthLayout, Icon, Skeleton, Text } from '@motofreela/ui/native';
 import { goBack } from '../../src/nav';
+import { pts, splitBenefit, useMyRewards } from '../../src/rewards';
+import { RCard, RPill, RSummary, RW, Strong, SymbolRing } from '../../src/RewardsKit';
 
 interface Tier {
   id: string;
   name: string;
   min_points_12m: number;
-  color: string | null;
   benefits: string[];
 }
 
-/** Níveis de fidelidade: progresso em 12 meses e benefícios de cada nível. */
+/** 27c · Níveis de fidelidade: anel até o próximo nível, trilha de 4 etapas e benefícios em abas. */
 export default function Niveis() {
   const { client } = useAuth();
-  const { colors } = useTheme();
   const { data } = useMyRewards();
   const [tiers, setTiers] = useState<Tier[] | null>(null);
   const [sel, setSel] = useState<number | null>(null);
@@ -26,7 +24,7 @@ export default function Niveis() {
   useEffect(() => {
     void client
       .from('reward_tiers')
-      .select('id, name, min_points_12m, color, benefits')
+      .select('id, name, min_points_12m, benefits')
       .order('min_points_12m')
       .then(({ data: d }) => setTiers((d as unknown as Tier[]) ?? []));
   }, [client]);
@@ -34,9 +32,9 @@ export default function Niveis() {
   if (!tiers || !data) {
     return (
       <AuthLayout onBack={() => goBack('/rewards')} headerTitle="Níveis de fidelidade">
-        <Skeleton height={90} rounded={20} />
-        <Skeleton height={100} rounded={18} />
-        <Skeleton height={180} rounded={20} />
+        <Skeleton height={108} rounded={22} />
+        <Skeleton height={92} rounded={22} />
+        <Skeleton height={200} rounded={22} />
       </AuthLayout>
     );
   }
@@ -46,175 +44,209 @@ export default function Niveis() {
     tiers.findIndex((t) => t.id === data.tier.id),
   );
   const next = tiers[cur + 1];
+  const y = data.points_12m;
+  const curMin = tiers[cur]!.min_points_12m;
+  const frac = next
+    ? Math.max(0, Math.min(1, (y - curMin) / Math.max(1, next.min_points_12m - curMin)))
+    : 1;
   const selIdx = sel ?? Math.min(cur + 1, tiers.length - 1);
   const ts = tiers[selIdx]!;
-  const isBlack = selIdx === tiers.length - 1;
-  const done = selIdx < cur;
-  const isCur = selIdx === cur;
-  const y = data.points_12m;
-  const pct = next
-    ? Math.min(
-        100,
-        Math.round(
-          ((y - tiers[cur]!.min_points_12m) / (next.min_points_12m - tiers[cur]!.min_points_12m)) *
-            100,
-        ),
-      )
-    : 100;
+  const tag =
+    selIdx === cur
+      ? 'Seu nível'
+      : selIdx < cur
+        ? 'Conquistado'
+        : selIdx === cur + 1
+          ? 'Próximo nível'
+          : 'Bloqueado';
+  // Trilha: 4 colunas; a linha vai do centro da 1ª ao centro da última (75% da largura).
+  const travelled = ((cur + (next ? frac : 0)) / Math.max(1, tiers.length - 1)) * 75;
 
   return (
     <AuthLayout onBack={() => goBack('/rewards')} headerTitle="Níveis de fidelidade">
-      <View style={[styles.card, { backgroundColor: colors.surface }]}>
-        <View style={styles.between}>
-          <Text variant="bodyStrong">Você é {data.tier.name}</Text>
-          <Text variant="caption" tone="secondary">
-            pontos em 12 meses
-          </Text>
-        </View>
-        <ProgressBar pct={pct} track={colors.fill} dark />
-        <Text variant="caption" tone="secondary">
-          {next
-            ? `${pts(y)} de ${pts(next.min_points_12m)} pts · faltam ${pts(next.min_points_12m - y)} para ${next.name}`
-            : 'Você está no nível máximo'}
-        </Text>
-      </View>
+      <RSummary
+        ring={<SymbolRing size={76} stroke={6} inset={12} progress={frac} />}
+        label={`Você é ${data.tier.name}`}
+        title={next ? `${pts(y)} de ${pts(next.min_points_12m)} pts` : `${pts(y)} pts`}
+        line={
+          next ? (
+            <>
+              Faltam <Strong>{pts(next.min_points_12m - y)} pts</Strong> para {next.name} · últimos
+              12 meses
+            </>
+          ) : (
+            'Você está no nível máximo'
+          )
+        }
+      />
 
-      <View style={styles.tiers}>
-        {tiers.map((t, i) => {
-          const mine = i === cur;
-          const picked = i === selIdx;
-          return (
-            <Pressable
-              key={t.id}
-              accessibilityRole="button"
-              accessibilityState={{ selected: picked }}
-              accessibilityLabel={`Nível ${t.name}`}
-              onPress={() => setSel(i)}
-              style={[
-                styles.tier,
-                {
-                  backgroundColor: mine ? palette.graphite : colors.surface,
-                  borderColor: picked ? (mine ? palette.lime : colors.text) : 'transparent',
-                },
-              ]}
-            >
-              <View
-                style={[
-                  styles.tierDot,
-                  {
-                    backgroundColor: t.color ?? colors.fill,
-                    borderColor: i === tiers.length - 1 ? '#474B47' : 'transparent',
-                  },
-                ]}
-              />
-              <View>
-                <Text variant="bodyStrong" color={mine ? '#FFFFFF' : colors.text}>
-                  {t.name}
-                </Text>
-                <Text style={styles.tierMin} color={mine ? '#C9CCC9' : colors.textSecondary}>
-                  {i ? `${pts(t.min_points_12m)} pts` : 'Início'}
-                </Text>
+      <RCard>
+        <View style={styles.track}>
+          <View style={styles.lineBase} />
+          <View style={[styles.lineDone, { width: `${travelled}%` }]} />
+          {tiers.map((t, i) => {
+            const doneStep = i <= cur;
+            const nextStep = i === cur + 1;
+            return (
+              <View key={t.id} style={styles.step}>
+                {doneStep ? (
+                  <View style={[styles.dot, styles.dotDone]}>
+                    <Icon name="Check" size={13} strokeWidth={2.6} color={RW.lime} />
+                  </View>
+                ) : nextStep ? (
+                  <View style={[styles.dot, styles.dotNext]} />
+                ) : (
+                  <View style={[styles.dot, styles.dotLocked]}>
+                    <Icon name="Lock" size={11} color="#B4B8B3" />
+                  </View>
+                )}
+                <View style={styles.stepText}>
+                  <Text
+                    style={[styles.stepName, !doneStep && !nextStep && styles.stepMuted]}
+                    color={doneStep || nextStep ? RW.ink : RW.muted}
+                  >
+                    {t.name}
+                  </Text>
+                  <Text style={styles.stepMin} color={RW.muted}>
+                    {pts(t.min_points_12m)} pts
+                  </Text>
+                </View>
               </View>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      <View
-        style={[
-          styles.card,
-          styles.gap10,
-          { backgroundColor: isBlack ? palette.graphite : colors.surface },
-        ]}
-      >
-        <View style={styles.between}>
-          <Text style={styles.benTitle} color={isBlack ? '#FFFFFF' : colors.text}>
-            Benefícios {ts.name}
-          </Text>
-          <View
-            style={[
-              styles.statusChip,
-              {
-                backgroundColor: isCur
-                  ? palette.lime
-                  : done
-                    ? '#DCFCE7'
-                    : isBlack
-                      ? '#262C26'
-                      : colors.fill,
-              },
-            ]}
-          >
-            <Text
-              style={styles.statusText}
-              color={
-                isCur ? palette.graphite : done ? '#166534' : isBlack ? '#FFFFFF' : colors.text
-              }
-            >
-              {isCur
-                ? 'Seu nível'
-                : done
-                  ? 'Conquistado'
-                  : `Faltam ${pts(Math.max(0, ts.min_points_12m - y))} pts`}
-            </Text>
-          </View>
+            );
+          })}
         </View>
-        {ts.benefits.map((b) => (
-          <View key={b} style={styles.ben}>
-            <View
-              style={[
-                styles.check,
-                {
-                  backgroundColor: isBlack
-                    ? palette.lime
-                    : isCur || done
-                      ? palette.graphite
-                      : colors.fill,
-                },
-              ]}
-            >
-              <Icon
-                name="Check"
-                size={13}
-                strokeWidth={2.4}
-                color={isBlack ? palette.graphite : isCur || done ? palette.lime : '#9CA09C'}
-              />
-            </View>
-            <Text variant="body" color={isBlack ? '#FFFFFF' : colors.text} style={styles.flex}>
-              {b}
+      </RCard>
+
+      <View style={styles.tabs} accessibilityRole="tablist">
+        {tiers.map((t, i) => (
+          <Pressable
+            key={t.id}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: i === selIdx }}
+            onPress={() => setSel(i)}
+            style={[styles.tab, i === selIdx && styles.tabOn]}
+          >
+            <Text style={styles.tabText} color={i === selIdx ? RW.ink : '#5E625E'}>
+              {t.name}
             </Text>
-          </View>
+          </Pressable>
         ))}
       </View>
 
-      <Text variant="caption" tone="secondary" style={styles.note}>
-        O nível é recalculado com base nos pontos ganhos nos últimos 12 meses. Valores configuráveis
-        no painel administrativo.
-      </Text>
+      <RCard>
+        <View style={styles.benHead}>
+          <Text style={styles.benTitle} color={RW.ink}>
+            Benefícios {ts.name}
+          </Text>
+          <RPill label={tag} />
+        </View>
+        {ts.benefits.map((b, i) => {
+          const { title, detail } = splitBenefit(b);
+          return (
+            <View key={b} style={[styles.ben, i > 0 && styles.benLine]}>
+              <View style={styles.check}>
+                <Icon name="Check" size={14} strokeWidth={2.4} color={RW.limeInk} />
+              </View>
+              <View style={styles.benText}>
+                <Text style={styles.benItem} color={RW.ink}>
+                  {title}
+                </Text>
+                {detail ? (
+                  <Text style={styles.benDetail} color={RW.muted}>
+                    {detail}
+                  </Text>
+                ) : null}
+              </View>
+            </View>
+          );
+        })}
+        <View style={styles.benEnd} />
+      </RCard>
+
+      <View style={styles.note}>
+        <Icon name="Info" size={15} color={RW.muted} />
+        <Text style={styles.noteText} color={RW.muted}>
+          O nível é recalculado todo dia com os pontos ganhos nos últimos 12 meses.
+        </Text>
+      </View>
     </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  card: { gap: 8, padding: 16, borderRadius: 20 },
-  gap10: { gap: 10 },
-  between: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  tiers: { flexDirection: 'row', gap: 6 },
-  tier: {
-    flex: 1,
-    gap: 18,
-    paddingVertical: 12,
-    paddingHorizontal: 10,
-    borderRadius: 18,
-    borderWidth: 2,
+  track: { flexDirection: 'row', paddingTop: 18, paddingBottom: 14, paddingHorizontal: 6 },
+  lineBase: {
+    position: 'absolute',
+    left: '12.5%',
+    right: '12.5%',
+    top: 30,
+    height: 3,
+    borderRadius: 999,
+    backgroundColor: '#ECEEEA',
   },
-  tierDot: { width: 26, height: 26, borderRadius: 9, borderWidth: 1 },
-  tierMin: { fontSize: 10, opacity: 0.85 },
-  benTitle: { fontFamily: fontFamily.display, fontSize: 20, fontWeight: '700' },
-  statusChip: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 7 },
-  statusText: { fontSize: 11, fontWeight: '600' },
-  ben: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  check: { width: 22, height: 22, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
-  note: { lineHeight: 18 },
+  lineDone: {
+    position: 'absolute',
+    left: '12.5%',
+    top: 30,
+    height: 3,
+    borderRadius: 999,
+    backgroundColor: RW.ink,
+  },
+  step: { flex: 1, alignItems: 'center', gap: 8 },
+  dot: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  dotDone: { backgroundColor: RW.ink },
+  dotNext: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    marginTop: -2,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2.5,
+    borderColor: RW.ink,
+  },
+  dotLocked: { backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: '#E3E7E0' },
+  stepText: { alignItems: 'center', gap: 1 },
+  stepName: { fontSize: 13, fontWeight: '700' },
+  stepMuted: { fontWeight: '600' },
+  stepMin: { fontSize: 11 },
+  tabs: { flexDirection: 'row', gap: 3, padding: 3, borderRadius: 13, backgroundColor: '#ECEEEA' },
+  tab: { flex: 1, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  tabOn: { backgroundColor: '#FFFFFF' },
+  tabText: { fontSize: 13, fontWeight: '600' },
+  benHead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingTop: 14,
+    paddingHorizontal: 14,
+    paddingBottom: 4,
+  },
+  benTitle: {
+    fontFamily: fontFamily.display,
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: -0.3,
+  },
+  ben: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 11,
+    paddingHorizontal: 14,
+  },
+  benLine: { borderTopWidth: 1, borderTopColor: RW.line },
+  check: {
+    width: 26,
+    height: 26,
+    borderRadius: 9,
+    backgroundColor: RW.limeSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  benText: { flex: 1, gap: 1 },
+  benItem: { fontSize: 14, fontWeight: '500' },
+  benDetail: { fontSize: 12 },
+  benEnd: { height: 4 },
+  note: { flexDirection: 'row', gap: 8 },
+  noteText: { flex: 1, fontSize: 12, lineHeight: 17 },
 });

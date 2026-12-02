@@ -534,7 +534,7 @@ function Tiers() {
           ]}
         />
         <TextArea
-          label="Benefícios (um por linha)"
+          label="Benefícios (um por linha; explicação depois de |, ex.: 1 entrega grátis por mês | Aplicada sozinha no checkout)"
           value={f.benefits ?? ''}
           onChange={(v) => setF({ ...f, benefits: v })}
         />
