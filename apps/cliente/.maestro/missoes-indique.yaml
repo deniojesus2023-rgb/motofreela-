@@ -1,0 +1,14 @@
+# Missões e Indique e ganhe (Maestro). Conta de teste logada.
+appId: br.com.motofreela.cliente
+---
+- launchApp
+- tapOn:
+    text: '.*MotoFreela Rewards, nível.*'
+- tapOn: 'Missões'
+- assertVisible: 'Concluídas este mês'
+- back
+- tapOn: 'Indique'
+- assertVisible:
+    text: 'Ganhe .* pts por amigo.'
+- tapOn: 'Copiar link de indicação'
+- assertVisible: 'Copiado'

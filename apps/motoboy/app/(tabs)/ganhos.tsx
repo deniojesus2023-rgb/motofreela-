@@ -54,7 +54,7 @@ type Pending = { id: string; company: string; kind: string; amount: number; rele
 /** 07 · Ganhos: período, saldo, saque via Pix e extrato. */
 export default function Ganhos() {
   const { profile } = useAuth();
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const [periodo, setPeriodo] = useState<Periodo>('semana');
   const params = useLocalSearchParams<{ filtro?: string }>();
   const [filtro, setFiltro] = useState<Filtro>(
@@ -356,7 +356,11 @@ export default function Ganhos() {
                   x.kind === 'indicacao' ? (
                     <Badge label="Indicação" tone="limeSoft" />
                   ) : x.order?.type === 'food' ? (
-                    <Badge label="Food" tone="dark" icon="UtensilsCrossed" />
+                    <Badge
+                      label="Food"
+                      tone={scheme === 'dark' ? 'lime' : 'dark'}
+                      icon="UtensilsCrossed"
+                    />
                   ) : undefined
                 }
               />
