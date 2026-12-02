@@ -12,7 +12,7 @@ export default function BoasVindasParceiro() {
           Trabalhe quando quiser. Receba no <LimeWord>Pix</LimeWord>.
         </>
       }
-      text="Cadastro gratuito. Você define preço e horário."
+      text="Cadastro gratuito. Você define preço e horário. Entregas avulsas, turnos e pedidos dos restaurantes do MotoFreela Food."
       primary={{
         label: 'Quero ser parceiro',
         onPress: () => router.push({ pathname: '/(auth)/telefone', params: { modo: 'cadastro' } }),

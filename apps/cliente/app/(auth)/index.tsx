@@ -9,7 +9,7 @@ export default function BoasVindas() {
   return (
     <BrandWelcome
       variant="light"
-      title="Entregas e motoboys quando você precisar."
+      title="Entregas, comida e motoboys quando você precisar."
       text="Objetos, compras e turnos, com rastreio ao vivo."
       primary={{ label: 'Criar conta', onPress: () => router.push('/(auth)/perfil') }}
       secondary={{

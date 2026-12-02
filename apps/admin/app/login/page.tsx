@@ -28,7 +28,7 @@ export default function LoginPage() {
             </h1>
             <p className="mt-3 text-sm text-white/60">Acesso restrito à equipe MotoFreela.</p>
           </div>
-          <p className="text-caption text-white/40">Mateus Leme, MG · v1.0</p>
+          <p className="text-caption text-white/40">Painel MotoFreela · v1.0</p>
         </section>
         <section className="flex flex-col justify-center p-8 md:p-12">
           <Suspense>

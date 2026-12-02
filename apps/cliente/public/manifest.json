@@ -1,7 +1,7 @@
 {
   "name": "MotoFreela",
   "short_name": "MotoFreela",
-  "description": "Entregas e motoboys por turno em Mateus Leme",
+  "description": "Entregas, comida e motoboys por turno",
   "lang": "pt-BR",
   "start_url": "/?origem=app",
   "scope": "/",

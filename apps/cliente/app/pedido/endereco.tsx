@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { useAuth } from '@motofreela/auth';
+import { useAuth, useCity } from '@motofreela/auth';
 import {
   AuthLayout,
   Button,
@@ -20,13 +20,13 @@ interface Result extends Point {
   source: 'salvo' | 'cidade';
 }
 
-/** Busca de endereço (MapsProvider mock: endereços salvos + lugares de Mateus Leme). */
+/** Busca de endereço (MapsProvider mock: endereços salvos + lugares da cidade). */
 export default function Endereco() {
   const { alvo, destino } = useLocalSearchParams<{
     alvo: 'pickup' | 'dropoff';
     destino?: string;
   }>();
-  const { client } = useAuth();
+  const { client, profile } = useAuth();
   const [q, setQ] = useState('');
   const [results, setResults] = useState<Result[]>([]);
   const [picked, setPicked] = useState<Result | null>(null);
@@ -58,6 +58,7 @@ export default function Endereco() {
     goBack();
   };
 
+  const cityInfo = useCity(client, profile?.city_id);
   const saved = results.filter((r) => r.source === 'salvo');
   const city = results.filter((r) => r.source === 'cidade');
 
@@ -81,7 +82,7 @@ export default function Endereco() {
             <ListItem
               icon="MapPin"
               title={picked.street}
-              subtitle={`${picked.district} · Mateus Leme`}
+              subtitle={cityInfo ? `${picked.district} · ${cityInfo.name}` : picked.district}
               right={
                 <Text variant="small" onPress={() => setPicked(null)}>
                   Trocar
@@ -125,7 +126,7 @@ export default function Endereco() {
           ) : null}
           {city.length ? (
             <>
-              <SectionLabel>Em Mateus Leme</SectionLabel>
+              <SectionLabel>{cityInfo ? `Em ${cityInfo.name}` : 'Na sua cidade'}</SectionLabel>
               <ListGroup>
                 {city.map((r) => (
                   <ListItem

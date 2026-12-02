@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { useAuth, useInboxContext } from '@motofreela/auth';
+import { useAuth, useCity, useInboxContext } from '@motofreela/auth';
 import { formatBRL, formatRelativeDay, toCents } from '@motofreela/core';
 import { palette, radius } from '@motofreela/ui';
 import {
@@ -99,6 +99,7 @@ export default function Inicio() {
   const { unread } = useInboxContext();
   const rewards = useMyRewards();
   const gift = useGift();
+  const city = useCity(client, profile?.city_id);
   // O aviso do presente espera a animação de abertura terminar.
   const [afterIntro, setAfterIntro] = useState(false);
   useEffect(() => {
@@ -167,16 +168,17 @@ export default function Inicio() {
         <CompanyHome company={company} />
       ) : (
         <>
-          <View style={styles.city}>
-            <Icon name="MapPin" size={16} />
-            <Text variant="small" tone="tertiary">
-              Mateus Leme, MG
-            </Text>
-            <Icon name="ChevronDown" size={14} />
-          </View>
+          {city ? (
+            <View style={styles.city}>
+              <Icon name="MapPin" size={16} />
+              <Text variant="small" tone="tertiary">
+                {city.name}, {city.uf}
+              </Text>
+            </View>
+          ) : null}
           <Text variant="title1">
             {greeting()}
-            {first ? `, ${first}` : ''}. O que vamos entregar hoje?
+            {first ? `, ${first}` : ''}. O que você precisa hoje?
           </Text>
 
           {active ? (
@@ -199,24 +201,50 @@ export default function Inicio() {
             </Card>
           ) : null}
 
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Enviar objeto"
-            onPress={() => startOrder()}
-            style={styles.hero}
-          >
-            <View style={styles.flex}>
-              <Text variant="title3" color={palette.graphite}>
-                Enviar objeto
-              </Text>
-              <Text variant="small" color={palette.graphite}>
-                Coleta em cerca de 6 min
-              </Text>
-            </View>
-            <View style={styles.heroArrow}>
-              <Icon name="ArrowUpRight" color={palette.lime} />
-            </View>
-          </Pressable>
+          <View style={styles.heroes}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Enviar objeto"
+              onPress={() => startOrder()}
+              style={[styles.hero, styles.heroLime]}
+            >
+              <View style={styles.heroTop}>
+                <View style={[styles.heroIcon, { backgroundColor: palette.graphite }]}>
+                  <Icon name="Package" size={20} color={palette.lime} />
+                </View>
+                <Icon name="ArrowUpRight" color={palette.graphite} />
+              </View>
+              <View>
+                <Text variant="title3" color={palette.graphite}>
+                  Enviar objeto
+                </Text>
+                <Text variant="small" color={palette.graphite}>
+                  Coleta em cerca de 6 min
+                </Text>
+              </View>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Pedir comida no Food"
+              onPress={() => router.push('/(tabs)/food')}
+              style={[styles.hero, styles.heroInk]}
+            >
+              <View style={styles.heroTop}>
+                <View style={[styles.heroIcon, { backgroundColor: palette.lime }]}>
+                  <Icon name="UtensilsCrossed" size={20} color={palette.graphite} />
+                </View>
+                <Icon name="ArrowUpRight" color={palette.lime} />
+              </View>
+              <View>
+                <Text variant="title3" color="#FFFFFF">
+                  Pedir comida
+                </Text>
+                <Text variant="small" color="#BEC2BE">
+                  Restaurantes no Food
+                </Text>
+              </View>
+            </Pressable>
+          </View>
 
           <View style={styles.actions}>
             {(
@@ -365,19 +393,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   city: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
+  heroes: { flexDirection: 'row', gap: 10 },
   hero: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 18,
+    flex: 1,
+    gap: 18,
+    padding: 16,
     borderRadius: radius.xl,
-    backgroundColor: palette.lime,
   },
-  heroArrow: {
-    width: 48,
-    height: 48,
-    borderRadius: radius.md,
-    backgroundColor: palette.graphite,
+  heroLime: { backgroundColor: palette.lime },
+  heroInk: { backgroundColor: palette.graphite },
+  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  heroIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -38,7 +38,7 @@ export function DrawnCityMap({
       className="w-full rounded-lg bg-[#E9ECE6]"
       style={{ height }}
       role="img"
-      aria-label="Mapa ao vivo de Mateus Leme"
+      aria-label="Mapa ao vivo da cidade"
     >
       {Array.from({ length: 12 }, (_, i) => (
         <line
