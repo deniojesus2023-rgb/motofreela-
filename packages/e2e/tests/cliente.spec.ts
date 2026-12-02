@@ -320,7 +320,10 @@ test('Indicação: presente aparece depois do cadastro e o desconto entra sozinh
   await page.goto('/food/finalizar');
   await expect(page.getByText('Indicação de Juliana')).toBeVisible();
   await page.waitForTimeout(2600);
-  await page.screenshot({ path: 'test-results/visual/cliente-presente-checkout.png', fullPage: true });
+  await page.screenshot({
+    path: 'test-results/visual/cliente-presente-checkout.png',
+    fullPage: true,
+  });
   await expect
     .poll(() => calls.filter((c) => c.path === 'rpc/food_quote').at(-1)?.body?.p_coupon)
     .toBe('INDICACAO10');
