@@ -89,6 +89,7 @@ function Navigator() {
         <Stack.Screen name="mapa" />
         <Stack.Screen name="contratar" />
         <Stack.Screen name="food" />
+        <Stack.Screen name="rewards" />
         <Stack.Screen name="preview" options={{ presentation: 'modal' }} />
       </Stack>
       {/* Abertura animada; esconde a tela de abertura nativa assim que aparece por cima. */}

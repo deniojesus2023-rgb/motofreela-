@@ -27,6 +27,8 @@ import { ACTIVE, STATUS_CHIP } from '../../src/status';
 import { useCompanyMode } from '../../src/company';
 import { CompanyHome } from '../../src/CompanyHome';
 import { enableWebPush } from '../../src/push';
+import { useMyRewards } from '../../src/rewards';
+import { RewardsHomeCard } from '../../src/RewardsUI';
 import {
   draftStore,
   formatPoint,
@@ -93,6 +95,7 @@ export default function Inicio() {
   const active = recent.find((o) => ACTIVE.includes(o.status));
   const { companies, company, setMode } = useCompanyMode();
   const { unread } = useInboxContext();
+  const rewards = useMyRewards();
 
   return (
     <Screen bottomInset={TAB_BAR_CLEARANCE}>
@@ -227,6 +230,8 @@ export default function Inicio() {
               </Card>
             ))}
           </View>
+
+          {!rewards.error ? <RewardsHomeCard data={rewards.data} /> : null}
 
           <View style={styles.sectionHead}>
             <Text variant="title3">Perto de você</Text>
