@@ -4696,6 +4696,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      order_customers: { Args: { p_orders: string[] }; Returns: Json };
       otp_consume: {
         Args: { p_code: string; p_phone: string };
         Returns: string;
