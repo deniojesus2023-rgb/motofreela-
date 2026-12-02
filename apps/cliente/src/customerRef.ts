@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { MotoFreelaClient } from '@motofreela/db';
 
@@ -64,5 +65,60 @@ export async function claimCustomerRef(
   });
   await customerRef.clear();
   if (error) return { ok: false, reason: 'Não foi possível registrar o convite.' };
-  return data as unknown as ClaimResult;
+  const res = data as unknown as ClaimResult;
+  if (res.ok && res.coupon)
+    await giftStore.set({ code: res.coupon, referrer: res.referrer ?? 'Seu amigo' });
+  return res;
+}
+
+/**
+ * Presente de quem indicou (cupom do primeiro pedido): aparece no Início com "Resgatar e pedir"
+ * e entra sozinho na sacola e no checkout até ser usado (ou a pessoa tirar o cupom).
+ */
+export interface Gift {
+  code: string;
+  referrer: string;
+  /** Já viu o aviso no Início. */
+  seen?: boolean;
+  /** Tirou o cupom da sacola: não reaplicar sozinho. */
+  dismissed?: boolean;
+}
+
+const GIFT = 'mf.rewards.presente';
+let gift: Gift | null = null;
+const giftListeners = new Set<() => void>();
+const giftReady = AsyncStorage.getItem(GIFT)
+  .then((v) => {
+    gift = v ? (JSON.parse(v) as Gift) : null;
+    giftListeners.forEach((l) => l());
+  })
+  .catch(() => undefined);
+
+export const giftStore = {
+  ready: giftReady,
+  get: () => gift,
+  async set(g: Gift | null) {
+    gift = g;
+    giftListeners.forEach((l) => l());
+    if (g) await AsyncStorage.setItem(GIFT, JSON.stringify(g)).catch(() => undefined);
+    else await AsyncStorage.removeItem(GIFT).catch(() => undefined);
+  },
+  patch(p: Partial<Gift>) {
+    if (gift) void giftStore.set({ ...gift, ...p });
+  },
+  subscribe(l: () => void) {
+    giftListeners.add(l);
+    return () => {
+      giftListeners.delete(l);
+    };
+  },
+};
+
+export function useGift(): Gift | null {
+  const [g, setG] = useState<Gift | null>(gift);
+  useEffect(() => {
+    setG(giftStore.get());
+    return giftStore.subscribe(() => setG(giftStore.get()));
+  }, []);
+  return g;
 }

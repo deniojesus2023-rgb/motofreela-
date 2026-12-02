@@ -27,6 +27,7 @@ import {
 } from '../../src/food';
 import { DiscountRows, SumRow } from '../../src/FoodUI';
 import { RewardsCheckout } from '../../src/RewardsUI';
+import { giftUsed, useGiftAutoApply } from '../../src/giftApply';
 
 const PAY: { key: Bag['payment']; icon: IconName; title: string; detail: string; cta: string }[] = [
   { key: 'pix', icon: 'QrCode', title: 'Pix', detail: 'Aprovação na hora', cta: 'Pagar com Pix' },
@@ -93,6 +94,8 @@ export default function Finalizar() {
     if (!bag.lines.length && !busy) router.replace('/(tabs)/food');
   }, [bag.lines.length, busy]);
 
+  useGiftAutoApply(bag, true, quote);
+
   const pay = PAY.find((p) => p.key === bag.payment) ?? PAY[0]!;
   const blocked =
     !bag.dropoff ||
@@ -132,6 +135,7 @@ export default function Finalizar() {
       return setError(e ? rpcMessage(e) : 'Não foi possível fazer o pedido.');
     }
     const id = (data as { id: string }).id;
+    giftUsed(bag.coupon);
     bagStore.clear();
     router.replace(`/food/pedido/${id}`);
   };

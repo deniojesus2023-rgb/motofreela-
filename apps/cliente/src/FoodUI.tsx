@@ -2,6 +2,7 @@ import { Image, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } fr
 import { router } from 'expo-router';
 import { palette } from '@motofreela/ui';
 import { Icon, Text, useTheme } from '@motofreela/ui/native';
+import { useGift } from './customerRef';
 import { bagCount, bagSubtotal, brl, foodPhoto, useBag, type FoodQuote } from './food';
 
 /** Foto do produto/loja; sem foto, um bloco neutro com o ícone de prato. */
@@ -125,13 +126,18 @@ export function SumRow({
 
 /** Linhas de desconto do resumo: entrega grátis (cupom, prêmio ou nível), cupom/prêmio e pontos. */
 export function DiscountRows({ quote }: { quote: FoodQuote }) {
+  const gift = useGift();
   const tier = quote.rewards?.tier_delivery;
   const shipLabel = tier?.applied
     ? `Entrega grátis · nível ${tier.tier}`
     : quote.redemption?.id
       ? 'Entrega grátis (prêmio)'
       : 'Entrega grátis (cupom)';
-  const discLabel = quote.redemption?.id ? `Prêmio · ${quote.redemption.name}` : 'Cupom';
+  const discLabel = quote.redemption?.id
+    ? `Prêmio · ${quote.redemption.name}`
+    : gift && quote.coupon?.code === gift.code
+      ? `Indicação de ${gift.referrer}`
+      : 'Cupom';
   const pts = quote.rewards?.points_used ?? 0;
   return (
     <>
