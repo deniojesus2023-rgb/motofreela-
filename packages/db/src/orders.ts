@@ -3,12 +3,12 @@ import type { Enums, Tables } from './types';
 
 /** Consultas de pedido compartilhadas pelos apps do cliente e do parceiro. */
 
-const ADDR = 'street, number, district, lat, lng';
+const ADDR = 'street, number, complement, district, lat, lng';
 export const ORDER_SELECT = `*, pickup:addresses!orders_pickup_address_id_fkey(${ADDR}), dropoff:addresses!orders_dropoff_address_id_fkey(${ADDR})`;
 
 export type OrderAddress = Pick<
   Tables<'addresses'>,
-  'street' | 'number' | 'district' | 'lat' | 'lng'
+  'street' | 'number' | 'complement' | 'district' | 'lat' | 'lng'
 >;
 export type OrderRow = Tables<'orders'> & {
   pickup: OrderAddress | null;
@@ -47,17 +47,24 @@ export const PAYMENT_LABEL: Record<Enums<'payment_method'>, string> = {
   dinheiro: 'Dinheiro',
 };
 
+/** Tipos de conversa: entrega, turno, chamado do suporte e pedido do Food (com a loja). */
+export type ChatKind = 'order' | 'shift' | 'ticket' | 'food';
+
 /** Conversa (thread) do pedido, criada junto com ele. */
 export async function fetchThreadId(
   client: MotoFreelaClient,
   refId: string,
-  kind: 'order' | 'shift' | 'ticket' = 'order',
+  kind: ChatKind = 'order',
 ): Promise<string | null> {
-  const { data } = await client
-    .from('threads')
-    .select('id')
-    .eq(kind === 'shift' ? 'shift_id' : kind === 'ticket' ? 'ticket_id' : 'order_id', refId)
-    .maybeSingle();
+  const col =
+    kind === 'shift'
+      ? 'shift_id'
+      : kind === 'ticket'
+        ? 'ticket_id'
+        : kind === 'food'
+          ? 'food_order_id'
+          : 'order_id';
+  const { data } = await client.from('threads').select('id').eq(col, refId).maybeSingle();
   return data?.id ?? null;
 }
 

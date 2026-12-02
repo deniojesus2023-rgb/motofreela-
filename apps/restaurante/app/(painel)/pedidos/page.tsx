@@ -9,6 +9,7 @@ import {
   ChefHat,
   Gift,
   Clock,
+  MessageCircle,
   PackageCheck,
   Receipt,
   RotateCcw,
@@ -23,6 +24,7 @@ import { Card } from '@/components/ui/card';
 import { Dialog } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { EmptyState, Skeleton } from '@/components/ui/feedback';
+import { ChatSheet } from '@/components/chat-sheet';
 import { ErrorNote, Page, PageHeader } from '@/components/page';
 import { useCurrentRestaurant } from '@/lib/restaurant';
 import { cn } from '@/lib/utils';
@@ -147,6 +149,8 @@ export default function Pedidos() {
   const [refusing, setRefusing] = useState<LiveOrder | null>(null);
   const [reason, setReason] = useState('');
   const [prizeOpen, setPrizeOpen] = useState(false);
+  const [chatFor, setChatFor] = useState<string | null>(null);
+  const [unread, setUnread] = useState<Record<string, number>>({});
   const known = useRef<Set<string> | null>(null);
 
   useEffect(() => setSound(soundOn()), []);
@@ -193,6 +197,30 @@ export default function Pedidos() {
       void client.removeChannel(ch);
     };
   }, [client, r.id, load]);
+
+  // Mensagens não lidas dos clientes, por pedido (ao vivo).
+  const loadUnread = useCallback(async () => {
+    const { data } = await client.rpc('restaurant_unread', { p_restaurant: r.id });
+    setUnread((data as Record<string, number> | null) ?? {});
+  }, [client, r.id]);
+  useEffect(() => {
+    void loadUnread();
+    const ch = client
+      .channel(`food-loja-msgs-${r.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => {
+        void loadUnread();
+      })
+      .subscribe();
+    return () => {
+      void client.removeChannel(ch);
+    };
+  }, [client, r.id, loadUnread]);
+
+  // Aviso no celular abre /pedidos?chat={pedido}.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('chat');
+    if (id) setChatFor(id);
+  }, []);
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -328,6 +356,8 @@ export default function Pedidos() {
               now={now}
               busy={busy === o.id}
               storeDelivers={cfg.storeDelivers}
+              unread={unread[o.id] ?? 0}
+              onChat={() => setChatFor(o.id)}
               onAccept={() => {
                 setPrep(cfg.prep);
                 setAccepting(o);
@@ -448,6 +478,15 @@ export default function Pedidos() {
         </label>
       </Dialog>
 
+      <ChatSheet
+        orderId={chatFor}
+        onOpenChange={(v) => {
+          if (!v) {
+            setChatFor(null);
+            void loadUnread();
+          }
+        }}
+      />
       <PrizeDialog open={prizeOpen} onOpenChange={setPrizeOpen} restaurantId={r.id} />
     </Page>
   );
@@ -569,6 +608,8 @@ function OrderCard({
   now,
   busy,
   storeDelivers,
+  unread,
+  onChat,
   onAccept,
   onRefuse,
   onReady,
@@ -581,6 +622,8 @@ function OrderCard({
   now: number;
   busy: boolean;
   storeDelivers: boolean;
+  unread: number;
+  onChat: () => void;
   onAccept: () => void;
   onRefuse: () => void;
   onReady: () => void;
@@ -612,6 +655,21 @@ function OrderCard({
             {o.customer}
             {o.district ? ` · ${o.district}` : ''} · {hhmm(o.created_at)}
           </div>
+          <button
+            type="button"
+            onClick={onChat}
+            className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold hover:underline"
+          >
+            <MessageCircle className="size-4" strokeWidth={1.8} /> Mensagens
+            {unread ? (
+              <span
+                aria-label={`${unread} não lida${unread > 1 ? 's' : ''}`}
+                className="grid min-w-5 place-items-center rounded-full bg-graphite px-1 text-caption font-bold text-lime"
+              >
+                {unread}
+              </span>
+            ) : null}
+          </button>
         </div>
         {deadline ? (
           <Badge tone={deadline.s < 60 ? 'error' : 'warning'} aria-label="Tempo para aceitar">

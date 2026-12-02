@@ -34,6 +34,6 @@ export const FAQS: Faq[] = [
   },
   {
     q: 'O que a MotoFreela não transporta?',
-    a: 'Não fazemos transporte de passageiros nem de comida de cardápio, e não levamos itens proibidos por lei.',
+    a: 'Não fazemos transporte de passageiros e não levamos itens proibidos por lei. Comida de restaurante você pede pelo Food.',
   },
 ];

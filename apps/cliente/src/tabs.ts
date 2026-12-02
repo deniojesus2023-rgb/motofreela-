@@ -7,6 +7,6 @@ export const CLIENTE_TABS: TabItem<ClienteTab>[] = [
   { key: 'index', label: 'Início', icon: 'House' },
   { key: 'food', label: 'Food', icon: 'UtensilsCrossed' },
   { key: 'atividade', label: 'Atividade', icon: 'ClipboardList' },
-  { key: 'mensagens', label: 'Mensagens', icon: 'MessageCircle', badge: true },
+  { key: 'mensagens', label: 'Mensagens', icon: 'MessageCircle' },
   { key: 'perfil', label: 'Perfil', icon: 'CircleUser' },
 ];

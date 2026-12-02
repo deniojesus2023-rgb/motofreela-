@@ -3,13 +3,15 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useAuth, useOrderChat } from '@motofreela/auth';
 import { fetchOrder } from '@motofreela/db';
 import { ChatScreen } from '@motofreela/ui/native';
+import { chatItems, pickChatPhoto } from '../../src/chatPhoto';
 import { supabase } from '../../src/supabase';
 
 /** Conversa com o cliente do pedido. */
 export default function Chat() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { profile } = useAuth();
-  const { messages, send } = useOrderChat(supabase, id, profile?.id);
+  const { messages, send, sendPhoto } = useOrderChat(supabase, id, profile?.id);
+  const [closed, setClosed] = useState(false);
   const [title, setTitle] = useState('Cliente');
   const [code, setCode] = useState('');
   useEffect(() => {
@@ -17,6 +19,10 @@ export default function Chat() {
     void fetchOrder(supabase, id).then((o) => {
       if (!o) return;
       setCode(o.code);
+      const end = ['entregue', 'cancelada', 'sem_profissionais'].includes(o.status)
+        ? (o.delivered_at ?? o.updated_at)
+        : null;
+      setClosed(!!end && Date.now() - new Date(end).getTime() > 24 * 3600_000);
       if (o.recipient_name) setTitle(o.recipient_name);
     });
   }, [id]);
@@ -24,13 +30,13 @@ export default function Chat() {
     <ChatScreen
       title={title}
       subtitle={code ? `Pedido ${code}` : undefined}
-      messages={messages.map((m) => ({
-        id: m.id,
-        body: m.body,
-        at: m.created_at,
-        mine: m.sender_id === profile?.id,
-      }))}
+      messages={chatItems(messages, profile?.id)}
       onSend={send}
+      readOnly={closed}
+      onAttach={async () => {
+        const p = await pickChatPhoto();
+        if (p) await sendPhoto(p);
+      }}
       onBack={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
       quickReplies={[
         'Estou a caminho',
