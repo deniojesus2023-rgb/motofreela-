@@ -24,6 +24,7 @@ export * from './sounds';
 export * from './pwa';
 export * from './InstallGuide';
 export * from './Inbox';
+export * from './NotificationCenter';
 export * from './PushPrompt';
 export * from './ErrorScreen';
 export * from './IntroSplash';

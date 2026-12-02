@@ -146,7 +146,7 @@ export function renderNotification(
       return {
         title: String(p.title ?? 'Pagamento'),
         body: String(p.body ?? ''),
-        icon: 'Wallet',
+        icon: 'Banknote',
         tone: 'sucesso',
         url: '/(tabs)/ganhos',
       };
@@ -173,6 +173,118 @@ export function renderNotification(
         icon: 'CircleX',
         tone: 'alerta',
         url: p.shift_id ? `/turno/${p.shift_id}` : url,
+      };
+    case 'rewards_pontos':
+      return {
+        title: String(p.title ?? 'Pontos no Rewards'),
+        body: String(p.body ?? ''),
+        icon: 'Sparkles',
+        tone: 'sucesso',
+        url: '/rewards',
+      };
+    case 'cupom':
+      return {
+        title: String(p.title ?? 'Cupom liberado'),
+        body: String(p.body ?? ''),
+        icon: 'TicketPercent',
+        tone: 'sucesso',
+        url: '/rewards/beneficios',
+      };
+    case 'aprovacao_empresa':
+      return {
+        title: String(p.title ?? 'Entrega aguardando aprovação'),
+        body: String(p.body ?? ''),
+        icon: 'ShieldCheck',
+        tone: 'aviso',
+        url,
+      };
+    case 'aprovacao_resultado':
+      return {
+        title: String(p.title ?? 'Aprovação da empresa'),
+        body: String(p.body ?? ''),
+        icon: p.aprovado ? 'CircleCheck' : 'CircleX',
+        tone: p.aprovado ? 'sucesso' : 'alerta',
+        url,
+      };
+    case 'turno_aguardando':
+      return {
+        title: String(p.title ?? 'Turno aguardando'),
+        body: String(p.body ?? ''),
+        icon: 'CalendarClock',
+        tone: 'aviso',
+        url,
+      };
+    case 'entregas_resumo':
+      return {
+        title: String(p.title ?? 'Entregas do dia'),
+        body: String(p.body ?? ''),
+        icon: 'PackageCheck',
+        tone: 'sucesso',
+        url,
+      };
+    case 'recorrente_amanha':
+      return {
+        title: String(p.title ?? 'Entrega recorrente amanhã'),
+        body: String(p.body ?? ''),
+        icon: 'Repeat',
+        tone: 'neutro',
+        url,
+      };
+    case 'fatura':
+      return {
+        title: String(p.title ?? 'Fatura do mês'),
+        body: String(p.body ?? ''),
+        icon: 'Receipt',
+        tone: 'neutro',
+        url,
+      };
+    case 'food_novo_pedido':
+      return {
+        title: String(p.title ?? 'Novo pedido'),
+        body: String(p.body ?? ''),
+        icon: 'Bell',
+        tone: 'aviso',
+        url,
+      };
+    case 'motoboy_retirada':
+      return {
+        title: String(p.title ?? 'Motoboy a caminho'),
+        body: String(p.body ?? ''),
+        icon: 'Bike',
+        tone: 'neutro',
+        url,
+      };
+    case 'avaliacao_loja':
+      return {
+        title: String(p.title ?? 'Nova avaliação'),
+        body: String(p.body ?? ''),
+        icon: 'Star',
+        tone: 'sucesso',
+        url,
+      };
+    case 'produto_esgotado':
+      return {
+        title: String(p.title ?? 'Produto esgotado'),
+        body: String(p.body ?? ''),
+        icon: 'PackageX',
+        tone: 'alerta',
+        url,
+      };
+    case 'repasse':
+      return {
+        title: String(p.title ?? 'Repasse enviado'),
+        body: String(p.body ?? ''),
+        icon: 'Landmark',
+        tone: 'sucesso',
+        url,
+      };
+    case 'food':
+      return {
+        title: String(p.title ?? 'Pedido do Food'),
+        body: String(p.body ?? ''),
+        icon: 'UtensilsCrossed',
+        tone: 'neutro',
+        url,
       };
     default:
       return {

@@ -15,6 +15,8 @@ export interface InboxEntry {
   at: string;
   unread: boolean;
   url?: string;
+  template: string;
+  payload: Record<string, unknown>;
 }
 
 const toEntry = (n: NotificationRow): InboxEntry => {
@@ -28,6 +30,8 @@ const toEntry = (n: NotificationRow): InboxEntry => {
     url: r.url,
     at: n.created_at,
     unread: !n.read_at,
+    template: n.template,
+    payload: (n.payload ?? {}) as Record<string, unknown>,
   };
 };
 
@@ -82,12 +86,22 @@ export function useInbox(client: MotoFreelaClient, myId: string | undefined) {
     [client],
   );
 
+  /** Grupo (ex.: várias mensagens da mesma pessoa) lido de uma vez. */
+  const markManyRead = useCallback(
+    async (ids: string[]) => {
+      setItems((l) => l?.map((x) => (ids.includes(x.id) ? { ...x, unread: false } : x)) ?? l);
+      await client.rpc('mark_notifications_read_ids', { p_ids: ids });
+    },
+    [client],
+  );
+
   return {
     items,
     unread: (items ?? []).filter((x) => x.unread).length,
     reload,
     markAllRead,
     markRead,
+    markManyRead,
   };
 }
 
