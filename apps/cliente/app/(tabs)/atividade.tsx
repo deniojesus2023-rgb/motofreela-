@@ -17,8 +17,20 @@ import {
 import { formatHourRange, SHIFT_SELECT, type ShiftRow } from '@motofreela/db';
 import { CATEGORY_LABEL, formatPoint, ORDER_SELECT, type OrderRow } from '../../src/orders';
 import { ACTIVE, STATUS_CHIP } from '../../src/status';
+import { FOOD_STATUS } from '../../src/food';
 
-type Filtro = 'todas' | 'andamento' | 'concluidas' | 'canceladas' | 'turnos';
+type Filtro = 'todas' | 'andamento' | 'concluidas' | 'canceladas' | 'food' | 'turnos';
+
+interface FoodRow {
+  id: string;
+  code: string;
+  status: string;
+  total: number;
+  created_at: string;
+  items: { qty: number; name: string }[];
+  restaurant: { name: string } | null;
+}
+const FOOD_ACTIVE = ['novo', 'aceito', 'em_preparo', 'pronto', 'coletado', 'em_transito'];
 
 const SHIFT_CHIP: Record<
   ShiftRow['status'],
@@ -37,6 +49,7 @@ export default function Atividade() {
   const [orders, setOrders] = useState<OrderRow[] | null>(null);
   const [filtro, setFiltro] = useState<Filtro>('todas');
   const [shifts, setShifts] = useState<ShiftRow[]>([]);
+  const [food, setFood] = useState<FoodRow[]>([]);
 
   useFocusEffect(
     useCallback(() => {
@@ -53,18 +66,41 @@ export default function Atividade() {
         .order('date', { ascending: false })
         .limit(30)
         .then(({ data }) => setShifts((data as unknown as ShiftRow[]) ?? []));
+      client
+        .from('food_orders')
+        .select('id, code, status, total, created_at, items, restaurant:restaurants(name)')
+        .eq('customer_id', profile.id)
+        .order('created_at', { ascending: false })
+        .limit(30)
+        .then(({ data }) => setFood((data as unknown as FoodRow[]) ?? []));
     }, [client, profile]),
   );
 
-  const list = (orders ?? []).filter((o) =>
-    filtro === 'todas'
+  const foodList = food.filter((f) =>
+    filtro === 'todas' || filtro === 'food'
       ? true
       : filtro === 'andamento'
-        ? ACTIVE.includes(o.status)
+        ? FOOD_ACTIVE.includes(f.status)
         : filtro === 'concluidas'
-          ? o.status === 'entregue'
-          : o.status === 'cancelada',
+          ? f.status === 'entregue'
+          : filtro === 'canceladas'
+            ? f.status === 'cancelado' || f.status === 'recusado'
+            : false,
   );
+  // Entregas criadas por um pedido do Food aparecem só como o pedido do Food.
+  const list = (orders ?? [])
+    .filter((o) => o.type !== 'food')
+    .filter((o) =>
+      filtro === 'food'
+        ? false
+        : filtro === 'todas'
+          ? true
+          : filtro === 'andamento'
+            ? ACTIVE.includes(o.status)
+            : filtro === 'concluidas'
+              ? o.status === 'entregue'
+              : o.status === 'cancelada',
+    );
 
   return (
     <Screen bottomInset={TAB_BAR_CLEARANCE}>
@@ -78,6 +114,7 @@ export default function Atividade() {
             ['andamento', 'Em andamento'],
             ['concluidas', 'Concluídas'],
             ['canceladas', 'Canceladas'],
+            ['food', 'Food'],
             ['turnos', 'Turnos'],
           ] as const
         ).map(([k, l]) => (
@@ -115,20 +152,45 @@ export default function Atividade() {
           <SkeletonCard />
           <SkeletonCard />
         </>
-      ) : list.length ? (
+      ) : list.length || foodList.length ? (
         <ListGroup>
-          {list.map((o) => (
-            <ListItem
-              key={o.id}
-              icon={o.type === 'empresa' ? 'Building2' : 'Package'}
-              title={`${CATEGORY_LABEL[o.category]} para ${o.recipient_name.split(' ')[0]}`}
-              subtitle={`${formatPoint(o.dropoff)} · ${formatRelativeDay(new Date(o.created_at))} · ${formatBRL(toCents(Number(o.price_total)))}`}
-              right={
-                <Badge label={STATUS_CHIP[o.status].label} tone={STATUS_CHIP[o.status].tone} />
-              }
-              onPress={() => router.push(`/pedido/${o.id}`)}
-            />
-          ))}
+          {[
+            ...foodList.map((f) => ({
+              at: f.created_at,
+              el: (
+                <ListItem
+                  key={`f-${f.id}`}
+                  icon="UtensilsCrossed"
+                  title={f.restaurant?.name ?? 'Pedido do Food'}
+                  subtitle={`${f.items.map((i) => `${i.qty}× ${i.name}`).join(', ')} · ${formatRelativeDay(new Date(f.created_at))} · ${formatBRL(toCents(Number(f.total)))}`}
+                  right={
+                    <Badge
+                      label={FOOD_STATUS[f.status]?.label ?? f.status}
+                      tone={FOOD_STATUS[f.status]?.tone ?? 'neutral'}
+                    />
+                  }
+                  onPress={() => router.push(`/food/pedido/${f.id}`)}
+                />
+              ),
+            })),
+            ...list.map((o) => ({
+              at: o.created_at,
+              el: (
+                <ListItem
+                  key={o.id}
+                  icon={o.type === 'empresa' ? 'Building2' : 'Package'}
+                  title={`${CATEGORY_LABEL[o.category]} para ${o.recipient_name.split(' ')[0]}`}
+                  subtitle={`${formatPoint(o.dropoff)} · ${formatRelativeDay(new Date(o.created_at))} · ${formatBRL(toCents(Number(o.price_total)))}`}
+                  right={
+                    <Badge label={STATUS_CHIP[o.status].label} tone={STATUS_CHIP[o.status].tone} />
+                  }
+                  onPress={() => router.push(`/pedido/${o.id}`)}
+                />
+              ),
+            })),
+          ]
+            .sort((a, b) => b.at.localeCompare(a.at))
+            .map((x) => x.el)}
         </ListGroup>
       ) : (
         <EmptyState

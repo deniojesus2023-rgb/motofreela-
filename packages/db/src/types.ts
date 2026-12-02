@@ -4153,6 +4153,113 @@ export type Database = {
       dev_simulate_step: { Args: { p_order_id: string }; Returns: Json };
       direct_order_options: { Args: { p_order: string }; Returns: Json };
       expire_offers: { Args: Record<PropertyKey, never>; Returns: number };
+      food_last_orders: { Args: { p_limit?: number }; Returns: Json };
+      food_order_cancel: {
+        Args: { p_order: string; p_reason?: string };
+        Returns: {
+          accept_deadline: string;
+          accepted_at: string | null;
+          cancel_reason: string | null;
+          cancelled_by: string | null;
+          code: string;
+          coupon_id: string | null;
+          created_at: string;
+          customer_id: string;
+          delivered_at: string | null;
+          delivered_by: string;
+          delivery_discount: number;
+          delivery_fee: number;
+          delivery_order_id: string | null;
+          discount_coupon: number;
+          discount_points: number;
+          dropoff_address_id: string;
+          id: string;
+          items: NonNullable<Json>;
+          notes: string | null;
+          payment_method: Database['public']['Enums']['payment_method'];
+          payment_status: Database['public']['Enums']['payment_status'];
+          points_earned: number;
+          points_used: number;
+          prep_minutes: number | null;
+          ready_at: string | null;
+          redemption_id: string | null;
+          restaurant_id: string;
+          scheduled_for: string | null;
+          status: string;
+          subtotal: number;
+          total: number;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'food_orders';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      food_order_create: {
+        Args: {
+          p_coupon?: string;
+          p_dropoff: Json;
+          p_items: Json;
+          p_notes?: string;
+          p_payment_method?: Database['public']['Enums']['payment_method'];
+          p_restaurant: string;
+        };
+        Returns: {
+          accept_deadline: string;
+          accepted_at: string | null;
+          cancel_reason: string | null;
+          cancelled_by: string | null;
+          code: string;
+          coupon_id: string | null;
+          created_at: string;
+          customer_id: string;
+          delivered_at: string | null;
+          delivered_by: string;
+          delivery_discount: number;
+          delivery_fee: number;
+          delivery_order_id: string | null;
+          discount_coupon: number;
+          discount_points: number;
+          dropoff_address_id: string;
+          id: string;
+          items: NonNullable<Json>;
+          notes: string | null;
+          payment_method: Database['public']['Enums']['payment_method'];
+          payment_status: Database['public']['Enums']['payment_status'];
+          points_earned: number;
+          points_used: number;
+          prep_minutes: number | null;
+          ready_at: string | null;
+          redemption_id: string | null;
+          restaurant_id: string;
+          scheduled_for: string | null;
+          status: string;
+          subtotal: number;
+          total: number;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'food_orders';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      food_quote: {
+        Args: {
+          p_coupon?: string;
+          p_dropoff?: Json;
+          p_items: Json;
+          p_restaurant: string;
+        };
+        Returns: Json;
+      };
+      food_restaurants: {
+        Args: { p_lat?: number; p_lng?: number };
+        Returns: Json;
+      };
       get_security_code: { Args: { p_order_id: string }; Returns: string };
       haversine_km: {
         Args: { lat1: number; lat2: number; lng1: number; lng2: number };

@@ -13,6 +13,7 @@ import {
   Text,
 } from '@motofreela/ui/native';
 import { draftStore, formatPoint, type Point } from '../../src/orders';
+import { bagStore } from '../../src/food';
 
 interface Result extends Point {
   source: 'salvo' | 'cidade';
@@ -20,7 +21,10 @@ interface Result extends Point {
 
 /** Busca de endereço (MapsProvider mock: endereços salvos + lugares de Mateus Leme). */
 export default function Endereco() {
-  const { alvo } = useLocalSearchParams<{ alvo: 'pickup' | 'dropoff' }>();
+  const { alvo, destino } = useLocalSearchParams<{
+    alvo: 'pickup' | 'dropoff';
+    destino?: string;
+  }>();
   const { client } = useAuth();
   const [q, setQ] = useState('');
   const [results, setResults] = useState<Result[]>([]);
@@ -47,7 +51,9 @@ export default function Endereco() {
   }, [client, q]);
 
   const use = (p: Point) => {
-    draftStore.set(alvo === 'pickup' ? { pickup: p } : { dropoff: p });
+    // Food: o endereço de entrega fica na sacola, sem mexer no pedido Express em rascunho.
+    if (destino === 'food') bagStore.set({ dropoff: p });
+    else draftStore.set(alvo === 'pickup' ? { pickup: p } : { dropoff: p });
     router.back();
   };
 
