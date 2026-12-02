@@ -2360,6 +2360,52 @@ export type Database = {
           },
         ];
       };
+      restaurant_invites: {
+        Row: {
+          accepted_at: string | null;
+          created_at: string;
+          id: string;
+          invited_by: string | null;
+          phone: string;
+          restaurant_id: string;
+          role: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accepted_at?: string | null;
+          created_at?: string;
+          id?: string;
+          invited_by?: string | null;
+          phone: string;
+          restaurant_id: string;
+          role?: string;
+        };
+        Update: {
+          accepted_at?: string | null;
+          created_at?: string;
+          id?: string;
+          invited_by?: string | null;
+          phone?: string;
+          restaurant_id?: string;
+          role?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'restaurant_invites_invited_by_fkey';
+            columns: ['invited_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'restaurant_invites_restaurant_id_fkey';
+            columns: ['restaurant_id'];
+            isOneToOne: false;
+            referencedRelation: 'restaurants';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       restaurant_members: {
         Row: {
           created_at: string;
@@ -3717,6 +3763,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      claim_restaurant_invites: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       cnpj_available: { Args: { p_cnpj: string }; Returns: boolean };
       company_dashboard: { Args: { p_company: string }; Returns: Json };
       company_team: { Args: { p_company: string }; Returns: Json };
@@ -4126,6 +4176,24 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      invite_restaurant_member: {
+        Args: { p_phone: string; p_restaurant: string; p_role?: string };
+        Returns: {
+          accepted_at: string | null;
+          created_at: string;
+          id: string;
+          invited_by: string | null;
+          phone: string;
+          restaurant_id: string;
+          role: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'restaurant_invites';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       is_valid_cnpj: { Args: { p: string }; Returns: boolean };
       is_valid_cpf: { Args: { p: string }; Returns: boolean };
       mark_notifications_read: {
@@ -4155,6 +4223,7 @@ export type Database = {
       };
       my_referral_summary: { Args: Record<PropertyKey, never>; Returns: Json };
       my_referrals: { Args: Record<PropertyKey, never>; Returns: Json };
+      my_restaurants: { Args: Record<PropertyKey, never>; Returns: Json };
       nearby_couriers: {
         Args: { p_city: string };
         Returns: {
@@ -4415,6 +4484,52 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      restaurant_reorder: {
+        Args: { p_ids: string[]; p_kind: string; p_restaurant: string };
+        Returns: undefined;
+      };
+      restaurant_set_address: {
+        Args: {
+          p_complement?: string;
+          p_district: string;
+          p_lat?: number;
+          p_lng?: number;
+          p_number: string;
+          p_restaurant: string;
+          p_street: string;
+        };
+        Returns: {
+          city_id: string;
+          company_id: string | null;
+          complement: string | null;
+          created_at: string;
+          district: string;
+          id: string;
+          is_favorite: boolean;
+          label: string | null;
+          lat: number;
+          lng: number;
+          notes: string | null;
+          number: string;
+          owner_profile_id: string | null;
+          street: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'addresses';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      restaurant_set_available: {
+        Args: { p_available: boolean; p_id: string; p_kind: string };
+        Returns: undefined;
+      };
+      restaurant_set_open: {
+        Args: { p_open: boolean; p_restaurant: string };
+        Returns: undefined;
+      };
+      restaurant_team: { Args: { p_restaurant: string }; Returns: Json };
       search_places: {
         Args: { p_city?: string; p_query: string };
         Returns: {
