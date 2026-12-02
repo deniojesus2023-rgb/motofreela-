@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { AuthLayout, Button, ComingSoonNote, RadioCard } from '@motofreela/ui/native';
 import { referral } from '../../src/referral';
+import { goBack } from '../../src/nav';
 
 type Perfil = 'cliente' | 'empresa' | 'motoboy';
 
@@ -15,7 +16,7 @@ export default function EscolhaPerfil() {
   }, []);
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack('/(auth)')}
       step="1 de 3"
       title="Como você vai usar a MotoFreela?"
       subtitle="Dá para mudar depois nas configurações."

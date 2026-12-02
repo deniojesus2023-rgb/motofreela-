@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { openTicket, useAuth } from '@motofreela/auth';
 import { SupportNew } from '@motofreela/ui/native';
 import { CATEGORIES } from '../../src/supportContent';
+import { goBack } from '../../src/nav';
 
 /** Novo chamado (pode vir ligado a um pedido ou turno). */
 export default function NovoChamado() {
@@ -14,7 +15,7 @@ export default function NovoChamado() {
   }>();
   return (
     <SupportNew
-      onBack={() => router.back()}
+      onBack={() => goBack('/suporte')}
       categories={CATEGORIES}
       initialCategory={categoria ?? (pedido ? 'entrega' : turno ? 'turno' : undefined)}
       context={

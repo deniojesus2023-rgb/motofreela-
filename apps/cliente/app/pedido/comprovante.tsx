@@ -24,6 +24,7 @@ import {
   type CourierInfo,
   type OrderRow,
 } from '../../src/orders';
+import { goBack } from '../../src/nav';
 
 const TAGS = ['Pontual', 'Cuidadoso', 'Educado', 'Boa comunicação', 'Rápido'];
 
@@ -125,7 +126,7 @@ export default function Comprovante() {
               })
             }
           />
-          <IconButton icon="X" accessibilityLabel="Fechar" onPress={() => router.back()} />
+          <IconButton icon="X" accessibilityLabel="Fechar" onPress={() => goBack()} />
         </View>
       }
       footer={

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { rpcMessage } from '@motofreela/db';
 import { ReportForm } from '@motofreela/ui/native';
 import { fetchCourier, fetchOrder } from '../src/orders';
+import { goBack } from '../src/nav';
 
 /** Denunciar o motoboy de um pedido. */
 export default function Denuncia() {
@@ -20,7 +21,7 @@ export default function Denuncia() {
   }, [client, pedido]);
   return (
     <ReportForm
-      onBack={() => router.back()}
+      onBack={() => goBack()}
       who={target?.name ?? 'o motoboy'}
       reasons={[
         'Atraso muito grande',

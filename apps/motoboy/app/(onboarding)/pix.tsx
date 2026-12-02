@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { router } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import {
   isValidCPF,
@@ -17,6 +16,7 @@ import {
   Segmented,
   StepProgress,
 } from '@motofreela/ui/native';
+import { goBack } from '../../src/nav';
 
 type PixType = 'cpf' | 'telefone' | 'email' | 'aleatoria';
 
@@ -50,12 +50,12 @@ export default function Pix() {
     const { error: e } = await client.rpc('add_pix_key', { p_type: type, p_key: normalized() });
     setBusy(false);
     if (e) return setError(rpcMessage(e));
-    router.back();
+    goBack();
   };
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack()}
       step="Etapa 4 de 5"
       top={<StepProgress total={5} current={4} />}
       title="Chave Pix"

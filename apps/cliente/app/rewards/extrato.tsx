@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
 import { fontFamily, palette } from '@motofreela/ui';
 import { AuthLayout, Skeleton, Text, useTheme } from '@motofreela/ui/native';
 import { pts, statusOf, useLedger, useMyRewards, type LedgerStatus } from '../../src/rewards';
 import { LedgerItem } from '../../src/RewardsUI';
+import { goBack } from '../../src/nav';
 
 const FILTERS: { label: string; k: LedgerStatus | null }[] = [
   { label: 'Todos', k: null },
@@ -30,7 +30,7 @@ export default function Extrato() {
   const expiry = data?.rule.expiry_months ?? 12;
 
   return (
-    <AuthLayout onBack={() => router.back()} headerTitle="Extrato de pontos">
+    <AuthLayout onBack={() => goBack('/rewards')} headerTitle="Extrato de pontos">
       <View style={styles.grid}>
         {(
           [

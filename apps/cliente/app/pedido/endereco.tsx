@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import {
   AuthLayout,
@@ -14,6 +14,7 @@ import {
 } from '@motofreela/ui/native';
 import { draftStore, formatPoint, type Point } from '../../src/orders';
 import { bagStore } from '../../src/food';
+import { goBack } from '../../src/nav';
 
 interface Result extends Point {
   source: 'salvo' | 'cidade';
@@ -54,7 +55,7 @@ export default function Endereco() {
     // Food: o endereço de entrega fica na sacola, sem mexer no pedido Express em rascunho.
     if (destino === 'food') bagStore.set({ dropoff: p });
     else draftStore.set(alvo === 'pickup' ? { pickup: p } : { dropoff: p });
-    router.back();
+    goBack();
   };
 
   const saved = results.filter((r) => r.source === 'salvo');
@@ -62,7 +63,7 @@ export default function Endereco() {
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack()}
       title={alvo === 'pickup' ? 'Onde retirar?' : 'Para onde vai?'}
       footer={
         picked ? (

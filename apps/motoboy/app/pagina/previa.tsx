@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Image, Linking, ScrollView, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@motofreela/auth';
 import { palette } from '@motofreela/ui';
@@ -8,6 +7,7 @@ import { Button, Icon, IconButton, Logo, Skeleton, Text } from '@motofreela/ui/n
 import { supabase } from '../../src/supabase';
 import { brl, initials } from '../../src/work';
 import { pageUrl, PUBLIC_HOST, useMyPage } from '../../src/page';
+import { goBack } from '../../src/nav';
 
 interface PublicData {
   name: string;
@@ -59,11 +59,7 @@ export default function Previa() {
       <ScrollView contentContainerStyle={styles.scroll}>
         <SafeAreaView edges={['top']} style={styles.cover}>
           <View style={styles.rowBetween}>
-            <IconButton
-              icon="ArrowLeft"
-              accessibilityLabel="Voltar"
-              onPress={() => router.back()}
-            />
+            <IconButton icon="ArrowLeft" accessibilityLabel="Voltar" onPress={() => goBack()} />
             <Logo size={18} on="escuro" />
             <View style={styles.badge}>
               <Text variant="caption" color={palette.graphite}>

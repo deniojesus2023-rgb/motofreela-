@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
 import { palette } from '@motofreela/ui';
 import { AuthLayout, Card, Icon, Text, useTheme } from '@motofreela/ui/native';
 import { supabase } from '../../src/supabase';
 import { brl } from '../../src/work';
 import { pctLabel } from '../../src/indica';
+import { goBack } from '../../src/nav';
 
 /** 12 · Como funciona: 4 passos, exemplo ilustrativo e aviso de ganhos não garantidos. */
 export default function ComoFunciona() {
@@ -35,7 +35,7 @@ export default function ComoFunciona() {
   const example = 200;
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack()}
       headerTitle="Como funciona"
       title="Quatro passos, sem complicação"
     >

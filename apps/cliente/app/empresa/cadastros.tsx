@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { router } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import {
   formatPhone,
@@ -25,6 +24,7 @@ import {
 import { useCompanyMode } from '../../src/company';
 import { formatPoint, type Point } from '../../src/orders';
 import { brl } from '../../src/shifts';
+import { goBack } from '../../src/nav';
 
 type Aba = 'enderecos' | 'destinatarios' | 'equipe';
 type Addr = Point & { id: string };
@@ -109,7 +109,7 @@ export default function Cadastros() {
 
   if (!company) {
     return (
-      <AuthLayout onBack={() => router.back()} headerTitle="Cadastros">
+      <AuthLayout onBack={() => goBack()} headerTitle="Cadastros">
         <EmptyState
           icon="Building2"
           title="Escolha a empresa"
@@ -121,7 +121,7 @@ export default function Cadastros() {
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack()}
       headerTitle="Cadastros"
       subtitle="Colaboradores autorizados pedem entregas e contratam turnos usando o pagamento da empresa, dentro do limite mensal definido."
       footer={

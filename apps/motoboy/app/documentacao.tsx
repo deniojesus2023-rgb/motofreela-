@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '@motofreela/auth';
 import type { DocumentKind } from '@motofreela/core';
@@ -21,6 +20,7 @@ import { DOCUMENT_LABELS } from '../src/onboarding';
 import { compressPhoto } from '../src/photo';
 import { supabase } from '../src/supabase';
 import { isoDay } from '../src/work';
+import { goBack } from '../src/nav';
 
 type Doc = {
   kind: DocumentKind;
@@ -141,7 +141,7 @@ export default function Documentacao() {
     KINDS.find((_, i) => states[i]?.label.startsWith('Vence'));
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack()}
       headerTitle="Documentação"
       footer={
         firstBad ? (

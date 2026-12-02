@@ -328,3 +328,32 @@ test('Indicação: presente aparece depois do cadastro e o desconto entra sozinh
     .poll(() => calls.filter((c) => c.path === 'rpc/food_quote').at(-1)?.body?.p_coupon)
     .toBe('INDICACAO10');
 });
+
+test('Voltar sem histórico (aberto por link ou depois de recarregar) leva para a tela de origem', async ({
+  context,
+  page,
+}) => {
+  await setup(context);
+  await page.goto('/rewards/extrato');
+  await expect(page.getByText('Extrato de pontos')).toBeVisible();
+  await page.getByRole('button', { name: 'Voltar' }).click();
+  await expect(page).toHaveURL(/\/rewards$/);
+  await expect(page.getByText('Seu saldo')).toBeVisible();
+  await page.getByRole('button', { name: 'Voltar' }).click();
+  await expect(page).toHaveURL(/localhost:\d+\/$/);
+});
+
+test('Perfil do cliente: abas Geral e Conta', async ({ context, page }) => {
+  await setup(context);
+  await page.goto('/');
+  await page.getByRole('tab', { name: 'Perfil' }).click();
+  await expect(page.getByRole('radio', { name: 'Geral' })).toBeVisible();
+  await expect(page.getByText('Nível Prata')).toBeVisible();
+  await expect(page.getByText('Meus benefícios')).toBeVisible();
+  await page.waitForTimeout(2600);
+  await page.screenshot({ path: 'test-results/visual/cliente-perfil-geral.png', fullPage: true });
+  await page.getByRole('radio', { name: 'Conta' }).click();
+  await expect(page.getByText('Sons e vibração')).toBeVisible();
+  await expect(page.getByText('Excluir conta')).toBeVisible();
+  await page.screenshot({ path: 'test-results/visual/cliente-perfil-conta.png', fullPage: true });
+});

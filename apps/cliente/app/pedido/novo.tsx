@@ -24,6 +24,7 @@ import {
   type IconName,
 } from '@motofreela/ui/native';
 import { draftStore, formatPoint, useDraft, useQuote } from '../../src/orders';
+import { goBack } from '../../src/nav';
 
 /** 02 · Etapa 1 de 2 — O quê e para onde */
 export default function NovoPedido() {
@@ -57,7 +58,7 @@ export default function NovoPedido() {
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack()}
       step="1/2"
       headerTitle="Enviar objeto"
       top={<StepProgress total={2} current={1} done={0} />}

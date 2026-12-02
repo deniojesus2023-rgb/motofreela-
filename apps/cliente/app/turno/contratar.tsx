@@ -22,6 +22,7 @@ import {
 import { formatPoint, type Point } from '../../src/orders';
 import { brl, dayLabel, hh, initials, isoDay } from '../../src/shifts';
 import { useCompanyMode } from '../../src/company';
+import { goBack } from '../../src/nav';
 
 const HOURS = Array.from({ length: 16 }, (_, i) => i + 6); // 6h às 21h
 
@@ -148,7 +149,7 @@ export default function Contratar() {
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack('/turno/catalogo')}
       headerTitle="Contratar turno"
       footer={
         <Button

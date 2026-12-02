@@ -44,6 +44,7 @@ import {
   WEEKDAYS,
 } from '../../src/orders';
 import { dayLabel, isoDay } from '../../src/shifts';
+import { goBack } from '../../src/nav';
 
 /** 02 · Etapa 2 de 2 — Revisar e pagar */
 export default function Revisar() {
@@ -161,7 +162,7 @@ export default function Revisar() {
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack()}
       step="2/2"
       headerTitle={direct ? 'Revisar entrega' : 'Revisar e pagar'}
       top={<StepProgress total={2} current={2} done={1} />}

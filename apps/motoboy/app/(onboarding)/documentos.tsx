@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '@motofreela/auth';
 import type { DocumentKind } from '@motofreela/core';
@@ -16,6 +15,7 @@ import {
 } from '@motofreela/ui/native';
 import { compressPhoto } from '../../src/photo';
 import { DOCUMENT_LABELS, sentDocs, useOnboarding } from '../../src/onboarding';
+import { goBack } from '../../src/nav';
 
 const KINDS: DocumentKind[] = ['cnh_frente', 'cnh_verso', 'crlv', 'selfie'];
 
@@ -71,7 +71,7 @@ export default function Documentos() {
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack()}
       step="Etapa 3 de 5"
       top={<StepProgress total={5} current={3} />}
       title="Fotografe seus documentos"
@@ -82,7 +82,7 @@ export default function Documentos() {
           <Button
             label={missing > 0 ? `Envie os ${missing} que faltam` : 'Continuar'}
             disabled={missing > 0}
-            onPress={() => router.back()}
+            onPress={() => goBack()}
           />
         </>
       }

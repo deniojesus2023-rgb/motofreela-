@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { router } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { isValidCPF, maskCPFInput } from '@motofreela/core';
 import { rpcMessage, TERMS_VERSION } from '@motofreela/db';
@@ -12,6 +11,7 @@ import {
   StepProgress,
   Text,
 } from '@motofreela/ui/native';
+import { goBack } from '../../src/nav';
 
 export default function Dados() {
   const { client, profile, refreshProfile } = useAuth();
@@ -37,12 +37,12 @@ export default function Dados() {
     setBusy(false);
     if (e) return setError(rpcMessage(e));
     await refreshProfile();
-    router.back();
+    goBack();
   };
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack()}
       step="Etapa 1 de 5"
       top={<StepProgress total={5} current={1} />}
       title="Seus dados"

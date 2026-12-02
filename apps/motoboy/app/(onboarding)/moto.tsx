@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { isValidPlate, maskPlateInput } from '@motofreela/core';
 import { rpcMessage } from '@motofreela/db';
@@ -13,6 +12,7 @@ import {
   SectionLabel,
   StepProgress,
 } from '@motofreela/ui/native';
+import { goBack } from '../../src/nav';
 
 const EQUIPMENT = [
   'Baú',
@@ -59,12 +59,12 @@ export default function Moto() {
         .from('courier_equipment')
         .insert(items.map((item) => ({ courier_id: profile.id, item })));
     setBusy(false);
-    router.back();
+    goBack();
   };
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack()}
       step="Etapa 2 de 5"
       top={<StepProgress total={5} current={2} />}
       title="Sua moto"

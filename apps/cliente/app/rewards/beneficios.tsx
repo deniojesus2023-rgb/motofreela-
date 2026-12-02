@@ -14,6 +14,7 @@ import {
   useRedemptions,
   type Redemption,
 } from '../../src/rewards';
+import { goBack } from '../../src/nav';
 
 type Tab = 'cupons' | 'resgatados';
 
@@ -63,7 +64,7 @@ export default function Beneficios() {
   }, [ledger]);
 
   return (
-    <AuthLayout onBack={() => router.back()} headerTitle="Meus benefícios">
+    <AuthLayout onBack={() => goBack('/rewards')} headerTitle="Meus benefícios">
       <View style={styles.hero}>
         <View style={styles.heroIcon}>
           <Icon name="Wallet" size={20} color={palette.graphite} />
