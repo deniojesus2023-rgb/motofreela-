@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useAuth, useInboxContext } from '@motofreela/auth';
@@ -29,6 +29,8 @@ import { CompanyHome } from '../../src/CompanyHome';
 import { enableWebPush } from '../../src/push';
 import { useMyRewards } from '../../src/rewards';
 import { RewardsHomeCard } from '../../src/RewardsUI';
+import { giftStore, useGift } from '../../src/customerRef';
+import { bagStore, brl } from '../../src/food';
 import {
   draftStore,
   formatPoint,
@@ -96,6 +98,14 @@ export default function Inicio() {
   const { companies, company, setMode } = useCompanyMode();
   const { unread } = useInboxContext();
   const rewards = useMyRewards();
+  const gift = useGift();
+  // O aviso do presente espera a animação de abertura terminar.
+  const [afterIntro, setAfterIntro] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setAfterIntro(true), 2600);
+    return () => clearTimeout(t);
+  }, []);
+  const giftValue = rewards.data?.coupons.find((c) => c.code === gift?.code)?.value;
 
   return (
     <Screen bottomInset={TAB_BAR_CLEARANCE}>
@@ -316,6 +326,20 @@ export default function Inicio() {
         title="Em breve"
         description={soon ?? ''}
         cancelLabel="Entendi"
+      />
+      <Modal
+        visible={afterIntro && !!gift && !gift.seen}
+        onClose={() => giftStore.patch({ seen: true })}
+        icon="Gift"
+        title={`${gift?.referrer ?? 'Seu amigo'} te deu ${giftValue ? brl(giftValue) : 'um desconto'}`}
+        description="Presente de boas-vindas no seu primeiro pedido do MotoFreela Food. O desconto entra sozinho no checkout."
+        confirmLabel="Resgatar e pedir"
+        cancelLabel="Depois"
+        onConfirm={() => {
+          if (gift) bagStore.set({ coupon: gift.code, redemption: null });
+          giftStore.patch({ seen: true, dismissed: false });
+          router.push('/(tabs)/food');
+        }}
       />
     </Screen>
   );

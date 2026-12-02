@@ -26,6 +26,8 @@ import {
   type FoodQuote,
 } from '../../src/food';
 import { useFoodPrizes } from '../../src/rewards';
+import { giftChanged, useGiftAutoApply } from '../../src/giftApply';
+import { useGift } from '../../src/customerRef';
 import { DiscountRows, FoodPhoto, QtyPill, SumRow } from '../../src/FoodUI';
 
 /** 23b · Sacola: itens, observação, cupom e resumo. */
@@ -39,6 +41,7 @@ export default function Sacola() {
   const [code, setCode] = useState(bag.coupon);
   const [clear, setClear] = useState(false);
   const prizes = useFoodPrizes(couponOpen, bag.restaurant?.id);
+  const gift = useGift();
   const logged = status === 'logado';
   const key = JSON.stringify([
     bag.lines.map((l) => [l.key, l.qty]),
@@ -78,6 +81,8 @@ export default function Sacola() {
       alive = false;
     };
   }, [client, logged, key]);
+
+  useGiftAutoApply(bag, logged, quote);
 
   if (!bag.restaurant || !bag.lines.length) {
     return (
@@ -211,7 +216,11 @@ export default function Sacola() {
             color={couponOk ? colors.success : colors.error}
             style={styles.bold}
           >
-            {couponOk ? `${bag.coupon} aplicado` : (quote?.coupon?.error ?? bag.coupon)}
+            {couponOk
+              ? gift && bag.coupon === gift.code
+                ? `Presente de ${gift.referrer}`
+                : `${bag.coupon} aplicado`
+              : (quote?.coupon?.error ?? bag.coupon)}
           </Text>
         ) : (
           <Icon name="ChevronRight" size={16} color={colors.textSecondary} />
@@ -265,6 +274,7 @@ export default function Sacola() {
         title="Cupom ou prêmio"
         confirmLabel={code.trim() ? 'Aplicar' : 'Remover cupom'}
         onConfirm={() => {
+          giftChanged(code.trim().toUpperCase());
           bagStore.set({ coupon: code.trim().toUpperCase(), redemption: null });
           setCouponOpen(false);
         }}
@@ -291,6 +301,7 @@ export default function Sacola() {
                   accessibilityRole="radio"
                   accessibilityState={{ checked: on }}
                   onPress={() => {
+                    giftChanged('');
                     bagStore.set({
                       redemption: on ? null : { id: p.id, name: p.name, code: p.code },
                       coupon: '',

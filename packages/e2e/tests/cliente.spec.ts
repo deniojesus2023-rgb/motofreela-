@@ -108,7 +108,8 @@ const bag = {
 function quote(body: Record<string, unknown> | null, balance: number) {
   const sub = 65.8;
   const fee = 13.48;
-  const disc = body?.p_redemption ? 32.9 : 0;
+  const gift = body?.p_coupon === 'INDICACAO10';
+  const disc = body?.p_redemption ? 32.9 : gift ? 10 : 0;
   const ship = body?.p_tier_delivery === false ? 0 : fee;
   const max = Math.min(balance, Math.floor(Math.min(sub * 0.5, sub + fee - ship - disc) * 100));
   const used = body?.p_points ? max : 0;
@@ -120,7 +121,7 @@ function quote(body: Record<string, unknown> | null, balance: number) {
     discount_coupon: disc,
     discount_points: used / 100,
     total: Math.round((sub + fee - ship - disc - used / 100) * 100) / 100,
-    coupon: null,
+    coupon: gift ? { id: 'cp1', code: 'INDICACAO10', discount: 10, delivery_discount: 0 } : null,
     redemption: body?.p_redemption
       ? { id: body.p_redemption, name: 'Brasa Clássico', type: 'item' }
       : null,
@@ -152,7 +153,10 @@ function quote(body: Record<string, unknown> | null, balance: number) {
   };
 }
 
-async function setup(context: BrowserContext, opts: { logged?: boolean } = {}) {
+async function setup(
+  context: BrowserContext,
+  opts: { logged?: boolean; storage?: Record<string, string> } = {},
+) {
   let balance = 2480;
   const reds: Record<string, unknown>[] = [];
   let missions = [
@@ -185,10 +189,27 @@ async function setup(context: BrowserContext, opts: { logged?: boolean } = {}) {
   ];
   const calls = await mockSupabase(
     context,
-    { logged: opts.logged, storage: { 'mf.food.sacola': JSON.stringify(bag) } },
+    { logged: opts.logged, storage: { 'mf.food.sacola': JSON.stringify(bag), ...opts.storage } },
     (path, body, url) => {
       if (path === 'profiles') return profile;
-      if (path === 'rpc/my_rewards') return rewards(balance);
+      if (path === 'rpc/my_rewards') {
+        const r = rewards(balance);
+        return {
+          ...r,
+          coupons: [
+            ...r.coupons,
+            {
+              code: 'INDICACAO10',
+              type: 'valor',
+              value: 10,
+              min_order: 20,
+              ends_at: null,
+              description: null,
+              restaurant: null,
+            },
+          ],
+        };
+      }
       if (path === 'reward_prizes') return url.searchParams.get('id') ? [prize] : [prize];
       if (path === 'rpc/rewards_redeem') {
         balance -= 1200;
@@ -281,4 +302,26 @@ test('Convite /r/{código}: abre sem login e guarda o código', async ({ context
   await expect(page.getByRole('button', { name: 'Criar conta e ganhar' })).toBeVisible();
   const saved = await page.evaluate(() => localStorage.getItem('mf.rewards.ref'));
   expect(JSON.parse(saved ?? '{}').code).toBe('JULIANA-4K8');
+});
+
+test('Indicação: presente aparece depois do cadastro e o desconto entra sozinho no checkout', async ({
+  context,
+  page,
+}) => {
+  const calls = await setup(context, {
+    storage: {
+      'mf.rewards.presente': JSON.stringify({ code: 'INDICACAO10', referrer: 'Juliana' }),
+    },
+  });
+  await page.goto('/');
+  await expect(page.getByText('Juliana te deu R$ 10,00')).toBeVisible();
+  await page.screenshot({ path: 'test-results/visual/cliente-presente.png' });
+  await page.getByRole('button', { name: 'Resgatar e pedir' }).click();
+  await page.goto('/food/finalizar');
+  await expect(page.getByText('Indicação de Juliana')).toBeVisible();
+  await page.waitForTimeout(2600);
+  await page.screenshot({ path: 'test-results/visual/cliente-presente-checkout.png', fullPage: true });
+  await expect
+    .poll(() => calls.filter((c) => c.path === 'rpc/food_quote').at(-1)?.body?.p_coupon)
+    .toBe('INDICACAO10');
 });
