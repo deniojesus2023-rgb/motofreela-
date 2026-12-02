@@ -10,12 +10,12 @@ pnpm --filter @motofreela/motoboy exec expo export --platform web --output-dir d
 pnpm --filter @motofreela/e2e e2e
 ```
 
-| Projeto                           | O que cobre                                                                                                                   |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| cliente (390×844)                 | cartão do Início, Central, resgate com código, prêmio + entrega do nível + pontos no checkout, missões, convite `/r/{código}` |
-| motoboy (Pixel 7, claro e escuro) | selo Food na oferta, "Aguardando preparo", coleta só com pedido pronto, selo nos ganhos                                       |
-| restaurante                       | aceitar com tempo de preparo, procurar motoboy de novo, validar prêmio                                                        |
-| admin                             | aprovar loja, cancelar pedido, relatório, nova versão da regra, ajuste manual                                                 |
+| Projeto                           | O que cobre                                                                                                                                      |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| cliente (390×844)                 | cartão do Início, Central, resgate com código, prêmio + entrega do nível + pontos no checkout, missões, convite `/r/{código}`, Mensagens 28a–28d |
+| motoboy (Pixel 7, claro e escuro) | selo Food na oferta, "Aguardando preparo", coleta só com pedido pronto, selo nos ganhos                                                          |
+| restaurante                       | aceitar com tempo de preparo, procurar motoboy de novo, validar prêmio, responder mensagens                                                      |
+| admin                             | aprovar loja, cancelar pedido, relatório, nova versão da regra, ajuste manual                                                                    |
 
 As capturas de revisão visual do Parceiro ficam em `test-results/visual/`.
 

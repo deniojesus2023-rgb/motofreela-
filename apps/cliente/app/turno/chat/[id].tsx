@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
-import { router, useLocalSearchParams } from 'expo-router';
-import { useAuth, useOrderChat } from '@motofreela/auth';
-import { ChatScreen } from '@motofreela/ui/native';
+import { useLocalSearchParams } from 'expo-router';
+import { ChatAvatar, ChatHeader, Conversation } from '../../../src/ChatKit';
+import { goBack } from '../../../src/nav';
 import { supabase } from '../../../src/supabase';
 
 /** Conversa com o profissional do turno. */
 export default function TurnoChat() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { profile } = useAuth();
-  const { messages, send } = useOrderChat(supabase, id, profile?.id, 'shift');
   const [title, setTitle] = useState('Profissional');
   useEffect(() => {
     if (!id) return;
@@ -18,18 +16,19 @@ export default function TurnoChat() {
     });
   }, [id]);
   return (
-    <ChatScreen
-      title={title}
-      subtitle="Turno"
-      messages={messages.map((m) => ({
-        id: m.id,
-        body: m.body,
-        at: m.created_at,
-        mine: m.sender_id === profile?.id,
-      }))}
-      onSend={send}
-      onBack={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
+    <Conversation
+      refId={id}
+      kind="shift"
+      placeholder={`Mensagem para ${title.split(' ')[0]}`}
       quickReplies={['Pode chegar 10 min antes?', 'Estou no local', 'Obrigado!']}
+      header={
+        <ChatHeader
+          onBack={() => goBack('/(tabs)/mensagens')}
+          avatar={<ChatAvatar name={title} tone="escuro" />}
+          title={title}
+          subtitle="Turno contratado"
+        />
+      }
     />
   );
 }

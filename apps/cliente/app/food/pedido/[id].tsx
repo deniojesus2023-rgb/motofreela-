@@ -370,6 +370,12 @@ export default function AcompanharFood() {
         </Text>
       </View>
 
+      <Button
+        label={`Conversar com ${o.restaurant.name}`}
+        variant="outline"
+        iconLeft="MessageCircle"
+        onPress={() => router.push({ pathname: '/food/chat/[id]', params: { id: o.id } })}
+      />
       {o.status === 'novo' || o.status === 'aceito' ? (
         <Button label="Cancelar pedido" variant="ghost" onPress={() => setCancel(true)} />
       ) : null}

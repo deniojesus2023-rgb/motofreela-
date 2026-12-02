@@ -142,3 +142,78 @@ test('Pedidos ao vivo: aceitar com tempo de preparo, procurar motoboy de novo e 
   await page.getByRole('button', { name: 'Confirmar uso' }).click();
   await expect(page.getByText('Já usado', { exact: true })).toBeVisible();
 });
+
+test('Mensagens: a loja vê as não lidas do pedido e responde o cliente', async ({
+  context,
+  page,
+}) => {
+  const CUSTOMER = 'c0000000-0000-4000-a000-000000000001';
+  const calls = await mockSupabase(context, { uid: UID }, (path, body) => {
+    if (path === 'rpc/my_restaurants')
+      return [
+        {
+          id: 'r1',
+          slug: 'brasa-burger',
+          name: 'Brasa Burger',
+          status: 'ativo',
+          is_open: true,
+          logo_path: null,
+          is_demo: true,
+          role: 'dono',
+        },
+      ];
+    if (path === 'rpc/claim_restaurant_invites') return 0;
+    if (path === 'profiles')
+      return { id: UID, role: 'cliente', full_name: 'Denis Jesus', phone: '+5531990001801' };
+    if (path === 'restaurants') return { prep_time_min: 25, store_delivers: true };
+    if (path === 'rpc/restaurant_orders') return orders();
+    if (path === 'rpc/restaurant_unread') return { o1: 2 };
+    if (path === 'rpc/restaurant_chat')
+      return {
+        thread_id: 't1',
+        code: 'MF-48321',
+        status: 'novo',
+        customer: 'Marcos A.',
+        customer_id: CUSTOMER,
+        read_only: false,
+      };
+    if (path === 'threads') return { id: 't1' };
+    if (path === 'messages') {
+      if (body)
+        return {
+          id: 'm9',
+          body: body.body,
+          sender_id: UID,
+          created_at: isoIn(0),
+          read_at: null,
+          attachment_path: null,
+        };
+      return [
+        {
+          id: 'm1',
+          body: 'Pode tirar a cebola?',
+          sender_id: CUSTOMER,
+          created_at: isoIn(-3),
+          read_at: null,
+          attachment_path: null,
+        },
+      ];
+    }
+    return undefined;
+  });
+
+  await page.goto('/pedidos/');
+  await expect(page.getByText('MF-48321')).toBeVisible();
+  await expect(page.getByLabel('2 não lidas')).toBeVisible();
+  await page
+    .getByRole('button', { name: /Mensagens/ })
+    .first()
+    .click();
+  await expect(page.getByText('Marcos A. · MF-48321')).toBeVisible();
+  await expect(page.getByText('Pode tirar a cebola?')).toBeVisible();
+  await page.getByLabel('Mensagem').fill('Claro, tiramos a cebola.');
+  await page.getByRole('button', { name: 'Enviar' }).click();
+  await expect(page.getByText('Claro, tiramos a cebola.')).toBeVisible();
+  expect(calls.some((c) => c.path === 'rpc/mark_thread_read')).toBe(true);
+  await page.screenshot({ path: 'test-results/visual/restaurante-mensagens.png' });
+});

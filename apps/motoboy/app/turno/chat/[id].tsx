@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAuth, useOrderChat } from '@motofreela/auth';
 import { ChatScreen } from '@motofreela/ui/native';
+import { chatItems } from '../../../src/chatPhoto';
 import { supabase } from '../../../src/supabase';
 
 /** Conversa com quem contratou o turno. */
@@ -21,12 +22,7 @@ export default function TurnoChat() {
     <ChatScreen
       title={title}
       subtitle="Turno"
-      messages={messages.map((m) => ({
-        id: m.id,
-        body: m.body,
-        at: m.created_at,
-        mine: m.sender_id === profile?.id,
-      }))}
+      messages={chatItems(messages, profile?.id)}
       onSend={send}
       onBack={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
       quickReplies={['Estou a caminho', 'Cheguei no local', 'Combinado!']}

@@ -1142,6 +1142,7 @@ export type Database = {
       };
       messages: {
         Row: {
+          attachment_path: string | null;
           body: string;
           created_at: string;
           id: string;
@@ -1151,6 +1152,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          attachment_path?: string | null;
           body: string;
           created_at?: string;
           id?: string;
@@ -1159,6 +1161,7 @@ export type Database = {
           thread_id: string;
         };
         Update: {
+          attachment_path?: string | null;
           body?: string;
           created_at?: string;
           id?: string;
@@ -3373,6 +3376,7 @@ export type Database = {
       threads: {
         Row: {
           created_at: string;
+          food_order_id: string | null;
           id: string;
           order_id: string | null;
           shift_id: string | null;
@@ -3381,6 +3385,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          food_order_id?: string | null;
           id?: string;
           order_id?: string | null;
           shift_id?: string | null;
@@ -3388,12 +3393,20 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          food_order_id?: string | null;
           id?: string;
           order_id?: string | null;
           shift_id?: string | null;
           ticket_id?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: 'threads_food_order_id_fkey';
+            columns: ['food_order_id'];
+            isOneToOne: true;
+            referencedRelation: 'food_orders';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'threads_order_id_fkey';
             columns: ['order_id'];
@@ -3875,6 +3888,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      chat_reply_minutes: { Args: { p_restaurant?: string }; Returns: number };
       claim_restaurant_invites: {
         Args: Record<PropertyKey, never>;
         Returns: number;
@@ -4590,6 +4604,8 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: number;
       };
+      mark_thread_read: { Args: { p_thread: string }; Returns: number };
+      my_conversations: { Args: Record<PropertyKey, never>; Returns: Json };
       my_customer_referral: { Args: Record<PropertyKey, never>; Returns: Json };
       my_missions: { Args: Record<PropertyKey, never>; Returns: Json };
       my_page_stats: { Args: { p_days?: number }; Returns: Json };
@@ -4618,6 +4634,7 @@ export type Database = {
       my_referrals: { Args: Record<PropertyKey, never>; Returns: Json };
       my_restaurants: { Args: Record<PropertyKey, never>; Returns: Json };
       my_rewards: { Args: Record<PropertyKey, never>; Returns: Json };
+      my_unread_messages: { Args: Record<PropertyKey, never>; Returns: number };
       nearby_couriers: {
         Args: { p_city: string };
         Returns: {
@@ -4881,6 +4898,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      restaurant_chat: { Args: { p_food_order: string }; Returns: Json };
       restaurant_orders: { Args: { p_restaurant: string }; Returns: Json };
       restaurant_redemption_check: {
         Args: { p_code: string; p_restaurant: string };
@@ -4936,6 +4954,7 @@ export type Database = {
         Returns: undefined;
       };
       restaurant_team: { Args: { p_restaurant: string }; Returns: Json };
+      restaurant_unread: { Args: { p_restaurant: string }; Returns: Json };
       rewards_claim_mission: { Args: { p_mission: string }; Returns: Json };
       rewards_daily: { Args: Record<PropertyKey, never>; Returns: Json };
       rewards_redeem: { Args: { p_prize: string }; Returns: Json };

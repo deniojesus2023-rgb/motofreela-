@@ -125,6 +125,7 @@ export function useDraft(): OrderDraft {
 export interface CourierInfo {
   name: string;
   phone: string | null;
+  avatar: string | null;
   rating: number;
   deliveries: number;
   lat: number | null;
@@ -138,7 +139,11 @@ export async function fetchCourier(
   courierId: string,
 ): Promise<CourierInfo | null> {
   const [p, c, v] = await Promise.all([
-    client.from('profiles').select('full_name, phone').eq('id', courierId).maybeSingle(),
+    client
+      .from('profiles')
+      .select('full_name, phone, avatar_url')
+      .eq('id', courierId)
+      .maybeSingle(),
     client
       .from('couriers')
       .select('rating_avg, deliveries_count, last_lat, last_lng')
@@ -156,6 +161,7 @@ export async function fetchCourier(
   return {
     name: p.data.full_name,
     phone: p.data.phone,
+    avatar: p.data.avatar_url ?? null,
     rating: Number(c.data?.rating_avg ?? 0),
     deliveries: c.data?.deliveries_count ?? 0,
     lat: c.data?.last_lat ?? null,
