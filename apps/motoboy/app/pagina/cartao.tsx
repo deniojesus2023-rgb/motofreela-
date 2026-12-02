@@ -23,6 +23,7 @@ import {
 import { supabase } from '../../src/supabase';
 import { initials } from '../../src/work';
 import { pageUrl, PUBLIC_HOST, shareLink, useMyPage } from '../../src/page';
+import { goBack } from '../../src/nav';
 
 type Tema = 'grafite' | 'lima' | 'claro';
 const TEMAS: Record<
@@ -139,7 +140,7 @@ export default function Cartao() {
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack()}
       headerTitle="Cartão digital"
       footer={
         page?.status === 'publicada' ? (

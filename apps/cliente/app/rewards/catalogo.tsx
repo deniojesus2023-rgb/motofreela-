@@ -6,6 +6,7 @@ import { fontFamily, palette } from '@motofreela/ui';
 import { AuthLayout, EmptyState, Skeleton, Text, useTheme } from '@motofreela/ui/native';
 import { FoodPhoto } from '../../src/FoodUI';
 import { CATEGORY_LABEL, PRIZE_SELECT, pts, useMyRewards, type Prize } from '../../src/rewards';
+import { goBack } from '../../src/nav';
 
 const CHIPS: { label: string; k: Prize['category'] | null }[] = [
   { label: 'Todos', k: null },
@@ -37,7 +38,7 @@ export default function Catalogo() {
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack('/rewards')}
       headerTitle="Catálogo de prêmios"
       headerRight={
         <View style={styles.balance}>

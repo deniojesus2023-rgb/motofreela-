@@ -7,6 +7,7 @@ import { rpcMessage } from '@motofreela/db';
 import { AuthLayout, Button, FormError, Icon, Input, Text, useTheme } from '@motofreela/ui/native';
 import { lookupCnpj, splitAddress } from '../../src/cnpj';
 import { isReferralFormat, normalizeReferral, referral } from '../../src/referral';
+import { goBack } from '../../src/nav';
 
 type Owner = { code: string; name: string };
 
@@ -122,7 +123,7 @@ export default function Empresa() {
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack('/(auth)')}
       step="4 de 5"
       title="Dados da empresa"
       subtitle="Preenchemos o resto a partir do CNPJ."

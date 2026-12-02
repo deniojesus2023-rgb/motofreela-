@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { fetchOrder, rpcMessage } from '@motofreela/db';
 import { ReportForm } from '@motofreela/ui/native';
 import { supabase } from '../src/supabase';
+import { goBack } from '../src/nav';
 
 /** Denunciar o cliente de um pedido. */
 export default function Denuncia() {
@@ -16,7 +17,7 @@ export default function Denuncia() {
   }, [pedido]);
   return (
     <ReportForm
-      onBack={() => router.back()}
+      onBack={() => goBack()}
       who="o cliente"
       reasons={[
         'Endereço falso ou inexistente',

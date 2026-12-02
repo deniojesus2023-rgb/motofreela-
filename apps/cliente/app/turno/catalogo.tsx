@@ -16,6 +16,7 @@ import {
   Text,
 } from '@motofreela/ui/native';
 import { brl, initials } from '../../src/shifts';
+import { goBack } from '../../src/nav';
 
 type Filtro = 'online' | 'nota' | 'combustivel' | 'bau' | 'experiencia';
 const FILTROS: { key: Filtro; label: string }[] = [
@@ -57,7 +58,7 @@ export default function Catalogo() {
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack()}
       headerTitle="Contratar motoboy"
       subtitle="Escolha o profissional, a data e o horário. Ele confirma em até 10 minutos."
     >

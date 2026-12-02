@@ -29,6 +29,7 @@ import { useFoodPrizes } from '../../src/rewards';
 import { giftChanged, useGiftAutoApply } from '../../src/giftApply';
 import { useGift } from '../../src/customerRef';
 import { DiscountRows, FoodPhoto, QtyPill, SumRow } from '../../src/FoodUI';
+import { goBack } from '../../src/nav';
 
 /** 23b · Sacola: itens, observação, cupom e resumo. */
 export default function Sacola() {
@@ -86,7 +87,7 @@ export default function Sacola() {
 
   if (!bag.restaurant || !bag.lines.length) {
     return (
-      <AuthLayout onBack={() => router.back()} headerTitle="Sacola">
+      <AuthLayout onBack={() => goBack('/(tabs)/food')} headerTitle="Sacola">
         <EmptyState
           icon="ShoppingBag"
           title="Sua sacola está vazia"
@@ -112,7 +113,7 @@ export default function Sacola() {
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack('/(tabs)/food')}
       headerTitle="Sacola"
       headerRight={
         <Pressable accessibilityRole="button" onPress={() => setClear(true)} hitSlop={8}>

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { router } from 'expo-router';
 import { signInWithEmail } from '@motofreela/db';
 import { AuthLayout, Button, FormError, Input } from '@motofreela/ui/native';
 import { supabase } from '../../src/supabase';
+import { goBack } from '../../src/nav';
 
 /** Entrar com e-mail e senha (alternativa ao celular), para quem tem conta com e-mail. */
 export default function Email() {
@@ -27,7 +27,7 @@ export default function Email() {
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack('/(auth)')}
       title="Entrar com e-mail"
       subtitle="Use o e-mail e a senha cadastrados na sua conta."
       footer={<Button label="Entrar" onPress={submit} disabled={!ok} loading={busy} />}

@@ -26,6 +26,7 @@ import {
   pctLabel,
   type Summary,
 } from '../../src/indica';
+import { goBack } from '../../src/nav';
 
 /** 09 · MotoFreela Indica: ganhos, código/link e acessos. */
 export default function Indica() {
@@ -57,7 +58,7 @@ export default function Indica() {
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack()}
       headerTitle="MotoFreela Indica"
       top={
         <View style={styles.rules}>

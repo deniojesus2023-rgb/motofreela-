@@ -15,6 +15,7 @@ import {
   type IconName,
 } from '@motofreela/ui/native';
 import { pts } from '../../src/rewards';
+import { goBack } from '../../src/nav';
 
 interface Mission {
   id: string;
@@ -72,7 +73,7 @@ export default function Missoes() {
   const left = (list ?? []).filter((m) => !m.claimed_at).reduce((s, m) => s + m.reward_points, 0);
 
   return (
-    <AuthLayout onBack={() => router.back()} headerTitle="Missões">
+    <AuthLayout onBack={() => goBack('/rewards')} headerTitle="Missões">
       <View style={styles.hero}>
         <View style={[styles.flex, styles.gap2]}>
           <Text variant="small" color="#A9ADA9">

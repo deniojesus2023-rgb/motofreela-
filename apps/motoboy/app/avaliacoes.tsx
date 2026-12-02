@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { formatRelativeDay } from '@motofreela/core';
 import { palette } from '@motofreela/ui';
@@ -15,6 +14,7 @@ import {
   useTheme,
 } from '@motofreela/ui/native';
 import { supabase } from '../src/supabase';
+import { goBack } from '../src/nav';
 
 type Rating = {
   id: string;
@@ -65,7 +65,7 @@ export default function Avaliacoes() {
   );
 
   return (
-    <AuthLayout onBack={() => router.back()} headerTitle="Avaliações">
+    <AuthLayout onBack={() => goBack()} headerTitle="Avaliações">
       {list === null ? (
         <Skeleton height={160} rounded={18} />
       ) : (

@@ -4,6 +4,7 @@ import { useAuth } from '@motofreela/auth';
 import { isValidCPF, maskCPFInput } from '@motofreela/core';
 import { rpcMessage, TERMS_VERSION } from '@motofreela/db';
 import { AuthLayout, Button, Checkbox, FormError, Input, Text } from '@motofreela/ui/native';
+import { goBack } from '../../src/nav';
 
 /** B1 · Seus dados (cliente e administrador de empresa) */
 export default function Cadastro() {
@@ -52,7 +53,7 @@ export default function Cadastro() {
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack('/(auth)')}
       step={empresa ? '3 de 5' : '3 de 3'}
       title="Seus dados"
       subtitle="Usamos o CPF só para emitir recibos."

@@ -27,6 +27,7 @@ import {
   SIZE_LABEL,
   type OrderRow,
 } from '../../../src/orders';
+import { goBack } from '../../../src/nav';
 
 /** Entrega agendada ou recorrente: resumo e cancelamento. */
 export default function Agendado() {
@@ -88,7 +89,7 @@ export default function Agendado() {
 
   if (!o) {
     return (
-      <AuthLayout onBack={() => router.back()} headerTitle="Agendamento">
+      <AuthLayout onBack={() => goBack()} headerTitle="Agendamento">
         {o === null ? (
           <Text tone="secondary">Agendamento não encontrado.</Text>
         ) : (

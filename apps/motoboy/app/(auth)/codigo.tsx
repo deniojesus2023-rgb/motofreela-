@@ -1,7 +1,8 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { sendCode, verifyCode } from '@motofreela/db';
 import { CodeStep } from '@motofreela/ui/native';
 import { supabase } from '../../src/supabase';
+import { goBack } from '../../src/nav';
 
 /** 16d · Código (parceiro, sempre escuro) */
 export default function Codigo() {
@@ -14,8 +15,8 @@ export default function Codigo() {
     <CodeStep
       variant="dark"
       showSteps={modo === 'cadastro'}
-      onBack={() => router.back()}
-      onChangePhone={() => router.back()}
+      onBack={() => goBack('/(auth)')}
+      onChangePhone={() => goBack('/(auth)')}
       phone={phone ?? ''}
       devCode={dev || undefined}
       onVerify={async (code) => {

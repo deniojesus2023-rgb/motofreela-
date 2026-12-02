@@ -18,6 +18,7 @@ import {
 } from '@motofreela/ui/native';
 import { brl, FOOD_STATUS } from '../../../src/food';
 import { FoodPhoto, SumRow } from '../../../src/FoodUI';
+import { goBack } from '../../../src/nav';
 
 interface FoodOrder {
   id: string;
@@ -141,7 +142,7 @@ export default function AcompanharFood() {
 
   if (o === undefined) {
     return (
-      <AuthLayout onBack={() => router.back()} headerTitle="Pedido">
+      <AuthLayout onBack={() => goBack('/(tabs)/food')} headerTitle="Pedido">
         <Skeleton height={220} rounded={18} />
       </AuthLayout>
     );

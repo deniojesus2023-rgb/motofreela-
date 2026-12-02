@@ -13,6 +13,7 @@ import {
   ListGroup,
   ListItem,
 } from '@motofreela/ui/native';
+import { goBack } from '../../src/nav';
 
 interface Invite {
   phone: string;
@@ -69,7 +70,7 @@ export default function Equipe() {
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack('/(auth)')}
       step="5 de 5"
       title="Quem pode pedir pela empresa?"
       subtitle="Convide colaboradores agora ou depois. Cada um usa o próprio login."

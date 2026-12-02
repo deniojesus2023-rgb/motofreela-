@@ -1,11 +1,12 @@
 import { useCallback, useState } from 'react';
 import { Linking, Platform, Pressable, Share, StyleSheet, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { fontFamily, palette } from '@motofreela/ui';
 import { AuthLayout, Icon, Skeleton, Text, useTheme, type IconName } from '@motofreela/ui/native';
 import { brl } from '../../src/food';
 import { pts } from '../../src/rewards';
+import { goBack } from '../../src/nav';
 
 interface MyReferral {
   code: string;
@@ -95,7 +96,7 @@ export default function Indique() {
   ];
 
   return (
-    <AuthLayout onBack={() => router.back()} headerTitle="Indique e ganhe">
+    <AuthLayout onBack={() => goBack('/rewards')} headerTitle="Indique e ganhe">
       <View style={styles.hero}>
         <Text style={styles.heroTitle} color={palette.graphite}>
           Ganhe {d ? pts(d.points) : '500'} pts por amigo.

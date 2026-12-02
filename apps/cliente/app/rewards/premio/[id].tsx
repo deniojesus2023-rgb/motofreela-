@@ -17,6 +17,7 @@ import {
 } from '@motofreela/ui/native';
 import { FoodPhoto } from '../../../src/FoodUI';
 import { PRIZE_SELECT, pts, useMyRewards, type Prize } from '../../../src/rewards';
+import { goBack } from '../../../src/nav';
 
 /** Detalhe do prêmio e resgate (confirmação e código). */
 export default function PremioDetalhe() {
@@ -42,7 +43,7 @@ export default function PremioDetalhe() {
 
   if (p === undefined || !data) {
     return (
-      <AuthLayout onBack={() => router.back()} headerTitle="Prêmio">
+      <AuthLayout onBack={() => goBack('/rewards')} headerTitle="Prêmio">
         <Skeleton height={260} rounded={28} />
         <Skeleton height={120} rounded={20} />
       </AuthLayout>
@@ -50,7 +51,7 @@ export default function PremioDetalhe() {
   }
   if (!p) {
     return (
-      <AuthLayout onBack={() => router.back()} headerTitle="Prêmio">
+      <AuthLayout onBack={() => goBack('/rewards')} headerTitle="Prêmio">
         <EmptyState icon="Gift" title="Prêmio indisponível" description="Ele saiu do catálogo." />
       </AuthLayout>
     );
@@ -81,7 +82,7 @@ export default function PremioDetalhe() {
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack('/rewards')}
       headerTitle={partner}
       footer={
         <Pressable

@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { sendCode } from '@motofreela/db';
 import { Modal, PhoneStep } from '@motofreela/ui/native';
 import { supabase } from '../../src/supabase';
+import { goBack } from '../../src/nav';
 
 /** 16a · Celular (cliente) */
 export default function Telefone() {
@@ -13,7 +14,7 @@ export default function Telefone() {
       <PhoneStep
         variant="light"
         showSteps={modo !== 'entrar'}
-        onBack={() => router.back()}
+        onBack={() => goBack('/(auth)')}
         onSubmit={async (phone) => {
           const r = await sendCode(supabase, phone);
           router.push({

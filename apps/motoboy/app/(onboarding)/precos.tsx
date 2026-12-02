@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { clientSeesPrice, formatBRL, MATEUS_LEME_RULE, toCents } from '@motofreela/core';
 import { rpcMessage } from '@motofreela/db';
@@ -16,6 +15,7 @@ import {
   Stepper,
   Text,
 } from '@motofreela/ui/native';
+import { goBack } from '../../src/nav';
 
 const brl = (v: number) => formatBRL(toCents(v));
 
@@ -67,12 +67,12 @@ export default function Precos() {
     });
     setBusy(false);
     if (e) return setError(rpcMessage(e));
-    router.back();
+    goBack();
   };
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack()}
       step="Etapa 5 de 5"
       top={<StepProgress total={5} current={5} />}
       title="Meus preços"

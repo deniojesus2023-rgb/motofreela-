@@ -23,6 +23,7 @@ import {
   useRedemptions,
 } from '../../src/rewards';
 import { LedgerItem, ProgressBar } from '../../src/RewardsUI';
+import { goBack } from '../../src/nav';
 
 const MUTED = '#A9ADA9';
 
@@ -38,7 +39,7 @@ export default function Central() {
 
   if (error && !data) {
     return (
-      <AuthLayout onBack={() => router.back()} headerTitle="MotoFreela Rewards">
+      <AuthLayout onBack={() => goBack()} headerTitle="MotoFreela Rewards">
         <EmptyState
           icon="WifiOff"
           title="Não foi possível carregar seus pontos"
@@ -73,7 +74,7 @@ export default function Central() {
   ];
 
   return (
-    <AuthLayout onBack={() => router.back()} headerTitle="MotoFreela Rewards">
+    <AuthLayout onBack={() => goBack()} headerTitle="MotoFreela Rewards">
       {!data || !next ? (
         <Skeleton height={230} rounded={26} />
       ) : (

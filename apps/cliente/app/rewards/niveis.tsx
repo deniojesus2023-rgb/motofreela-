@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { fontFamily, palette } from '@motofreela/ui';
 import { AuthLayout, Icon, Skeleton, Text, useTheme } from '@motofreela/ui/native';
 import { pts, useMyRewards } from '../../src/rewards';
 import { ProgressBar } from '../../src/RewardsUI';
+import { goBack } from '../../src/nav';
 
 interface Tier {
   id: string;
@@ -33,7 +33,7 @@ export default function Niveis() {
 
   if (!tiers || !data) {
     return (
-      <AuthLayout onBack={() => router.back()} headerTitle="Níveis de fidelidade">
+      <AuthLayout onBack={() => goBack('/rewards')} headerTitle="Níveis de fidelidade">
         <Skeleton height={90} rounded={20} />
         <Skeleton height={100} rounded={18} />
         <Skeleton height={180} rounded={20} />
@@ -63,7 +63,7 @@ export default function Niveis() {
     : 100;
 
   return (
-    <AuthLayout onBack={() => router.back()} headerTitle="Níveis de fidelidade">
+    <AuthLayout onBack={() => goBack('/rewards')} headerTitle="Níveis de fidelidade">
       <View style={[styles.card, { backgroundColor: colors.surface }]}>
         <View style={styles.between}>
           <Text variant="bodyStrong">Você é {data.tier.name}</Text>

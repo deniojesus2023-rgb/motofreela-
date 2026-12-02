@@ -15,6 +15,7 @@ import {
   Text,
 } from '@motofreela/ui/native';
 import { brl, dayLabel, firstName, initials, isoDay } from '../../../src/shifts';
+import { goBack } from '../../../src/nav';
 
 type Pricing = {
   extra_hour: number;
@@ -77,7 +78,7 @@ export default function Profissional() {
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack('/turno/catalogo')}
       headerTitle="Perfil profissional"
       footer={
         c ? (

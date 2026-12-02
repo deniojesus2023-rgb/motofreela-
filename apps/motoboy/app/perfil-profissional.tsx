@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { rpcMessage } from '@motofreela/db';
 import { palette } from '@motofreela/ui';
@@ -20,6 +20,7 @@ import {
 import { supabase } from '../src/supabase';
 import { initials } from '../src/work';
 import { PageBlock } from '../src/PageBlock';
+import { goBack } from '../src/nav';
 
 const EQUIPAMENTOS = [
   'Baú',
@@ -112,7 +113,7 @@ export default function PerfilProfissional() {
     : '';
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack()}
       headerTitle="Perfil profissional"
       footer={<Button label="Salvar perfil" loading={busy} onPress={() => void save()} />}
     >

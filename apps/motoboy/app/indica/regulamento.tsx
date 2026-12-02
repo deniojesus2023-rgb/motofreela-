@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { router } from 'expo-router';
 import { AuthLayout, Card, Icon, Text, useTheme } from '@motofreela/ui/native';
 import { supabase } from '../../src/supabase';
 import { fullDate, pctLabel } from '../../src/indica';
+import { goBack } from '../../src/nav';
 
 type Rule = {
   version: string;
@@ -68,7 +68,7 @@ export default function Regulamento() {
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack()}
       headerTitle="Regulamento"
       title="Regulamento do MotoFreela Indica"
     >

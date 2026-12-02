@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { rpcMessage } from '@motofreela/db';
 import { palette } from '@motofreela/ui';
 import {
@@ -26,6 +26,7 @@ import {
   STATUS_TONE,
   type ReferralDetail,
 } from '../../src/indica';
+import { goBack } from '../../src/nav';
 
 /** 11 · Detalhe da empresa indicada: período de 12 meses e histórico com estornos. */
 export default function IndicacaoDetalhe() {
@@ -45,7 +46,7 @@ export default function IndicacaoDetalhe() {
     ? new Date(new Date(d.period_end).getTime() - 86_400_000).toISOString()
     : null;
   return (
-    <AuthLayout onBack={() => router.back()} headerTitle={d?.company ?? 'Indicação'}>
+    <AuthLayout onBack={() => goBack()} headerTitle={d?.company ?? 'Indicação'}>
       {!d ? (
         error ? (
           <FormError message={error} />

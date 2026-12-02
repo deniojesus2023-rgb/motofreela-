@@ -28,6 +28,7 @@ import {
 import { DiscountRows, SumRow } from '../../src/FoodUI';
 import { RewardsCheckout } from '../../src/RewardsUI';
 import { giftUsed, useGiftAutoApply } from '../../src/giftApply';
+import { goBack } from '../../src/nav';
 
 const PAY: { key: Bag['payment']; icon: IconName; title: string; detail: string; cta: string }[] = [
   { key: 'pix', icon: 'QrCode', title: 'Pix', detail: 'Aprovação na hora', cta: 'Pagar com Pix' },
@@ -142,7 +143,7 @@ export default function Finalizar() {
 
   return (
     <AuthLayout
-      onBack={() => router.back()}
+      onBack={() => goBack('/(tabs)/food')}
       headerTitle="Finalizar pedido"
       footer={
         <Pressable

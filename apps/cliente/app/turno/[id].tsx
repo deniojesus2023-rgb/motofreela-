@@ -23,6 +23,7 @@ import {
   playSound,
 } from '@motofreela/ui/native';
 import { brl, dayLabel, firstName } from '../../src/shifts';
+import { goBack } from '../../src/nav';
 
 const SIMULATION = process.env.EXPO_PUBLIC_SIMULATION === 'true';
 
@@ -102,7 +103,7 @@ export default function Turno() {
 
   if (!s) {
     return (
-      <AuthLayout onBack={() => router.back()} headerTitle="Turno">
+      <AuthLayout onBack={() => goBack('/turno/catalogo')} headerTitle="Turno">
         {s === null ? (
           <Text tone="secondary">Turno não encontrado.</Text>
         ) : (

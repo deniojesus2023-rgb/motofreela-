@@ -6,6 +6,7 @@ import { AuthLayout, Badge, Card, Chip, EmptyState, Skeleton, Text } from '@moto
 import { supabase } from '../../src/supabase';
 import { brl } from '../../src/work';
 import { shortDate, STATUS_LABEL, STATUS_TONE, type ReferralRow } from '../../src/indica';
+import { goBack } from '../../src/nav';
 
 type Filtro = 'todas' | 'ativas' | 'analise' | 'encerradas';
 
@@ -42,7 +43,7 @@ export default function Indicacoes() {
   );
 
   return (
-    <AuthLayout onBack={() => router.back()} headerTitle="Minhas indicações">
+    <AuthLayout onBack={() => goBack()} headerTitle="Minhas indicações">
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -67,7 +68,7 @@ export default function Indicacoes() {
           title={rows.length ? 'Nada neste filtro' : 'Nenhuma indicação ainda'}
           description="Compartilhe seu link com donos de comércios que precisam de entregas."
           actionLabel={rows.length ? undefined : 'Pegar meu link'}
-          onAction={rows.length ? undefined : () => router.back()}
+          onAction={rows.length ? undefined : () => goBack()}
         />
       ) : (
         shown.map((r) => (
