@@ -1,0 +1,3 @@
+== packages/db/tests/food_rewards_e2e.sql
+psql:packages/db/tests/food_rewards_e2e.sql:93: ERROR:  Faltam dados de teste (loja Brasa Burger com dono e 2 clientes)
+real	0m0.027s

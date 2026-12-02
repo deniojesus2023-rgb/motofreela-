@@ -1,0 +1,281 @@
+{
+  "at": "2026-12-02T22:51:01.208Z",
+  "results": [
+    {
+      "name": "checkout salva o pedido (dinheiro)",
+      "ok": true,
+      "detail": "19.7 ms"
+    },
+    {
+      "name": "subtotal = soma dos itens",
+      "ok": true,
+      "detail": "subtotal 71.9"
+    },
+    {
+      "name": "total = subtotal + frete − descontos",
+      "ok": true,
+      "detail": "frete 11.84 · total 83.74"
+    },
+    {
+      "name": "total do pedido = total do orçamento",
+      "ok": true,
+      "detail": "orçamento 83.74"
+    },
+    {
+      "name": "dinheiro fica \"pendente\" até a entrega",
+      "ok": true,
+      "detail": "pendente"
+    },
+    {
+      "name": "pedido aparece no painel da loja como \"novo\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "atendente aceita (em preparo, 25 min)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "entrega criada e aguardando a hora (pendente)",
+      "ok": true,
+      "detail": "{\"id\":\"fa9106a2-8913-43fa-b257-cfb84415002e\",\"status\":\"pendente\",\"scheduled_for\":\"2026-12-02T23:16:01.078Z\",\"courier_amount\":\"9.51\",\"price_total\":\"11.84\"}"
+    },
+    {
+      "name": "outro atendente marca pronto",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pronto → busca motoboy na hora",
+      "ok": true,
+      "detail": "buscando"
+    },
+    {
+      "name": "ofertas enviadas para até 3 motoboys próximos",
+      "ok": true,
+      "detail": "3 ofertas"
+    },
+    {
+      "name": "nenhuma oferta para motoboy fora do raio",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cada oferta gera aviso (simulado, não sai da máquina)",
+      "ok": true,
+      "detail": "3 avisos"
+    },
+    {
+      "name": "motoboy aceita a oferta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "demais ofertas expiram",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "motoboy → a_caminho_retirada",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "motoboy → coletado",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "motoboy → em_transito",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "código errado é recusado",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "código certo do cliente libera a entrega",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "motoboy conclui a entrega",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cliente vê \"entregue\" e pagamento \"pago\"",
+      "ok": true,
+      "detail": "{\"status\":\"entregue\",\"payment_status\":\"pago\",\"d\":true}"
+    },
+    {
+      "name": "linha do tempo do cliente completa",
+      "ok": true,
+      "detail": "novo → aceito → em_preparo → pronto → coletado → em_transito → entregue"
+    },
+    {
+      "name": "painel da loja mostra \"entregue\" com motoboy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "parceiro vê a entrega concluída",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ganho do motoboy lançado uma vez",
+      "ok": true,
+      "detail": "R$ 9.51"
+    },
+    {
+      "name": "Pix simulado: pedido nasce \"pago\" sem cobrança real (payments_live = false)",
+      "ok": true,
+      "detail": "pago"
+    }
+  ],
+  "log": [
+    {
+      "etapa": "orçamento",
+      "q": {
+        "lines": [
+          {
+            "qty": 1,
+            "name": "Pizza grande Calabresa",
+            "notes": null,
+            "item_id": "e0000000-0000-4000-b000-000000000001",
+            "options": [],
+            "line_total": 59.9,
+            "photo_path": null,
+            "unit_price": 59.9
+          },
+          {
+            "qty": 1,
+            "name": "Refrigerante 2 L",
+            "notes": null,
+            "item_id": "e0000000-0000-4000-b000-000000000002",
+            "options": [],
+            "line_total": 12,
+            "photo_path": null,
+            "unit_price": 12
+          }
+        ],
+        "total": 83.74,
+        "coupon": null,
+        "eta_min": 34,
+        "rewards": {
+          "earn": 71,
+          "tier": "Bronze",
+          "balance": 0,
+          "max_points": 0,
+          "min_points": 500,
+          "multiplier": 1,
+          "points_used": 0,
+          "points_error": null,
+          "tier_delivery": {
+            "tier": "Bronze",
+            "used": 0,
+            "quota": 0,
+            "applied": false,
+            "eligible": false,
+            "min_order": null
+          },
+          "cents_per_point": 1
+        },
+        "open_now": true,
+        "subtotal": 71.9,
+        "below_min": false,
+        "min_order": 0,
+        "redemption": null,
+        "distance_km": 1.3,
+        "out_of_area": false,
+        "delivery_fee": 11.84,
+        "discount_coupon": 0,
+        "discount_points": 0,
+        "delivery_discount": 0
+      }
+    },
+    {
+      "etapa": "checkout",
+      "ms": 19.71256799999999,
+      "pedido": {
+        "id": "dbd56013-8c7f-4a97-85b1-641bdfae013c",
+        "code": "MF-48300",
+        "restaurant_id": "b0000000-0000-4000-b000-00000000000a",
+        "customer_id": "cccccccc-0000-4000-a000-000000000001",
+        "dropoff_address_id": "f0000000-0000-4000-a000-000000000001",
+        "delivery_order_id": null,
+        "items": [
+          {
+            "qty": 1,
+            "name": "Pizza grande Calabresa",
+            "notes": null,
+            "item_id": "e0000000-0000-4000-b000-000000000001",
+            "options": [],
+            "line_total": 59.9,
+            "photo_path": null,
+            "unit_price": 59.9
+          },
+          {
+            "qty": 1,
+            "name": "Refrigerante 2 L",
+            "notes": null,
+            "item_id": "e0000000-0000-4000-b000-000000000002",
+            "options": [],
+            "line_total": 12,
+            "photo_path": null,
+            "unit_price": 12
+          }
+        ],
+        "subtotal": 71.9,
+        "delivery_fee": 11.84,
+        "delivery_discount": 0,
+        "discount_coupon": 0,
+        "discount_points": 0,
+        "points_used": 0,
+        "points_earned": 71,
+        "coupon_id": null,
+        "redemption_id": null,
+        "total": 83.74,
+        "payment_method": "dinheiro",
+        "payment_status": "pendente",
+        "notes": null,
+        "status": "novo",
+        "delivered_by": "motoboy",
+        "prep_minutes": null,
+        "accept_deadline": "2026-12-02T22:54:01.053231+00:00",
+        "accepted_at": null,
+        "ready_at": null,
+        "delivered_at": null,
+        "cancel_reason": null,
+        "cancelled_by": null,
+        "scheduled_for": null,
+        "created_at": "2026-12-02T22:51:01.053231+00:00",
+        "updated_at": "2026-12-02T22:51:01.053231+00:00",
+        "tier_free_delivery": false
+      }
+    },
+    {
+      "etapa": "fim",
+      "cliente": {
+        "status": "entregue",
+        "payment_status": "pago",
+        "d": true
+      },
+      "eventos": [
+        "novo",
+        "aceito",
+        "em_preparo",
+        "pronto",
+        "coletado",
+        "em_transito",
+        "entregue"
+      ],
+      "rewards_lancamentos": 3,
+      "delivery_price": "11.84"
+    }
+  ]
+}

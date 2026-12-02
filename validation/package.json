@@ -1,0 +1,9 @@
+{
+  "name": "motofreela-validation",
+  "private": true,
+  "description": "Validação do piloto contra um Postgres local isolado (ver README).",
+  "type": "module",
+  "dependencies": {
+    "pg": "8.13.1"
+  }
+}

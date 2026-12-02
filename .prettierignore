@@ -4,3 +4,6 @@ docs/
 pnpm-lock.yaml
 .next/
 .expo/
+
+# Saída gerada pela validação do piloto
+validation/evidence

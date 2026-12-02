@@ -1,0 +1,135 @@
+{
+  "at": "2026-12-02T23:04:30.423Z",
+  "results": [
+    {
+      "name": "pedido feito com o painel \"offline\" aparece na busca seguinte",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "recarregar a página não relança pedido",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "loja recusa com motivo → cliente vê \"recusado\" e pagamento estornado",
+      "ok": true,
+      "detail": "{\"status\":\"recusado\",\"payment_status\":\"estornado\"}"
+    },
+    {
+      "name": "recusa sem motivo é bloqueada",
+      "ok": true,
+      "detail": "Informe o motivo"
+    },
+    {
+      "name": "prazo de aceite vencido → recusado automático",
+      "ok": true,
+      "detail": "{\"status\":\"recusado\",\"payment_status\":\"pendente\"}"
+    },
+    {
+      "name": "aceite depois do prazo é bloqueado",
+      "ok": true,
+      "detail": "Este pedido já foi respondido"
+    },
+    {
+      "name": "prazo de aceite configurado: 3 min",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cliente cancela antes do aceite",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sem motoboy online → entrega fica \"sem_profissionais\"",
+      "ok": true,
+      "detail": "sem_profissionais"
+    },
+    {
+      "name": "motoboy volta a ficar livre: o sistema procura sozinho",
+      "ok": false,
+      "detail": "continua sem_profissionais (só o botão \"Procurar de novo\" destrava)"
+    },
+    {
+      "name": "\"Procurar de novo\" da loja despacha de novo",
+      "ok": true,
+      "detail": "1 oferta"
+    },
+    {
+      "name": "motoboy desiste → nova entrega procurada sozinha, mesmo pedido",
+      "ok": false,
+      "detail": "desistência aceita · entregas do pedido: 1, ativa: nenhuma"
+    },
+    {
+      "name": "loja consegue destravar o pedido sozinha",
+      "ok": false,
+      "detail": "pedido \"pronto\" · Procurar de novo: A entrega já está procurando ou com motoboy · A loja entrega: Ative \"a loja pode entregar\" no perfil da loja"
+    },
+    {
+      "name": "pedido do Food continua 1 só",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "loja A não vê pedidos da loja B (painel)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "loja B vê só os seus",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "loja A não lê o pedido da loja B direto na tabela",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "loja A não consegue aceitar pedido da loja B",
+      "ok": true,
+      "detail": "Pedido não encontrado"
+    },
+    {
+      "name": "loja A não altera pedido da B por update direto",
+      "ok": true,
+      "detail": "permission denied for table food_orders"
+    },
+    {
+      "name": "loja A não vê a conversa do pedido da B",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cliente não vê pedido de outro cliente",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "outro motoboy não vê a oferta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "outro motoboy não aceita a oferta alheia",
+      "ok": true,
+      "detail": "Oferta não encontrada"
+    },
+    {
+      "name": "o motoboy da oferta aceita",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "aviso de oferta só para quem recebeu a oferta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "aviso de pedido novo da loja B só para a equipe da B",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
