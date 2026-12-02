@@ -11,6 +11,7 @@ import {
   FormError,
   Icon,
   Modal,
+  SecurityCodeCard,
   Skeleton,
   Text,
   useTheme,
@@ -77,6 +78,15 @@ export default function AcompanharFood() {
   const [now, setNow] = useState(Date.now());
   const [cancel, setCancel] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [secCode, setSecCode] = useState<string | null>(null);
+  const deliveryId = o?.delivered_by === 'motoboy' ? o.delivery_order_id : null;
+
+  useEffect(() => {
+    if (!deliveryId) return;
+    void client
+      .rpc('get_security_code', { p_order_id: deliveryId })
+      .then(({ data }) => setSecCode(data ?? null));
+  }, [client, deliveryId]);
 
   const load = useCallback(async () => {
     const [f, e] = await Promise.all([
@@ -263,12 +273,16 @@ export default function AcompanharFood() {
         </View>
       )}
 
-      {o.delivery_order_id && !ended ? (
+      {deliveryId && secCode && ['pronto', 'coletado', 'em_transito'].includes(o.status) ? (
+        <SecurityCodeCard code={secCode} />
+      ) : null}
+
+      {deliveryId && !ended && o.status !== 'entregue' ? (
         <Button
           label="Acompanhar o motoboy no mapa"
           iconLeft="Map"
           variant="outline"
-          onPress={() => router.push(`/pedido/${o.delivery_order_id}`)}
+          onPress={() => router.push(`/pedido/${deliveryId}`)}
         />
       ) : null}
 

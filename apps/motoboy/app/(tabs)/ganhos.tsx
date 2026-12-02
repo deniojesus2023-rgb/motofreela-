@@ -36,6 +36,7 @@ type Entry = {
   created_at: string;
   order_id: string | null;
   shift_id: string | null;
+  order: { type: string } | null;
 };
 type Periodo = 'hoje' | 'semana' | 'mes';
 const localDay = (iso: string) =>
@@ -79,7 +80,7 @@ export default function Ganhos() {
     const [e, b, k, p] = await Promise.all([
       supabase
         .from('wallet_entries')
-        .select('id, kind, amount, description, created_at, order_id, shift_id')
+        .select('id, kind, amount, description, created_at, order_id, shift_id, order:orders(type)')
         .eq('courier_id', profile.id)
         .gte('created_at', since)
         .order('created_at', { ascending: false })
@@ -352,7 +353,11 @@ export default function Ganhos() {
                 subtitle={`${formatDateTime(new Date(x.created_at))}${x.kind === 'indicacao' ? ' · liberada' : ''}`}
                 value={`${Number(x.amount) > 0 ? '+ ' : '− '}${brl(Math.abs(Number(x.amount)))}`}
                 right={
-                  x.kind === 'indicacao' ? <Badge label="Indicação" tone="limeSoft" /> : undefined
+                  x.kind === 'indicacao' ? (
+                    <Badge label="Indicação" tone="limeSoft" />
+                  ) : x.order?.type === 'food' ? (
+                    <Badge label="Food" tone="dark" icon="UtensilsCrossed" />
+                  ) : undefined
                 }
               />
             ))}
