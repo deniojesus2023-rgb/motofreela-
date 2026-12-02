@@ -645,6 +645,284 @@ export type Database = {
           },
         ];
       };
+      customer_referral_codes: {
+        Row: {
+          active: boolean;
+          code: string;
+          created_at: string;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          code: string;
+          created_at?: string;
+          profile_id: string;
+        };
+        Update: {
+          active?: boolean;
+          code?: string;
+          created_at?: string;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'customer_referral_codes_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      customer_referrals: {
+        Row: {
+          code: string;
+          created_at: string;
+          id: string;
+          invalid_reason: string | null;
+          referee_id: string;
+          referrer_id: string;
+          rewarded_at: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          created_at?: string;
+          id?: string;
+          invalid_reason?: string | null;
+          referee_id: string;
+          referrer_id: string;
+          rewarded_at?: string | null;
+          status?: string;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          id?: string;
+          invalid_reason?: string | null;
+          referee_id?: string;
+          referrer_id?: string;
+          rewarded_at?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'customer_referrals_referee_id_fkey';
+            columns: ['referee_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'customer_referrals_referrer_id_fkey';
+            columns: ['referrer_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      food_order_events: {
+        Row: {
+          actor_id: string | null;
+          created_at: string;
+          food_order_id: string;
+          id: number;
+          note: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          actor_id?: string | null;
+          created_at?: string;
+          food_order_id: string;
+          id?: never;
+          note?: string | null;
+          status: string;
+        };
+        Update: {
+          actor_id?: string | null;
+          created_at?: string;
+          food_order_id?: string;
+          id?: never;
+          note?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'food_order_events_actor_id_fkey';
+            columns: ['actor_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'food_order_events_food_order_id_fkey';
+            columns: ['food_order_id'];
+            isOneToOne: false;
+            referencedRelation: 'food_orders';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      food_orders: {
+        Row: {
+          accept_deadline: string;
+          accepted_at: string | null;
+          cancel_reason: string | null;
+          cancelled_by: string | null;
+          code: string;
+          coupon_id: string | null;
+          created_at: string;
+          customer_id: string;
+          delivered_at: string | null;
+          delivered_by: string;
+          delivery_discount: number;
+          delivery_fee: number;
+          delivery_order_id: string | null;
+          discount_coupon: number;
+          discount_points: number;
+          dropoff_address_id: string;
+          id: string;
+          items: NonNullable<Json>;
+          notes: string | null;
+          payment_method: Database['public']['Enums']['payment_method'];
+          payment_status: Database['public']['Enums']['payment_status'];
+          points_earned: number;
+          points_used: number;
+          prep_minutes: number | null;
+          ready_at: string | null;
+          redemption_id: string | null;
+          restaurant_id: string;
+          scheduled_for: string | null;
+          status: string;
+          subtotal: number;
+          total: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          accept_deadline: string;
+          accepted_at?: string | null;
+          cancel_reason?: string | null;
+          cancelled_by?: string | null;
+          code?: string;
+          coupon_id?: string | null;
+          created_at?: string;
+          customer_id: string;
+          delivered_at?: string | null;
+          delivered_by?: string;
+          delivery_discount?: number;
+          delivery_fee?: number;
+          delivery_order_id?: string | null;
+          discount_coupon?: number;
+          discount_points?: number;
+          dropoff_address_id: string;
+          id?: string;
+          items: NonNullable<Json>;
+          notes?: string | null;
+          payment_method: Database['public']['Enums']['payment_method'];
+          payment_status?: Database['public']['Enums']['payment_status'];
+          points_earned?: number;
+          points_used?: number;
+          prep_minutes?: number | null;
+          ready_at?: string | null;
+          redemption_id?: string | null;
+          restaurant_id: string;
+          scheduled_for?: string | null;
+          status?: string;
+          subtotal: number;
+          total: number;
+          updated_at?: string;
+        };
+        Update: {
+          accept_deadline?: string;
+          accepted_at?: string | null;
+          cancel_reason?: string | null;
+          cancelled_by?: string | null;
+          code?: string;
+          coupon_id?: string | null;
+          created_at?: string;
+          customer_id?: string;
+          delivered_at?: string | null;
+          delivered_by?: string;
+          delivery_discount?: number;
+          delivery_fee?: number;
+          delivery_order_id?: string | null;
+          discount_coupon?: number;
+          discount_points?: number;
+          dropoff_address_id?: string;
+          id?: string;
+          items?: NonNullable<Json>;
+          notes?: string | null;
+          payment_method?: Database['public']['Enums']['payment_method'];
+          payment_status?: Database['public']['Enums']['payment_status'];
+          points_earned?: number;
+          points_used?: number;
+          prep_minutes?: number | null;
+          ready_at?: string | null;
+          redemption_id?: string | null;
+          restaurant_id?: string;
+          scheduled_for?: string | null;
+          status?: string;
+          subtotal?: number;
+          total?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'food_orders_cancelled_by_fkey';
+            columns: ['cancelled_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'food_orders_coupon_fk';
+            columns: ['coupon_id'];
+            isOneToOne: false;
+            referencedRelation: 'reward_coupons';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'food_orders_customer_id_fkey';
+            columns: ['customer_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'food_orders_delivery_order_id_fkey';
+            columns: ['delivery_order_id'];
+            isOneToOne: false;
+            referencedRelation: 'orders';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'food_orders_dropoff_address_id_fkey';
+            columns: ['dropoff_address_id'];
+            isOneToOne: false;
+            referencedRelation: 'addresses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'food_orders_redemption_fk';
+            columns: ['redemption_id'];
+            isOneToOne: false;
+            referencedRelation: 'reward_redemptions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'food_orders_restaurant_id_fkey';
+            columns: ['restaurant_id'];
+            isOneToOne: false;
+            referencedRelation: 'restaurants';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       legal_acceptances: {
         Row: {
           accepted_at: string;
@@ -677,6 +955,181 @@ export type Database = {
             columns: ['profile_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      menu_categories: {
+        Row: {
+          created_at: string;
+          id: string;
+          name: string;
+          position: number;
+          restaurant_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          name: string;
+          position?: number;
+          restaurant_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          name?: string;
+          position?: number;
+          restaurant_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'menu_categories_restaurant_id_fkey';
+            columns: ['restaurant_id'];
+            isOneToOne: false;
+            referencedRelation: 'restaurants';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      menu_items: {
+        Row: {
+          category_id: string | null;
+          created_at: string;
+          description: string | null;
+          id: string;
+          is_available: boolean;
+          is_featured: boolean;
+          name: string;
+          photo_path: string | null;
+          position: number;
+          price: number;
+          promo_price: number | null;
+          restaurant_id: string;
+          tags: string[];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_id?: string | null;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          is_available?: boolean;
+          is_featured?: boolean;
+          name: string;
+          photo_path?: string | null;
+          position?: number;
+          price: number;
+          promo_price?: number | null;
+          restaurant_id: string;
+          tags?: string[];
+          updated_at?: string;
+        };
+        Update: {
+          category_id?: string | null;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          is_available?: boolean;
+          is_featured?: boolean;
+          name?: string;
+          photo_path?: string | null;
+          position?: number;
+          price?: number;
+          promo_price?: number | null;
+          restaurant_id?: string;
+          tags?: string[];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'menu_items_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'menu_categories';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'menu_items_restaurant_id_fkey';
+            columns: ['restaurant_id'];
+            isOneToOne: false;
+            referencedRelation: 'restaurants';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      menu_option_groups: {
+        Row: {
+          id: string;
+          item_id: string;
+          max: number;
+          min: number;
+          name: string;
+          position: number;
+          required: boolean;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          item_id: string;
+          max?: number;
+          min?: number;
+          name: string;
+          position?: number;
+          required?: boolean;
+        };
+        Update: {
+          id?: string;
+          item_id?: string;
+          max?: number;
+          min?: number;
+          name?: string;
+          position?: number;
+          required?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'menu_option_groups_item_id_fkey';
+            columns: ['item_id'];
+            isOneToOne: false;
+            referencedRelation: 'menu_items';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      menu_options: {
+        Row: {
+          group_id: string;
+          id: string;
+          is_available: boolean;
+          name: string;
+          position: number;
+          price_delta: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          group_id: string;
+          id?: string;
+          is_available?: boolean;
+          name: string;
+          position?: number;
+          price_delta?: number;
+        };
+        Update: {
+          group_id?: string;
+          id?: string;
+          is_available?: boolean;
+          name?: string;
+          position?: number;
+          price_delta?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'menu_options_group_id_fkey';
+            columns: ['group_id'];
+            isOneToOne: false;
+            referencedRelation: 'menu_option_groups';
             referencedColumns: ['id'];
           },
         ];
@@ -1906,6 +2359,724 @@ export type Database = {
             referencedColumns: ['id'];
           },
         ];
+      };
+      restaurant_members: {
+        Row: {
+          created_at: string;
+          profile_id: string;
+          restaurant_id: string;
+          role: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          profile_id: string;
+          restaurant_id: string;
+          role?: string;
+        };
+        Update: {
+          created_at?: string;
+          profile_id?: string;
+          restaurant_id?: string;
+          role?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'restaurant_members_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'restaurant_members_restaurant_id_fkey';
+            columns: ['restaurant_id'];
+            isOneToOne: false;
+            referencedRelation: 'restaurants';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      restaurant_reviews: {
+        Row: {
+          comment: string | null;
+          created_at: string;
+          food_order_id: string;
+          id: string;
+          restaurant_id: string;
+          stars: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          comment?: string | null;
+          created_at?: string;
+          food_order_id: string;
+          id?: string;
+          restaurant_id: string;
+          stars: number;
+        };
+        Update: {
+          comment?: string | null;
+          created_at?: string;
+          food_order_id?: string;
+          id?: string;
+          restaurant_id?: string;
+          stars?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'restaurant_reviews_food_order_id_fkey';
+            columns: ['food_order_id'];
+            isOneToOne: true;
+            referencedRelation: 'food_orders';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'restaurant_reviews_restaurant_id_fkey';
+            columns: ['restaurant_id'];
+            isOneToOne: false;
+            referencedRelation: 'restaurants';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      restaurants: {
+        Row: {
+          address_id: string | null;
+          category: string;
+          city_id: string;
+          cover_path: string | null;
+          created_at: string;
+          delivery_fee_rule: NonNullable<Json>;
+          description: string | null;
+          id: string;
+          is_demo: boolean;
+          is_open: boolean;
+          logo_path: string | null;
+          min_order: number;
+          name: string;
+          opening_hours: NonNullable<Json>;
+          phone: string | null;
+          prep_time_min: number;
+          rating_avg: number;
+          rating_count: number;
+          slug: string;
+          status: string;
+          store_delivers: boolean;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          address_id?: string | null;
+          category: string;
+          city_id: string;
+          cover_path?: string | null;
+          created_at?: string;
+          delivery_fee_rule?: NonNullable<Json>;
+          description?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          is_open?: boolean;
+          logo_path?: string | null;
+          min_order?: number;
+          name: string;
+          opening_hours?: NonNullable<Json>;
+          phone?: string | null;
+          prep_time_min?: number;
+          rating_avg?: number;
+          rating_count?: number;
+          slug: string;
+          status?: string;
+          store_delivers?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          address_id?: string | null;
+          category?: string;
+          city_id?: string;
+          cover_path?: string | null;
+          created_at?: string;
+          delivery_fee_rule?: NonNullable<Json>;
+          description?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          is_open?: boolean;
+          logo_path?: string | null;
+          min_order?: number;
+          name?: string;
+          opening_hours?: NonNullable<Json>;
+          phone?: string | null;
+          prep_time_min?: number;
+          rating_avg?: number;
+          rating_count?: number;
+          slug?: string;
+          status?: string;
+          store_delivers?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'restaurants_address_id_fkey';
+            columns: ['address_id'];
+            isOneToOne: false;
+            referencedRelation: 'addresses';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'restaurants_city_id_fkey';
+            columns: ['city_id'];
+            isOneToOne: false;
+            referencedRelation: 'cities';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      reward_accounts: {
+        Row: {
+          balance: number;
+          lifetime: number;
+          pending: number;
+          points_12m: number;
+          profile_id: string;
+          tier_id: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          balance?: number;
+          lifetime?: number;
+          pending?: number;
+          points_12m?: number;
+          profile_id: string;
+          tier_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          balance?: number;
+          lifetime?: number;
+          pending?: number;
+          points_12m?: number;
+          profile_id?: string;
+          tier_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reward_accounts_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: true;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reward_accounts_tier_id_fkey';
+            columns: ['tier_id'];
+            isOneToOne: false;
+            referencedRelation: 'reward_tiers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      reward_coupon_grants: {
+        Row: {
+          coupon_id: string;
+          created_at: string;
+          profile_id: string;
+          reason: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          coupon_id: string;
+          created_at?: string;
+          profile_id: string;
+          reason?: string | null;
+        };
+        Update: {
+          coupon_id?: string;
+          created_at?: string;
+          profile_id?: string;
+          reason?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reward_coupon_grants_coupon_id_fkey';
+            columns: ['coupon_id'];
+            isOneToOne: false;
+            referencedRelation: 'reward_coupons';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reward_coupon_grants_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      reward_coupon_uses: {
+        Row: {
+          coupon_id: string;
+          food_order_id: string;
+          profile_id: string;
+          used_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          coupon_id: string;
+          food_order_id: string;
+          profile_id: string;
+          used_at?: string;
+        };
+        Update: {
+          coupon_id?: string;
+          food_order_id?: string;
+          profile_id?: string;
+          used_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reward_coupon_uses_coupon_id_fkey';
+            columns: ['coupon_id'];
+            isOneToOne: false;
+            referencedRelation: 'reward_coupons';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reward_coupon_uses_food_order_id_fkey';
+            columns: ['food_order_id'];
+            isOneToOne: false;
+            referencedRelation: 'food_orders';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reward_coupon_uses_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      reward_coupons: {
+        Row: {
+          active: boolean;
+          code: string;
+          created_at: string;
+          description: string | null;
+          ends_at: string | null;
+          first_order_only: boolean;
+          id: string;
+          min_order: number;
+          restaurant_id: string | null;
+          restricted: boolean;
+          starts_at: string | null;
+          tier_id: string | null;
+          type: string;
+          usage_limit_per_user: number;
+          value: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          code: string;
+          created_at?: string;
+          description?: string | null;
+          ends_at?: string | null;
+          first_order_only?: boolean;
+          id?: string;
+          min_order?: number;
+          restaurant_id?: string | null;
+          restricted?: boolean;
+          starts_at?: string | null;
+          tier_id?: string | null;
+          type: string;
+          usage_limit_per_user?: number;
+          value?: number;
+        };
+        Update: {
+          active?: boolean;
+          code?: string;
+          created_at?: string;
+          description?: string | null;
+          ends_at?: string | null;
+          first_order_only?: boolean;
+          id?: string;
+          min_order?: number;
+          restaurant_id?: string | null;
+          restricted?: boolean;
+          starts_at?: string | null;
+          tier_id?: string | null;
+          type?: string;
+          usage_limit_per_user?: number;
+          value?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reward_coupons_restaurant_id_fkey';
+            columns: ['restaurant_id'];
+            isOneToOne: false;
+            referencedRelation: 'restaurants';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reward_coupons_tier_id_fkey';
+            columns: ['tier_id'];
+            isOneToOne: false;
+            referencedRelation: 'reward_tiers';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      reward_ledger: {
+        Row: {
+          amount: number;
+          created_at: string;
+          description: string;
+          expires_at: string | null;
+          id: number;
+          idem_key: string;
+          kind: string;
+          profile_id: string;
+          ref_id: string | null;
+          source: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          created_at?: string;
+          description: string;
+          expires_at?: string | null;
+          id?: never;
+          idem_key: string;
+          kind: string;
+          profile_id: string;
+          ref_id?: string | null;
+          source: string;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          description?: string;
+          expires_at?: string | null;
+          id?: never;
+          idem_key?: string;
+          kind?: string;
+          profile_id?: string;
+          ref_id?: string | null;
+          source?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reward_ledger_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      reward_mission_progress: {
+        Row: {
+          claimed_at: string | null;
+          completed_at: string | null;
+          mission_id: string;
+          period_key: string;
+          profile_id: string;
+          progress: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          claimed_at?: string | null;
+          completed_at?: string | null;
+          mission_id: string;
+          period_key: string;
+          profile_id: string;
+          progress?: number;
+        };
+        Update: {
+          claimed_at?: string | null;
+          completed_at?: string | null;
+          mission_id?: string;
+          period_key?: string;
+          profile_id?: string;
+          progress?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reward_mission_progress_mission_id_fkey';
+            columns: ['mission_id'];
+            isOneToOne: false;
+            referencedRelation: 'reward_missions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reward_mission_progress_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      reward_missions: {
+        Row: {
+          active: boolean;
+          description: string;
+          ends_at: string | null;
+          goal: number;
+          icon: string;
+          id: string;
+          metric: string;
+          period: string;
+          position: number;
+          reward_points: number;
+          starts_at: string | null;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          description: string;
+          ends_at?: string | null;
+          goal: number;
+          icon?: string;
+          id?: string;
+          metric: string;
+          period?: string;
+          position?: number;
+          reward_points: number;
+          starts_at?: string | null;
+          title: string;
+        };
+        Update: {
+          active?: boolean;
+          description?: string;
+          ends_at?: string | null;
+          goal?: number;
+          icon?: string;
+          id?: string;
+          metric?: string;
+          period?: string;
+          position?: number;
+          reward_points?: number;
+          starts_at?: string | null;
+          title?: string;
+        };
+        Relationships: [];
+      };
+      reward_prizes: {
+        Row: {
+          active: boolean;
+          benefit: Json | null;
+          category: string;
+          conditions: string[];
+          created_at: string;
+          description: string | null;
+          id: string;
+          name: string;
+          partner_name: string | null;
+          partner_restaurant_id: string | null;
+          photo_path: string | null;
+          points_cost: number;
+          position: number;
+          stock: number | null;
+          validity_days: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          benefit?: Json | null;
+          category: string;
+          conditions?: string[];
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          name: string;
+          partner_name?: string | null;
+          partner_restaurant_id?: string | null;
+          photo_path?: string | null;
+          points_cost: number;
+          position?: number;
+          stock?: number | null;
+          validity_days?: number;
+        };
+        Update: {
+          active?: boolean;
+          benefit?: Json | null;
+          category?: string;
+          conditions?: string[];
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          name?: string;
+          partner_name?: string | null;
+          partner_restaurant_id?: string | null;
+          photo_path?: string | null;
+          points_cost?: number;
+          position?: number;
+          stock?: number | null;
+          validity_days?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reward_prizes_partner_restaurant_id_fkey';
+            columns: ['partner_restaurant_id'];
+            isOneToOne: false;
+            referencedRelation: 'restaurants';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      reward_redemptions: {
+        Row: {
+          code: string;
+          created_at: string;
+          expires_at: string;
+          id: string;
+          points: number;
+          prize_id: string;
+          profile_id: string;
+          status: string;
+          used_at: string | null;
+          used_order_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          created_at?: string;
+          expires_at: string;
+          id?: string;
+          points: number;
+          prize_id: string;
+          profile_id: string;
+          status?: string;
+          used_at?: string | null;
+          used_order_id?: string | null;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          points?: number;
+          prize_id?: string;
+          profile_id?: string;
+          status?: string;
+          used_at?: string | null;
+          used_order_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reward_redemptions_prize_id_fkey';
+            columns: ['prize_id'];
+            isOneToOne: false;
+            referencedRelation: 'reward_prizes';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reward_redemptions_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reward_redemptions_used_order_id_fkey';
+            columns: ['used_order_id'];
+            isOneToOne: false;
+            referencedRelation: 'food_orders';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      reward_rules: {
+        Row: {
+          created_by: string | null;
+          expiry_months: number;
+          id: string;
+          max_points_pct_order: number;
+          min_points_redeem: number;
+          pending_until: string;
+          points_per_real: number;
+          redeem_value_cents_per_point: number;
+          valid_from: string;
+          version: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_by?: string | null;
+          expiry_months: number;
+          id?: string;
+          max_points_pct_order: number;
+          min_points_redeem: number;
+          pending_until?: string;
+          points_per_real: number;
+          redeem_value_cents_per_point: number;
+          valid_from?: string;
+          version: string;
+        };
+        Update: {
+          created_by?: string | null;
+          expiry_months?: number;
+          id?: string;
+          max_points_pct_order?: number;
+          min_points_redeem?: number;
+          pending_until?: string;
+          points_per_real?: number;
+          redeem_value_cents_per_point?: number;
+          valid_from?: string;
+          version?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reward_rules_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      reward_tiers: {
+        Row: {
+          benefits: NonNullable<Json>;
+          color: string | null;
+          free_deliveries_month: number | null;
+          free_delivery_min_order: number | null;
+          id: string;
+          min_points_12m: number;
+          multiplier: number;
+          name: string;
+          points_expire: boolean;
+          position: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          benefits?: NonNullable<Json>;
+          color?: string | null;
+          free_deliveries_month?: number | null;
+          free_delivery_min_order?: number | null;
+          id?: string;
+          min_points_12m: number;
+          multiplier: number;
+          name: string;
+          points_expire?: boolean;
+          position?: number;
+        };
+        Update: {
+          benefits?: NonNullable<Json>;
+          color?: string | null;
+          free_deliveries_month?: number | null;
+          free_delivery_min_order?: number | null;
+          id?: string;
+          min_points_12m?: number;
+          multiplier?: number;
+          name?: string;
+          points_expire?: boolean;
+          position?: number;
+        };
+        Relationships: [];
       };
       route_cache: {
         Row: {
@@ -3358,7 +4529,7 @@ export type Database = {
         | 'entregue'
         | 'cancelada'
         | 'sem_profissionais';
-      order_type: 'express' | 'empresa' | 'agendada' | 'recorrente';
+      order_type: 'express' | 'empresa' | 'agendada' | 'recorrente' | 'food';
       package_size: 'P' | 'M' | 'G';
       payment_method: 'pix' | 'cartao' | 'dinheiro' | 'faturado';
       payment_status: 'pendente' | 'autorizado' | 'pago' | 'estornado' | 'falhou';
@@ -3514,7 +4685,7 @@ export const Constants = {
         'cancelada',
         'sem_profissionais',
       ],
-      order_type: ['express', 'empresa', 'agendada', 'recorrente'],
+      order_type: ['express', 'empresa', 'agendada', 'recorrente', 'food'],
       package_size: ['P', 'M', 'G'],
       payment_method: ['pix', 'cartao', 'dinheiro', 'faturado'],
       payment_status: ['pendente', 'autorizado', 'pago', 'estornado', 'falhou'],
