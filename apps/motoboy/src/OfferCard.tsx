@@ -9,6 +9,7 @@ import {
 } from '@motofreela/db';
 import { Badge, Button, Card, Icon, Text, useTheme } from '@motofreela/ui/native';
 import { brl, dayLabel, type OfferRow } from './work';
+import { foodStore, isFood } from './food';
 
 /** Segundos que faltam até a oferta vencer. */
 export function useSecondsLeft(expiresAt?: string) {
@@ -66,7 +67,15 @@ export function OfferCard({
         />
       </View>
       <View style={styles.tags}>
-        <Badge label={offer.shift ? 'Turno' : 'Entrega avulsa'} tone="limeSoft" />
+        {isFood(o) ? (
+          <Badge
+            label={`Food · ${foodStore(o) ?? 'Restaurante'}`}
+            tone="dark"
+            icon="UtensilsCrossed"
+          />
+        ) : (
+          <Badge label={offer.shift ? 'Turno' : 'Entrega avulsa'} tone="limeSoft" />
+        )}
         {offer.shift ? (
           <Badge
             label={`${dayLabel(offer.shift.date)} · ${formatHourRange(offer.shift.start_time, offer.shift.end_time)}`}

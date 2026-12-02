@@ -36,6 +36,7 @@ import { compressPhoto } from '../../src/photo';
 import { arrivalLabel, useRoute } from '@motofreela/auth';
 import { supabase } from '../../src/supabase';
 import { brl, currentPosition, useDashboard } from '../../src/work';
+import { useFoodInfo } from '../../src/food';
 
 type Step = 1 | 2 | 3 | 4 | 5;
 
@@ -93,6 +94,20 @@ export default function Entrega() {
   const [sos, setSos] = useState(false);
   const [me, setMe] = useState<{ lat: number; lng: number } | null>(null);
   const route = useRoute(supabase, order?.pickup, order?.dropoff);
+  const food = useFoodInfo(order);
+  const [now, setNow] = useState(() => Date.now());
+  const waitingKitchen = !!food && (food.status === 'em_preparo' || food.status === 'aceito');
+  useEffect(() => {
+    if (!waitingKitchen) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [waitingKitchen]);
+  // A loja marcou pronto enquanto o parceiro esperava: aviso.
+  const wasWaiting = useRef(false);
+  useEffect(() => {
+    if (wasWaiting.current && food?.status === 'pronto') playSound('confirmar');
+    wasWaiting.current = waitingKitchen;
+  }, [food?.status, waitingKitchen]);
 
   // Cliente cancelou enquanto o parceiro executava: alerta forte.
   const lastStatus = useRef<string | null>(null);
@@ -268,6 +283,12 @@ export default function Entrega() {
   const target = toPickup ? order.pickup : order.dropoff;
   const etaKm = me && target ? Math.round(haversineKm(me, target) * 1.3 * 10) / 10 : null;
   const cash = order.payment_method === 'dinheiro';
+  // No Food em dinheiro o motoboy recebe o valor do pedido inteiro (comida + entrega).
+  const cashAmount = food ? food.total : order.price_total;
+  const readyIn =
+    waitingKitchen && food?.ready_at
+      ? Math.round((new Date(food.ready_at).getTime() - now) / 1000)
+      : null;
 
   if (step === 5) {
     return (
@@ -290,7 +311,7 @@ export default function Entrega() {
         </Card>
         {cash ? (
           <Text tone="secondary" align="center">
-            Pagamento em dinheiro: {brl(order.price_total)} recebidos do cliente.
+            Pagamento em dinheiro: {brl(cashAmount)} recebidos do cliente.
           </Text>
         ) : null}
         <Button
@@ -401,14 +422,41 @@ export default function Entrega() {
           </Card>
         ) : null}
 
+        {food && step <= 2 ? (
+          <Card tone={waitingKitchen ? 'limeSoft' : 'surface'}>
+            <View style={styles.row}>
+              <HeroIcon name={waitingKitchen ? 'ChefHat' : 'PackageCheck'} tone="lime" />
+              <View style={styles.flex}>
+                <Text variant="caption" tone="secondary">
+                  Food · {food.restaurant} · {food.code}
+                </Text>
+                <Text variant="title3">
+                  {waitingKitchen
+                    ? readyIn != null && readyIn > 0
+                      ? `Aguardando preparo · pronto em ${Math.floor(readyIn / 60)}:${String(readyIn % 60).padStart(2, '0')}`
+                      : 'Aguardando preparo · quase pronto'
+                    : 'Pedido pronto para coletar'}
+                </Text>
+              </View>
+            </View>
+            {food.items?.length ? (
+              <Text variant="small" tone="secondary" style={styles.items}>
+                {food.items.map((i) => `${i.qty}× ${i.name}`).join(' · ')}
+              </Text>
+            ) : null}
+          </Card>
+        ) : null}
+
         {step === 2 ? (
           <Card>
             <Text variant="title3">Confira antes de sair</Text>
             {[
-              'O pacote está fechado e sem danos',
+              food
+                ? 'Confira os itens com a loja e se a embalagem está lacrada'
+                : 'O pacote está fechado e sem danos',
               order.notes ? `Observação: ${order.notes}` : 'Tamanho e peso conferem com o pedido',
               cash
-                ? `Pagamento em dinheiro: receber ${brl(order.price_total)} na entrega`
+                ? `Pagamento em dinheiro: receber ${brl(cashAmount)} na entrega`
                 : `Pago no app (${PAYMENT_LABEL[order.payment_method]})`,
             ].map((t) => (
               <View key={t} style={styles.check}>
@@ -449,7 +497,7 @@ export default function Entrega() {
                 />
                 {cash ? (
                   <Text variant="small" tone="secondary">
-                    Receba {brl(order.price_total)} em dinheiro antes de concluir.
+                    Receba {brl(cashAmount)} em dinheiro antes de concluir.
                   </Text>
                 ) : null}
               </Card>
@@ -475,9 +523,10 @@ export default function Entrega() {
           />
         ) : step === 2 ? (
           <Button
-            label="Confirmar coleta"
+            label={waitingKitchen ? 'Aguardando a loja marcar pronto' : 'Confirmar coleta'}
             iconRight="ArrowRight"
             loading={busy}
+            disabled={waitingKitchen}
             onPress={() =>
               void act(async () => {
                 if (await move('coletado')) await move('em_transito');
@@ -555,4 +604,5 @@ const styles = StyleSheet.create({
   actionsRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
   check: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
   footer: { padding: 16 },
+  items: { marginTop: 10 },
 });

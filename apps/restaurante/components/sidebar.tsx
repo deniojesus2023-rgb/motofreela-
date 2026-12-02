@@ -20,7 +20,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { href: '/', label: 'Início', icon: LayoutGrid },
-  { href: '/pedidos', label: 'Pedidos', icon: Receipt, soon: true },
+  { href: '/pedidos', label: 'Pedidos', icon: Receipt },
   { href: '/cardapio', label: 'Cardápio', icon: BookOpen },
   { href: '/loja', label: 'Perfil da loja', icon: Store },
   { href: '/equipe', label: 'Equipe', icon: Users, ownerOnly: true },
