@@ -217,3 +217,95 @@ test('Mensagens: a loja vê as não lidas do pedido e responde o cliente', async
   expect(calls.some((c) => c.path === 'rpc/mark_thread_read')).toBe(true);
   await page.screenshot({ path: 'test-results/visual/restaurante-mensagens.png' });
 });
+
+test('Notificações da loja (29d): aceitar pedido e reativar produto direto da lista', async ({
+  context,
+  page,
+}) => {
+  const calls = await mockSupabase(context, { uid: UID }, (path) => {
+    if (path === 'rpc/my_restaurants')
+      return [
+        {
+          id: 'r1',
+          slug: 'bella-pizza',
+          name: 'Bella Pizza',
+          status: 'ativo',
+          is_open: true,
+          logo_path: null,
+          is_demo: false,
+          role: 'dono',
+        },
+      ];
+    if (path === 'rpc/claim_restaurant_invites') return 0;
+    if (path === 'profiles')
+      return { id: UID, role: 'cliente', full_name: 'Denis Jesus', phone: '+5531990001801' };
+    if (path === 'restaurants') return { prep_time_min: 25, store_delivers: false };
+    if (path === 'notifications')
+      return [
+        {
+          id: 'n1',
+          template: 'motoboy_retirada',
+          payload: {
+            title: 'Motoboy a caminho para retirar',
+            body: 'Rafael Souza · pedido MF-48314 está pronto?',
+          },
+          created_at: isoIn(-6),
+          read_at: null,
+        },
+        {
+          id: 'n2',
+          template: 'avaliacao_loja',
+          payload: {
+            title: 'Nova avaliação ★★★★★',
+            body: '“Pizza chegou quentinha e no horário.”',
+          },
+          created_at: isoIn(-50),
+          read_at: null,
+        },
+        {
+          id: 'n3',
+          template: 'produto_esgotado',
+          payload: {
+            item_id: 'i1',
+            title: 'Produto esgotado',
+            body: 'Calabresa ficou indisponível no cardápio. Reativar?',
+          },
+          created_at: isoIn(-120),
+          read_at: null,
+        },
+      ];
+    if (path === 'rpc/my_pending_actions')
+      return [
+        {
+          kind: 'pedido_loja',
+          id: 'f9',
+          ref_id: 'f9',
+          code: 'MF-48320',
+          deadline: isoIn(2.2),
+          started: isoIn(-0.5),
+          valor: 54,
+          itens: '1× Pizza grande Calabresa · 1× Guaraná 2 L',
+          cliente: 'Juliana S.',
+          pagamento: 'pix',
+          pago: true,
+          restaurant_id: 'r1',
+        },
+      ];
+    if (path === 'rpc/notification_refs') return { orders: {}, shifts: {} };
+    if (path === 'rpc/food_order_transition') return {};
+    return undefined;
+  });
+  await page.goto('/notificacoes/');
+  await expect(page.getByText('Bella Pizza · aberta')).toBeVisible();
+  await expect(page.getByText('Novo pedido #MF-48320')).toBeVisible();
+  await expect(page.getByText('1× Pizza grande Calabresa · 1× Guaraná 2 L')).toBeVisible();
+  await expect(page.getByText('R$ 54,00')).toBeVisible();
+  await expect(page.getByText('Hoje · 3 novas')).toBeVisible();
+  await page.screenshot({ path: 'test-results/visual/notificacoes-29d.png', fullPage: true });
+  await page.getByRole('button', { name: 'Aceitar', exact: true }).click();
+  await expect
+    .poll(() => calls.find((c) => c.path === 'rpc/food_order_transition')?.body)
+    .toMatchObject({ p_order: 'f9', p_to: 'em_preparo', p_prep_minutes: 25 });
+  await page.getByRole('button', { name: 'Reativar', exact: true }).click();
+  await expect.poll(() => calls.some((c) => c.path.startsWith('menu_items'))).toBe(true);
+});

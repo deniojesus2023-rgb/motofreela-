@@ -2,8 +2,17 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useAuth } from '@motofreela/auth';
-import { BookOpen, LayoutGrid, LogOut, Receipt, Store, Users, type LucideIcon } from 'lucide-react';
+import { useAuth, useInboxContext } from '@motofreela/auth';
+import {
+  Bell,
+  BookOpen,
+  LayoutGrid,
+  LogOut,
+  Receipt,
+  Store,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ROLE_LABEL, useRestaurant } from '@/lib/restaurant';
 import { Logo } from '@/components/ui/logo';
@@ -21,6 +30,7 @@ interface NavItem {
 const NAV: NavItem[] = [
   { href: '/', label: 'Início', icon: LayoutGrid },
   { href: '/pedidos', label: 'Pedidos', icon: Receipt },
+  { href: '/notificacoes', label: 'Notificações', icon: Bell },
   { href: '/cardapio', label: 'Cardápio', icon: BookOpen },
   { href: '/loja', label: 'Perfil da loja', icon: Store },
   { href: '/equipe', label: 'Equipe', icon: Users, ownerOnly: true },
@@ -31,6 +41,7 @@ export function Sidebar() {
   const router = useRouter();
   const { client, profile } = useAuth();
   const { restaurants, current, select } = useRestaurant();
+  const { unread } = useInboxContext();
   const name = profile?.full_name || 'Equipe da loja';
   const initials = name
     .split(' ')
@@ -107,6 +118,14 @@ export function Sidebar() {
             >
               <Icon className="size-[18px] shrink-0" strokeWidth={1.6} />
               <span className="whitespace-nowrap">{label}</span>
+              {href === '/notificacoes' && unread ? (
+                <span
+                  aria-label={`${unread} não lida${unread > 1 ? 's' : ''}`}
+                  className="ml-auto grid min-w-5 place-items-center rounded-full bg-graphite px-1.5 text-caption font-bold text-lime"
+                >
+                  {unread > 99 ? '99+' : unread}
+                </span>
+              ) : null}
             </Link>
           );
         })}

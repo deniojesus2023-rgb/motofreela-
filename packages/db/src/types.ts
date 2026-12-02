@@ -1384,6 +1384,8 @@ export type Database = {
       orders: {
         Row: {
           accepted_at: string | null;
+          approval_deadline: string | null;
+          approval_status: string | null;
           cancel_reason: string | null;
           cancelled_by: string | null;
           category: Database['public']['Enums']['delivery_category'];
@@ -1437,6 +1439,8 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           accepted_at?: string | null;
+          approval_deadline?: string | null;
+          approval_status?: string | null;
           cancel_reason?: string | null;
           cancelled_by?: string | null;
           category: Database['public']['Enums']['delivery_category'];
@@ -1489,6 +1493,8 @@ export type Database = {
         };
         Update: {
           accepted_at?: string | null;
+          approval_deadline?: string | null;
+          approval_status?: string | null;
           cancel_reason?: string | null;
           cancelled_by?: string | null;
           category?: Database['public']['Enums']['delivery_category'];
@@ -1838,6 +1844,7 @@ export type Database = {
           deleted_at: string | null;
           full_name: string;
           id: string;
+          notification_prefs: NonNullable<Json>;
           phone: string | null;
           role: Database['public']['Enums']['user_role'];
           theme: Database['public']['Enums']['theme_pref'];
@@ -1856,6 +1863,7 @@ export type Database = {
           deleted_at?: string | null;
           full_name?: string;
           id: string;
+          notification_prefs?: NonNullable<Json>;
           phone?: string | null;
           role?: Database['public']['Enums']['user_role'];
           theme?: Database['public']['Enums']['theme_pref'];
@@ -1873,6 +1881,7 @@ export type Database = {
           deleted_at?: string | null;
           full_name?: string;
           id?: string;
+          notification_prefs?: NonNullable<Json>;
           phone?: string | null;
           role?: Database['public']['Enums']['user_role'];
           theme?: Database['public']['Enums']['theme_pref'];
@@ -3531,6 +3540,8 @@ export type Database = {
         Args: { p_amount: number; p_order_id: string };
         Returns: {
           accepted_at: string | null;
+          approval_deadline: string | null;
+          approval_status: string | null;
           cancel_reason: string | null;
           cancelled_by: string | null;
           category: Database['public']['Enums']['delivery_category'];
@@ -3894,7 +3905,15 @@ export type Database = {
         Returns: number;
       };
       cnpj_available: { Args: { p_cnpj: string }; Returns: boolean };
+      company_daily_notices: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       company_dashboard: { Args: { p_company: string }; Returns: Json };
+      company_decide_order: {
+        Args: { p_approve: boolean; p_order: string };
+        Returns: Json;
+      };
       company_team: { Args: { p_company: string }; Returns: Json };
       complete_shifts: { Args: Record<PropertyKey, never>; Returns: number };
       complete_signup: {
@@ -3916,6 +3935,7 @@ export type Database = {
           deleted_at: string | null;
           full_name: string;
           id: string;
+          notification_prefs: NonNullable<Json>;
           phone: string | null;
           role: Database['public']['Enums']['user_role'];
           theme: Database['public']['Enums']['theme_pref'];
@@ -4010,6 +4030,8 @@ export type Database = {
         };
         Returns: {
           accepted_at: string | null;
+          approval_deadline: string | null;
+          approval_status: string | null;
           cancel_reason: string | null;
           cancelled_by: string | null;
           category: Database['public']['Enums']['delivery_category'];
@@ -4083,6 +4105,8 @@ export type Database = {
         };
         Returns: {
           accepted_at: string | null;
+          approval_deadline: string | null;
+          approval_status: string | null;
           cancel_reason: string | null;
           cancelled_by: string | null;
           category: Database['public']['Enums']['delivery_category'];
@@ -4285,6 +4309,10 @@ export type Database = {
       };
       dev_simulate_step: { Args: { p_order_id: string }; Returns: Json };
       direct_order_options: { Args: { p_order: string }; Returns: Json };
+      expire_company_approvals: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       expire_offers: { Args: Record<PropertyKey, never>; Returns: number };
       food_accept_timeout: { Args: Record<PropertyKey, never>; Returns: number };
       food_for_delivery: { Args: { p_order: string }; Returns: Json };
@@ -4452,6 +4480,8 @@ export type Database = {
         Args: { p_order: string };
         Returns: {
           accepted_at: string | null;
+          approval_deadline: string | null;
+          approval_status: string | null;
           cancel_reason: string | null;
           cancelled_by: string | null;
           category: Database['public']['Enums']['delivery_category'];
@@ -4604,11 +4634,16 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: number;
       };
+      mark_notifications_read_ids: {
+        Args: { p_ids: string[] };
+        Returns: number;
+      };
       mark_thread_read: { Args: { p_thread: string }; Returns: number };
       my_conversations: { Args: Record<PropertyKey, never>; Returns: Json };
       my_customer_referral: { Args: Record<PropertyKey, never>; Returns: Json };
       my_missions: { Args: Record<PropertyKey, never>; Returns: Json };
       my_page_stats: { Args: { p_days?: number }; Returns: Json };
+      my_pending_actions: { Args: Record<PropertyKey, never>; Returns: Json };
       my_pending_referral_commissions: {
         Args: Record<PropertyKey, never>;
         Returns: Json;
@@ -4642,10 +4677,16 @@ export type Database = {
           lng: number;
         }[];
       };
+      notification_refs: {
+        Args: { p_orders: string[]; p_shifts?: string[] };
+        Returns: Json;
+      };
       open_direct_order: {
         Args: { p_order: string };
         Returns: {
           accepted_at: string | null;
+          approval_deadline: string | null;
+          approval_status: string | null;
           cancel_reason: string | null;
           cancelled_by: string | null;
           category: Database['public']['Enums']['delivery_category'];
@@ -4820,6 +4861,8 @@ export type Database = {
         Args: { p_at: string; p_order: string };
         Returns: {
           accepted_at: string | null;
+          approval_deadline: string | null;
+          approval_status: string | null;
           cancel_reason: string | null;
           cancelled_by: string | null;
           category: Database['public']['Enums']['delivery_category'];
@@ -4989,6 +5032,8 @@ export type Database = {
         };
         Returns: {
           accepted_at: string | null;
+          approval_deadline: string | null;
+          approval_status: string | null;
           cancel_reason: string | null;
           cancelled_by: string | null;
           category: Database['public']['Enums']['delivery_category'];

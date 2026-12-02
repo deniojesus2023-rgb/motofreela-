@@ -1,39 +1,95 @@
+import { useMemo, useState } from 'react';
 import { router } from 'expo-router';
-import { useAuth, useInboxContext } from '@motofreela/auth';
-import { Button, InboxScreen, PushPromptCard } from '@motofreela/ui/native';
+import {
+  NC_FILTERS,
+  buildNotificationCenter,
+  ncCountdown,
+  ncFilter,
+  ncTime,
+  useAuth,
+  useInboxContext,
+  useNotificationCenterData,
+  type NCItem,
+} from '@motofreela/auth';
+import { rpcMessage } from '@motofreela/db';
+import {
+  FormError,
+  NotificationCenter,
+  NotificationWhatsAppRow,
+  PushPromptCard,
+} from '@motofreela/ui/native';
+import { goBack } from '../src/nav';
 import { enableWebPush } from '../src/push';
 import { supabase } from '../src/supabase';
 
-/** Sininho: avisos de pedidos, turnos, mensagens e suporte. */
+/** 29b / 29c · Central de notificações do Parceiro (claro e escuro). */
 export default function Notificacoes() {
-  const { profile } = useAuth();
-  const { items, markAllRead, markRead } = useInboxContext();
+  const { client, profile } = useAuth();
+  const { items, markAllRead, markManyRead, reload } = useInboxContext();
+  const [filter, setFilter] = useState('todas');
+  const [error, setError] = useState<string | null>(null);
+  const { pending, refs, now, reloadPending } = useNotificationCenterData(client, items, {
+    myId: profile?.id,
+  });
+
+  const model = useMemo(
+    () =>
+      items
+        ? ncFilter(buildNotificationCenter('parceiro', items, pending, refs, now), filter)
+        : null,
+    [items, pending, refs, now, filter],
+  );
+
+  const open = (it: NCItem) => {
+    if (it.ids.length) void markManyRead(it.ids);
+    if (it.url) router.push(it.url as never);
+  };
+
+  const act = async (it: NCItem, action: string) => {
+    if (it.ids.length) void markManyRead(it.ids);
+    if (action === 'detalhes') return void router.push(`/oferta/${it.pending?.id}` as never);
+    if (action === 'aceitar' && it.pending) {
+      setError(null);
+      const { error: e } = await supabase.rpc('respond_offer', {
+        p_offer_id: it.pending.id,
+        p_accept: true,
+      });
+      if (e) {
+        setError(rpcMessage(e));
+        await reloadPending();
+        return;
+      }
+      await Promise.all([reloadPending(), reload()]);
+      router.push(`/entrega/${it.pending.ref_id}` as never);
+    }
+  };
+
   return (
-    <InboxScreen
-      items={items}
-      onBack={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
+    <NotificationCenter
+      filters={NC_FILTERS.parceiro}
+      filter={filter}
+      onFilter={setFilter}
+      sections={model}
+      now={now}
+      time={(iso) => ncTime(iso, now)}
+      countdown={(d) => ncCountdown(d, now)}
+      onBack={() => goBack('/(tabs)')}
+      onSettings={() => router.push('/notificacoes-preferencias')}
+      onOpen={open}
+      onAction={act}
       onMarkAll={() => void markAllRead()}
-      onOpen={(n) => {
-        void markRead(n.id);
-        if (n.url) router.push(n.url as never);
-      }}
       header={
-        profile ? (
-          <PushPromptCard
-            reason="Receba o alerta de nova entrega mesmo com o celular bloqueado."
-            onEnable={() => enableWebPush(supabase, profile.id)}
-          />
-        ) : null
+        <>
+          <FormError message={error} />
+          {profile ? (
+            <PushPromptCard
+              reason="Receba o alerta de nova entrega mesmo com o celular bloqueado."
+              onEnable={() => enableWebPush(supabase, profile.id)}
+            />
+          ) : null}
+        </>
       }
-      footer={
-        <Button
-          label="Ver mensagens simuladas do WhatsApp"
-          variant="ghost"
-          size="sm"
-          iconLeft="MessageCircle"
-          onPress={() => router.push('/whatsapp')}
-        />
-      }
+      footer={<NotificationWhatsAppRow onPress={() => router.push('/whatsapp')} />}
     />
   );
 }

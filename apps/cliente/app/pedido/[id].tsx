@@ -226,13 +226,19 @@ export default function Acompanhamento() {
     router.replace('/pedido/novo');
   };
 
-  if (s === 'pendente' && order.scheduled_for)
+  const awaitingApproval = s === 'pendente' && order.approval_status === 'aguardando';
+  if (s === 'pendente' && order.scheduled_for && !awaitingApproval)
     return <Redirect href={`/pedido/agendado/${order.id}`} />;
 
   const head: { title: string; sub: string; right?: React.ReactNode } = (() => {
     switch (s) {
       case 'pendente':
       case 'buscando':
+        if (awaitingApproval)
+          return {
+            title: 'Aguardando aprovação',
+            sub: 'O pedido passou do seu limite do mês. O administrador da empresa precisa aprovar.',
+          };
         return isDirect
           ? {
               title: `Aguardando ${proFirst}`,
@@ -366,9 +372,11 @@ export default function Acompanhamento() {
               </View>
             </View>
             <Text variant="small" tone="secondary">
-              {isDirect
-                ? `${proFirst} tem 30 segundos para responder.`
-                : 'Normalmente alguém aceita em menos de 1 minuto.'}{' '}
+              {awaitingApproval
+                ? 'Assim que a empresa aprovar, chamamos um motoboy. Se ninguém responder em 30 min, o pedido é cancelado sem cobrança.'
+                : isDirect
+                  ? `${proFirst} tem 30 segundos para responder.`
+                  : 'Normalmente alguém aceita em menos de 1 minuto.'}{' '}
               {order.payment_method === 'dinheiro'
                 ? 'Você paga ao motoboy na entrega.'
                 : 'Você só paga depois que um motoboy aceitar.'}
