@@ -1,0 +1,66 @@
+{
+  "cenario": {
+    "ORDERS": 50,
+    "WINDOW_S": 90,
+    "SCALE": 10,
+    "BURST": 10,
+    "POLL_MS": 1000
+  },
+  "tentativas": 50,
+  "salvos": 50,
+  "erros_checkout": [],
+  "exibidos_no_painel": 50,
+  "vistos_pelos_dois_atendentes": 50,
+  "salvar_ms": {
+    "n": 50,
+    "p50": 8.8,
+    "p95": 83.5,
+    "max": 86.2
+  },
+  "aparecer_no_painel_ms": {
+    "n": 50,
+    "p50": 497.8,
+    "p95": 962.2,
+    "max": 983.3
+  },
+  "busca_painel_ms": {
+    "n": 468,
+    "p50": 5.6,
+    "p95": 9,
+    "max": 54.9
+  },
+  "buscas": 468,
+  "buscas_simultaneas_max_dois_paineis": 2,
+  "conflitos_atendentes": 100,
+  "conflitos_exemplos": [
+    "Este pedido já foi respondido",
+    "Só pedidos em preparo podem ser marcados como prontos"
+  ],
+  "erros_ofertas": 16,
+  "erros_ofertas_exemplos": [
+    "deadlock detected",
+    "Oferta já respondida"
+  ],
+  "banco": {
+    "pedidos": 50,
+    "entregues": 20,
+    "abertos": 30,
+    "por_status": {
+      "pronto": 30,
+      "entregue": 20
+    },
+    "entregas": 50,
+    "despachos_duplicados": 0,
+    "ofertas": 73,
+    "sem_motoboy": 30,
+    "ganho_duplicado": 0
+  }
+}
+PASSOU · pico 50: todo pedido tentado foi salvo · 50/50
+PASSOU · pico 50: banco tem exatamente os pedidos salvos · 50
+PASSOU · pico 50: todo pedido salvo apareceu no painel · 50/50
+PASSOU · pico 50: 1 entrega por pedido (sem despacho duplicado) · 50 entregas
+FALHOU · pico 50: todos entregues ao fim · {"pronto":30,"entregue":20}
+PASSOU · pico 50: nenhum ganho duplicado
+
+5/6 verificações passaram → evidence/03-pico-50.json

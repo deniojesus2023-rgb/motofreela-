@@ -309,3 +309,55 @@ test('Notificações da loja (29d): aceitar pedido e reativar produto direto da 
   await page.getByRole('button', { name: 'Reativar', exact: true }).click();
   await expect.poll(() => calls.some((c) => c.path.startsWith('menu_items'))).toBe(true);
 });
+
+test('Recuperação do painel: sem tempo real e após queda de conexão, o pedido novo aparece pela busca de 15 s', async ({
+  context,
+  page,
+}) => {
+  test.setTimeout(90_000);
+  type Row = Record<string, any>; // pedidos simulados
+  let list: Row[] = orders().slice(0, 1);
+  const calls = await mockSupabase(context, { uid: UID }, (path) => {
+    if (path === 'rpc/my_restaurants')
+      return [
+        {
+          id: 'r1',
+          slug: 'brasa-burger',
+          name: 'Brasa Burger',
+          status: 'ativo',
+          is_open: true,
+          logo_path: null,
+          is_demo: false,
+          role: 'dono',
+        },
+      ];
+    if (path === 'rpc/claim_restaurant_invites') return 0;
+    if (path === 'profiles')
+      return { id: UID, role: 'cliente', full_name: 'Denis Jesus', phone: '+5531990001801' };
+    if (path === 'restaurants') return { prep_time_min: 25, store_delivers: false };
+    if (path === 'rpc/restaurant_orders') return list;
+    return undefined;
+  });
+  await page.goto('/pedidos/');
+  await expect(page.getByText('MF-48321')).toBeVisible();
+
+  // Tempo real recusado (mock) + 6 s sem internet; nesse meio um pedido novo é salvo.
+  await context.setOffline(true);
+  list = [
+    { ...orders()[0], id: 'o9', code: 'MF-48999', customer: 'Novo C.', created_at: isoIn(0) },
+    ...list,
+  ];
+  const t0 = Date.now();
+  await page.waitForTimeout(6000);
+  await context.setOffline(false);
+  await expect(page.getByText('MF-48999')).toBeVisible({ timeout: 20_000 });
+  const ms = Date.now() - t0;
+  console.log(`painel: pedido salvo durante a queda apareceu em ${ms} ms (busca a cada 15 s)`);
+  expect(ms).toBeLessThan(21_000);
+
+  // Recarregar não duplica nem perde.
+  await page.reload();
+  await expect(page.getByText('MF-48999')).toHaveCount(1);
+  await expect(page.getByText('MF-48321')).toHaveCount(1);
+  expect(calls.filter((c) => c.path === 'rpc/restaurant_orders').length).toBeGreaterThan(2);
+});

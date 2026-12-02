@@ -428,3 +428,18 @@ test('Rewards v2: Níveis e Meus benefícios', async ({ context, page }) => {
   await page.getByRole('button', { name: 'Copiar código PRIMEIRA10' }).click();
   await expect(page.getByText('Código copiado')).toBeVisible();
 });
+
+test('Checkout: toque duplo no botão de pagar envia o pedido só uma vez', async ({
+  context,
+  page,
+}) => {
+  const calls = await setup(context);
+  await page.goto('/food/finalizar');
+  const pay = page.getByRole('button', { name: /Pagar com Pix/ });
+  await expect(pay).toBeEnabled();
+  await pay.dblclick();
+  await page.waitForTimeout(1500);
+  const n = calls.filter((c) => c.path === 'rpc/food_order_create').length;
+  console.log(`checkout: toque duplo gerou ${n} chamada(s) de food_order_create`);
+  expect(n).toBe(1);
+});

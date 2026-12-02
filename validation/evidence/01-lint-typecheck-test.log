@@ -1,0 +1,150 @@
+
+   • turbo 2.11.13
+   • Packages in scope: @motofreela/admin, @motofreela/auth, @motofreela/cliente, @motofreela/config, @motofreela/core, @motofreela/db, @motofreela/e2e, @motofreela/empresa, @motofreela/motoboy, @motofreela/restaurante, @motofreela/ui
+   • Running lint, typecheck, test in 11 packages
+   • Remote caching disabled
+
+@motofreela/e2e:typecheck: cache bypass, force executing ccc7fa0f73e75ea1
+@motofreela/empresa:lint: cache bypass, force executing f772206985e7e54b
+@motofreela/cliente:lint: cache bypass, force executing 8d86edd85c0a5efe
+@motofreela/restaurante:lint: cache bypass, force executing 7ca473458e5286b0
+@motofreela/db:lint: cache bypass, force executing 111b17e8d91a7e17
+@motofreela/db:test: cache bypass, force executing 03a6359bddf8c752
+@motofreela/admin:lint: cache bypass, force executing f14916547d95c9b1
+@motofreela/motoboy:lint: cache bypass, force executing 6954fe3a71d41919
+@motofreela/auth:lint: cache bypass, force executing 873360fdd9de3101
+@motofreela/ui:lint: cache bypass, force executing 48ca569125a2c6fe
+@motofreela/e2e:typecheck: 
+@motofreela/e2e:typecheck: > @motofreela/e2e@ typecheck /home/user/motofreela-/packages/e2e
+@motofreela/e2e:typecheck: > tsc --noEmit
+@motofreela/e2e:typecheck: 
+@motofreela/restaurante:lint: 
+@motofreela/restaurante:lint: > @motofreela/restaurante@0.1.0 lint /home/user/motofreela-/apps/restaurante
+@motofreela/restaurante:lint: > eslint app components lib
+@motofreela/restaurante:lint: 
+@motofreela/empresa:lint: 
+@motofreela/empresa:lint: > @motofreela/empresa@0.1.0 lint /home/user/motofreela-/apps/empresa
+@motofreela/empresa:lint: > eslint app components lib
+@motofreela/empresa:lint: 
+@motofreela/motoboy:lint: 
+@motofreela/motoboy:lint: > @motofreela/motoboy@0.1.0 lint /home/user/motofreela-/apps/motoboy
+@motofreela/motoboy:lint: > eslint app src
+@motofreela/motoboy:lint: 
+@motofreela/db:lint: 
+@motofreela/db:lint: > @motofreela/db@0.0.0 lint /home/user/motofreela-/packages/db
+@motofreela/db:lint: > eslint src
+@motofreela/db:lint: 
+@motofreela/admin:lint: 
+@motofreela/admin:lint: > @motofreela/admin@0.1.0 lint /home/user/motofreela-/apps/admin
+@motofreela/admin:lint: > eslint app components lib
+@motofreela/admin:lint: 
+@motofreela/auth:lint: 
+@motofreela/auth:lint: > @motofreela/auth@0.0.0 lint /home/user/motofreela-/packages/auth
+@motofreela/auth:lint: > eslint src
+@motofreela/auth:lint: 
+@motofreela/ui:lint: 
+@motofreela/ui:lint: > @motofreela/ui@0.0.0 lint /home/user/motofreela-/packages/ui
+@motofreela/ui:lint: > eslint src maps
+@motofreela/ui:lint: 
+@motofreela/db:test: 
+@motofreela/db:test: > @motofreela/db@0.0.0 test /home/user/motofreela-/packages/db
+@motofreela/db:test: > vitest run
+@motofreela/db:test: 
+@motofreela/cliente:lint: 
+@motofreela/cliente:lint: > @motofreela/cliente@0.1.0 lint /home/user/motofreela-/apps/cliente
+@motofreela/cliente:lint: > eslint app src
+@motofreela/cliente:lint: 
+@motofreela/db:test: 
+@motofreela/db:test:  RUN  v3.2.7 /home/user/motofreela-/packages/db
+@motofreela/db:test: 
+@motofreela/core:lint: cache bypass, force executing 8c6647a780e92fb6
+@motofreela/core:lint: 
+@motofreela/core:lint: > @motofreela/core@0.0.0 lint /home/user/motofreela-/packages/core
+@motofreela/core:lint: > eslint src
+@motofreela/core:lint: 
+@motofreela/db:test:  ✓ src/parity.test.ts (3 tests) 22ms
+@motofreela/db:test: 
+@motofreela/db:test:  Test Files  1 passed (1)
+@motofreela/db:test:       Tests  3 passed (3)
+@motofreela/db:test:    Start at  22:45:01
+@motofreela/db:test:    Duration  3.17s (transform 1.40s, setup 0ms, collect 2.03s, tests 22ms, environment 2ms, prepare 613ms)
+@motofreela/db:test: 
+@motofreela/core:test: cache bypass, force executing 0f146bf78f846304
+@motofreela/core:test: 
+@motofreela/core:test: > @motofreela/core@0.0.0 test /home/user/motofreela-/packages/core
+@motofreela/core:test: > vitest run
+@motofreela/core:test: 
+@motofreela/core:test: 
+@motofreela/core:test:  RUN  v3.2.7 /home/user/motofreela-/packages/core
+@motofreela/core:test: 
+@motofreela/core:test:  ✓ src/masks.test.ts (3 tests) 424ms
+@motofreela/core:test:    ✓ máscaras de digitação > dinheiro e placa  421ms
+@motofreela/core:test:  ✓ src/referral.test.ts (21 tests) 229ms
+@motofreela/core:test:  ✓ src/validators.test.ts (8 tests) 207ms
+@motofreela/core:typecheck: cache bypass, force executing 7198db1e4fb406d2
+@motofreela/core:test:  ✓ src/foodPricing.test.ts (11 tests) 24ms
+@motofreela/core:test:  ✓ src/pricing.test.ts (10 tests) 42ms
+@motofreela/core:test:  ✓ src/rewards.test.ts (11 tests) 36ms
+@motofreela/core:typecheck: 
+@motofreela/core:typecheck: > @motofreela/core@0.0.0 typecheck /home/user/motofreela-/packages/core
+@motofreela/core:typecheck: > tsc -p tsconfig.json
+@motofreela/core:typecheck: 
+@motofreela/core:test:  ✓ src/orderStateMachine.test.ts (7 tests) 22ms
+@motofreela/core:test:  ✓ src/geo.test.ts (2 tests) 16ms
+@motofreela/core:test: 
+@motofreela/core:test:  Test Files  8 passed (8)
+@motofreela/core:test:       Tests  73 passed (73)
+@motofreela/core:test:    Start at  22:45:08
+@motofreela/core:test:    Duration  2.40s (transform 700ms, setup 0ms, collect 1.17s, tests 1.00s, environment 1ms, prepare 1.32s)
+@motofreela/core:test: 
+@motofreela/ui:typecheck: cache bypass, force executing 2bd32ca2e2f42ad2
+@motofreela/db:typecheck: cache bypass, force executing 5c1029141b0e8b79
+@motofreela/db:typecheck: 
+@motofreela/db:typecheck: > @motofreela/db@0.0.0 typecheck /home/user/motofreela-/packages/db
+@motofreela/db:typecheck: > tsc -p tsconfig.json
+@motofreela/db:typecheck: 
+@motofreela/ui:typecheck: 
+@motofreela/ui:typecheck: > @motofreela/ui@0.0.0 typecheck /home/user/motofreela-/packages/ui
+@motofreela/ui:typecheck: > tsc -p tsconfig.json
+@motofreela/ui:typecheck: 
+@motofreela/auth:typecheck: cache bypass, force executing 17e333cea5a4751c
+@motofreela/auth:typecheck: 
+@motofreela/auth:typecheck: > @motofreela/auth@0.0.0 typecheck /home/user/motofreela-/packages/auth
+@motofreela/auth:typecheck: > tsc -p tsconfig.json
+@motofreela/auth:typecheck: 
+@motofreela/empresa:typecheck: cache bypass, force executing f3ac36a91f40ec41
+@motofreela/admin:typecheck: cache bypass, force executing b2b914b557455919
+@motofreela/motoboy:typecheck: cache bypass, force executing a0257ef6f22a883e
+@motofreela/restaurante:typecheck: cache bypass, force executing 0e8cecb48be43021
+@motofreela/cliente:typecheck: cache bypass, force executing de1604ac22ded985
+@motofreela/empresa:typecheck: 
+@motofreela/empresa:typecheck: > @motofreela/empresa@0.1.0 typecheck /home/user/motofreela-/apps/empresa
+@motofreela/empresa:typecheck: > tsc --noEmit
+@motofreela/empresa:typecheck: 
+@motofreela/admin:typecheck: 
+@motofreela/admin:typecheck: > @motofreela/admin@0.1.0 typecheck /home/user/motofreela-/apps/admin
+@motofreela/admin:typecheck: > tsc --noEmit
+@motofreela/admin:typecheck: 
+@motofreela/cliente:typecheck: 
+@motofreela/cliente:typecheck: > @motofreela/cliente@0.1.0 typecheck /home/user/motofreela-/apps/cliente
+@motofreela/cliente:typecheck: > tsc -p tsconfig.json
+@motofreela/cliente:typecheck: 
+@motofreela/restaurante:typecheck: 
+@motofreela/restaurante:typecheck: > @motofreela/restaurante@0.1.0 typecheck /home/user/motofreela-/apps/restaurante
+@motofreela/restaurante:typecheck: > tsc --noEmit
+@motofreela/restaurante:typecheck: 
+@motofreela/motoboy:typecheck: 
+@motofreela/motoboy:typecheck: > @motofreela/motoboy@0.1.0 typecheck /home/user/motofreela-/apps/motoboy
+@motofreela/motoboy:typecheck: > tsc -p tsconfig.json
+@motofreela/motoboy:typecheck: 
+
+ Tasks:    21 successful, 21 total
+Cached:    0 cached, 21 total
+  Time:    32.742s 
+
+ WARNING  no output files found for task @motofreela/core#test. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @motofreela/db#test. Please check your `outputs` key in `turbo.json`
+
+real	0m36.313s
+user	1m7.248s
+sys	0m6.132s

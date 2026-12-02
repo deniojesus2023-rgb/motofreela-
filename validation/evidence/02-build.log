@@ -1,0 +1,287 @@
+
+> @motofreela/admin@0.1.0 build /home/user/motofreela-/apps/admin
+> next build
+
+   ▲ Next.js 15.5.29
+   - Environments: .env.production
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 3.8s
+   Linting and checking validity of types ...
+
+ ⚠ The Next.js plugin was not detected in your ESLint configuration. See https://nextjs.org/docs/app/api-reference/config/eslint#migrating-existing-config
+   Collecting page data ...
+   Generating static pages (0/19) ...
+   Generating static pages (4/19) 
+   Generating static pages (9/19) 
+   Generating static pages (14/19) 
+ ✓ Generating static pages (19/19)
+   Finalizing page optimization ...
+   Collecting build traces ...
+   Exporting (0/2) ...
+ ✓ Exporting (2/2)
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                    3.51 kB         186 kB
+├ ○ /_not-found                            989 B         104 kB
+├ ○ /avaliacoes                          5.63 kB         184 kB
+├ ○ /clientes                            4.95 kB         197 kB
+├ ○ /configuracoes                       7.48 kB         186 kB
+├ ○ /financeiro                          5.31 kB         198 kB
+├ ○ /food                                4.94 kB         201 kB
+├ ○ /icon.svg                                0 B            0 B
+├ ○ /indicacoes                          7.68 kB         200 kB
+├ ○ /login                               5.25 kB         184 kB
+├ ○ /mapa                                4.72 kB         183 kB
+├ ○ /motoboys                             3.6 kB         200 kB
+├ ○ /precos                              6.12 kB         184 kB
+├ ○ /preview                             5.64 kB         130 kB
+├ ○ /relatorios                           6.5 kB         185 kB
+├ ○ /rewards                             13.5 kB         206 kB
+└ ○ /suporte                             6.82 kB         185 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/18-77e4e19a18867744.js        46.7 kB
+  ├ chunks/87c73c54-24122e7b92478d00.js  54.2 kB
+  └ other shared chunks (total)          1.92 kB
+
+
+○  (Static)  prerendered as static content
+
+
+> @motofreela/restaurante@0.1.0 build /home/user/motofreela-/apps/restaurante
+> next build
+
+   ▲ Next.js 15.5.29
+   - Environments: .env.production
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 3.0s
+   Linting and checking validity of types ...
+
+ ⚠ The Next.js plugin was not detected in your ESLint configuration. See https://nextjs.org/docs/app/api-reference/config/eslint#migrating-existing-config
+   Collecting page data ...
+   Generating static pages (0/12) ...
+   Generating static pages (3/12) 
+   Generating static pages (6/12) 
+   Generating static pages (9/12) 
+ ✓ Generating static pages (12/12)
+   Finalizing page optimization ...
+   Collecting build traces ...
+   Exporting (0/2) ...
+ ✓ Exporting (2/2)
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                    15.1 kB         204 kB
+├ ○ /_not-found                            989 B         104 kB
+├ ○ /cardapio                            4.02 kB         210 kB
+├ ○ /equipe                              4.36 kB         190 kB
+├ ○ /icon.svg                                0 B            0 B
+├ ○ /login                                2.7 kB         188 kB
+├ ○ /loja                                7.32 kB         193 kB
+├ ○ /notificacoes                        7.04 kB         206 kB
+├ ○ /pedidos                             10.3 kB         209 kB
+└ ○ /produto                             4.48 kB         210 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/18-77e4e19a18867744.js        46.7 kB
+  ├ chunks/87c73c54-24122e7b92478d00.js  54.2 kB
+  └ other shared chunks (total)          1.92 kB
+
+
+○  (Static)  prerendered as static content
+
+
+> @motofreela/empresa@0.1.0 build /home/user/motofreela-/apps/empresa
+> next build
+
+   ▲ Next.js 15.5.29
+   - Environments: .env.production
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 4.3s
+   Linting and checking validity of types ...
+
+ ⚠ The Next.js plugin was not detected in your ESLint configuration. See https://nextjs.org/docs/app/api-reference/config/eslint#migrating-existing-config
+   Collecting page data ...
+   Generating static pages (0/11) ...
+   Generating static pages (2/11) 
+   Generating static pages (5/11) 
+   Generating static pages (8/11) 
+ ✓ Generating static pages (11/11)
+   Finalizing page optimization ...
+   Collecting build traces ...
+   Exporting (0/2) ...
+ ✓ Exporting (2/2)
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                     5.5 kB         189 kB
+├ ○ /_not-found                            989 B         104 kB
+├ ○ /agendadas                           3.42 kB         204 kB
+├ ○ /entregas                            3.98 kB         201 kB
+├ ○ /equipe                              6.07 kB         186 kB
+├ ○ /faturas                             4.02 kB         188 kB
+├ ○ /icon.svg                                0 B            0 B
+├ ○ /login                               2.69 kB         182 kB
+└ ○ /pedir                               3.77 kB         192 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/18-77e4e19a18867744.js        46.7 kB
+  ├ chunks/87c73c54-24122e7b92478d00.js  54.2 kB
+  └ other shared chunks (total)          1.92 kB
+
+
+○  (Static)  prerendered as static content
+
+env: load .env.production
+env: export EXPO_PUBLIC_SUPABASE_URL EXPO_PUBLIC_SUPABASE_KEY EXPO_PUBLIC_SIMULATION EXPO_PUBLIC_VAPID_KEY
+Starting Metro Bundler
+Web node_modules/expo-router/entry.js ▓▓▓░░░░░░░░░░░░░ 19.1% ( 83/190)
+Web Bundled 3243ms node_modules/expo-router/entry.js (2822 modules)
+
+› Assets (64):
+../../node_modules/@expo-google-fonts/inter/100Thin_Italic/Inter_100Thin_Italic.1b97f7df9b976cfe530c18c09598e6f6.ttf (347 kB)
+../../node_modules/@expo-google-fonts/inter/100Thin/Inter_100Thin.ddbb1cd55ad509e82377bd10beed6506.ttf (343 kB)
+../../node_modules/@expo-google-fonts/inter/200ExtraLight_Italic/Inter_200ExtraLight_Italic.3d0662838915a7a16d01c262735d3d29.ttf (347 kB)
+../../node_modules/@expo-google-fonts/inter/200ExtraLight/Inter_200ExtraLight.e1f33daee21eb5998b13d3e05264d9a3.ttf (343 kB)
+../../node_modules/@expo-google-fonts/inter/300Light_Italic/Inter_300Light_Italic.17f8f23a2852bfa14ce5bf590c2a0e2c.ttf (347 kB)
+../../node_modules/@expo-google-fonts/inter/300Light/Inter_300Light.d2994e3dea3856e1834395ad6cce32af.ttf (343 kB)
+../../node_modules/@expo-google-fonts/inter/400Regular_Italic/Inter_400Regular_Italic.36cad9f97595b7759264b945d64502b4.ttf (346 kB)
+../../node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.51b6ad87261f18b6433ec52871ddfabc.ttf (342 kB)
+../../node_modules/@expo-google-fonts/inter/500Medium_Italic/Inter_500Medium_Italic.155406bfbfb023eb104728edfe62c0e9.ttf (346 kB)
+../../node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.137ab18bace28dd0bd83eb3b8ed2bc54.ttf (343 kB)
+../../node_modules/@expo-google-fonts/inter/600SemiBold_Italic/Inter_600SemiBold_Italic.a349d1ac188e1a67689432f44de99849.ttf (347 kB)
+../../node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.a5f35888d2da465de352e0dcfaf33324.ttf (344 kB)
+../../node_modules/@expo-google-fonts/inter/700Bold_Italic/Inter_700Bold_Italic.3398006c80026f0508aaaf4808950d56.ttf (348 kB)
+../../node_modules/@expo-google-fonts/inter/700Bold/Inter_700Bold.6e237de4f1f413afa2fcc45c77ac343a.ttf (344 kB)
+../../node_modules/@expo-google-fonts/inter/800ExtraBold_Italic/Inter_800ExtraBold_Italic.7ca909a56537d965feef41abe58b87e0.ttf (349 kB)
+../../node_modules/@expo-google-fonts/inter/800ExtraBold/Inter_800ExtraBold.6016034293c084aa0c056e83938bf1cc.ttf (345 kB)
+../../node_modules/@expo-google-fonts/inter/900Black_Italic/Inter_900Black_Italic.d5f78c24de59ce5e4bad405e10e71941.ttf (349 kB)
+../../node_modules/@expo-google-fonts/inter/900Black/Inter_900Black.bcec6eda9700a81ba92c483a2f2c02c1.ttf (345 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/200ExtraLight_Italic/PlusJakartaSans_200ExtraLight_Italic.61fa32023bed315ba0b30c3c65e72a4e.ttf (97.2 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/200ExtraLight/PlusJakartaSans_200ExtraLight.fdd89758261c9786825d3cdeaf8bc77d.ttf (94.8 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/300Light_Italic/PlusJakartaSans_300Light_Italic.896f455ad601bd4cea2e2865e7f8ba82.ttf (97.1 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/300Light/PlusJakartaSans_300Light.96e9519e0b4b43793371e04336d658cb.ttf (94.8 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/400Regular_Italic/PlusJakartaSans_400Regular_Italic.991a0b32ae96c0baea0bde1d089c31c1.ttf (96.9 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/400Regular/PlusJakartaSans_400Regular.dd3a1370a03dc0f2d7d093bd0ffe7c0b.ttf (94.8 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/500Medium_Italic/PlusJakartaSans_500Medium_Italic.398aa3fc207279a90a3311589d865743.ttf (97.1 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/500Medium/PlusJakartaSans_500Medium.0a825b3e08f62af5a9bc9130843b12ff.ttf (94.8 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/600SemiBold_Italic/PlusJakartaSans_600SemiBold_Italic.949372fb28f6081d7f1704c83f96a64c.ttf (97.1 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/600SemiBold/PlusJakartaSans_600SemiBold.73de6fb49299ccb6478575127008c120.ttf (94.8 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/700Bold_Italic/PlusJakartaSans_700Bold_Italic.0018f3803beb3f4896077c1a132a3623.ttf (97 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/700Bold/PlusJakartaSans_700Bold.bac8ecad2d6da4aa6b4200699a80a9dd.ttf (94.8 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/800ExtraBold_Italic/PlusJakartaSans_800ExtraBold_Italic.c28e0379a2d9a6e859e1729ba6a68a79.ttf (97 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/800ExtraBold/PlusJakartaSans_800ExtraBold.f90855567d2c693a26e66f7184645099.ttf (94.8 kB)
+../../node_modules/@react-navigation/elements/lib/module/assets/back-icon-mask.0a328cd9c1afd0afe8e3b1ec5165b1b4.png (653 B)
+../../node_modules/@react-navigation/elements/lib/module/assets/back-icon.35ba0eaec5a4f5ed12ca16fabeae451d.png (207 B)
+../../node_modules/@react-navigation/elements/lib/module/assets/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55.png (4 variations | 425 B)
+../../node_modules/@react-navigation/elements/lib/module/assets/close-icon.808e1b1b9b53114ec2838071a7e6daa7.png (4 variations | 235 B)
+../../node_modules/@react-navigation/elements/lib/module/assets/search-icon.286d67d3f74808a60a78d3ebf1a5fb57.png (928 B)
+../../node_modules/expo-router/assets/arrow_down.017bc6ba3fc25503e5eb5e53826d48a8.png (9.46 kB)
+../../node_modules/expo-router/assets/error.d1ea1496f9057eb392d5bbf3732a61b7.png (469 B)
+../../node_modules/expo-router/assets/file.19eeb73b9593a38f8e9f418337fc7d10.png (138 B)
+../../node_modules/expo-router/assets/forward.d8b800c443b8972542883e0b9de2bdc6.png (188 B)
+../../node_modules/expo-router/assets/pkg.ab19f4cbc543357183a20571f68380a3.png (364 B)
+../../node_modules/expo-router/assets/sitemap.412dd9275b6b48ad28f5e3d81bb1f626.png (465 B)
+../../node_modules/expo-router/assets/unmatched.20e71bdf79e3a97bf55fd9e164041578.png (4.75 kB)
+../../packages/ui/assets/sounds/alerta.4d18b0e807ba2e2362c2ee5eee17fb3a.wav (37.1 kB)
+../../packages/ui/assets/sounds/atencao.6fb7bda2da4342c85030200a64d25217.wav (21.2 kB)
+../../packages/ui/assets/sounds/aviso.9ff21efa40edc5544640d18053f9690a.wav (19.9 kB)
+../../packages/ui/assets/sounds/clique.912be419439269b53e745cac42210588.wav (1.81 kB)
+../../packages/ui/assets/sounds/confirmar.f9d782f057222903074732d5a9441632.wav (18.6 kB)
+../../packages/ui/assets/sounds/dinheiro.f73e542de9780ec0639a34bdb7dc32f9.wav (23.4 kB)
+../../packages/ui/assets/sounds/encontrado.3b0a9423a0a0cb36104ab23344883214.wav (41.1 kB)
+../../packages/ui/assets/sounds/enviado.61f14e5e449a26a422e4829ab85ea43d.wav (11.1 kB)
+../../packages/ui/assets/sounds/erro.9c9e1c460a85967d4630deaafcd66d7b.wav (12.8 kB)
+../../packages/ui/assets/sounds/mensagem.9492803902973f61020e5f730e208e4a.wav (5.34 kB)
+../../packages/ui/assets/sounds/oferta.c32e9f4c3fc7b324e9e86e1c1286e070.wav (60 kB)
+../../packages/ui/assets/sounds/suave.006f544b43bc911fd6b42080f5fe50de.wav (17.7 kB)
+../../packages/ui/assets/sounds/sucesso.4068619513ea99b4c6efdc4abd1b77c2.wav (33.1 kB)
+../../packages/ui/assets/sounds/tique.0681a56121ad79c89032e3603122cd42.wav (3.13 kB)
+
+› web bundles (2):
+_expo/static/css/web-7e7c5004b348d5d59b20e3ffd4933b87.css (7.76 kB)
+_expo/static/js/web/entry-2289320f354100f629ade5574245d41d.js (4.08 MB)
+
+› Files (3):
+favicon.ico (14.5 kB)
+index.html (2.91 kB)
+metadata.json (49 B)
+
+Exported: dist
+env: load .env.production
+env: export EXPO_PUBLIC_SUPABASE_URL EXPO_PUBLIC_SUPABASE_KEY EXPO_PUBLIC_VAPID_KEY
+Starting Metro Bundler
+Web Bundled 2067ms node_modules/expo-router/entry.js (2855 modules)
+
+› Assets (64):
+../../node_modules/@expo-google-fonts/inter/100Thin_Italic/Inter_100Thin_Italic.1b97f7df9b976cfe530c18c09598e6f6.ttf (347 kB)
+../../node_modules/@expo-google-fonts/inter/100Thin/Inter_100Thin.ddbb1cd55ad509e82377bd10beed6506.ttf (343 kB)
+../../node_modules/@expo-google-fonts/inter/200ExtraLight_Italic/Inter_200ExtraLight_Italic.3d0662838915a7a16d01c262735d3d29.ttf (347 kB)
+../../node_modules/@expo-google-fonts/inter/200ExtraLight/Inter_200ExtraLight.e1f33daee21eb5998b13d3e05264d9a3.ttf (343 kB)
+../../node_modules/@expo-google-fonts/inter/300Light_Italic/Inter_300Light_Italic.17f8f23a2852bfa14ce5bf590c2a0e2c.ttf (347 kB)
+../../node_modules/@expo-google-fonts/inter/300Light/Inter_300Light.d2994e3dea3856e1834395ad6cce32af.ttf (343 kB)
+../../node_modules/@expo-google-fonts/inter/400Regular_Italic/Inter_400Regular_Italic.36cad9f97595b7759264b945d64502b4.ttf (346 kB)
+../../node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.51b6ad87261f18b6433ec52871ddfabc.ttf (342 kB)
+../../node_modules/@expo-google-fonts/inter/500Medium_Italic/Inter_500Medium_Italic.155406bfbfb023eb104728edfe62c0e9.ttf (346 kB)
+../../node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.137ab18bace28dd0bd83eb3b8ed2bc54.ttf (343 kB)
+../../node_modules/@expo-google-fonts/inter/600SemiBold_Italic/Inter_600SemiBold_Italic.a349d1ac188e1a67689432f44de99849.ttf (347 kB)
+../../node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.a5f35888d2da465de352e0dcfaf33324.ttf (344 kB)
+../../node_modules/@expo-google-fonts/inter/700Bold_Italic/Inter_700Bold_Italic.3398006c80026f0508aaaf4808950d56.ttf (348 kB)
+../../node_modules/@expo-google-fonts/inter/700Bold/Inter_700Bold.6e237de4f1f413afa2fcc45c77ac343a.ttf (344 kB)
+../../node_modules/@expo-google-fonts/inter/800ExtraBold_Italic/Inter_800ExtraBold_Italic.7ca909a56537d965feef41abe58b87e0.ttf (349 kB)
+../../node_modules/@expo-google-fonts/inter/800ExtraBold/Inter_800ExtraBold.6016034293c084aa0c056e83938bf1cc.ttf (345 kB)
+../../node_modules/@expo-google-fonts/inter/900Black_Italic/Inter_900Black_Italic.d5f78c24de59ce5e4bad405e10e71941.ttf (349 kB)
+../../node_modules/@expo-google-fonts/inter/900Black/Inter_900Black.bcec6eda9700a81ba92c483a2f2c02c1.ttf (345 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/200ExtraLight_Italic/PlusJakartaSans_200ExtraLight_Italic.61fa32023bed315ba0b30c3c65e72a4e.ttf (97.2 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/200ExtraLight/PlusJakartaSans_200ExtraLight.fdd89758261c9786825d3cdeaf8bc77d.ttf (94.8 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/300Light_Italic/PlusJakartaSans_300Light_Italic.896f455ad601bd4cea2e2865e7f8ba82.ttf (97.1 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/300Light/PlusJakartaSans_300Light.96e9519e0b4b43793371e04336d658cb.ttf (94.8 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/400Regular_Italic/PlusJakartaSans_400Regular_Italic.991a0b32ae96c0baea0bde1d089c31c1.ttf (96.9 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/400Regular/PlusJakartaSans_400Regular.dd3a1370a03dc0f2d7d093bd0ffe7c0b.ttf (94.8 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/500Medium_Italic/PlusJakartaSans_500Medium_Italic.398aa3fc207279a90a3311589d865743.ttf (97.1 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/500Medium/PlusJakartaSans_500Medium.0a825b3e08f62af5a9bc9130843b12ff.ttf (94.8 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/600SemiBold_Italic/PlusJakartaSans_600SemiBold_Italic.949372fb28f6081d7f1704c83f96a64c.ttf (97.1 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/600SemiBold/PlusJakartaSans_600SemiBold.73de6fb49299ccb6478575127008c120.ttf (94.8 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/700Bold_Italic/PlusJakartaSans_700Bold_Italic.0018f3803beb3f4896077c1a132a3623.ttf (97 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/700Bold/PlusJakartaSans_700Bold.bac8ecad2d6da4aa6b4200699a80a9dd.ttf (94.8 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/800ExtraBold_Italic/PlusJakartaSans_800ExtraBold_Italic.c28e0379a2d9a6e859e1729ba6a68a79.ttf (97 kB)
+../../node_modules/@expo-google-fonts/plus-jakarta-sans/800ExtraBold/PlusJakartaSans_800ExtraBold.f90855567d2c693a26e66f7184645099.ttf (94.8 kB)
+../../node_modules/@react-navigation/elements/lib/module/assets/back-icon-mask.0a328cd9c1afd0afe8e3b1ec5165b1b4.png (653 B)
+../../node_modules/@react-navigation/elements/lib/module/assets/back-icon.35ba0eaec5a4f5ed12ca16fabeae451d.png (207 B)
+../../node_modules/@react-navigation/elements/lib/module/assets/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55.png (4 variations | 425 B)
+../../node_modules/@react-navigation/elements/lib/module/assets/close-icon.808e1b1b9b53114ec2838071a7e6daa7.png (4 variations | 235 B)
+../../node_modules/@react-navigation/elements/lib/module/assets/search-icon.286d67d3f74808a60a78d3ebf1a5fb57.png (928 B)
+../../node_modules/expo-router/assets/arrow_down.017bc6ba3fc25503e5eb5e53826d48a8.png (9.46 kB)
+../../node_modules/expo-router/assets/error.d1ea1496f9057eb392d5bbf3732a61b7.png (469 B)
+../../node_modules/expo-router/assets/file.19eeb73b9593a38f8e9f418337fc7d10.png (138 B)
+../../node_modules/expo-router/assets/forward.d8b800c443b8972542883e0b9de2bdc6.png (188 B)
+../../node_modules/expo-router/assets/pkg.ab19f4cbc543357183a20571f68380a3.png (364 B)
+../../node_modules/expo-router/assets/sitemap.412dd9275b6b48ad28f5e3d81bb1f626.png (465 B)
+../../node_modules/expo-router/assets/unmatched.20e71bdf79e3a97bf55fd9e164041578.png (4.75 kB)
+../../packages/ui/assets/sounds/alerta.4d18b0e807ba2e2362c2ee5eee17fb3a.wav (37.1 kB)
+../../packages/ui/assets/sounds/atencao.6fb7bda2da4342c85030200a64d25217.wav (21.2 kB)
+../../packages/ui/assets/sounds/aviso.9ff21efa40edc5544640d18053f9690a.wav (19.9 kB)
+../../packages/ui/assets/sounds/clique.912be419439269b53e745cac42210588.wav (1.81 kB)
+../../packages/ui/assets/sounds/confirmar.f9d782f057222903074732d5a9441632.wav (18.6 kB)
+../../packages/ui/assets/sounds/dinheiro.f73e542de9780ec0639a34bdb7dc32f9.wav (23.4 kB)
+../../packages/ui/assets/sounds/encontrado.3b0a9423a0a0cb36104ab23344883214.wav (41.1 kB)
+../../packages/ui/assets/sounds/enviado.61f14e5e449a26a422e4829ab85ea43d.wav (11.1 kB)
+../../packages/ui/assets/sounds/erro.9c9e1c460a85967d4630deaafcd66d7b.wav (12.8 kB)
+../../packages/ui/assets/sounds/mensagem.9492803902973f61020e5f730e208e4a.wav (5.34 kB)
+../../packages/ui/assets/sounds/oferta.c32e9f4c3fc7b324e9e86e1c1286e070.wav (60 kB)
+../../packages/ui/assets/sounds/suave.006f544b43bc911fd6b42080f5fe50de.wav (17.7 kB)
+../../packages/ui/assets/sounds/sucesso.4068619513ea99b4c6efdc4abd1b77c2.wav (33.1 kB)
+../../packages/ui/assets/sounds/tique.0681a56121ad79c89032e3603122cd42.wav (3.13 kB)
+
+› web bundles (2):
+_expo/static/css/web-e3fcbd3437ded59ca0bc278fcba889a3.css (8.06 kB)
+_expo/static/js/web/entry-eecf447edc568aa6093a02bef88af077.js (4.21 MB)
+
+› Files (3):
+favicon.ico (14.5 kB)
+index.html (2.94 kB)
+metadata.json (49 B)
+
+Exported: dist
+
+real	1m14.250s
+user	1m18.091s
+sys	0m10.993s
