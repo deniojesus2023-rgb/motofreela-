@@ -1,0 +1,284 @@
+import { expect, test, type BrowserContext } from '@playwright/test';
+import { isoIn, mockSupabase } from './mock';
+
+const UID = '255c874d-c4e2-4466-a38d-36c9d77908dc';
+const profile = {
+  id: UID,
+  role: 'cliente',
+  full_name: 'Juliana Silva',
+  phone: '+5531990001111',
+  city_id: '00000000-0000-4000-c000-000000000001',
+  cpf_masked: '***',
+  couriers: null,
+  terms_version: '2026-11',
+};
+
+function rewards(balance: number) {
+  return {
+    balance,
+    pending: 120,
+    lifetime: 2630,
+    points_12m: 2480,
+    expiring_30d: 150,
+    tier: {
+      id: 't1',
+      name: 'Prata',
+      multiplier: 1.25,
+      color: '#D5D9D2',
+      points_expire: true,
+      free_deliveries_month: 1,
+      free_delivery_min_order: null,
+      benefits: ['1,25 ponto a cada R$ 1'],
+      min_points_12m: 1000,
+    },
+    next_tier: { name: 'Ouro', min_points_12m: 3000, multiplier: 1.5 },
+    next_prize: { id: 'p2', name: 'Pizza grande Calabresa', points_cost: 2600, photo_path: null },
+    rule: {
+      version: '1.0',
+      points_per_real: 1,
+      expiry_months: 12,
+      cents_per_point: 1,
+      min_points_redeem: 500,
+      max_points_pct_order: 50,
+    },
+    coupons: [
+      {
+        code: 'PRIMEIRA10',
+        type: 'percentual',
+        value: 10,
+        min_order: 0,
+        ends_at: null,
+        description: '10% no primeiro pedido do Food',
+        restaurant: null,
+      },
+    ],
+  };
+}
+
+const prize = {
+  id: 'p1',
+  category: 'comida',
+  name: 'Brasa Clássico',
+  partner_name: 'Brasa Burger',
+  description: 'Pão brioche, blend de 160 g e cheddar.',
+  photo_path: null,
+  points_cost: 1200,
+  conditions: ['Válido para 1 unidade, sem adicionais.'],
+  validity_days: 30,
+  stock: null,
+  restaurant: { name: 'Brasa Burger' },
+};
+
+const bag = {
+  restaurant: {
+    id: 'r1',
+    slug: 'brasa-burger',
+    name: 'Brasa Burger',
+    logo_path: null,
+    prep_time_min: 25,
+  },
+  lines: [
+    {
+      key: 'i1||',
+      item_id: 'i1',
+      name: 'Brasa Clássico',
+      photo_path: null,
+      unit_price: 32.9,
+      qty: 2,
+      option_ids: [],
+      options_label: 'Ao ponto',
+      notes: null,
+    },
+  ],
+  notes: '',
+  coupon: '',
+  dropoff: {
+    label: 'Casa',
+    street: 'Rua das Flores',
+    number: '120',
+    district: 'Jardim',
+    lat: -20.01,
+    lng: -44.43,
+    address_id: 'a1',
+  },
+  payment: 'pix',
+};
+
+/** Cotação simulada com as mesmas regras do servidor: prêmio, entrega do nível e pontos até 50%. */
+function quote(body: Record<string, unknown> | null, balance: number) {
+  const sub = 65.8;
+  const fee = 13.48;
+  const disc = body?.p_redemption ? 32.9 : 0;
+  const ship = body?.p_tier_delivery === false ? 0 : fee;
+  const max = Math.min(balance, Math.floor(Math.min(sub * 0.5, sub + fee - ship - disc) * 100));
+  const used = body?.p_points ? max : 0;
+  return {
+    lines: [],
+    subtotal: sub,
+    delivery_fee: fee,
+    delivery_discount: ship,
+    discount_coupon: disc,
+    discount_points: used / 100,
+    total: Math.round((sub + fee - ship - disc - used / 100) * 100) / 100,
+    coupon: null,
+    redemption: body?.p_redemption
+      ? { id: body.p_redemption, name: 'Brasa Clássico', type: 'item' }
+      : null,
+    min_order: 20,
+    below_min: false,
+    open_now: true,
+    distance_km: 1.2,
+    out_of_area: false,
+    eta_min: 35,
+    rewards: {
+      balance,
+      tier: 'Prata',
+      multiplier: 1.25,
+      earn: 82,
+      max_points: max,
+      min_points: 500,
+      cents_per_point: 1,
+      points_used: used,
+      points_error: null,
+      tier_delivery: {
+        tier: 'Prata',
+        quota: 1,
+        used: 0,
+        min_order: null,
+        eligible: true,
+        applied: ship > 0,
+      },
+    },
+  };
+}
+
+async function setup(context: BrowserContext, opts: { logged?: boolean } = {}) {
+  let balance = 2480;
+  const reds: Record<string, unknown>[] = [];
+  let missions = [
+    {
+      id: 'm1',
+      title: 'Primeiro pedido',
+      description: 'Faça seu primeiro pedido',
+      icon: 'Flag',
+      goal: 1,
+      metric: 'primeiro_pedido',
+      reward_points: 200,
+      period: 'unica',
+      progress: 1,
+      completed_at: 'x',
+      claimed_at: 'x',
+    },
+    {
+      id: 'm3',
+      title: 'Explorador',
+      description: 'Peça em 3 restaurantes',
+      icon: 'Store',
+      goal: 3,
+      metric: 'restaurantes_distintos',
+      reward_points: 250,
+      period: 'mensal',
+      progress: 3,
+      completed_at: 'x',
+      claimed_at: null,
+    },
+  ];
+  const calls = await mockSupabase(
+    context,
+    { logged: opts.logged, storage: { 'mf.food.sacola': JSON.stringify(bag) } },
+    (path, body, url) => {
+      if (path === 'profiles') return profile;
+      if (path === 'rpc/my_rewards') return rewards(balance);
+      if (path === 'reward_prizes') return url.searchParams.get('id') ? [prize] : [prize];
+      if (path === 'rpc/rewards_redeem') {
+        balance -= 1200;
+        reds.unshift({
+          id: 'd1',
+          code: 'MF-RW-YAZD',
+          points: 1200,
+          created_at: isoIn(0),
+          expires_at: isoIn(60 * 24 * 30),
+          status: 'ativo',
+          used_at: null,
+          prize_id: 'p1',
+          name: 'Brasa Clássico',
+          category: 'comida',
+          photo_path: null,
+          partner: 'Brasa Burger',
+          restaurant_slug: 'brasa-burger',
+          benefit: { type: 'item' },
+        });
+        return { id: 'd1', code: 'MF-RW-YAZD', name: 'Brasa Clássico', balance };
+      }
+      if (path === 'rpc/my_redemptions') return reds;
+      if (path === 'rpc/food_quote') return quote(body, balance);
+      if (path === 'restaurants') return { slug: 'brasa-burger' };
+      if (path === 'rpc/my_missions') return missions;
+      if (path === 'rpc/rewards_claim_mission') {
+        missions = missions.map((m) => (m.id === body?.p_mission ? { ...m, claimed_at: 'x' } : m));
+        return { points: 250, balance };
+      }
+      if (path === 'rpc/customer_referral_preview') return { name: 'Juliana', coupon_value: 10 };
+      return undefined;
+    },
+  );
+  return calls;
+}
+
+test('Rewards: cartão do Início, Central, resgate com código e uso no checkout com pontos', async ({
+  context,
+  page,
+}) => {
+  const calls = await setup(context);
+  await page.goto('/');
+  const card = page.getByRole('button', { name: /MotoFreela Rewards, nível Prata, 2\.480 pontos/ });
+  await expect(card).toBeVisible();
+  await card.click();
+  await expect(
+    page.getByText('Faltam 120 pts para Pizza grande Calabresa', { exact: true }).last(),
+  ).toBeVisible();
+  await expect(page.getByText('150 pts vencem nos próximos 30 dias')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Catálogo' }).click();
+  await page.getByRole('button', { name: /Brasa Clássico, 1\.200 pontos/ }).click();
+  await page.getByRole('button', { name: 'Resgatar por 1.200 pts' }).click();
+  await page.getByRole('button', { name: 'Confirmar resgate' }).last().click();
+  await expect(page.getByText('MF-RW-YAZD')).toBeVisible();
+  await page.getByRole('button', { name: 'Ver em Meus benefícios' }).click();
+  await page.getByRole('button', { name: 'Usar Brasa Clássico' }).click();
+
+  await page.goto('/food/finalizar');
+  await expect(page.getByText('Entrega grátis', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Você vai ganhar/)).toBeVisible();
+  await page.getByRole('switch', { name: /Usar/ }).click();
+  await expect
+    .poll(() => calls.filter((c) => c.path === 'rpc/food_quote').at(-1)?.body)
+    .toMatchObject({
+      p_redemption: 'd1',
+      p_points: 1_000_000,
+      p_tier_delivery: true,
+    });
+  // 65,80 + 13,48 − 13,48 (nível) − 32,90 (prêmio) − 12,80 (1.280 pts) = 20,10
+  await expect(page.getByRole('button', { name: /Pagar com Pix/ })).toContainText('20,10');
+});
+
+test('Missões: receber uma missão concluída', async ({ context, page }) => {
+  const calls = await setup(context);
+  await page.goto('/rewards/missoes');
+  await expect(page.getByText('1 de 2')).toBeVisible();
+  await page.getByRole('button', { name: 'Receber: Explorador' }).click();
+  await expect(page.getByText('+250 pts · missão concluída')).toBeVisible();
+  await expect(page.getByText('2 de 2')).toBeVisible();
+  expect(calls.find((c) => c.path === 'rpc/rewards_claim_mission')?.body).toEqual({
+    p_mission: 'm3',
+  });
+});
+
+test('Convite /r/{código}: abre sem login e guarda o código', async ({ context, page }) => {
+  await setup(context, { logged: false });
+  await page.goto('/r/JULIANA-4K8');
+  await expect(page.getByText('Juliana te deu R$ 10,00 no primeiro pedido.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Criar conta e ganhar' })).toBeVisible();
+  const saved = await page.evaluate(() => localStorage.getItem('mf.rewards.ref'));
+  expect(JSON.parse(saved ?? '{}').code).toBe('JULIANA-4K8');
+});

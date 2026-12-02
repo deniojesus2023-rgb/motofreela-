@@ -35,7 +35,7 @@ export function OfferCard({
   onOpen?: () => void;
   compact?: boolean;
 }) {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const left = useSecondsLeft(offer.expires_at);
   const [busy, setBusy] = useState<'sim' | 'nao' | null>(null);
   const o = offer.order;
@@ -70,7 +70,7 @@ export function OfferCard({
         {isFood(o) ? (
           <Badge
             label={`Food · ${foodStore(o) ?? 'Restaurante'}`}
-            tone="dark"
+            tone={scheme === 'dark' ? 'lime' : 'dark'}
             icon="UtensilsCrossed"
           />
         ) : (

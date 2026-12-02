@@ -1,0 +1,20 @@
+# Entrega do Food no app Parceiro (Maestro). Precisa de um pedido do Food de teste já aceito pela loja
+# e oferecido a esta conta de motoboy (painel do restaurante → Aceitar). Rode também com o tema escuro
+# (Perfil → Aparência → Escuro).
+appId: br.com.motofreela.parceiro
+---
+- launchApp
+- tapOn: 'Ofertas'
+- assertVisible:
+    text: 'Food · .*'
+- tapOn: 'Aceitar'
+- tapOn: 'Iniciar ida à retirada'
+- assertVisible:
+    text: 'Aguardando preparo.*'
+- assertVisible: 'Aguardando a loja marcar pronto'
+# Marque o pedido como pronto no painel do restaurante; a tela libera a coleta sozinha.
+- extendedWaitUntil:
+    visible: 'Pedido pronto para coletar'
+    timeout: 120000
+- tapOn: 'Confirmar coleta'
+- assertVisible: 'Leve até o destino'

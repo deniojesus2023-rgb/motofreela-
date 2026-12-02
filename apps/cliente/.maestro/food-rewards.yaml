@@ -1,0 +1,39 @@
+# Food + Rewards no app do Cliente (Maestro). Rodar num aparelho ou emulador com o app de teste
+# já logado numa conta de teste com saldo de pontos (nunca em produção com pagamento real):
+#   maestro test apps/cliente/.maestro/food-rewards.yaml
+appId: br.com.motofreela.cliente
+---
+- launchApp
+- assertVisible: 'Rewards'
+- tapOn:
+    text: '.*MotoFreela Rewards, nível.*'
+- assertVisible: 'Seu saldo'
+- tapOn: 'Catálogo'
+- assertVisible: 'Catálogo de prêmios'
+- tapOn:
+    text: '.*Entrega grátis, 400 pontos.*'
+- tapOn:
+    text: 'Resgatar por 400 pts'
+- tapOn:
+    text: 'Confirmar resgate'
+    index: 1
+- assertVisible: 'Resgatado!'
+- assertVisible:
+    text: 'MF-RW-.*'
+- tapOn: 'Ver em Meus benefícios'
+- tapOn:
+    text: 'Usar Entrega grátis'
+- assertVisible: 'Food'
+- tapOn:
+    text: 'Brasa Burger'
+- tapOn:
+    text: 'Adicionar Refrigerante lata'
+- tapOn:
+    text: '.*Ver sacola.*'
+- assertVisible: 'Prêmio do Rewards'
+- tapOn: 'Continuar'
+- assertVisible: 'MotoFreela Rewards'
+- assertVisible:
+    text: '.*Você vai ganhar.*'
+- assertVisible:
+    text: 'Entrega grátis \(prêmio\)'
