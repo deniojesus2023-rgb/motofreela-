@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import type { IconName } from '@motofreela/ui/native';
@@ -207,3 +207,97 @@ export function couponCard(c: RewardCoupon) {
     d: `${min}${until}`,
   };
 }
+
+export interface Redemption {
+  id: string;
+  code: string;
+  points: number;
+  created_at: string;
+  expires_at: string;
+  status: 'ativo' | 'usado' | 'expirado' | 'cancelado';
+  used_at: string | null;
+  prize_id: string;
+  name: string;
+  category: 'comida' | 'entregas' | 'cupons' | 'produtos';
+  photo_path: string | null;
+  partner: string | null;
+  restaurant_slug: string | null;
+  benefit: { type?: 'frete' | 'valor' | 'item'; value?: number; min_order?: number } | null;
+}
+
+/** Prêmios resgatados (ativos primeiro). */
+export function useRedemptions() {
+  const { client, status } = useAuth();
+  const [rows, setRows] = useState<Redemption[] | null>(null);
+  const load = useCallback(async () => {
+    if (status !== 'logado') return;
+    const { data } = await client.rpc('my_redemptions');
+    setRows((data as unknown as Redemption[]) ?? []);
+  }, [client, status]);
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load]),
+  );
+  return { rows, reload: load };
+}
+
+/** Prêmios ativos que valem no Food (entrega, desconto ou produto desta loja). */
+export function useFoodPrizes(open: boolean, restaurantId: string | undefined) {
+  const { client, status } = useAuth();
+  const [rows, setRows] = useState<Redemption[]>([]);
+  useEffect(() => {
+    if (!open || status !== 'logado') return;
+    let alive = true;
+    void (async () => {
+      const [{ data }, slug] = await Promise.all([
+        client.rpc('my_redemptions'),
+        restaurantId
+          ? client
+              .from('restaurants')
+              .select('slug')
+              .eq('id', restaurantId)
+              .maybeSingle()
+              .then((r) => r.data?.slug ?? null)
+          : Promise.resolve(null),
+      ]);
+      if (!alive) return;
+      const list = ((data as unknown as Redemption[]) ?? []).filter(
+        (r) =>
+          r.status === 'ativo' &&
+          (r.benefit?.type === 'frete' ||
+            r.benefit?.type === 'valor' ||
+            (r.benefit?.type === 'item' && r.restaurant_slug === slug)),
+      );
+      setRows(list);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [client, status, open, restaurantId]);
+  return rows;
+}
+
+export interface Prize {
+  id: string;
+  category: 'comida' | 'entregas' | 'cupons' | 'produtos';
+  name: string;
+  partner_name: string | null;
+  description: string | null;
+  photo_path: string | null;
+  points_cost: number;
+  conditions: string[];
+  validity_days: number;
+  stock: number | null;
+  restaurant: { name: string } | null;
+}
+
+export const PRIZE_SELECT =
+  'id, category, name, partner_name, description, photo_path, points_cost, conditions, validity_days, stock, restaurant:restaurants(name)';
+
+export const CATEGORY_LABEL: Record<Prize['category'], string> = {
+  comida: 'Comida',
+  entregas: 'Entregas',
+  cupons: 'Cupons',
+  produtos: 'Produtos',
+};

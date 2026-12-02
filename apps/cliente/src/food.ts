@@ -187,6 +187,12 @@ export interface Bag {
   coupon: string;
   dropoff: Point | null;
   payment: 'pix' | 'cartao' | 'dinheiro';
+  /** Prêmio do Rewards aplicado (no lugar do cupom). */
+  redemption: { id: string; name: string; code: string } | null;
+  /** Usar o máximo de pontos permitido neste pedido. */
+  usePoints: boolean;
+  /** Aplicar a entrega grátis do nível, quando houver. */
+  tierDelivery: boolean;
 }
 
 const KEY = 'mf.food.sacola';
@@ -197,6 +203,9 @@ const empty = (): Bag => ({
   coupon: '',
   dropoff: null,
   payment: 'pix',
+  redemption: null,
+  usePoints: false,
+  tierDelivery: true,
 });
 let bag: Bag = empty();
 const listeners = new Set<() => void>();
@@ -229,7 +238,14 @@ export const bagStore = {
     const base =
       bag.restaurant?.id === restaurant.id
         ? bag
-        : { ...empty(), dropoff: bag.dropoff, payment: bag.payment };
+        : {
+            ...empty(),
+            dropoff: bag.dropoff,
+            payment: bag.payment,
+            // Cupom/prêmio escolhido antes de abrir uma loja continua valendo.
+            coupon: bag.restaurant ? '' : bag.coupon,
+            redemption: bag.restaurant ? null : bag.redemption,
+          };
     const key = `${line.item_id}|${[...line.option_ids].sort().join(',')}|${line.notes ?? ''}`;
     const same = base.lines.find((l) => l.key === key);
     const lines = same
@@ -283,8 +299,11 @@ export interface FoodQuote {
   delivery_fee: number | null;
   delivery_discount: number;
   discount_coupon: number;
+  discount_points?: number;
   total: number | null;
   coupon: { id?: string; code?: string; error?: string; description?: string } | null;
+  redemption?: { id?: string; code?: string; name?: string; type?: string; error?: string } | null;
+  rewards?: QuoteRewards | null;
   min_order: number;
   below_min: boolean;
   open_now: boolean;
@@ -292,6 +311,36 @@ export interface FoodQuote {
   out_of_area: boolean;
   eta_min: number;
 }
+
+export interface QuoteRewards {
+  balance: number;
+  tier: string;
+  multiplier: number;
+  earn: number;
+  max_points: number;
+  min_points: number;
+  cents_per_point: number;
+  points_used: number;
+  points_error: string | null;
+  tier_delivery: {
+    tier: string;
+    quota: number | null;
+    used: number;
+    min_order: number | null;
+    eligible: boolean;
+    applied: boolean;
+  };
+}
+
+/** Pontos pedidos ao servidor quando "Usar pontos" está ligado: ele limita ao máximo permitido. */
+export const ALL_POINTS = 1_000_000;
+
+/** Parâmetros de Rewards da cotação/pedido a partir da sacola. */
+export const bagRewardsArgs = (b: Bag, withPoints: boolean) => ({
+  p_redemption: b.redemption?.id ?? undefined,
+  p_points: withPoints && b.usePoints ? ALL_POINTS : undefined,
+  p_tier_delivery: b.tierDelivery,
+});
 
 /** Quem saiu do cardápio online para entrar volta para a sacola depois do login. */
 const INTENT = 'mf.food.checkout';

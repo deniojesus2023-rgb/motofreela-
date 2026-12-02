@@ -16,6 +16,7 @@ import {
 } from '@motofreela/ui/native';
 import {
   bagItems,
+  bagRewardsArgs,
   bagStore,
   bagSubtotal,
   brl,
@@ -24,7 +25,8 @@ import {
   useBag,
   type FoodQuote,
 } from '../../src/food';
-import { FoodPhoto, QtyPill, SumRow } from '../../src/FoodUI';
+import { useFoodPrizes } from '../../src/rewards';
+import { DiscountRows, FoodPhoto, QtyPill, SumRow } from '../../src/FoodUI';
 
 /** 23b · Sacola: itens, observação, cupom e resumo. */
 export default function Sacola() {
@@ -36,12 +38,15 @@ export default function Sacola() {
   const [couponOpen, setCouponOpen] = useState(false);
   const [code, setCode] = useState(bag.coupon);
   const [clear, setClear] = useState(false);
+  const prizes = useFoodPrizes(couponOpen, bag.restaurant?.id);
   const logged = status === 'logado';
   const key = JSON.stringify([
     bag.lines.map((l) => [l.key, l.qty]),
     bag.coupon,
     bag.dropoff?.lat,
     bag.dropoff?.lng,
+    bag.redemption?.id,
+    bag.tierDelivery,
   ]);
 
   useEffect(() => {
@@ -57,6 +62,7 @@ export default function Sacola() {
             : { lat: bag.dropoff.lat, lng: bag.dropoff.lng }
           : undefined,
         p_coupon: bag.coupon || undefined,
+        ...bagRewardsArgs(bag, false),
       })
       .then(({ data, error: e }) => {
         if (!alive) return;
@@ -189,8 +195,17 @@ export default function Sacola() {
         style={[styles.field, { backgroundColor: colors.surface }]}
       >
         <Icon name="TicketPercent" size={18} color={colors.textSecondary} />
-        <Text style={styles.flex}>Cupom</Text>
-        {bag.coupon ? (
+        <Text style={styles.flex}>{bag.redemption ? 'Prêmio do Rewards' : 'Cupom'}</Text>
+        {bag.redemption ? (
+          <Text
+            variant="small"
+            color={quote?.redemption?.error ? colors.error : colors.success}
+            style={styles.bold}
+            numberOfLines={1}
+          >
+            {quote?.redemption?.error ?? bag.redemption.name}
+          </Text>
+        ) : bag.coupon ? (
           <Text
             variant="small"
             color={couponOk ? colors.success : colors.error}
@@ -221,16 +236,7 @@ export default function Sacola() {
                     : brl(quote.delivery_fee)
               }
             />
-            {quote?.delivery_discount ? (
-              <SumRow
-                tone="success"
-                label="Entrega grátis (cupom)"
-                value={`− ${brl(quote.delivery_discount)}`}
-              />
-            ) : null}
-            {quote?.discount_coupon ? (
-              <SumRow tone="success" label="Cupom" value={`− ${brl(quote.discount_coupon)}`} />
-            ) : null}
+            {quote ? <DiscountRows quote={quote} /> : null}
             <View style={[styles.divider, { backgroundColor: colors.border }]} />
             <SumRow
               strong
@@ -256,10 +262,10 @@ export default function Sacola() {
         visible={couponOpen}
         onClose={() => setCouponOpen(false)}
         icon="TicketPercent"
-        title="Cupom de desconto"
+        title="Cupom ou prêmio"
         confirmLabel={code.trim() ? 'Aplicar' : 'Remover cupom'}
         onConfirm={() => {
-          bagStore.set({ coupon: code.trim().toUpperCase() });
+          bagStore.set({ coupon: code.trim().toUpperCase(), redemption: null });
           setCouponOpen(false);
         }}
       >
@@ -272,6 +278,49 @@ export default function Sacola() {
           accessibilityLabel="Código do cupom"
           style={[styles.couponInput, { borderColor: colors.inputBorder, color: colors.text }]}
         />
+        {logged && prizes.length ? (
+          <View style={styles.prizes}>
+            <Text variant="caption" tone="secondary">
+              Seus prêmios do Rewards
+            </Text>
+            {prizes.map((p) => {
+              const on = bag.redemption?.id === p.id;
+              return (
+                <Pressable
+                  key={p.id}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: on }}
+                  onPress={() => {
+                    bagStore.set({
+                      redemption: on ? null : { id: p.id, name: p.name, code: p.code },
+                      coupon: '',
+                    });
+                    setCode('');
+                    setCouponOpen(false);
+                  }}
+                  style={[
+                    styles.prize,
+                    { borderColor: on ? colors.text : colors.border },
+                    on && { backgroundColor: colors.primarySoft },
+                  ]}
+                >
+                  <Icon name="Gift" size={16} color={colors.text} />
+                  <View style={styles.flex}>
+                    <Text variant="small" style={styles.bold}>
+                      {p.name}
+                    </Text>
+                    <Text variant="caption" tone="secondary">
+                      {p.partner} · {p.code}
+                    </Text>
+                  </View>
+                  <Text variant="caption" style={styles.bold}>
+                    {on ? 'Remover' : 'Usar'}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
       </Modal>
       <Modal
         visible={clear}
@@ -323,6 +372,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 18,
+  },
+  prizes: { gap: 8, marginTop: 4 },
+  prize: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 12,
+    borderRadius: 14,
+    borderWidth: 1,
   },
   couponInput: {
     height: 48,

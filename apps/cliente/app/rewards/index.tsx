@@ -20,6 +20,7 @@ import {
   ptsMoney,
   useLedger,
   useMyRewards,
+  useRedemptions,
 } from '../../src/rewards';
 import { LedgerItem, ProgressBar } from '../../src/RewardsUI';
 
@@ -30,6 +31,9 @@ export default function Central() {
   const { colors } = useTheme();
   const { data, error, reload } = useMyRewards();
   const ledger = useLedger(3);
+  const { rows: redemptions } = useRedemptions();
+  const benefitsCount =
+    (data?.coupons.length ?? 0) + (redemptions ?? []).filter((r) => r.status === 'ativo').length;
   const [soon, setSoon] = useState<string | null>(null);
 
   if (error && !data) {
@@ -55,7 +59,7 @@ export default function Central() {
     badge?: string;
     lime?: boolean;
   }[] = [
-    { t: 'Catálogo', icon: 'Gift', lime: true },
+    { t: 'Catálogo', icon: 'Gift', lime: true, go: '/rewards/catalogo' },
     { t: 'Missões', icon: 'Target' },
     { t: 'Níveis', icon: 'Crown', go: '/rewards/niveis' },
     { t: 'Indique', icon: 'Users', badge: '+500' },
@@ -63,7 +67,8 @@ export default function Central() {
     {
       t: 'Benefícios',
       icon: 'Ticket',
-      badge: data?.coupons.length ? String(data.coupons.length) : undefined,
+      go: '/rewards/beneficios',
+      badge: benefitsCount ? String(benefitsCount) : undefined,
     },
   ];
 
@@ -163,6 +168,11 @@ export default function Central() {
         <Text variant="caption" tone="secondary" style={styles.caps}>
           Benefícios disponíveis
         </Text>
+        <Pressable accessibilityRole="button" onPress={() => router.push('/rewards/beneficios')}>
+          <Text variant="small" style={styles.semi}>
+            Ver todos
+          </Text>
+        </Pressable>
       </View>
       {data && data.coupons.length ? (
         <ScrollView
