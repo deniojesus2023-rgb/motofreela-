@@ -36,6 +36,7 @@ interface FoodOrder {
   delivery_discount: number;
   discount_coupon: number;
   total: number;
+  points_earned: number;
   payment_method: string;
   payment_status: string;
   notes: string | null;
@@ -93,7 +94,7 @@ export default function AcompanharFood() {
       client
         .from('food_orders')
         .select(
-          'id, code, status, items, subtotal, delivery_fee, delivery_discount, discount_coupon, total, payment_method, payment_status, notes, accept_deadline, accepted_at, ready_at, prep_minutes, delivery_order_id, delivered_by, cancel_reason, created_at, restaurant:restaurants(name, slug, logo_path)',
+          'id, code, status, items, subtotal, delivery_fee, delivery_discount, discount_coupon, total, payment_method, payment_status, notes, accept_deadline, accepted_at, ready_at, prep_minutes, points_earned, delivery_order_id, delivered_by, cancel_reason, created_at, restaurant:restaurants(name, slug, logo_path)',
         )
         .eq('id', id)
         .maybeSingle(),
@@ -320,6 +321,17 @@ export default function AcompanharFood() {
           <SumRow tone="success" label="Cupom" value={`− ${brl(o.discount_coupon)}`} />
         ) : null}
         <SumRow strong label="Total" value={brl(o.total)} />
+        {o.points_earned > 0 && !ended ? (
+          <SumRow
+            tone="success"
+            label={
+              o.status === 'entregue'
+                ? 'Rewards · pontos recebidos'
+                : 'Rewards · pendentes até a entrega'
+            }
+            value={`+ ${o.points_earned.toLocaleString('pt-BR')} pts`}
+          />
+        ) : null}
         <Text variant="caption" tone="secondary">
           {o.payment_method === 'pix'
             ? 'Pix'

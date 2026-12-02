@@ -4498,6 +4498,7 @@ export type Database = {
       my_referral_summary: { Args: Record<PropertyKey, never>; Returns: Json };
       my_referrals: { Args: Record<PropertyKey, never>; Returns: Json };
       my_restaurants: { Args: Record<PropertyKey, never>; Returns: Json };
+      my_rewards: { Args: Record<PropertyKey, never>; Returns: Json };
       nearby_couriers: {
         Args: { p_city: string };
         Returns: {
