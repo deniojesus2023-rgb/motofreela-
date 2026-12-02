@@ -14,6 +14,7 @@ import {
 } from '@motofreela/db';
 import { palette } from '@motofreela/ui';
 import {
+  Avatar,
   Badge,
   Button,
   Card,
@@ -37,6 +38,7 @@ import { arrivalLabel, useRoute } from '@motofreela/auth';
 import { supabase } from '../../src/supabase';
 import { brl, currentPosition, useDashboard } from '../../src/work';
 import { useFoodInfo } from '../../src/food';
+import { useOrderCustomer } from '../../src/customer';
 
 type Step = 1 | 2 | 3 | 4 | 5;
 
@@ -95,6 +97,7 @@ export default function Entrega() {
   const [me, setMe] = useState<{ lat: number; lng: number } | null>(null);
   const route = useRoute(supabase, order?.pickup, order?.dropoff);
   const food = useFoodInfo(order);
+  const customer = useOrderCustomer(order?.id);
   const [now, setNow] = useState(() => Date.now());
   const waitingKitchen = !!food && (food.status === 'em_preparo' || food.status === 'aceito');
   useEffect(() => {
@@ -380,6 +383,25 @@ export default function Entrega() {
           ) : null}
         </View>
 
+        {customer ? (
+          <View style={[styles.customer, { backgroundColor: colors.surface }]}>
+            <Avatar url={customer.avatar_url} name={customer.name} size={44} radius={14} />
+            <View style={styles.flex}>
+              <Text variant="caption" tone="secondary">
+                {customer.company ? `Cliente · ${customer.company}` : 'Cliente'}
+              </Text>
+              <Text variant="bodyStrong" numberOfLines={1}>
+                {customer.name}
+              </Text>
+            </View>
+            {!customer.avatar_url ? (
+              <Text variant="caption" tone="tertiary">
+                sem foto
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
+
         {step !== 4 ? (
           <Card>
             <View style={styles.row}>
@@ -604,5 +626,6 @@ const styles = StyleSheet.create({
   actionsRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
   check: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
   footer: { padding: 16 },
+  customer: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 18 },
   items: { marginTop: 10 },
 });

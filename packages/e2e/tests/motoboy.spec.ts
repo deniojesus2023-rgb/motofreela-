@@ -85,6 +85,8 @@ for (const theme of ['claro', 'escuro'] as const) {
         if (path === 'pix_keys') return { key_masked: '123•••••89', type: 'cpf' };
         if (path === 'orders') return [order];
         if (path === 'rpc/food_for_delivery') return food;
+        if (path === 'rpc/order_customers')
+          return [{ order_id: 'o1', name: 'Ana P.', avatar_url: null, company: null }];
         if (path === 'fn/maps') return { minutes: 8, distance_km: 2.4, path: [] };
         if (path === 'order_offers')
           return [
@@ -120,11 +122,13 @@ for (const theme of ['claro', 'escuro'] as const) {
 
     await page.goto('/oportunidades');
     await expect(page.getByText('Food · Brasa Burger').first()).toBeVisible();
+    await expect(page.getByText('Ana P.').first()).toBeVisible();
     await page.waitForTimeout(2500); // abertura animada do app
     await page.screenshot({ path: `test-results/visual/motoboy-oferta-${theme}.png` });
 
     await page.goto('/entrega/o1');
     await expect(page.getByText(/Aguardando preparo · pronto em/)).toBeVisible();
+    await expect(page.getByText('Ana P.').first()).toBeVisible();
     await expect(page.getByText('2× Brasa Clássico · 1× Refrigerante lata')).toBeVisible();
     await expect(page.getByText(/receber R\$\s?88,18 na entrega/)).toBeVisible();
     await expect(

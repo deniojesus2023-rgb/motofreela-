@@ -7,9 +7,10 @@ import {
   PAYMENT_LABEL,
   SIZE_LABEL,
 } from '@motofreela/db';
-import { Badge, Button, Card, Icon, Text, useTheme } from '@motofreela/ui/native';
+import { Avatar, Badge, Button, Card, Icon, Text, useTheme } from '@motofreela/ui/native';
 import { brl, dayLabel, type OfferRow } from './work';
 import { foodStore, isFood } from './food';
+import { useOrderCustomer } from './customer';
 
 /** Segundos que faltam até a oferta vencer. */
 export function useSecondsLeft(expiresAt?: string) {
@@ -39,6 +40,7 @@ export function OfferCard({
   const left = useSecondsLeft(offer.expires_at);
   const [busy, setBusy] = useState<'sim' | 'nao' | null>(null);
   const o = offer.order;
+  const customer = useOrderCustomer(o?.id);
   const act = async (accept: boolean) => {
     setBusy(accept ? 'sim' : 'nao');
     try {
@@ -66,6 +68,18 @@ export function OfferCard({
           icon="Timer"
         />
       </View>
+      {o && customer ? (
+        <View style={styles.customer}>
+          <Avatar url={customer.avatar_url} name={customer.name} size={32} radius={10} />
+          <Text variant="small" tone="secondary" style={styles.flex} numberOfLines={1}>
+            Pedido de{' '}
+            <Text variant="small" style={styles.bold}>
+              {customer.name}
+            </Text>
+            {customer.company ? ` · ${customer.company}` : ''}
+          </Text>
+        </View>
+      ) : null}
       <View style={styles.tags}>
         {isFood(o) ? (
           <Badge
@@ -164,6 +178,8 @@ export function OfferCard({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  customer: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 },
+  bold: { fontWeight: '700' },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 },
   route: { gap: 8, marginTop: 12 },
   point: { flexDirection: 'row', alignItems: 'center', gap: 8 },
