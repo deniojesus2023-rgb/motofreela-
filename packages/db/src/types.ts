@@ -3628,6 +3628,55 @@ export type Database = {
         };
       };
       admin_finance: { Args: { p_from: string; p_to: string }; Returns: Json };
+      admin_food_cancel: {
+        Args: { p_order: string; p_reason: string };
+        Returns: {
+          accept_deadline: string;
+          accepted_at: string | null;
+          cancel_reason: string | null;
+          cancelled_by: string | null;
+          code: string;
+          coupon_id: string | null;
+          created_at: string;
+          customer_id: string;
+          delivered_at: string | null;
+          delivered_by: string;
+          delivery_discount: number;
+          delivery_fee: number;
+          delivery_order_id: string | null;
+          discount_coupon: number;
+          discount_points: number;
+          dropoff_address_id: string;
+          id: string;
+          items: NonNullable<Json>;
+          notes: string | null;
+          payment_method: Database['public']['Enums']['payment_method'];
+          payment_status: Database['public']['Enums']['payment_status'];
+          points_earned: number;
+          points_used: number;
+          prep_minutes: number | null;
+          ready_at: string | null;
+          redemption_id: string | null;
+          restaurant_id: string;
+          scheduled_for: string | null;
+          status: string;
+          subtotal: number;
+          tier_free_delivery: boolean;
+          total: number;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'food_orders';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_food_orders: { Args: { p_filter?: string }; Returns: Json };
+      admin_food_rewards_report: {
+        Args: { p_from: string; p_to: string };
+        Returns: Json;
+      };
       admin_live: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_overview: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_publish_referral_rules: {
@@ -3655,6 +3704,26 @@ export type Database = {
       };
       admin_referrals: { Args: { p_month?: string }; Returns: Json };
       admin_reports: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_restaurant_create: {
+        Args: {
+          p_category: string;
+          p_city: string;
+          p_name: string;
+          p_owner_phone: string;
+          p_slug: string;
+        };
+        Returns: Json;
+      };
+      admin_restaurant_set: {
+        Args: {
+          p_is_demo?: boolean;
+          p_reason?: string;
+          p_restaurant: string;
+          p_status?: string;
+        };
+        Returns: undefined;
+      };
+      admin_restaurants: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_review_document: {
         Args: {
           p_approve: boolean;
@@ -3677,6 +3746,32 @@ export type Database = {
         SetofOptions: {
           from: '*';
           to: 'courier_documents';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_reward_accounts: { Args: { p_search: string }; Returns: Json };
+      admin_reward_adjust: {
+        Args: { p_amount: number; p_profile: string; p_reason: string };
+        Returns: Json;
+      };
+      admin_reward_rule_new: {
+        Args: { p_rule: Json };
+        Returns: {
+          created_by: string | null;
+          expiry_months: number;
+          id: string;
+          max_points_pct_order: number;
+          min_points_redeem: number;
+          pending_until: string;
+          points_per_real: number;
+          redeem_value_cents_per_point: number;
+          valid_from: string;
+          version: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'reward_rules';
           isOneToOne: true;
           isSetofReturn: false;
         };
