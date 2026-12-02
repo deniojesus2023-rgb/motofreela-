@@ -679,6 +679,7 @@ export type Database = {
         Row: {
           code: string;
           created_at: string;
+          device_hash: string | null;
           id: string;
           invalid_reason: string | null;
           referee_id: string;
@@ -690,6 +691,7 @@ export type Database = {
         Insert: {
           code: string;
           created_at?: string;
+          device_hash?: string | null;
           id?: string;
           invalid_reason?: string | null;
           referee_id: string;
@@ -700,6 +702,7 @@ export type Database = {
         Update: {
           code?: string;
           created_at?: string;
+          device_hash?: string | null;
           id?: string;
           invalid_reason?: string | null;
           referee_id?: string;
@@ -4124,6 +4127,11 @@ export type Database = {
         };
       };
       custom_access_token_hook: { Args: { event: Json }; Returns: Json };
+      customer_referral_claim: {
+        Args: { p_code: string; p_device?: string };
+        Returns: Json;
+      };
+      customer_referral_preview: { Args: { p_code: string }; Returns: Json };
       delete_my_account: {
         Args: Record<PropertyKey, never>;
         Returns: undefined;
@@ -4487,6 +4495,8 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: number;
       };
+      my_customer_referral: { Args: Record<PropertyKey, never>; Returns: Json };
+      my_missions: { Args: Record<PropertyKey, never>; Returns: Json };
       my_page_stats: { Args: { p_days?: number }; Returns: Json };
       my_pending_referral_commissions: {
         Args: Record<PropertyKey, never>;
@@ -4830,6 +4840,8 @@ export type Database = {
         Returns: undefined;
       };
       restaurant_team: { Args: { p_restaurant: string }; Returns: Json };
+      rewards_claim_mission: { Args: { p_mission: string }; Returns: Json };
+      rewards_daily: { Args: Record<PropertyKey, never>; Returns: Json };
       rewards_redeem: { Args: { p_prize: string }; Returns: Json };
       search_places: {
         Args: { p_city?: string; p_query: string };

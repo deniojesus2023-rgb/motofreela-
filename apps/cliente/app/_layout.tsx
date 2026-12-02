@@ -21,6 +21,7 @@ import { usePushRegistration } from '../src/push';
 import { useSoundSetup } from '../src/sounds';
 import { hireIntent } from '../src/hire';
 import { foodCheckoutIntent } from '../src/food';
+import { claimCustomerRef } from '../src/customerRef';
 // Guarda o código de indicação que veio pelo link /i/{código} (30 dias).
 import '../src/referral';
 
@@ -47,7 +48,8 @@ function useAuthGate() {
     if (status === 'deslogado') {
       // Cardápio online: vitrine, cardápio, produto e sacola abrem sem login.
       const foodPublic = group === 'food' && screen !== 'finalizar' && screen !== 'pedido';
-      if (group !== '(auth)' && !foodPublic) router.replace('/(auth)');
+      // Convite do Rewards (/r/{código}) também abre sem login.
+      if (group !== '(auth)' && group !== 'r' && !foodPublic) router.replace('/(auth)');
       return;
     }
     if (!profile) return;
@@ -73,6 +75,13 @@ function useAuthGate() {
     if (group === '(auth)' && !POST_SIGNUP.includes(screen ?? '')) router.replace('/(tabs)');
   }, [status, profile, segments, router]);
 
+  // Convite de cliente guardado antes do login: registra assim que o cadastro estiver completo.
+  const { client } = useAuth();
+  const ready = status === 'logado' && profile?.role === 'cliente' && isProfileComplete(profile);
+  useEffect(() => {
+    if (ready) void claimCustomerRef(client);
+  }, [ready, client]);
+
   return status;
 }
 
@@ -90,6 +99,7 @@ function Navigator() {
         <Stack.Screen name="contratar" />
         <Stack.Screen name="food" />
         <Stack.Screen name="rewards" />
+        <Stack.Screen name="r" />
         <Stack.Screen name="preview" options={{ presentation: 'modal' }} />
       </Stack>
       {/* Abertura animada; esconde a tela de abertura nativa assim que aparece por cima. */}

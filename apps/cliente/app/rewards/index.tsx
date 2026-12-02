@@ -60,9 +60,9 @@ export default function Central() {
     lime?: boolean;
   }[] = [
     { t: 'Catálogo', icon: 'Gift', lime: true, go: '/rewards/catalogo' },
-    { t: 'Missões', icon: 'Target' },
+    { t: 'Missões', icon: 'Target', go: '/rewards/missoes' },
     { t: 'Níveis', icon: 'Crown', go: '/rewards/niveis' },
-    { t: 'Indique', icon: 'Users', badge: '+500' },
+    { t: 'Indique', icon: 'Users', badge: '+500', go: '/rewards/indique' },
     { t: 'Extrato', icon: 'ReceiptText', go: '/rewards/extrato' },
     {
       t: 'Benefícios',
