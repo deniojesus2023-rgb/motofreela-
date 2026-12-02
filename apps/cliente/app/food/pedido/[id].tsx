@@ -35,6 +35,10 @@ interface FoodOrder {
   delivery_fee: number;
   delivery_discount: number;
   discount_coupon: number;
+  discount_points: number;
+  points_used: number;
+  tier_free_delivery: boolean;
+  redemption_id: string | null;
   total: number;
   points_earned: number;
   payment_method: string;
@@ -94,7 +98,7 @@ export default function AcompanharFood() {
       client
         .from('food_orders')
         .select(
-          'id, code, status, items, subtotal, delivery_fee, delivery_discount, discount_coupon, total, payment_method, payment_status, notes, accept_deadline, accepted_at, ready_at, prep_minutes, points_earned, delivery_order_id, delivered_by, cancel_reason, created_at, restaurant:restaurants(name, slug, logo_path)',
+          'id, code, status, items, subtotal, delivery_fee, delivery_discount, discount_coupon, discount_points, points_used, tier_free_delivery, redemption_id, total, payment_method, payment_status, notes, accept_deadline, accepted_at, ready_at, prep_minutes, points_earned, delivery_order_id, delivered_by, cancel_reason, created_at, restaurant:restaurants(name, slug, logo_path)',
         )
         .eq('id', id)
         .maybeSingle(),
@@ -313,12 +317,29 @@ export default function AcompanharFood() {
         {Number(o.delivery_discount) ? (
           <SumRow
             tone="success"
-            label="Entrega grátis (cupom)"
+            label={
+              o.tier_free_delivery
+                ? 'Entrega grátis (nível)'
+                : o.redemption_id
+                  ? 'Entrega grátis (prêmio)'
+                  : 'Entrega grátis (cupom)'
+            }
             value={`− ${brl(o.delivery_discount)}`}
           />
         ) : null}
+        {Number(o.discount_points) ? (
+          <SumRow
+            tone="success"
+            label={`Pontos (${o.points_used.toLocaleString('pt-BR')} pts)`}
+            value={`− ${brl(o.discount_points)}`}
+          />
+        ) : null}
         {Number(o.discount_coupon) ? (
-          <SumRow tone="success" label="Cupom" value={`− ${brl(o.discount_coupon)}`} />
+          <SumRow
+            tone="success"
+            label={o.redemption_id ? 'Prêmio do Rewards' : 'Cupom'}
+            value={`− ${brl(o.discount_coupon)}`}
+          />
         ) : null}
         <SumRow strong label="Total" value={brl(o.total)} />
         {o.points_earned > 0 && !ended ? (

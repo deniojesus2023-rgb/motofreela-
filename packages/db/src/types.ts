@@ -799,6 +799,7 @@ export type Database = {
           scheduled_for: string | null;
           status: string;
           subtotal: number;
+          tier_free_delivery: boolean;
           total: number;
           updated_at: string;
         };
@@ -834,6 +835,7 @@ export type Database = {
           scheduled_for?: string | null;
           status?: string;
           subtotal: number;
+          tier_free_delivery?: boolean;
           total: number;
           updated_at?: string;
         };
@@ -868,6 +870,7 @@ export type Database = {
           scheduled_for?: string | null;
           status?: string;
           subtotal?: number;
+          tier_free_delivery?: boolean;
           total?: number;
           updated_at?: string;
         };
@@ -4202,6 +4205,7 @@ export type Database = {
           scheduled_for: string | null;
           status: string;
           subtotal: number;
+          tier_free_delivery: boolean;
           total: number;
           updated_at: string;
         };
@@ -4219,7 +4223,10 @@ export type Database = {
           p_items: Json;
           p_notes?: string;
           p_payment_method?: Database['public']['Enums']['payment_method'];
+          p_points?: number;
+          p_redemption?: string;
           p_restaurant: string;
+          p_tier_delivery?: boolean;
         };
         Returns: {
           accept_deadline: string;
@@ -4252,6 +4259,7 @@ export type Database = {
           scheduled_for: string | null;
           status: string;
           subtotal: number;
+          tier_free_delivery: boolean;
           total: number;
           updated_at: string;
         };
@@ -4300,6 +4308,7 @@ export type Database = {
           scheduled_for: string | null;
           status: string;
           subtotal: number;
+          tier_free_delivery: boolean;
           total: number;
           updated_at: string;
         };
@@ -4315,7 +4324,10 @@ export type Database = {
           p_coupon?: string;
           p_dropoff?: Json;
           p_items: Json;
+          p_points?: number;
+          p_redemption?: string;
           p_restaurant: string;
+          p_tier_delivery?: boolean;
         };
         Returns: Json;
       };
@@ -4417,6 +4429,7 @@ export type Database = {
           scheduled_for: string | null;
           status: string;
           subtotal: number;
+          tier_free_delivery: boolean;
           total: number;
           updated_at: string;
         };
@@ -4479,6 +4492,7 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: Json;
       };
+      my_redemptions: { Args: Record<PropertyKey, never>; Returns: Json };
       my_referral_code: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -4762,6 +4776,14 @@ export type Database = {
         };
       };
       restaurant_orders: { Args: { p_restaurant: string }; Returns: Json };
+      restaurant_redemption_check: {
+        Args: { p_code: string; p_restaurant: string };
+        Returns: Json;
+      };
+      restaurant_redemption_use: {
+        Args: { p_code: string; p_restaurant: string };
+        Returns: Json;
+      };
       restaurant_reorder: {
         Args: { p_ids: string[]; p_kind: string; p_restaurant: string };
         Returns: undefined;
@@ -4808,6 +4830,7 @@ export type Database = {
         Returns: undefined;
       };
       restaurant_team: { Args: { p_restaurant: string }; Returns: Json };
+      rewards_redeem: { Args: { p_prize: string }; Returns: Json };
       search_places: {
         Args: { p_city?: string; p_query: string };
         Returns: {

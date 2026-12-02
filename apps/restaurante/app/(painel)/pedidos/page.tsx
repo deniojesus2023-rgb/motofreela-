@@ -7,6 +7,7 @@ import {
   Bike,
   Check,
   ChefHat,
+  Gift,
   Clock,
   PackageCheck,
   Receipt,
@@ -20,6 +21,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Dialog } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { EmptyState, Skeleton } from '@/components/ui/feedback';
 import { ErrorNote, Page, PageHeader } from '@/components/page';
 import { useCurrentRestaurant } from '@/lib/restaurant';
@@ -61,6 +63,8 @@ interface LiveOrder {
   delivered_by: 'motoboy' | 'loja';
   created_at: string;
   cancel_reason: string | null;
+  reward: { code: string; name: string; type: string | null } | null;
+  discounts: number;
   customer: string;
   district: string | null;
   delivery: {
@@ -142,6 +146,7 @@ export default function Pedidos() {
   const [prep, setPrep] = useState(20);
   const [refusing, setRefusing] = useState<LiveOrder | null>(null);
   const [reason, setReason] = useState('');
+  const [prizeOpen, setPrizeOpen] = useState(false);
   const known = useRef<Set<string> | null>(null);
 
   useEffect(() => setSound(soundOn()), []);
@@ -240,10 +245,15 @@ export default function Pedidos() {
         title="Pedidos"
         subtitle={`${r.name} · atualiza sozinho`}
         actions={
-          <Button variant="secondary" size="sm" onClick={toggleSound} aria-pressed={sound}>
-            {sound ? <Bell /> : <BellOff />}
-            {sound ? 'Som ligado' : 'Som desligado'}
-          </Button>
+          <>
+            <Button variant="secondary" size="sm" onClick={() => setPrizeOpen(true)}>
+              <Gift /> Validar prêmio
+            </Button>
+            <Button variant="secondary" size="sm" onClick={toggleSound} aria-pressed={sound}>
+              {sound ? <Bell /> : <BellOff />}
+              {sound ? 'Som ligado' : 'Som desligado'}
+            </Button>
+          </>
         }
       />
 
@@ -437,7 +447,120 @@ export default function Pedidos() {
           />
         </label>
       </Dialog>
+
+      <PrizeDialog open={prizeOpen} onOpenChange={setPrizeOpen} restaurantId={r.id} />
     </Page>
+  );
+}
+
+interface PrizeCheck {
+  code: string;
+  name: string;
+  status: 'ativo' | 'usado' | 'expirado' | 'cancelado';
+  expires_at: string;
+  used_at: string | null;
+  customer: string;
+  order_code: string | null;
+}
+
+/** Confere o código de um prêmio do Rewards desta loja e confirma o uso no balcão. */
+function PrizeDialog({
+  open,
+  onOpenChange,
+  restaurantId,
+}: {
+  open: boolean;
+  onOpenChange: (v: boolean) => void;
+  restaurantId: string;
+}) {
+  const { client } = useAuth();
+  const [code, setCode] = useState('MF-RW-');
+  const [res, setRes] = useState<PrizeCheck | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!open) {
+      setCode('MF-RW-');
+      setRes(null);
+      setError(null);
+    }
+  }, [open]);
+
+  const call = async (fn: 'restaurant_redemption_check' | 'restaurant_redemption_use') => {
+    setBusy(true);
+    setError(null);
+    const { data, error: e } = await client.rpc(fn, { p_restaurant: restaurantId, p_code: code });
+    setBusy(false);
+    if (e) {
+      setRes(null);
+      return setError(rpcMessage(e));
+    }
+    setRes(data as unknown as PrizeCheck);
+  };
+
+  const date = (iso: string) => new Date(iso).toLocaleDateString('pt-BR');
+  const STATUS: Record<PrizeCheck['status'], string> = {
+    ativo: 'Válido',
+    usado: 'Já usado',
+    expirado: 'Vencido',
+    cancelado: 'Cancelado',
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Validar prêmio do Rewards"
+      description="Digite o código que o cliente mostrou. Prêmios usados em pedidos do app já aparecem no pedido."
+      footer={
+        res?.status === 'ativo' ? (
+          <Button disabled={busy} onClick={() => void call('restaurant_redemption_use')}>
+            <Check /> Confirmar uso
+          </Button>
+        ) : (
+          <Button
+            disabled={busy || code.trim().length < 10}
+            onClick={() => void call('restaurant_redemption_check')}
+          >
+            Conferir código
+          </Button>
+        )
+      }
+    >
+      <Input
+        label="Código"
+        value={code}
+        onChange={(e) => {
+          setCode(e.target.value.toUpperCase());
+          setRes(null);
+        }}
+        maxLength={10}
+        autoCapitalize="characters"
+        className="font-semibold tracking-widest"
+      />
+      {res ? (
+        <div className="flex flex-col gap-1 rounded-xl bg-fill px-3 py-2.5 text-sm">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-semibold">{res.name}</span>
+            <Badge
+              tone={
+                res.status === 'ativo' ? 'success' : res.status === 'usado' ? 'neutral' : 'error'
+              }
+            >
+              {STATUS[res.status]}
+            </Badge>
+          </div>
+          <span className="text-fg-secondary">
+            {res.customer} ·{' '}
+            {res.status === 'usado' && res.used_at
+              ? `usado em ${date(res.used_at)}${res.order_code ? ` no pedido ${res.order_code}` : ' no balcão'}`
+              : `válido até ${date(res.expires_at)}`}
+          </span>
+        </div>
+      ) : null}
+      <ErrorNote message={error} />
+    </Dialog>
   );
 }
 
@@ -522,6 +645,16 @@ function OrderCard({
           </li>
         ))}
       </ul>
+      {o.reward ? (
+        <p className="flex items-center gap-2 rounded-xl bg-lime-soft px-3 py-2 text-sm text-graphite">
+          <Gift className="size-4 shrink-0" />
+          <span>
+            <b>Prêmio Rewards:</b> {o.reward.name}
+            {o.reward.type === 'item' ? ' (1 unidade, já descontada)' : ''} ·{' '}
+            <span className="font-semibold tracking-wider">{o.reward.code}</span>
+          </span>
+        </p>
+      ) : null}
       {o.notes ? (
         <p className="rounded-xl bg-warning-bg px-3 py-2 text-sm text-warning-fg">
           <b>Observação:</b> {o.notes}

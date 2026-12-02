@@ -17,6 +17,7 @@ import {
 import { formatPoint } from '../../src/orders';
 import {
   bagItems,
+  bagRewardsArgs,
   bagStore,
   brl,
   etaLabel,
@@ -24,7 +25,8 @@ import {
   type Bag,
   type FoodQuote,
 } from '../../src/food';
-import { SumRow } from '../../src/FoodUI';
+import { DiscountRows, SumRow } from '../../src/FoodUI';
+import { RewardsCheckout } from '../../src/RewardsUI';
 
 const PAY: { key: Bag['payment']; icon: IconName; title: string; detail: string; cta: string }[] = [
   { key: 'pix', icon: 'QrCode', title: 'Pix', detail: 'Aprovação na hora', cta: 'Pagar com Pix' },
@@ -57,6 +59,9 @@ export default function Finalizar() {
     bag.coupon,
     bag.dropoff?.lat,
     bag.dropoff?.lng,
+    bag.redemption?.id,
+    bag.usePoints,
+    bag.tierDelivery,
   ]);
 
   useEffect(() => {
@@ -72,6 +77,7 @@ export default function Finalizar() {
             : { lat: bag.dropoff.lat, lng: bag.dropoff.lng }
           : undefined,
         p_coupon: bag.coupon || undefined,
+        ...bagRewardsArgs(bag, true),
       })
       .then(({ data, error: e }) => {
         if (!alive) return;
@@ -93,6 +99,8 @@ export default function Finalizar() {
     !quote ||
     quote.total == null ||
     quote.below_min ||
+    !!quote.coupon?.error ||
+    !!quote.redemption?.error ||
     quote.out_of_area ||
     !quote.open_now;
 
@@ -117,6 +125,7 @@ export default function Finalizar() {
       p_payment_method: bag.payment,
       p_notes: bag.notes || undefined,
       p_coupon: bag.coupon || undefined,
+      ...bagRewardsArgs(bag, true),
     });
     if (e || !data) {
       setBusy(false);
@@ -230,6 +239,8 @@ export default function Finalizar() {
         })}
       </View>
 
+      {quote?.rewards ? <RewardsCheckout quote={quote} /> : null}
+
       <View style={[styles.sum, { backgroundColor: colors.surface }]}>
         {!quote ? (
           <Skeleton height={80} rounded={12} />
@@ -246,16 +257,7 @@ export default function Finalizar() {
                     : brl(quote.delivery_fee)
               }
             />
-            {quote.delivery_discount ? (
-              <SumRow
-                tone="success"
-                label="Entrega grátis (cupom)"
-                value={`− ${brl(quote.delivery_discount)}`}
-              />
-            ) : null}
-            {quote.discount_coupon ? (
-              <SumRow tone="success" label="Cupom" value={`− ${brl(quote.discount_coupon)}`} />
-            ) : null}
+            <DiscountRows quote={quote} />
             <SumRow strong label="Total" value={quote.total != null ? brl(quote.total) : '—'} />
           </>
         )}
@@ -273,6 +275,7 @@ export default function Finalizar() {
       {quote?.out_of_area ? (
         <FormError message="Este endereço está fora da área de entrega da loja." />
       ) : null}
+      <FormError message={quote?.coupon?.error ?? quote?.redemption?.error ?? null} />
       <FormError message={error} />
     </AuthLayout>
   );
