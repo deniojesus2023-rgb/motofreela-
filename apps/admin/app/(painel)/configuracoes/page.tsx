@@ -30,6 +30,27 @@ type Audit = {
   admin: { full_name: string } | null;
 };
 
+/** Nomes legíveis das tabelas na auditoria. */
+const ENTITY: Record<string, string> = {
+  restaurants: 'restaurante',
+  restaurant_members: 'equipe da loja',
+  restaurant_invites: 'convite da loja',
+  food_orders: 'pedido do Food',
+  reward_rules: 'regra de pontos',
+  reward_tiers: 'nível',
+  reward_prizes: 'prêmio',
+  reward_missions: 'missão',
+  reward_coupons: 'cupom',
+  reward_redemptions: 'resgate',
+  reward_ledger: 'pontos',
+  customer_referrals: 'indicação de cliente',
+  settings: 'configuração',
+  pricing_rules: 'regra de preço',
+  orders: 'pedido',
+  couriers: 'motoboy',
+  profiles: 'perfil',
+};
+
 export default function Configuracoes() {
   const { client, profile } = useAuth();
   const isSuper = profile?.admin_role === 'super_admin';
@@ -260,7 +281,11 @@ export default function Configuracoes() {
             columns={[
               { key: 'w', label: 'Quando', render: (a) => dt(a.created_at) },
               { key: 'q', label: 'Quem', render: (a) => a.admin?.full_name ?? '—' },
-              { key: 'a', label: 'Ação', render: (a) => `${a.action} · ${a.entity}` },
+              {
+                key: 'a',
+                label: 'Ação',
+                render: (a) => `${a.action} · ${ENTITY[a.entity] ?? a.entity}`,
+              },
               {
                 key: 'd',
                 label: 'Detalhes',
