@@ -62,7 +62,7 @@ export default function VisaoGeral() {
     : [];
   return (
     <Page>
-      <PageHeader title="Visão geral" subtitle="Mateus Leme · atualiza a cada 30 segundos" />
+      <PageHeader title="Visão geral" subtitle="Todas as cidades · atualiza a cada 30 segundos" />
       <ErrorNote message={error} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Kpi

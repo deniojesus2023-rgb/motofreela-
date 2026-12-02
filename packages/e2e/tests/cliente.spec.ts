@@ -192,6 +192,7 @@ async function setup(
     { logged: opts.logged, storage: { 'mf.food.sacola': JSON.stringify(bag), ...opts.storage } },
     (path, body, url) => {
       if (path === 'profiles') return profile;
+      if (path === 'cities') return { id: profile.city_id, name: 'Juatuba', uf: 'MG' };
       if (path === 'rpc/my_rewards') {
         const r = rewards(balance);
         return {
@@ -252,6 +253,11 @@ test('Rewards: cartão do Início, Central, resgate com código e uso no checkou
 }) => {
   const calls = await setup(context);
   await page.goto('/');
+  await expect(page.getByText('O que você precisa hoje?', { exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pedir comida no Food' })).toBeVisible();
+  await expect(page.getByText('Juatuba, MG')).toBeVisible();
+  await page.waitForTimeout(2600);
+  await page.screenshot({ path: 'test-results/visual/cliente-inicio.png' });
   const card = page.getByRole('button', { name: /MotoFreela Rewards, nível Prata, 2\.480 pontos/ });
   await expect(card).toBeVisible();
   await card.click();

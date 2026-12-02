@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@motofreela/auth';
@@ -7,7 +8,6 @@ import { ADMIN_ROLE_LABEL } from '@/lib/supabase';
 import {
   Bike,
   Building2,
-  ChevronDown,
   FileText,
   Gift,
   Award,
@@ -50,9 +50,22 @@ const NAV: NavItem[] = [
 ];
 
 export function Sidebar() {
+  const [cities, setCities] = useState<{ name: string; uf: string }[] | null>(null);
   const pathname = usePathname();
   const router = useRouter();
   const { client, profile } = useAuth();
+  useEffect(() => {
+    void client
+      .from('cities')
+      .select('name, uf')
+      .order('name')
+      .then(({ data }) => setCities(data ?? []));
+  }, [client]);
+  const cityLabel = !cities
+    ? '…'
+    : cities.length === 1
+      ? `${cities[0]!.name}, ${cities[0]!.uf}`
+      : `${cities.length} cidades`;
   const name = profile?.full_name || 'Equipe MotoFreela';
   const initials = name
     .split(' ')
@@ -73,15 +86,13 @@ export function Sidebar() {
         </span>
       </div>
 
-      <button
-        type="button"
+      <div
         className="flex h-11 items-center gap-2.5 rounded-sm-plus border border-hairline bg-bg px-3 text-sm font-semibold"
-        aria-label="Cidade: Mateus Leme, MG"
+        aria-label={`Cidades atendidas: ${cityLabel}`}
       >
         <MapPin className="size-[18px]" strokeWidth={1.6} />
-        <span className="flex-1 text-left">Mateus Leme, MG</span>
-        <ChevronDown className="size-4 text-fg-secondary" strokeWidth={1.6} />
-      </button>
+        <span className="flex-1 truncate text-left">{cityLabel}</span>
+      </div>
 
       <nav aria-label="Principal" className="flex flex-1 flex-col gap-1">
         {NAV.map(({ href, label, icon: Icon, ready }) => {

@@ -113,7 +113,7 @@ export function ComponentGallery<K extends string>({
           <Text variant="title3">O que vai ser entregue?</Text>
           <Text>Inter 15 — texto corrido do app.</Text>
           <Text variant="small" tone="secondary">
-            Inter 14 secundário · Mateus Leme, MG
+            Inter 14 secundário · cidade, UF
           </Text>
           <Text variant="number">{formatBRL(q.total)}</Text>
         </Section>

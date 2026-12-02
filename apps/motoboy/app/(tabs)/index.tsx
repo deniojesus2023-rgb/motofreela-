@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { useAuth, useInboxContext } from '@motofreela/auth';
+import { useAuth, useCity, useInboxContext } from '@motofreela/auth';
 import { formatHourRange, formatPoint } from '@motofreela/db';
 import { palette } from '@motofreela/ui';
 import {
@@ -45,7 +45,8 @@ const STEP_LABEL: Record<string, string> = {
 
 /** 01 · Dashboard do parceiro. */
 export default function Inicio() {
-  const { profile } = useAuth();
+  const { client, profile } = useAuth();
+  const city = useCity(client, profile?.city_id);
   const { colors } = useTheme();
   const { online, toggle, busy, error } = useOnline();
   const { data, reload } = useDashboard();
@@ -92,7 +93,8 @@ export default function Inicio() {
           <View style={styles.inline}>
             <Icon name="Star" size={13} color={palette.warning} fill={palette.warning} />
             <Text variant="caption" tone="secondary">
-              {rating ? rating.avg.toFixed(1).replace('.', ',') : '–'} · Mateus Leme
+              {rating ? rating.avg.toFixed(1).replace('.', ',') : '–'}
+              {city ? ` · ${city.name}` : ''}
             </Text>
           </View>
         </View>

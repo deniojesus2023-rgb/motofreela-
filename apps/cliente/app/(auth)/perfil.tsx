@@ -31,8 +31,8 @@ export default function EscolhaPerfil() {
       <View style={styles.list}>
         <RadioCard
           icon="Package"
-          title="Quero enviar e receber"
-          description="Entregas avulsas e agendadas para mim"
+          title="Quero usar no dia a dia"
+          description="Enviar e receber objetos e pedir comida no Food"
           selected={perfil === 'cliente'}
           onPress={() => setPerfil('cliente')}
         />

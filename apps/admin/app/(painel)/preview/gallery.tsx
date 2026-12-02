@@ -103,9 +103,7 @@ export function Gallery() {
             Precisa de atenção
           </div>
           <p className="text-base">Inter 15 — texto corrido do painel.</p>
-          <p className="text-sm text-fg-secondary">
-            Inter 14 secundário · Mateus Leme · últimos 30 dias
-          </p>
+          <p className="text-sm text-fg-secondary">Inter 14 secundário · últimos 30 dias</p>
           <p className="font-mono text-label text-fg-secondary">#MF-20481 · JetBrains Mono</p>
         </Card>
       </Section>

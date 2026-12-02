@@ -305,7 +305,7 @@ export default function Cadastros() {
               label="Buscar endereço"
               value={f2}
               onChangeText={setF2}
-              placeholder="Rua ou lugar em Mateus Leme"
+              placeholder="Rua, número ou nome do lugar"
             />
             <ListGroup>
               {places.map((p) => (

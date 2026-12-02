@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
-import { useAuth } from '@motofreela/auth';
+import { useAuth, useCity } from '@motofreela/auth';
 import { rpcMessage } from '@motofreela/db';
 import { palette } from '@motofreela/ui';
 import {
@@ -43,7 +43,8 @@ type Info = {
 /** 08 · Perfil profissional: o que os clientes veem no catálogo. */
 export default function PerfilProfissional() {
   const { publicar } = useLocalSearchParams<{ publicar?: string }>();
-  const { profile } = useAuth();
+  const { client, profile } = useAuth();
+  const city = useCity(client, profile?.city_id);
   const [info, setInfo] = useState<Info | null>(null);
   const [bio, setBio] = useState('');
   const [years, setYears] = useState(0);
@@ -143,7 +144,10 @@ export default function PerfilProfissional() {
           <View style={styles.head}>
             <Avatar url={profile?.avatar_url} name={profile?.full_name} size={84} radius={42} />
             <Text variant="title2">{profile?.full_name}</Text>
-            <Text tone="secondary">Parceiro desde {since} · Mateus Leme</Text>
+            <Text tone="secondary">
+              Parceiro desde {since}
+              {city ? ` · ${city.name}` : ''}
+            </Text>
           </View>
           <View style={styles.stats}>
             {[
@@ -168,7 +172,7 @@ export default function PerfilProfissional() {
             onChangeText={setBio}
             multiline
             maxLength={400}
-            placeholder="Ex.: entregas em Mateus Leme e Juatuba há 4 anos, cuidado com itens frágeis."
+            placeholder="Ex.: faço entregas na cidade e região há 4 anos, com cuidado com itens frágeis."
           />
           <Card padding={14}>
             <Stepper
