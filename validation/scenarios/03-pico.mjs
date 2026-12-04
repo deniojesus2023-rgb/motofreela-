@@ -6,6 +6,8 @@ import { ID, as, check, checkout, one, pool, save, stats, sys } from '../lib.mjs
 const ORDERS = Number(process.env.ORDERS ?? 25);
 const WINDOW_S = Number(process.env.WINDOW_S ?? 90); // 15 min reais comprimidos (90 s = 10×)
 const BURST = Number(process.env.BURST ?? Math.min(10, Math.floor(ORDERS / 2)));
+// Allow enough time for ten couriers doing sequential ~12-minute deliveries.
+const DRAIN_MIN = Number(process.env.DRAIN_MIN ?? Math.max(25, 12 * Math.ceil(ORDERS / 10) + 10));
 const POLL_MS = Number(process.env.POLL_MS ?? 1000); // busca do painel (no app: evento em tempo real ou 15 s)
 const SCALE = (15 * 60) / WINDOW_S;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -111,6 +113,8 @@ async function cron() {
     await sleep(60_000 / SCALE);
     await sys('select public.expire_offers()');
     await sys('select public.release_scheduled_orders()');
+    const retry = await sys('select private.retry_waiting_food_orders()');
+    if (!retry.ok) offerErrors.push(retry.error);
   }
 }
 
@@ -121,8 +125,8 @@ const workers = [
   cron(),
 ];
 await Promise.all(arrivals.map((at, i) => client(i, at)));
-// Deixa a operação terminar (até 25 min reais comprimidos).
-const deadline = now() + (25 * 60_000) / SCALE;
+// Deixa os motoboys concluírem a fila após o fim da janela de entrada.
+const deadline = now() + (DRAIN_MIN * 60_000) / SCALE;
 while (now() < deadline) {
   const pend = await one(
     null,
@@ -152,7 +156,7 @@ const vis = [...saved.values()]
   .map((s) => s.firstSeen - s.committedAt);
 const seenBoth = [...saved.values()].filter((s) => s.seenBy.size === 2).length;
 const out = {
-  cenario: { ORDERS, WINDOW_S, SCALE, BURST, POLL_MS },
+  cenario: { ORDERS, WINDOW_S, SCALE, BURST, POLL_MS, DRAIN_MIN },
   tentativas: attempts.length,
   salvos: saved.size,
   erros_checkout: errors,

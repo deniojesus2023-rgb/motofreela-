@@ -634,7 +634,10 @@ function OrderCard({
 }) {
   const d = o.delivery;
   const byStore = o.delivered_by === 'loja';
-  const noCourier = !byStore && d?.status === 'sem_profissionais';
+  const noCourier =
+    !byStore &&
+    (d?.status === 'sem_profissionais' ||
+      (d?.status === 'cancelada' && ['em_preparo', 'pronto'].includes(o.status)));
   const waitingCourier =
     !byStore && (!d || ['pendente', 'buscando', 'sem_profissionais'].includes(d.status));
   const deadline = o.status === 'novo' ? left(o.accept_deadline, now) : null;

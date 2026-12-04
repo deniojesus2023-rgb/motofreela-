@@ -1,3 +1,4 @@
+import { CryptoDigestAlgorithm, digestStringAsync, randomUUID } from 'expo-crypto';
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { formatBRL, toCents } from '@motofreela/core';
@@ -193,6 +194,7 @@ export interface Bag {
   usePoints: boolean;
   /** Aplicar a entrega grátis do nível, quando houver. */
   tierDelivery: boolean;
+  checkout?: { customerId: string; fingerprint: string; key: string };
 }
 
 const KEY = 'mf.food.sacola';
@@ -213,7 +215,7 @@ const emit = () => {
   listeners.forEach((l) => l());
   void AsyncStorage.setItem(KEY, JSON.stringify(bag)).catch(() => undefined);
 };
-void AsyncStorage.getItem(KEY)
+const hydration = AsyncStorage.getItem(KEY)
   .then((v) => {
     if (!v) return;
     bag = { ...empty(), ...(JSON.parse(v) as Bag) };
@@ -222,6 +224,7 @@ void AsyncStorage.getItem(KEY)
   .catch(() => undefined);
 
 export const bagStore = {
+  hydrated: hydration,
   get: () => bag,
   subscribe(l: () => void) {
     listeners.add(l);
@@ -271,6 +274,21 @@ export const bagStore = {
   set(patch: Partial<Bag>) {
     bag = { ...bag, ...patch };
     emit();
+  },
+  /** Persist before the RPC; a restart after an ambiguous response reuses the same key. */
+  async prepareCheckout(customerId: string, body: object, expected: Bag, allowNew: boolean) {
+    const fingerprint = await digestStringAsync(CryptoDigestAlgorithm.SHA256, JSON.stringify(body));
+    if (bag !== expected) throw new Error('A sacola mudou.');
+    const previous = bag.checkout;
+    const same = previous?.customerId === customerId && previous.fingerprint === fingerprint;
+    if (!same && !allowNew) throw new Error('Revise o pedido antes de confirmar.');
+    const key = same ? previous.key : randomUUID();
+    const snapshot = { ...bag, checkout: { customerId, fingerprint, key } };
+    bag = snapshot;
+    const persisted = AsyncStorage.setItem(KEY, JSON.stringify(snapshot));
+    listeners.forEach((l) => l());
+    await persisted;
+    return { key, snapshot };
   },
   clear() {
     bag = { ...empty(), dropoff: bag.dropoff, payment: bag.payment };

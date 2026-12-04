@@ -1,5 +1,9 @@
 // Cenário 4 · Reenvio e concorrência: clique duplo, resposta perdida, dois atendentes, dois motoboys.
-import { ID, as, check, checkout, one, pool, save, sys } from '../lib.mjs';
+import { randomUUID } from 'node:crypto';
+import { ID, as, check, checkout, ITENS_PIZZA, one, pool, save, sys } from '../lib.mjs';
+
+const attempt = (n, key, items = ITENS_PIZZA) =>
+  checkout(n, 'dinheiro', ID.lojaA, items, undefined, key);
 
 const countOrders = async (n) =>
   (
@@ -13,12 +17,15 @@ for (const [n, k] of [
   [10, 2],
   [11, 10],
 ]) {
-  const rs = await Promise.all(Array.from({ length: k }, () => checkout(n)));
+  const key = randomUUID();
+  const rs = await Promise.all(Array.from({ length: k }, () => attempt(n, key)));
   const ok = rs.filter((r) => r.ok).length;
   const errs = [...new Set(rs.filter((r) => !r.ok).map((r) => r.error))];
   check(
     `clique duplo (${k} envios simultâneos) gera 1 pedido`,
-    (await countOrders(n)) === 1,
+    (await countOrders(n)) === 1 &&
+      ok === k &&
+      new Set(rs.map((r) => r.rows?.[0]?.o?.id)).size === 1,
     `${ok} ok · erros: ${errs.join(' | ')}`,
   );
 }
@@ -35,28 +42,41 @@ await sys('delete from public.reward_accounts where profile_id = $1', [ID.client
 
 // b) Resposta perdida: o banco salvou, o app não soube e o cliente toca de novo.
 {
-  const first = await checkout(13);
-  const retry = await checkout(13);
+  const key = randomUUID();
+  const first = await attempt(13, key);
+  const retry = await attempt(13, key);
   check(
     'reenvio logo após resposta perdida não duplica',
     (await countOrders(13)) === 1,
-    `reenvio: ${retry.ok ? 'criou outro' : retry.error}`,
+    `reenvio: ${retry.ok ? 'retornou um pedido' : retry.error}`,
   );
   check(
     'reenvio devolve o pedido já criado (idempotente)',
     retry.ok && retry.rows?.[0]?.o?.id === first.rows[0].o.id,
-    'hoje devolve erro em vez do pedido',
+    retry.error ?? retry.rows?.[0]?.o?.id,
   );
   // Mesmo reenvio 3 minutos depois (ex.: app reabriu e reenviou o rascunho).
   await sys(
     "update public.food_orders set created_at = now() - interval '3 minutes' where customer_id = $1",
     [ID.cliente(13)],
   );
-  await checkout(13);
+  const late = await attempt(13, key);
   check(
     'reenvio do mesmo carrinho após 2 min não duplica',
-    (await countOrders(13)) === 1,
-    `${await countOrders(13)} pedidos no banco`,
+    (await countOrders(13)) === 1 && late.rows?.[0]?.o?.id === first.rows[0].o.id,
+    `${await countOrders(13)} pedido(s) no banco`,
+  );
+  const conflict = await attempt(13, key, [{ ...ITENS_PIZZA[0], qty: 2 }]);
+  check('mesma chave com carrinho alterado é recusada', !conflict.ok);
+  const second = await attempt(13, randomUUID());
+  check(
+    'uma compra nova e igual, com chave nova, é permitida',
+    second.ok && second.rows[0].o.id !== first.rows[0].o.id && (await countOrders(13)) === 2,
+  );
+  const other = await attempt(14, key);
+  check(
+    'a chave não dá acesso ao pedido de outro cliente',
+    other.ok && other.rows[0].o.customer_id === ID.cliente(14),
   );
 }
 

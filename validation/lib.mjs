@@ -7,7 +7,7 @@ const PORT = process.env.MF_PGPORT ?? '54329';
 if (process.env.PGHOST && !['/tmp', 'localhost', '127.0.0.1'].includes(process.env.PGHOST))
   throw new Error('Recusado: a validação só roda no Postgres local isolado.');
 export const pool = new pg.Pool({
-  host: '/tmp',
+  host: process.env.PGHOST ?? '/tmp',
   port: Number(PORT),
   user: 'postgres',
   database: 'mf',
@@ -93,12 +93,26 @@ export const ITENS_PIZZA = [
   { item_id: ID.pizza, qty: 1, options: [], notes: null },
   { item_id: ID.refri, qty: 1, options: [], notes: null },
 ];
-export const checkout = (n, pay = 'dinheiro', restaurant = ID.lojaA, items = ITENS_PIZZA, client) =>
+export const checkout = (
+  n,
+  pay = 'dinheiro',
+  restaurant = ID.lojaA,
+  items = ITENS_PIZZA,
+  client,
+  checkoutKey,
+) =>
   as(
     ID.cliente(n),
     `select row_to_json(f) as o from public.food_order_create(
-       p_restaurant => $1, p_items => $2::jsonb, p_dropoff => $3::jsonb, p_payment_method => $4::public.payment_method) f`,
-    [restaurant, JSON.stringify(items), JSON.stringify({ address_id: ID.endereco(n) }), pay],
+       p_restaurant => $1, p_items => $2::jsonb, p_dropoff => $3::jsonb, p_payment_method => $4::public.payment_method,
+       p_checkout_key => $5::uuid) f`,
+    [
+      restaurant,
+      JSON.stringify(items),
+      JSON.stringify({ address_id: ID.endereco(n) }),
+      pay,
+      checkoutKey ?? null,
+    ],
     client,
   );
 export const painel = (uid, restaurant = ID.lojaA) =>

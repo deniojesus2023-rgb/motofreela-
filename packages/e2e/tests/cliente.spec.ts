@@ -157,9 +157,10 @@ function quote(body: Record<string, unknown> | null, balance: number) {
 
 async function setup(
   context: BrowserContext,
-  opts: { logged?: boolean; storage?: Record<string, string> } = {},
+  opts: { logged?: boolean; storage?: Record<string, string>; retryCheckout?: boolean } = {},
 ) {
   let balance = 2480;
+  let checkoutCalls = 0;
   const reds: Record<string, unknown>[] = [];
   let missions = [
     {
@@ -235,7 +236,12 @@ async function setup(
         return { id: 'd1', code: 'MF-RW-YAZD', name: 'Brasa Clássico', balance };
       }
       if (path === 'rpc/my_redemptions') return reds;
-      if (path === 'rpc/food_quote') return quote(body, balance);
+      if (path === 'rpc/food_quote')
+        return { ...quote(body, balance), ...(checkoutCalls > 0 ? { open_now: false } : {}) };
+      if (path === 'rpc/food_order_create' && opts.retryCheckout) {
+        checkoutCalls += 1;
+        return checkoutCalls === 1 ? null : { id: 'food-confirmed' };
+      }
       if (path === 'restaurants') return { slug: 'brasa-burger' };
       if (path === 'rpc/my_missions') return missions;
       if (path === 'rpc/my_customer_referral') return { code: 'JULIANA-4K8', points: 500 };
@@ -442,4 +448,28 @@ test('Checkout: toque duplo no botão de pagar envia o pedido só uma vez', asyn
   const n = calls.filter((c) => c.path === 'rpc/food_order_create').length;
   console.log(`checkout: toque duplo gerou ${n} chamada(s) de food_order_create`);
   expect(n).toBe(1);
+});
+
+test('Checkout: preserva a chave após resposta perdida e recarga da página', async ({
+  context,
+  page,
+}) => {
+  const calls = await setup(context, { retryCheckout: true });
+  await page.goto('/food/finalizar');
+  const pay = page.getByRole('button', { name: /Pagar com Pix/ });
+  await expect(pay).toBeEnabled();
+  await pay.click();
+  await expect(
+    page.getByText('Não foi possível confirmar o pedido.', { exact: false }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(pay).toBeEnabled();
+  await pay.click();
+  await expect(page).toHaveURL(/\/food\/pedido\/food-confirmed/);
+  const keys = calls
+    .filter((c) => c.path === 'rpc/food_order_create')
+    .map((c) => c.body?.p_checkout_key);
+  expect(keys).toHaveLength(2);
+  expect(keys[0]).toEqual(expect.stringMatching(/^[0-9a-f-]{36}$/i));
+  expect(keys[1]).toEqual(keys[0]);
 });

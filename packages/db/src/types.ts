@@ -4363,6 +4363,7 @@ export type Database = {
       };
       food_order_create: {
         Args: {
+          p_checkout_key?: string;
           p_coupon?: string;
           p_dropoff: Json;
           p_items: Json;

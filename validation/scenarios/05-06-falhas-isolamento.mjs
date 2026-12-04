@@ -98,13 +98,24 @@ const deliveryOf = async (id) =>
     d.status === 'sem_profissionais',
     d.status,
   );
+  const empty = await one(null, 'select private.retry_waiting_food_orders() as n');
+  check('sem candidato não reinicia a busca', empty.n === 0);
+  const denied = await as(ID.atendente1, 'select private.retry_waiting_food_orders()');
+  check('a tarefa de busca não pode ser executada pelo usuário', !denied.ok);
   await sys('update public.couriers set online = true where profile_id = $1', [ID.motoboy(1)]);
-  await sys('select public.expire_offers()');
+  const jobs = await Promise.all([
+    sys('select private.retry_waiting_food_orders()'),
+    sys('select private.retry_waiting_food_orders()'),
+  ]);
+  check(
+    'dois ciclos concorrentes terminam sem erro',
+    jobs.every((j) => j.ok),
+  );
   d = await deliveryOf(f.id);
   check(
     'motoboy volta a ficar livre: o sistema procura sozinho',
     d.status === 'buscando',
-    `continua ${d.status} (só o botão "Procurar de novo" destrava)`,
+    `status após o ciclo: ${d.status}`,
   );
   const rd = await as(ID.atendente1, 'select (public.food_redispatch($1)).status s', [f.id]);
   d = await deliveryOf(f.id);
@@ -116,9 +127,9 @@ const deliveryOf = async (id) =>
     )
   ).c;
   check(
-    '"Procurar de novo" da loja despacha de novo',
-    rd.ok && d.status === 'buscando' && offers === 1,
-    rd.error ?? `${offers} oferta`,
+    'tentativa manual durante a busca não cria ofertas duplicadas',
+    !rd.ok && d.status === 'buscando' && offers === 1,
+    `${offers} oferta`,
   );
   // Motoboy aceita e desiste antes de coletar → nova busca automática, sem pedido novo.
   const off = await one(
@@ -139,9 +150,17 @@ const deliveryOf = async (id) =>
   ).c;
   check(
     'motoboy desiste → nova entrega procurada sozinha, mesmo pedido',
-    gv.ok && d2 && d2.id !== d.id && d2.status === 'buscando',
+    gv.ok && d2 && d2.id !== d.id && d2.status === 'buscando' && total === 2,
     `${gv.error ?? 'desistência aceita'} · entregas do pedido: ${total}, ativa: ${d2?.status ?? 'nenhuma'}`,
   );
+  if (d2) {
+    const excluded = await one(
+      null,
+      'select count(*)::int n from public.order_offers where order_id = $1 and courier_id = $2',
+      [d2.id, ID.motoboy(1)],
+    );
+    check('substituição não oferece para quem desistiu', excluded.n === 0);
+  }
   if (!d2) {
     const fx = await status(f.id);
     const rd2 = await as(ID.atendente1, 'select (public.food_redispatch($1)).status', [f.id]);

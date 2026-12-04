@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
@@ -50,11 +50,14 @@ const PAY: { key: Bag['payment']; icon: IconName; title: string; detail: string;
 
 /** 23c · Finalizar: endereço, quando e pagamento. */
 export default function Finalizar() {
-  const { client } = useAuth();
+  const { client, session } = useAuth();
   const { colors } = useTheme();
   const bag = useBag();
   const [quote, setQuote] = useState<FoodQuote | null>(null);
   const [busy, setBusy] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+  const submitting = useRef(false);
+  const completed = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const key = JSON.stringify([
     bag.lines.map((l) => [l.key, l.qty]),
@@ -92,10 +95,22 @@ export default function Finalizar() {
   }, [client, key]);
 
   useEffect(() => {
-    if (!bag.lines.length && !busy) router.replace('/(tabs)/food');
-  }, [bag.lines.length, busy]);
+    let alive = true;
+    void bagStore.hydrated.then(() => {
+      if (alive) setHydrated(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
-  useGiftAutoApply(bag, true, quote);
+  useEffect(() => {
+    if (hydrated && !bag.lines.length && !busy && !completed.current)
+      router.replace('/(tabs)/food');
+  }, [hydrated, bag.lines.length, busy]);
+
+  const pendingCheckout = !!session && bag.checkout?.customerId === session.user.id;
+  useGiftAutoApply(bag, true, quote, pendingCheckout);
 
   const pay = PAY.find((p) => p.key === bag.payment) ?? PAY[0]!;
   const blocked =
@@ -109,11 +124,21 @@ export default function Finalizar() {
     !quote.open_now;
 
   const submit = async () => {
-    if (!bag.restaurant || !bag.dropoff || blocked) return;
+    const customerId = session?.user.id;
+    if (
+      !customerId ||
+      !bag.restaurant ||
+      !bag.dropoff ||
+      (blocked && !pendingCheckout) ||
+      submitting.current ||
+      completed.current
+    )
+      return;
+    submitting.current = true;
     setBusy(true);
     setError(null);
     const d = bag.dropoff;
-    const { data, error: e } = await client.rpc('food_order_create', {
+    const body = {
       p_restaurant: bag.restaurant.id,
       p_items: bagItems(bag),
       p_dropoff: d.address_id
@@ -130,15 +155,32 @@ export default function Finalizar() {
       p_notes: bag.notes || undefined,
       p_coupon: bag.coupon || undefined,
       ...bagRewardsArgs(bag, true),
-    });
-    if (e || !data) {
+    };
+    try {
+      const { key: checkoutKey, snapshot } = await bagStore.prepareCheckout(
+        customerId,
+        body,
+        bag,
+        !blocked,
+      );
+      const { data, error: e } = await client.rpc('food_order_create', {
+        ...body,
+        p_checkout_key: checkoutKey,
+      });
+      if (e || !data) {
+        setError(e ? rpcMessage(e) : 'Não foi possível confirmar o pedido. Tente novamente.');
+        return;
+      }
+      completed.current = true;
+      giftUsed(bag.coupon);
+      if (bagStore.get() === snapshot) bagStore.clear();
+      router.replace(`/food/pedido/${data.id}`);
+    } catch {
+      setError('Não foi possível confirmar o pedido. Confira a sacola e tente novamente.');
+    } finally {
+      submitting.current = false;
       setBusy(false);
-      return setError(e ? rpcMessage(e) : 'Não foi possível fazer o pedido.');
     }
-    const id = (data as { id: string }).id;
-    giftUsed(bag.coupon);
-    bagStore.clear();
-    router.replace(`/food/pedido/${id}`);
   };
 
   return (
@@ -148,7 +190,7 @@ export default function Finalizar() {
       footer={
         <Pressable
           accessibilityRole="button"
-          disabled={blocked || busy}
+          disabled={(blocked && !pendingCheckout) || busy}
           onPress={() => void submit()}
           style={[styles.cta, (blocked || busy) && styles.dim]}
         >

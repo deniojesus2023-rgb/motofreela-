@@ -6,18 +6,23 @@ import { bagStore, type Bag, type FoodQuote } from './food';
  * Coloca sozinho o cupom do presente de indicação na sacola (sem cupom nem prêmio escolhidos)
  * e o descarta quando o servidor diz que não vale mais (já usado / não é o primeiro pedido).
  */
-export function useGiftAutoApply(bag: Bag, logged: boolean, quote: FoodQuote | null) {
+export function useGiftAutoApply(
+  bag: Bag,
+  logged: boolean,
+  quote: FoodQuote | null,
+  suspended = false,
+) {
   const gift = useGift();
   useEffect(() => {
-    if (!logged || !gift || gift.dismissed || !bag.lines.length) return;
+    if (suspended || !logged || !gift || gift.dismissed || !bag.lines.length) return;
     if (!bag.coupon && !bag.redemption) bagStore.set({ coupon: gift.code });
-  }, [logged, gift, bag.lines.length, bag.coupon, bag.redemption]);
+  }, [suspended, logged, gift, bag.lines.length, bag.coupon, bag.redemption]);
 
   useEffect(() => {
-    if (!gift || bag.coupon !== gift.code || !quote?.coupon?.error) return;
+    if (suspended || !gift || bag.coupon !== gift.code || !quote?.coupon?.error) return;
     bagStore.set({ coupon: '' });
     void giftStore.set(null);
-  }, [gift, bag.coupon, quote?.coupon?.error]);
+  }, [suspended, gift, bag.coupon, quote?.coupon?.error]);
 }
 
 /** A pessoa trocou ou tirou o cupom do presente: não reaplicar. */
