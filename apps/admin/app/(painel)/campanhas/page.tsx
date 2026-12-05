@@ -416,6 +416,8 @@ function Editor({
           </p>
         ) : null}
 
+        {value.id ? <Rewards campaign={value} onChanged={() => onSaved(null)} /> : null}
+
         <Input
           label="Nome interno"
           value={c.name}
@@ -452,7 +454,7 @@ function Editor({
         </div>
         <Input
           label="Teto da campanha (R$)"
-          helper="Ao atingir, para de aceitar novos participantes."
+          helper="Ao atingir, a campanha pausa sozinha e você recebe um aviso."
           value={brlInput(c.budget)}
           onChange={(e) => set({ budget: parseBrl(e.target.value) ?? 0 })}
         />
@@ -461,8 +463,6 @@ function Editor({
           <div className="font-semibold">Regras · {KIND[c.kind].label}</div>
           <RulesEditor kind={c.kind} cfg={c.config} setCfg={setCfg} disabled={locked} />
         </Card>
-
-        {value.id ? <Rewards campaign={value} onChanged={() => onSaved(null)} /> : null}
 
         <Card className="flex flex-col gap-3 p-4">
           <div className="font-semibold">Banner no app Parceiro</div>
