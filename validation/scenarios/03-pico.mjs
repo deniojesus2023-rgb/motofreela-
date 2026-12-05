@@ -111,6 +111,7 @@ async function cron() {
     await sleep(60_000 / SCALE);
     await sys('select public.expire_offers()');
     await sys('select public.release_scheduled_orders()');
+    await sys('select public.food_retry_dispatch_tick()');
   }
 }
 
@@ -122,7 +123,7 @@ const workers = [
 ];
 await Promise.all(arrivals.map((at, i) => client(i, at)));
 // Deixa a operação terminar (até 25 min reais comprimidos).
-const deadline = now() + (25 * 60_000) / SCALE;
+const deadline = now() + (Number(process.env.DEADLINE_MIN ?? 25) * 60_000) / SCALE;
 while (now() < deadline) {
   const pend = await one(
     null,
@@ -145,6 +146,8 @@ const db = await one(
   (select count(*)::int from (select food_order_id from public.orders where food_order_id is not null and status <> 'cancelada' group by 1 having count(*) > 1) d) despachos_duplicados,
   (select count(*)::int from public.order_offers) ofertas,
   (select count(*)::int from public.orders where status = 'sem_profissionais') sem_motoboy,
+  (select json_object_agg(status, c) from (select status, count(*)::int c from public.orders where food_order_id is not null group by 1) s) entregas_por_status,
+  (select round(extract(epoch from max(delivered_at) - min(created_at)) / 60 * ${SCALE})::int from public.food_orders where status = 'entregue') minutos_ate_ultima_entrega,
   (select count(*)::int from (select order_id from public.wallet_entries where kind = 'ganho' group by 1 having count(*) > 1) w) ganho_duplicado`,
 );
 const vis = [...saved.values()]

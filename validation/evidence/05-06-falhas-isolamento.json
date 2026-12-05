@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-02T23:04:30.423Z",
+  "at": "2026-12-05T14:57:59.551Z",
   "results": [
     {
       "name": "pedido feito com o painel \"offline\" aparece na busca seguinte",
@@ -48,23 +48,18 @@
     },
     {
       "name": "motoboy volta a ficar livre: o sistema procura sozinho",
-      "ok": false,
-      "detail": "continua sem_profissionais (só o botão \"Procurar de novo\" destrava)"
+      "ok": true,
+      "detail": "entrega: buscando"
     },
     {
       "name": "\"Procurar de novo\" da loja despacha de novo",
       "ok": true,
-      "detail": "1 oferta"
+      "detail": "A entrega já está procurando ou com motoboy · 1 oferta"
     },
     {
       "name": "motoboy desiste → nova entrega procurada sozinha, mesmo pedido",
-      "ok": false,
-      "detail": "desistência aceita · entregas do pedido: 1, ativa: nenhuma"
-    },
-    {
-      "name": "loja consegue destravar o pedido sozinha",
-      "ok": false,
-      "detail": "pedido \"pronto\" · Procurar de novo: A entrega já está procurando ou com motoboy · A loja entrega: Ative \"a loja pode entregar\" no perfil da loja"
+      "ok": true,
+      "detail": "desistência aceita · entregas do pedido: 2, ativa: buscando"
     },
     {
       "name": "pedido do Food continua 1 só",

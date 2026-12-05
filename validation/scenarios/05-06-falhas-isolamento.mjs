@@ -104,8 +104,10 @@ const deliveryOf = async (id) =>
   check(
     'motoboy volta a ficar livre: o sistema procura sozinho',
     d.status === 'buscando',
-    `continua ${d.status} (só o botão "Procurar de novo" destrava)`,
+    `entrega: ${d.status}`,
   );
+  // Se a busca automática já destravou, o botão responde que já está procurando (sem duplicar).
+  const auto = d.status === 'buscando';
   const rd = await as(ID.atendente1, 'select (public.food_redispatch($1)).status s', [f.id]);
   d = await deliveryOf(f.id);
   const offers = (
@@ -117,8 +119,8 @@ const deliveryOf = async (id) =>
   ).c;
   check(
     '"Procurar de novo" da loja despacha de novo',
-    rd.ok && d.status === 'buscando' && offers === 1,
-    rd.error ?? `${offers} oferta`,
+    (rd.ok || auto) && d.status === 'buscando' && offers === 1,
+    `${rd.error ?? 'ok'} · ${offers} oferta`,
   );
   // Motoboy aceita e desiste antes de coletar → nova busca automática, sem pedido novo.
   const off = await one(

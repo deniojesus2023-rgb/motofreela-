@@ -13,13 +13,10 @@ const profile = {
   terms_version: '2026-11',
 };
 
-test('Recuperação no cliente: sem tempo real, o acompanhamento do Food atualiza sozinho?', async ({
+test('Recuperação no cliente: sem tempo real, o acompanhamento do Food busca de novo a cada 15 s', async ({
   context,
   page,
 }) => {
-  // DEFEITO CONHECIDO (validação do piloto): a tela só atualiza pelo tempo real. Quando a busca
-  // periódica existir, remova o test.fail() abaixo.
-  test.fail();
   test.setTimeout(90_000);
   let status = 'novo';
   const order = () => ({

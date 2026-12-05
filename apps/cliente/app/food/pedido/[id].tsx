@@ -134,8 +134,11 @@ export default function AcompanharFood() {
       )
       .subscribe();
     const t = setInterval(() => setNow(Date.now()), 1000);
+    // Reserva: se o tempo real cair, a tela continua andando (validação do piloto, D4).
+    const poll = setInterval(() => void load(), 15_000);
     return () => {
       clearInterval(t);
+      clearInterval(poll);
       void client.removeChannel(ch);
     };
   }, [client, id, load]);

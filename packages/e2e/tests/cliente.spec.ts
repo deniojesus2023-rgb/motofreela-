@@ -442,4 +442,8 @@ test('Checkout: toque duplo no botão de pagar envia o pedido só uma vez', asyn
   const n = calls.filter((c) => c.path === 'rpc/food_order_create').length;
   console.log(`checkout: toque duplo gerou ${n} chamada(s) de food_order_create`);
   expect(n).toBe(1);
+  // A tentativa leva uma chave: se a rede reenviar, o banco devolve o mesmo pedido.
+  expect(calls.find((c) => c.path === 'rpc/food_order_create')?.body?.p_idem).toEqual(
+    expect.any(String),
+  );
 });

@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-02T23:09:32.608Z",
+  "at": "2026-12-05T14:39:12.994Z",
   "results": [
     {
       "name": "pico 10: todo pedido tentado foi salvo",
@@ -46,33 +46,32 @@
   "vistos_pelos_dois_atendentes": 10,
   "salvar_ms": {
     "n": 10,
-    "p50": 29.7,
-    "p95": 46.7,
-    "max": 46.7
+    "p50": 19.8,
+    "p95": 49.6,
+    "max": 49.6
   },
   "aparecer_no_painel_ms": {
     "n": 10,
-    "p50": 839.2,
-    "p95": 987.3,
-    "max": 987.3
+    "p50": 571.8,
+    "p95": 989.1,
+    "max": 989.1
   },
   "busca_painel_ms": {
-    "n": 262,
+    "n": 280,
     "p50": 3.8,
     "p95": 7.2,
-    "max": 39.9
+    "max": 35.1
   },
-  "buscas": 262,
+  "buscas": 280,
   "buscas_simultaneas_max_dois_paineis": 2,
-  "conflitos_atendentes": 19,
+  "conflitos_atendentes": 20,
   "conflitos_exemplos": [
     "Este pedido já foi respondido",
     "Só pedidos em preparo podem ser marcados como prontos"
   ],
-  "erros_ofertas": 12,
+  "erros_ofertas": 14,
   "erros_ofertas_exemplos": [
-    "deadlock detected",
-    "Oferta já respondida"
+    "Este pedido já foi aceito por outro profissional"
   ],
   "banco": {
     "pedidos": 10,

@@ -1,19 +1,19 @@
 {
-  "at": "2026-12-02T22:51:45.661Z",
+  "at": "2026-12-05T14:57:54.594Z",
   "results": [
     {
-      "name": "2 envios simultâneos, cliente com histórico: duplicou 30/30",
-      "ok": false,
+      "name": "2 envios simultâneos, cliente com histórico: duplicou 0/30",
+      "ok": true,
       "detail": ""
     },
     {
-      "name": "2 envios simultâneos, 1º pedido da conta: duplicou 30/30",
-      "ok": false,
+      "name": "2 envios simultâneos, 1º pedido da conta: duplicou 0/30",
+      "ok": true,
       "detail": ""
     }
   ],
   "trials": 30,
-  "dup": 30,
-  "dupNoAcct": 30,
+  "dup": 0,
+  "dupNoAcct": 0,
   "reward_account_criada_no_pedido": true
 }

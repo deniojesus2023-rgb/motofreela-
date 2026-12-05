@@ -1,5 +1,47 @@
 # Validação para piloto com pizzaria: resultados
 
+## Rodada 2 · 05/12/2026: depois das correções
+
+**Conclusão da rodada 2: pronto com condições** para um piloto controlado, desde que a migração `20261205100000_piloto_correcoes.sql` esteja aplicada no Supabase de produção e os apps tenham sido publicados de novo. As condições são:
+
+- pagamento **em dinheiro** na entrega, porque Pix e cartão ainda não estão integrados;
+- as conferências do ambiente publicado no fim deste documento: tempo real, push, tarefas automáticas e Postgres 17.
+
+| Cenário                                            | Rodada 1 (02/12)                            | Rodada 2 (05/12)                                                                                                                  |
+| -------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Pedido completo                                    | 27/27                                       | **27/27**                                                                                                                         |
+| Clique duplo, 2 envios simultâneos (30 tentativas) | 30/30 duplicaram                            | **0/30** duplicaram                                                                                                               |
+| Reenvio, concorrência e aceites simultâneos        | 10/14                                       | **15/15**                                                                                                                         |
+| Falhas, recuperação e isolamento                   | 23/26                                       | **25/25**                                                                                                                         |
+| Pico de 10 pedidos                                 | 10/10 entregues                             | **10/10** entregues                                                                                                               |
+| Pico de 25 pedidos                                 | 17/25 entregues, 8 parados em "sem motoboy" | **25/25** entregues, nenhum parado                                                                                                |
+| Pico de 50 pedidos                                 | 20/50 entregues, 30 parados                 | **50/50** entregues, sem ação manual. A última entrega saiu 73 min simulados depois do 1º pedido, pela capacidade de 10 motoboys. |
+| Testes de tela (simulados)                         | 25/25, 1 com defeito conhecido              | **25/25**. O acompanhamento do cliente agora busca a cada 15 s.                                                                   |
+
+**O que mudou:**
+
+- **D1 · pedido duplicado:**
+  - trava por cliente e loja no checkout;
+  - chave de idempotência (`p_idem`): o reenvio devolve o mesmo pedido em vez de dar erro.
+  - Arquivos: `20261205100000_piloto_correcoes.sql` e `apps/cliente/app/food/finalizar.tsx`.
+- **D2 · motoboy desiste depois de aceitar:** outra entrega é procurada na hora. "Procurar de novo" também destrava entrega cancelada. Arquivo: `food_delivery_sync` e `food_redispatch`.
+- **D3 · "sem motoboy" no pico:** volta a procurar sozinho a cada minuto, e também quando um motoboy fica livre ou entra online. Arquivo: `food_retry_dispatch`.
+- **D4 · status parado no cliente:** o acompanhamento do Food busca o pedido a cada 15 s, como reserva do tempo real. Arquivo: `apps/cliente/app/food/pedido/[id].tsx`.
+- **D5 · deadlock no aceite simultâneo:** os aceites entram em fila e quem perde vê "Este pedido já foi aceito por outro profissional". Arquivo: `respond_offer`.
+- **D6 · painel com lista atrasada:** uma resposta antiga que chegue atrasada não sobrescreve a lista. Arquivo: `apps/restaurante/app/(painel)/pedidos/page.tsx`.
+- **Aviso errado na entrega do Food:** o cliente não recebe mais "ninguém aceitou, aumente o valor".
+
+**Ainda em aberto:**
+
+- **D7:** a loja tem 3 min para aceitar. Avaliar se aumenta para o piloto.
+- **D8:** o `seed.sql` falha num banco novo; só afeta o ambiente de desenvolvimento.
+- **D9:** os apps nativos não foram testados.
+- **Efeito colateral da busca automática:** um motoboy que deixou a oferta vencer pode receber a mesma entrega de novo enquanto estiver livre. Isso é intencional, porque a pizza já está pronta.
+
+---
+
+## Rodada 1 · 02/12/2026
+
 - **Data:** 02/12/2026.
 - **Branch:** `claude/happy-lamport-vkp9my`, igual ao `main` no commit **`7a4d36574937e6b5bc7ce02067a084648cb9a175`** (#47).
 - **Banco de teste:** Postgres 16 **local e isolado** dentro do container de validação, com as 49 migrations do projeto e dados fictícios. **Nenhum teste gravou na produção** (Supabase `imokibfnwnkgfpeenzaf`).

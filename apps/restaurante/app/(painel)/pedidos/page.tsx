@@ -166,8 +166,12 @@ export default function Pedidos() {
       });
   }, [client, r.id]);
 
+  // Buscas podem se sobrepor (tempo real + 15 s + ações): só a mais recente atualiza a tela.
+  const seq = useRef(0);
   const load = useCallback(async () => {
+    const mine = ++seq.current;
     const { data, error: e } = await client.rpc('restaurant_orders', { p_restaurant: r.id });
+    if (mine !== seq.current) return;
     if (e) return setError(rpcMessage(e));
     const list = (data as unknown as LiveOrder[]) ?? [];
     const fresh = list.filter((o) => o.status === 'novo').map((o) => o.id);
