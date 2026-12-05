@@ -115,6 +115,16 @@ export default function Indica() {
             </View>
           </Card>
 
+          <ListGroup>
+            <ListItem
+              icon="Megaphone"
+              title="Promoções ativas"
+              subtitle="Boas-vindas, indique e ganhe, desafios e bônus"
+              chevron
+              onPress={() => router.push('/campanhas')}
+            />
+          </ListGroup>
+
           <SectionLabel>Seu link de indicação</SectionLabel>
           <Card padding={16}>
             <View style={styles.gap}>

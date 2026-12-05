@@ -107,3 +107,16 @@ export const parseBrl = (s: string): number | null => {
   const n = Number(t);
   return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
 };
+
+/** Banner de campanha: food/campanhas/{aleatório}.jpg (2,5:1, mínimo 400 px de altura útil). */
+export async function uploadCampaignBanner(client: MotoFreelaClient, file: File): Promise<string> {
+  const blob = await cropImage(file, { aspect: 2.5, width: 1200, minSide: 400 });
+  const path = `campanhas/${crypto.randomUUID()}.jpg`;
+  const { error } = await client.storage.from(BUCKET).upload(path, blob, {
+    contentType: 'image/jpeg',
+    cacheControl: '31536000',
+    upsert: false,
+  });
+  if (error) throw new Error('Não foi possível enviar a imagem. Tente de novo.');
+  return path;
+}

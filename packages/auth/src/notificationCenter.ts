@@ -47,7 +47,7 @@ export function ncFilterOf(role: NCRole, template: string): string {
       return 'pedidos';
     case 'parceiro':
       if (t === 'nova_entrega' || t === 'nova_oportunidade_turno') return 'ofertas';
-      if (t === 'pagamento') return 'ganhos';
+      if (t === 'pagamento' || t === 'campanha') return 'ganhos';
       return 'pedidos';
     case 'restaurante':
       if (t === 'avaliacao_loja') return 'avaliacoes';

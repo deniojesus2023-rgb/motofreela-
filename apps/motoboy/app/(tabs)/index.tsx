@@ -21,6 +21,8 @@ import {
   useTheme,
 } from '@motofreela/ui/native';
 import { OfferCard } from '../../src/OfferCard';
+import { CampaignBanners } from '../../src/CampaignBanner';
+import { useCampaigns } from '../../src/campaigns';
 import { supabase } from '../../src/supabase';
 import { enableWebPush } from '../../src/push';
 import {
@@ -56,6 +58,7 @@ export default function Inicio() {
   const [rating, setRating] = useState<{ avg: number; count: number } | null>(null);
   const { unread } = useInboxContext();
   const [indicaMonth, setIndicaMonth] = useState<number | null>(null);
+  const { list: campaigns } = useCampaigns();
 
   useFocusEffect(
     useCallback(() => {
@@ -172,6 +175,8 @@ export default function Inicio() {
           onEnable={() => enableWebPush(supabase, profile.id)}
         />
       ) : null}
+
+      <CampaignBanners list={campaigns} />
 
       <Card tone="ink">
         <Text variant="caption" color="#BEC2BE">

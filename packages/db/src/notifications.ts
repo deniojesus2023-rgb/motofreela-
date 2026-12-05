@@ -278,6 +278,14 @@ export function renderNotification(
         tone: 'sucesso',
         url,
       };
+    case 'campanha':
+      return {
+        title: String(p.title ?? 'Nova promoção'),
+        body: String(p.body ?? ''),
+        icon: 'Megaphone',
+        tone: 'sucesso',
+        url,
+      };
     case 'food':
       return {
         title: String(p.title ?? 'Pedido do Food'),

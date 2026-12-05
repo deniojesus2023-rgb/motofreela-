@@ -1,0 +1,90 @@
+{
+  "at": "2026-12-05T16:24:54.456Z",
+  "results": [
+    {
+      "name": "motoboy não cria campanha",
+      "ok": true,
+      "detail": "Sem permissão"
+    },
+    {
+      "name": "metas fora de ordem são recusadas",
+      "ok": true,
+      "detail": "As metas de entregas precisam ser crescentes"
+    },
+    {
+      "name": "admin cria em rascunho",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "rascunho não aparece para o motoboy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ativar avisa os motoboys aprovados da cidade",
+      "ok": true,
+      "detail": "12 avisos"
+    },
+    {
+      "name": "reativar não repete o aviso",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "motoboy novo vê a campanha e é elegível",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "motoboy antigo vê, mas não é elegível às boas-vindas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "motoboy de outra cidade não vê",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "regra de campanha ativa não muda",
+      "ok": true,
+      "detail": "Pause a campanha para mudar as regras ou o início"
+    },
+    {
+      "name": "texto do banner muda com a campanha ativa",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pausada some do app",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "duplicar cria rascunho novo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "não ativa campanha com período encerrado",
+      "ok": true,
+      "detail": "O período desta campanha já terminou"
+    },
+    {
+      "name": "campanha vencida vira encerrada",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "lista do admin traz as 2 campanhas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "lista do admin vazia para motoboy",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
