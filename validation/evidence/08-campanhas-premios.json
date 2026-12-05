@@ -1,0 +1,140 @@
+{
+  "at": "2026-12-05T16:41:00.913Z",
+  "results": [
+    {
+      "name": "aprovar o motoboy grava a data de aprovação (depois do início da campanha)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "não usa o próprio código",
+      "ok": true,
+      "detail": "Você não pode usar o próprio código"
+    },
+    {
+      "name": "motoboy 2 informa o código do 1",
+      "ok": true,
+      "detail": "{\"referrer\":\"Motoboy\"}"
+    },
+    {
+      "name": "não informa duas vezes",
+      "ok": true,
+      "detail": "Você já informou quem te indicou"
+    },
+    {
+      "name": "indicação cruzada não vale",
+      "ok": true,
+      "detail": "Indicação cruzada não vale"
+    },
+    {
+      "name": "status da indicação para quem ainda pode informar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "1 entrega: nenhum prêmio ainda",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "2 entregas: camiseta aguardando 7 dias",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "entrega para a própria conta do motoboy não conta",
+      "ok": true,
+      "detail": "contou 2"
+    },
+    {
+      "name": "4 entregas válidas: bag",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desafio: 3 entregas = R$ 35 aguardando",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "indicado com 2 entregas: os dois ganham R$ 15",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "teto do desafio atingido: motoboy 2 não ganha e a campanha pausa",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "admin avisado uma vez do teto",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "indicado com 3 entregas: + R$ 25 para os dois",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "antes de 7 dias nada é pago",
+      "ok": true,
+      "detail": "tick 0"
+    },
+    {
+      "name": "motoboy 1: R$ 35 (desafio) + R$ 15 + R$ 25 (indicação) na carteira",
+      "ok": true,
+      "detail": "R$ 75.00"
+    },
+    {
+      "name": "brindes viram \"a entregar\"",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "admin marca camiseta como entregue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "admin troca a bag por Pix (vai para a carteira)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cancelar pago não vale",
+      "ok": true,
+      "detail": "Esta ação não vale para este prêmio agora"
+    },
+    {
+      "name": "motoboy não usa ação do admin",
+      "ok": true,
+      "detail": "Sem permissão"
+    },
+    {
+      "name": "lista do admin mostra gasto e ganhadores",
+      "ok": true,
+      "detail": "gasto 180 · 2 ganhadores"
+    },
+    {
+      "name": "app: indicador vê o indicado e as entregas dele",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app: prêmios aparecem com a situação",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "app: indicado vê quem o indicou",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "10 entregas para o mesmo cliente: prêmio fica em análise",
+      "ok": true,
+      "detail": "[{\"tier\":0,\"kind\":\"brinde\",\"amount\":\"30.00\",\"status\":\"em_analise\",\"related_id\":null}]"
+    }
+  ]
+}

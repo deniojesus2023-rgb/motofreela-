@@ -93,12 +93,14 @@ async function courier(k) {
         const oid = off.rows[0].order_id;
         for (const to of ['a_caminho_retirada', 'coletado', 'em_transito']) {
           await sleep((3 * 60_000) / SCALE);
-          await as(uid, `select (public.transition_order($1, '${to}')).status`, [oid]);
+          const t = await as(uid, `select (public.transition_order($1, '${to}')).status`, [oid]);
+          if (!t.ok) offerErrors.push(`${to}: ${t.error}`);
         }
         const cust = await one(null, 'select customer_id from public.orders where id = $1', [oid]);
         const code = await one(cust.customer_id, 'select public.get_security_code($1) c', [oid]);
         await as(uid, 'select public.verify_security_code($1, $2)', [oid, code.c]);
-        await as(uid, "select (public.transition_order($1, 'entregue')).status", [oid]);
+        const e = await as(uid, "select (public.transition_order($1, 'entregue')).status", [oid]);
+        if (!e.ok) offerErrors.push(`entregue: ${e.error}`);
       }
     }
     await sleep(300);
@@ -122,8 +124,12 @@ const workers = [
   cron(),
 ];
 await Promise.all(arrivals.map((at, i) => client(i, at)));
-// Deixa a operação terminar (até 25 min reais comprimidos).
-const deadline = now() + (Number(process.env.DEADLINE_MIN ?? 25) * 60_000) / SCALE;
+// Deixa a operação terminar. Com 10 motoboys e ~12 min por entrega, cabem ~10 entregas a cada
+// 15 min simulados; o prazo cresce com o pico (50 pedidos → 90 min simulados).
+const DEADLINE_MIN = Number(
+  process.env.DEADLINE_MIN ?? Math.max(25, Math.ceil(ORDERS / 10) * 15 + 15),
+);
+const deadline = now() + (DEADLINE_MIN * 60_000) / SCALE;
 while (now() < deadline) {
   const pend = await one(
     null,

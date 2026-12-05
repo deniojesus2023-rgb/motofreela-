@@ -124,6 +124,97 @@ export type Database = {
           },
         ];
       };
+      campaign_rewards: {
+        Row: {
+          amount: number;
+          campaign_id: string;
+          courier_id: string;
+          created_at: string;
+          decided_by: string | null;
+          id: string;
+          kind: string;
+          note: string | null;
+          prize: string | null;
+          related_id: string | null;
+          release_at: string;
+          status: string;
+          tier: number;
+          updated_at: string;
+          wallet_entry_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          campaign_id: string;
+          courier_id: string;
+          created_at?: string;
+          decided_by?: string | null;
+          id?: string;
+          kind: string;
+          note?: string | null;
+          prize?: string | null;
+          related_id?: string | null;
+          release_at?: string;
+          status?: string;
+          tier: number;
+          updated_at?: string;
+          wallet_entry_id?: string | null;
+        };
+        Update: {
+          amount?: number;
+          campaign_id?: string;
+          courier_id?: string;
+          created_at?: string;
+          decided_by?: string | null;
+          id?: string;
+          kind?: string;
+          note?: string | null;
+          prize?: string | null;
+          related_id?: string | null;
+          release_at?: string;
+          status?: string;
+          tier?: number;
+          updated_at?: string;
+          wallet_entry_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'campaign_rewards_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'campaign_rewards_courier_id_fkey';
+            columns: ['courier_id'];
+            isOneToOne: false;
+            referencedRelation: 'couriers';
+            referencedColumns: ['profile_id'];
+          },
+          {
+            foreignKeyName: 'campaign_rewards_decided_by_fkey';
+            columns: ['decided_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'campaign_rewards_related_id_fkey';
+            columns: ['related_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'campaign_rewards_wallet_entry_id_fkey';
+            columns: ['wallet_entry_id'];
+            isOneToOne: false;
+            referencedRelation: 'wallet_entries';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       campaigns: {
         Row: {
           activated_at: string | null;
@@ -131,6 +222,7 @@ export type Database = {
           banner_text: string | null;
           banner_title: string;
           budget: number;
+          budget_alerted_at: string | null;
           city_id: string | null;
           config: NonNullable<Json>;
           created_at: string;
@@ -151,6 +243,7 @@ export type Database = {
           banner_text?: string | null;
           banner_title: string;
           budget?: number;
+          budget_alerted_at?: string | null;
           city_id?: string | null;
           config?: NonNullable<Json>;
           created_at?: string;
@@ -170,6 +263,7 @@ export type Database = {
           banner_text?: string | null;
           banner_title?: string;
           budget?: number;
+          budget_alerted_at?: string | null;
           city_id?: string | null;
           config?: NonNullable<Json>;
           created_at?: string;
@@ -601,6 +695,43 @@ export type Database = {
             foreignKeyName: 'courier_public_pages_courier_id_fkey';
             columns: ['courier_id'];
             isOneToOne: true;
+            referencedRelation: 'couriers';
+            referencedColumns: ['profile_id'];
+          },
+        ];
+      };
+      courier_referrals: {
+        Row: {
+          code: string;
+          created_at: string;
+          referred_id: string;
+          referrer_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          created_at?: string;
+          referred_id: string;
+          referrer_id: string;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          referred_id?: string;
+          referrer_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'courier_referrals_referred_id_fkey';
+            columns: ['referred_id'];
+            isOneToOne: true;
+            referencedRelation: 'couriers';
+            referencedColumns: ['profile_id'];
+          },
+          {
+            foreignKeyName: 'courier_referrals_referrer_id_fkey';
+            columns: ['referrer_id'];
+            isOneToOne: false;
             referencedRelation: 'couriers';
             referencedColumns: ['profile_id'];
           },
@@ -3710,6 +3841,7 @@ export type Database = {
           banner_text: string | null;
           banner_title: string;
           budget: number;
+          budget_alerted_at: string | null;
           city_id: string | null;
           config: NonNullable<Json>;
           created_at: string;
@@ -3730,6 +3862,33 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_campaign_reward_action: {
+        Args: { p_action: string; p_id: string; p_note?: string };
+        Returns: {
+          amount: number;
+          campaign_id: string;
+          courier_id: string;
+          created_at: string;
+          decided_by: string | null;
+          id: string;
+          kind: string;
+          note: string | null;
+          prize: string | null;
+          related_id: string | null;
+          release_at: string;
+          status: string;
+          tier: number;
+          updated_at: string;
+          wallet_entry_id: string | null;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'campaign_rewards';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_campaign_rewards: { Args: { p_campaign: string }; Returns: Json };
       admin_campaign_save: {
         Args: { p: Json };
         Returns: {
@@ -3738,6 +3897,7 @@ export type Database = {
           banner_text: string | null;
           banner_title: string;
           budget: number;
+          budget_alerted_at: string | null;
           city_id: string | null;
           config: NonNullable<Json>;
           created_at: string;
@@ -3766,6 +3926,7 @@ export type Database = {
           banner_text: string | null;
           banner_title: string;
           budget: number;
+          budget_alerted_at: string | null;
           city_id: string | null;
           config: NonNullable<Json>;
           created_at: string;
@@ -4034,6 +4195,7 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: number;
       };
+      campaigns_tick: { Args: Record<PropertyKey, never>; Returns: number };
       cancel_shift: {
         Args: { p_reason?: string; p_shift: string };
         Returns: {
@@ -4148,9 +4310,14 @@ export type Database = {
           years_exp: number;
         }[];
       };
+      courier_claim_referral: { Args: { p_code: string }; Returns: Json };
       courier_dashboard: { Args: Record<PropertyKey, never>; Returns: Json };
       courier_next_shift: { Args: Record<PropertyKey, never>; Returns: Json };
       courier_onboarding: { Args: Record<PropertyKey, never>; Returns: Json };
+      courier_referral_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
       courier_upcoming_scheduled: {
         Args: Record<PropertyKey, never>;
         Returns: Json;

@@ -22,6 +22,9 @@ export interface Campaign {
   eligible: boolean;
   window_end: string | null;
   deliveries: number;
+  rewards: CampaignReward[];
+  referrals: { name: string; since: string; deliveries: number }[] | null;
+  referred_by: { name: string; since: string; deliveries: number } | null;
   config: {
     window_days?: number;
     max_per_referrer?: number;
@@ -37,6 +40,45 @@ export interface Campaign {
     };
   };
 }
+
+export type RewardStatus =
+  'aguardando' | 'em_analise' | 'pago' | 'a_entregar' | 'entregue' | 'cancelado';
+export interface CampaignReward {
+  tier: number;
+  kind: 'pix' | 'brinde';
+  amount: number;
+  prize: string | null;
+  status: RewardStatus;
+  release_at: string;
+  related: string | null;
+}
+
+/** Situação do prêmio em linguagem do motoboy. */
+export function rewardStatusText(r: CampaignReward): string {
+  const d = new Date(r.release_at).toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+  });
+  switch (r.status) {
+    case 'aguardando':
+      return r.kind === 'pix' ? `Cai na carteira em ${d}` : `Liberado em ${d} para retirada`;
+    case 'em_analise':
+      return 'Em análise pela equipe';
+    case 'pago':
+      return 'Pago na carteira';
+    case 'a_entregar':
+      return 'Pronto para retirar · combine com a equipe';
+    case 'entregue':
+      return 'Entregue';
+    default:
+      return 'Não liberado';
+  }
+}
+
+export const rewardTitle = (r: CampaignReward) =>
+  r.kind === 'pix'
+    ? `${brl(r.amount)}${r.related ? ` · indicação de ${r.related}` : ''}`
+    : (r.prize ?? 'Brinde');
 
 export const KIND_LABEL: Record<CampaignKind, string> = {
   boas_vindas: 'Boas-vindas',

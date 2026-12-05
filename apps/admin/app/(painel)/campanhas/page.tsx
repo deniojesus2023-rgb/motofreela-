@@ -53,7 +53,38 @@ interface Campaign {
   banner_text: string | null;
   banner_image: string | null;
   rules: string | null;
+  spent?: number;
+  paid?: number;
+  winners?: number;
+  to_deliver?: number;
+  in_review?: number;
 }
+type RewardStatus = 'aguardando' | 'em_analise' | 'pago' | 'a_entregar' | 'entregue' | 'cancelado';
+interface Reward {
+  id: string;
+  courier: string;
+  phone: string | null;
+  related: string | null;
+  tier: number;
+  kind: 'pix' | 'brinde';
+  amount: number;
+  prize: string | null;
+  status: RewardStatus;
+  release_at: string;
+  note: string | null;
+  created_at: string;
+}
+const REWARD: Record<
+  RewardStatus,
+  { label: string; tone: 'success' | 'warning' | 'neutral' | 'dark' | 'error' | 'limeSoft' }
+> = {
+  aguardando: { label: 'Aguardando 7 dias', tone: 'neutral' },
+  em_analise: { label: 'Em análise', tone: 'warning' },
+  pago: { label: 'Pago na carteira', tone: 'success' },
+  a_entregar: { label: 'Brinde a entregar', tone: 'limeSoft' },
+  entregue: { label: 'Brinde entregue', tone: 'success' },
+  cancelado: { label: 'Cancelado', tone: 'error' },
+};
 
 const KIND: Record<Kind, { label: string; hint: string }> = {
   boas_vindas: {
@@ -241,7 +272,27 @@ export default function Campanhas() {
           },
           { key: 'c', label: 'Cidade', render: (c) => c.city_name ?? 'Todas' },
           { key: 'p', label: 'Período', render: (c) => `${fmt(c.starts_at)} → ${fmt(c.ends_at)}` },
-          { key: 'b', label: 'Teto', render: (c) => brl(c.budget) },
+          {
+            key: 'b',
+            label: 'Gasto / teto',
+            render: (c) => (
+              <div>
+                <div>
+                  {brl(c.spent ?? 0)} / {brl(c.budget)}
+                </div>
+                {c.in_review || c.to_deliver ? (
+                  <div className="text-caption text-warning-fg">
+                    {[
+                      c.in_review ? `${c.in_review} em análise` : null,
+                      c.to_deliver ? `${c.to_deliver} brinde(s) a entregar` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </div>
+                ) : null}
+              </div>
+            ),
+          },
           {
             key: 's',
             label: 'Situação',
@@ -365,6 +416,8 @@ function Editor({
           </p>
         ) : null}
 
+        {value.id ? <Rewards campaign={value} onChanged={() => onSaved(null)} /> : null}
+
         <Input
           label="Nome interno"
           value={c.name}
@@ -401,7 +454,7 @@ function Editor({
         </div>
         <Input
           label="Teto da campanha (R$)"
-          helper="Ao atingir, para de aceitar novos participantes."
+          helper="Ao atingir, a campanha pausa sozinha e você recebe um aviso."
           value={brlInput(c.budget)}
           onChange={(e) => set({ budget: parseBrl(e.target.value) ?? 0 })}
         />
@@ -455,6 +508,129 @@ function Editor({
         <ErrorNote message={err} />
       </div>
     </Sheet>
+  );
+}
+
+/** Prêmios gerados: liberar análise, cancelar, marcar brinde entregue ou pagar no Pix. */
+function Rewards({ campaign, onChanged }: { campaign: Campaign; onChanged: () => Promise<void> }) {
+  const { client } = useAuth();
+  const args = useMemo(() => ({ p_campaign: campaign.id }), [campaign.id]);
+  const { data, error, reload } = useRpc<Reward[]>('admin_campaign_rewards', args);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const act = async (r: Reward, action: 'liberar' | 'cancelar' | 'entregue' | 'pagar_pix') => {
+    let note: string | null = null;
+    if (action === 'cancelar') {
+      note = window.prompt('Motivo do cancelamento (o motoboy verá esta mensagem):')?.trim() ?? '';
+      if (!note) return;
+    }
+    if (
+      action === 'pagar_pix' &&
+      !window.confirm(`Pagar ${brl(r.amount)} na carteira de ${r.courier}?`)
+    )
+      return;
+    setBusy(r.id + action);
+    setErr(null);
+    const { error: e } = await client.rpc('admin_campaign_reward_action', {
+      p_id: r.id,
+      p_action: action,
+      p_note: note ?? undefined,
+    });
+    setBusy(null);
+    if (e) return setErr(rpcMessage(e));
+    await reload();
+    await onChanged();
+  };
+  const rows = data ?? [];
+  const live = rows.filter((r) => r.status !== 'cancelado');
+  const spent = live.reduce((t, r) => t + Number(r.amount), 0);
+  const winners = new Set(live.map((r) => r.courier)).size;
+  const pct = campaign.budget ? Math.min(100, (spent / campaign.budget) * 100) : 0;
+
+  return (
+    <Card className="flex flex-col gap-3 p-4" data-testid="campanha-premios">
+      <div className="flex items-baseline justify-between gap-2">
+        <div className="font-semibold">Prêmios</div>
+        <div className="text-sm text-fg-secondary">
+          {winners} ganhador(es) · {brl(spent)} de {brl(campaign.budget)}
+        </div>
+      </div>
+      <div className="h-2 overflow-hidden rounded-full bg-fill">
+        <div
+          className={pct >= 90 ? 'h-full bg-danger-fg' : 'h-full bg-lime'}
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+      <ErrorNote message={error ?? err} />
+      {rows.length === 0 ? (
+        <p className="text-sm text-fg-secondary">
+          Nenhum prêmio ainda. Prêmios em dinheiro caem na carteira 7 dias depois da meta (para dar
+          tempo de checar fraude).
+        </p>
+      ) : (
+        <ul className="flex flex-col divide-y divide-hairline">
+          {rows.map((r) => (
+            <li key={r.id} className="flex flex-col gap-1.5 py-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="truncate font-semibold">{r.courier}</div>
+                  <div className="text-caption text-fg-secondary">
+                    Meta {r.tier + 1} ·{' '}
+                    {r.kind === 'pix' ? brl(r.amount) : `${r.prize ?? 'Brinde'} (${brl(r.amount)})`}
+                    {r.related ? ` · indicado: ${r.related}` : ''}
+                    {r.phone ? ` · ${r.phone}` : ''}
+                  </div>
+                </div>
+                <Badge tone={REWARD[r.status].tone}>{REWARD[r.status].label}</Badge>
+              </div>
+              {r.status === 'em_analise' ? (
+                <p className="text-caption text-warning-fg">
+                  Mais da metade das entregas foram para o mesmo cliente. Confira antes de liberar.
+                </p>
+              ) : null}
+              {r.status === 'aguardando' ? (
+                <p className="text-caption text-fg-secondary">
+                  Libera em {new Date(r.release_at).toLocaleDateString('pt-BR')}
+                </p>
+              ) : null}
+              {r.note ? <p className="text-caption text-fg-secondary">Obs.: {r.note}</p> : null}
+              <div className="flex flex-wrap gap-2">
+                {r.status === 'em_analise' ? (
+                  <Button size="sm" disabled={!!busy} onClick={() => void act(r, 'liberar')}>
+                    Liberar
+                  </Button>
+                ) : null}
+                {r.status === 'a_entregar' ? (
+                  <>
+                    <Button size="sm" disabled={!!busy} onClick={() => void act(r, 'entregue')}>
+                      Marcar entregue
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={!!busy}
+                      onClick={() => void act(r, 'pagar_pix')}
+                    >
+                      Pagar {brl(r.amount)} no Pix
+                    </Button>
+                  </>
+                ) : null}
+                {['aguardando', 'em_analise', 'a_entregar'].includes(r.status) ? (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={!!busy}
+                    onClick={() => void act(r, 'cancelar')}
+                  >
+                    Cancelar
+                  </Button>
+                ) : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }
 

@@ -164,6 +164,19 @@ test('Campanhas no Parceiro: banner no Início e progresso das metas', async ({ 
     eligible: true,
     window_end: isoIn(60 * 24 * 50),
     deliveries: 13,
+    rewards: [
+      {
+        tier: 0,
+        kind: 'brinde',
+        amount: 30,
+        prize: 'Kit de boas-vindas',
+        status: 'aguardando',
+        release_at: isoIn(60 * 24 * 7),
+        related: null,
+      },
+    ],
+    referrals: null,
+    referred_by: null,
     config: {
       window_days: 60,
       tiers: [
@@ -200,6 +213,9 @@ test('Campanhas no Parceiro: banner no Início e progresso das metas', async ({ 
   await page.getByRole('button', { name: /Rodou, ganhou!/ }).click();
   await expect(page.getByText('Suas entregas na campanha')).toBeVisible();
   await expect(page.getByText('Bag MotoFreela')).toBeVisible();
+  await expect(page.getByText('Seus prêmios')).toBeVisible();
+  await expect(page.getByText('Kit de boas-vindas')).toBeVisible();
+  await expect(page.getByText('Liberado em', { exact: false })).toBeVisible();
   await page.screenshot({
     path: 'test-results/visual/motoboy-campanha-detalhe.png',
     fullPage: true,

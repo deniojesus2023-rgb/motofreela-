@@ -250,3 +250,90 @@ test('Campanhas: aviso de prejuízo quando o prêmio passa de metade da margem',
   await page.getByLabel('Prêmio em R$').fill('100,00');
   await expect(page.getByText('Pode dar prejuízo', { exact: false })).toBeVisible();
 });
+
+test('Campanhas: prêmios com análise, brinde a entregar e pagamento no Pix', async ({
+  context,
+  page,
+}) => {
+  type Row = Record<string, any>; // prêmios simulados
+  const camp = {
+    id: 'k1',
+    name: 'Boas-vindas dez/26',
+    kind: 'boas_vindas',
+    city_id: 'c1',
+    city_name: 'Mateus Leme',
+    status: 'ativa',
+    live: true,
+    starts_at: new Date(Date.now() - 86_400_000).toISOString(),
+    ends_at: null,
+    budget: 500,
+    config: { window_days: 90, tiers: [{ deliveries: 25, amount: 30, prize: 'Camiseta' }] },
+    banner_title: 'Rodou, ganhou!',
+    banner_text: null,
+    banner_image: null,
+    rules: null,
+    spent: 150,
+    winners: 2,
+    in_review: 1,
+    to_deliver: 1,
+  };
+  let rewards: Row[] = [
+    {
+      id: 'r1',
+      courier: 'Ana Souza',
+      phone: null,
+      related: null,
+      tier: 0,
+      kind: 'brinde',
+      amount: 30,
+      prize: 'Camiseta',
+      status: 'em_analise',
+      release_at: camp.starts_at,
+      note: null,
+      created_at: camp.starts_at,
+    },
+    {
+      id: 'r2',
+      courier: 'Bruno Lima',
+      phone: null,
+      related: null,
+      tier: 1,
+      kind: 'brinde',
+      amount: 120,
+      prize: 'Bag MotoFreela',
+      status: 'a_entregar',
+      release_at: camp.starts_at,
+      note: null,
+      created_at: camp.starts_at,
+    },
+  ];
+  const calls = await mockSupabase(context, { uid: ADMIN, mfa: true }, (path, body) => {
+    if (path === 'profiles') return profile;
+    if (path === 'cities') return [{ id: 'c1', name: 'Mateus Leme' }];
+    if (path === 'rpc/admin_campaigns') return [camp];
+    if (path === 'rpc/admin_campaign_rewards') return rewards;
+    if (path === 'rpc/admin_campaign_reward_action') {
+      const next = { liberar: 'aguardando', pagar_pix: 'pago', entregue: 'entregue' }[
+        body?.p_action as string
+      ];
+      rewards = rewards.map((r) => (r.id === body?.p_id ? { ...r, status: next } : r));
+      return rewards.find((r) => r.id === body?.p_id);
+    }
+    return undefined;
+  });
+  await page.goto('/campanhas/');
+  await expect(page.getByText('1 em análise · 1 brinde(s) a entregar')).toBeVisible();
+  await page.getByText('Boas-vindas dez/26').click();
+  const card = page.getByTestId('campanha-premios');
+  await expect(card.getByText('2 ganhador(es)', { exact: false })).toBeVisible();
+  await expect(card.getByText('Em análise')).toBeVisible();
+  await page.screenshot({ path: 'test-results/visual/admin-campanha-premios.png', fullPage: true });
+  await card.getByRole('button', { name: 'Liberar' }).click();
+  await expect
+    .poll(() => calls.find((c) => c.path === 'rpc/admin_campaign_reward_action')?.body)
+    .toMatchObject({ p_id: 'r1', p_action: 'liberar' });
+  await expect(card.getByText('Aguardando 7 dias')).toBeVisible();
+  page.once('dialog', (d) => void d.accept());
+  await card.getByRole('button', { name: /Pagar R\$/ }).click();
+  await expect(card.getByText('Pago na carteira')).toBeVisible();
+});

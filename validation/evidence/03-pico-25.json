@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-05T15:12:57.448Z",
+  "at": "2026-12-05T16:47:22.646Z",
   "results": [
     {
       "name": "pico 25: todo pedido tentado foi salvo",
@@ -46,30 +46,30 @@
   "vistos_pelos_dois_atendentes": 25,
   "salvar_ms": {
     "n": 25,
-    "p50": 12.2,
-    "p95": 84.6,
-    "max": 87.1
+    "p50": 12.5,
+    "p95": 78.3,
+    "max": 81.1
   },
   "aparecer_no_painel_ms": {
     "n": 25,
-    "p50": 832.6,
-    "p95": 969.7,
-    "max": 1006.5
+    "p50": 663.4,
+    "p95": 973.2,
+    "max": 990.2
   },
   "busca_painel_ms": {
-    "n": 470,
-    "p50": 4.2,
-    "p95": 6.7,
-    "max": 44.6
+    "n": 406,
+    "p50": 4.3,
+    "p95": 6.6,
+    "max": 43
   },
-  "buscas": 470,
+  "buscas": 406,
   "buscas_simultaneas_max_dois_paineis": 2,
-  "conflitos_atendentes": 50,
+  "conflitos_atendentes": 49,
   "conflitos_exemplos": [
     "Este pedido já foi respondido",
     "Só pedidos em preparo podem ser marcados como prontos"
   ],
-  "erros_ofertas": 18,
+  "erros_ofertas": 12,
   "erros_ofertas_exemplos": [
     "Este pedido já foi aceito por outro profissional"
   ],
@@ -82,12 +82,12 @@
     },
     "entregas": 25,
     "despachos_duplicados": 0,
-    "ofertas": 92,
+    "ofertas": 62,
     "sem_motoboy": 0,
     "entregas_por_status": {
       "entregue": 25
     },
-    "minutos_ate_ultima_entrega": 40,
+    "minutos_ate_ultima_entrega": 34,
     "ganho_duplicado": 0
   }
 }
