@@ -13,9 +13,12 @@ import {
   useTheme,
 } from '@motofreela/ui/native';
 import { CampaignBanner } from '../../src/CampaignBanner';
+import { ReferralClaimCard } from '../../src/ReferralClaimCard';
 import {
   progressText,
   progressValue,
+  rewardStatusText,
+  rewardTitle,
   tierReward,
   tiersOf,
   useCampaigns,
@@ -28,7 +31,7 @@ const day = (iso: string) =>
 /** Detalhe da campanha: metas com progresso, período e regulamento. */
 export default function Campanha() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { list } = useCampaigns();
+  const { list, reload } = useCampaigns();
   const { colors } = useTheme();
   const c = list?.find((x) => x.id === id);
 
@@ -118,6 +121,69 @@ export default function Campanha() {
             </Card>
           ) : null}
 
+          {c.rewards.length ? (
+            <Card padding={0}>
+              <Text variant="caption" tone="secondary" style={styles.head}>
+                Seus prêmios
+              </Text>
+              {c.rewards.map((r, i) => (
+                <View
+                  key={i}
+                  style={[styles.tier, { borderTopWidth: 1, borderTopColor: colors.border }]}
+                >
+                  <Icon
+                    name={r.kind === 'pix' ? 'Wallet' : 'Gift'}
+                    size={20}
+                    color={r.status === 'cancelado' ? colors.textSecondary : colors.text}
+                  />
+                  <View style={styles.flex}>
+                    <Text variant="bodyStrong">{rewardTitle(r)}</Text>
+                    <Text variant="small" tone={r.status === 'cancelado' ? 'error' : 'secondary'}>
+                      {rewardStatusText(r)}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </Card>
+          ) : null}
+
+          {c.kind === 'indicacao' && c.referred_by ? (
+            <Card padding={16}>
+              <Text variant="caption" tone="secondary">
+                Você foi indicado por
+              </Text>
+              <Text variant="bodyStrong">{c.referred_by.name}</Text>
+              <Text variant="small" tone="secondary">
+                Suas entregas que contam: {c.referred_by.deliveries}
+              </Text>
+            </Card>
+          ) : null}
+
+          {c.kind === 'indicacao' ? <ReferralClaimCard onClaimed={() => void reload()} /> : null}
+
+          {c.kind === 'indicacao' && c.referrals?.length ? (
+            <Card padding={0}>
+              <Text variant="caption" tone="secondary" style={styles.head}>
+                Motoboys que você indicou
+              </Text>
+              {c.referrals.map((r, i) => (
+                <View
+                  key={i}
+                  style={[styles.tier, { borderTopWidth: 1, borderTopColor: colors.border }]}
+                >
+                  <Icon name="User" size={20} color={colors.text} />
+                  <View style={styles.flex}>
+                    <Text variant="bodyStrong">{r.name}</Text>
+                    <Text variant="small" tone="secondary">
+                      {r.deliveries} {r.deliveries === 1 ? 'entrega' : 'entregas'} desde{' '}
+                      {day(r.since)}
+                    </Text>
+                  </View>
+                </View>
+              ))}
+            </Card>
+          ) : null}
+
           {c.kind === 'indicacao' ? (
             <Button
               label="Pegar meu link de indicação"
@@ -147,6 +213,7 @@ export default function Campanha() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   bold: { fontWeight: '700' },
+  head: { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   tier: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
   badge: {

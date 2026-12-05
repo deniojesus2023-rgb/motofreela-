@@ -10,5 +10,7 @@ run node scenarios/02-pedido-completo.mjs
 run node scenarios/04-reenvio-concorrencia.mjs
 run node scenarios/04b-taxa-duplicidade.mjs
 run node scenarios/05-06-falhas-isolamento.mjs
+run node scenarios/07-campanhas.mjs
+run node scenarios/08-campanhas-premios.mjs
 for N in ${PICOS:-10 25 50}; do ORDERS=$N WINDOW_S=${WINDOW_S:-90} run node scenarios/03-pico.mjs; done
 exit $status

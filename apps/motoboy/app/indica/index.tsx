@@ -27,6 +27,7 @@ import {
   type Summary,
 } from '../../src/indica';
 import { goBack } from '../../src/nav';
+import { ReferralClaimCard } from '../../src/ReferralClaimCard';
 
 /** 09 · MotoFreela Indica: ganhos, código/link e acessos. */
 export default function Indica() {
@@ -124,6 +125,8 @@ export default function Indica() {
               onPress={() => router.push('/campanhas')}
             />
           </ListGroup>
+
+          <ReferralClaimCard />
 
           <SectionLabel>Seu link de indicação</SectionLabel>
           <Card padding={16}>
