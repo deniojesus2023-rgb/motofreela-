@@ -154,7 +154,11 @@ test('Rewards: relatório, nova versão da regra e ajuste manual com motivo', as
   await expect(page.getByText('17 (85%)')).toBeVisible();
 
   await page.getByRole('radio', { name: 'Regras' }).click();
-  await page.getByLabel('Pontos por R$ 1').fill('1,5');
+  // Espera a regra atual carregar no formulário antes de digitar (senão o carregamento sobrescreve).
+  const ppr = page.getByLabel('Pontos por R$ 1');
+  await expect(ppr).toHaveValue('1');
+  await ppr.fill('1,5');
+  await expect(ppr).toHaveValue('1,5');
   await page.getByRole('button', { name: 'Publicar nova versão' }).click();
   await expect(page.getByText('Versão 1.1 publicada.', { exact: false })).toBeVisible();
   expect(calls.find((c) => c.path === 'rpc/admin_reward_rule_new')?.body).toMatchObject({
