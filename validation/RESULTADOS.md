@@ -30,10 +30,14 @@
 - **D5 · deadlock no aceite simultâneo:** os aceites entram em fila e quem perde vê "Este pedido já foi aceito por outro profissional". Arquivo: `respond_offer`.
 - **D6 · painel com lista atrasada:** uma resposta antiga que chegue atrasada não sobrescreve a lista. Arquivo: `apps/restaurante/app/(painel)/pedidos/page.tsx`.
 - **Aviso errado na entrega do Food:** o cliente não recebe mais "ninguém aceitou, aumente o valor".
+- **D7 · prazo de aceite:** sobe de 3 para **10 min**.
+  - A equipe da loja recebe lembrete aos 3 e aos 6 min, e o alarme do painel toca a cada minuto.
+  - O admin é avisado aos 8 min.
+  - A recusa automática só acontece aos 10 min, como último recurso.
+  - Arquivos: `food_accept_reminders` e `apps/restaurante/app/(painel)/pedidos/page.tsx`.
 
 **Ainda em aberto:**
 
-- **D7:** a loja tem 3 min para aceitar. Avaliar se aumenta para o piloto.
 - **D8:** o `seed.sql` falha num banco novo; só afeta o ambiente de desenvolvimento.
 - **D9:** os apps nativos não foram testados.
 - **Efeito colateral da busca automática:** um motoboy que deixou a oferta vencer pode receber a mesma entrega de novo enquanto estiver livre. Isso é intencional, porque a pizza já está pronta.

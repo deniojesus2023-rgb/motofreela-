@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-05T14:57:59.551Z",
+  "at": "2026-12-05T15:08:34.063Z",
   "results": [
     {
       "name": "pedido feito com o painel \"offline\" aparece na busca seguinte",
@@ -32,7 +32,47 @@
       "detail": "Este pedido já foi respondido"
     },
     {
-      "name": "prazo de aceite configurado: 3 min",
+      "name": "prazo de aceite configurado: 10 min",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "prazo de aceite do pedido novo é de 10 min",
+      "ok": true,
+      "detail": "10.0 min"
+    },
+    {
+      "name": "antes de 3 min: sem lembrete",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "aos 3 min: lembrete para a equipe da loja (3 pessoas)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "o mesmo lembrete não repete",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "aos 6 min: 2º lembrete",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "aos 8 min: admin é avisado",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "aos 9 min o pedido continua esperando a loja",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a loja ainda consegue aceitar aos 9 min",
       "ok": true,
       "detail": ""
     },

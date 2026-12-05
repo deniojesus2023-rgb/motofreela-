@@ -236,6 +236,18 @@ export default function Pedidos() {
     for (const o of orders ?? []) c[TAB_OF[o.status]] += 1;
     return c;
   }, [orders]);
+  // Lembrete: enquanto houver pedido novo esperando há mais de 3 min, o alarme toca a cada minuto.
+  const waiting = (orders ?? []).some(
+    (o) => o.status === 'novo' && Date.now() - Date.parse(o.created_at) > 3 * 60_000,
+  );
+  useEffect(() => {
+    if (!waiting) return;
+    const t = setInterval(() => {
+      if (soundOn()) void new Audio('/sounds/oferta.wav').play().catch(() => undefined);
+    }, 60_000);
+    return () => clearInterval(t);
+  }, [waiting]);
+
   const shown = (orders ?? []).filter((o) => TAB_OF[o.status] === tab);
 
   const run = async (id: string, fn: () => PromiseLike<{ error: unknown }>) => {

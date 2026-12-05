@@ -372,3 +372,54 @@ begin
   end case;
   return null;
 end $function$;
+
+-- ─── Prazo de aceite da loja: 10 min, com lembretes ─────────────────────────
+-- Antes: 3 min e recusa automática. Agora a loja é lembrada aos 3 e aos 6 min, o admin é avisado
+-- aos 8 min e só aos 10 min o pedido é recusado (último recurso, com estorno).
+insert into private.settings (key, value) values ('food_accept_deadline_min', '10'::jsonb)
+on conflict (key) do update set value = excluded.value;
+update public.food_orders set accept_deadline = created_at + interval '10 minutes'
+where status = 'novo' and accept_deadline < created_at + interval '10 minutes';
+alter table public.food_orders add column if not exists accept_reminders smallint not null default 0;
+
+create or replace function public.food_accept_reminders()
+returns int
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  f record;
+  n int := 0;
+  v_min int;
+  v_step int;
+begin
+  for f in select o.id, o.code, o.restaurant_id, o.created_at, o.accept_reminders, r.name
+      from public.food_orders o join public.restaurants r on r.id = o.restaurant_id
+      where o.status = 'novo' and o.accept_deadline > now() and o.accept_reminders < 3
+      for update of o skip locked loop
+    v_min := floor(extract(epoch from now() - f.created_at) / 60)::int;
+    -- 1º lembrete aos 3 min, 2º aos 6 min.
+    v_step := (v_min >= 3)::int + (v_min >= 6)::int;
+    if v_min >= 8 and f.accept_reminders < 3 then
+      -- Aviso ao admin: ligar para a loja antes de o pedido vencer.
+      perform private.notify(p.id, 'food_alerta_admin', jsonb_build_object('order_id', f.id, 'code', f.code,
+        'title', f.name || ' não aceitou ' || f.code,
+        'body', 'Pedido aguardando há ' || v_min || ' min. Ligue para a loja: vence aos 10 min.', 'url', '/food'))
+      from public.profiles p where p.admin_role in ('super_admin', 'operacao') and p.deleted_at is null;
+      update public.food_orders set accept_reminders = 3 where id = f.id;
+    elsif v_step > f.accept_reminders then
+      perform private.notify(m.profile_id, 'food_novo_pedido', jsonb_build_object('order_id', f.id, 'code', f.code,
+        'title', 'Pedido ' || f.code || ' aguardando há ' || v_min || ' min',
+        'body', 'Aceite ou recuse. Aos 10 min ele é recusado sozinho.', 'url', '/pedidos/'))
+      from public.restaurant_members m where m.restaurant_id = f.restaurant_id;
+      update public.food_orders set accept_reminders = v_step where id = f.id;
+    else
+      continue;
+    end if;
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+revoke all on function public.food_accept_reminders() from public, anon, authenticated;
+select cron.schedule('mf-food-accept-reminders', '* * * * *', 'select public.food_accept_reminders()');
