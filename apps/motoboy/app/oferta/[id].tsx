@@ -236,6 +236,11 @@ export default function Oferta() {
           <Text variant="display" color={palette.lime}>
             {offer ? brl(offer.amount) : '–'}
           </Text>
+          {Number(o?.campaign_bonus ?? 0) > 0 ? (
+            <Text variant="bodyStrong" color={palette.lime}>
+              + {brl(o?.campaign_bonus)} de bônus da campanha
+            </Text>
+          ) : null}
         </View>
         <View style={styles.stats}>
           {(offer?.shift

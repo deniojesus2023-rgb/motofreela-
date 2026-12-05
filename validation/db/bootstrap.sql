@@ -69,6 +69,12 @@ create table net.http_requests (id bigserial primary key, url text, body jsonb, 
 create function net.http_post(url text, body jsonb default '{}'::jsonb, params jsonb default '{}'::jsonb,
   headers jsonb default '{}'::jsonb, timeout_milliseconds int default 5000) returns bigint language sql as $$
   insert into net.http_requests (url, body) values (url, body) returning id $$;
+create function net.http_get(url text, params jsonb default '{}'::jsonb, headers jsonb default '{}'::jsonb,
+  timeout_milliseconds int default 5000) returns bigint language sql as $$
+  insert into net.http_requests (url) values (url) returning id $$;
+-- Respostas: o teste grava aqui o que a API "respondeu".
+create table net._http_response (id bigint primary key, status_code int, content_type text, headers jsonb,
+  content text, timed_out boolean, error_msg text, created timestamptz default now());
 
 create publication supabase_realtime;
 

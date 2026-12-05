@@ -23,6 +23,8 @@ export interface Campaign {
   window_end: string | null;
   deliveries: number;
   rewards: CampaignReward[];
+  bonus_now?: 'horario' | 'chuva' | 'demanda' | null;
+  week_earned?: number | null;
   referrals: { name: string; since: string; deliveries: number }[] | null;
   referred_by: { name: string; since: string; deliveries: number } | null;
   config: {
@@ -80,6 +82,12 @@ export const rewardTitle = (r: CampaignReward) =>
     ? `${brl(r.amount)}${r.related ? ` · indicação de ${r.related}` : ''}`
     : (r.prize ?? 'Brinde');
 
+export const BONUS_REASON = {
+  horario: 'horário de pico',
+  chuva: 'chuva',
+  demanda: 'alta demanda',
+} as const;
+
 export const KIND_LABEL: Record<CampaignKind, string> = {
   boas_vindas: 'Boas-vindas',
   indicacao: 'Indique e ganhe',
@@ -87,7 +95,7 @@ export const KIND_LABEL: Record<CampaignKind, string> = {
   bonus_entrega: 'Bônus por entrega',
 };
 
-const brl = (v: number) =>
+export const brl = (v: number | null | undefined) =>
   `R$ ${Number(v ?? 0)
     .toFixed(2)
     .replace('.', ',')}`;
@@ -124,6 +132,20 @@ export const tierReward = (c: Campaign, t: CampaignTier) =>
       ? `${brl(t.amount)} para você e ${brl(t.amount)} para o indicado`
       : t.prize || brl(t.amount);
 
+/** Quando o bônus vale: "sex, sáb das 18:00 às 23:00 · com chuva · em alta demanda". */
+export function bonusWhen(c: Campaign): string {
+  const tr = c.config.triggers ?? {};
+  const parts = [
+    ...(tr.schedule ?? []).map(
+      (s) => `${s.days.map((d) => DAYS[d]).join(', ')} das ${s.start} às ${s.end}`,
+    ),
+    tr.rain ? 'quando chove na cidade' : null,
+    tr.demand ? 'quando há muitos pedidos esperando motoboy' : null,
+  ].filter(Boolean);
+  const cap = c.config.weekly_cap ? ` Limite de ${brl(c.config.weekly_cap)} por semana.` : '';
+  return `Vale ${parts.join(' · ')}.${cap}`;
+}
+
 /** Linha de progresso: "Faltam 12 entregas para a Bag MotoFreela". */
 export function progressText(c: Campaign): string {
   if (c.kind === 'bonus_entrega') {
@@ -135,6 +157,8 @@ export function progressText(c: Campaign): string {
       tr.rain ? 'com chuva' : null,
       tr.demand ? 'em alta demanda' : null,
     ].filter(Boolean);
+    if (c.bonus_now)
+      return `Valendo agora (${BONUS_REASON[c.bonus_now]}): + ${brl(c.config.amount ?? 0)} por entrega`;
     return `+ ${brl(c.config.amount ?? 0)} por entrega · ${when.join(' · ')}`;
   }
   if (c.kind === 'indicacao') return 'Indique um motoboy: quando ele rodar, vocês dois ganham.';

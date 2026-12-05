@@ -58,6 +58,24 @@ interface Campaign {
   winners?: number;
   to_deliver?: number;
   in_review?: number;
+  bonus?: {
+    orders: number;
+    paid: number;
+    platform: number;
+    capped: number;
+    couriers: number;
+  } | null;
+  active_now?: 'horario' | 'chuva' | 'demanda' | null;
+}
+const REASON = { horario: 'horário de pico', chuva: 'chuva', demanda: 'alta demanda' } as const;
+interface Weather {
+  raining: boolean;
+  auto_raining: boolean | null;
+  precip_mm: number | null;
+  checked_at: string | null;
+  manual: boolean | null;
+  manual_until: string | null;
+  demand: boolean;
 }
 type RewardStatus = 'aguardando' | 'em_analise' | 'pago' | 'a_entregar' | 'entregue' | 'cancelado';
 interface Reward {
@@ -297,9 +315,16 @@ export default function Campanhas() {
             key: 's',
             label: 'Situação',
             render: (c) => (
-              <Badge tone={c.live ? 'success' : STATUS[c.status!].tone} dot={c.live}>
-                {c.live ? 'No ar' : STATUS[c.status!].label}
-              </Badge>
+              <div className="flex flex-col items-start gap-1">
+                <Badge tone={c.live ? 'success' : STATUS[c.status!].tone} dot={c.live}>
+                  {c.live ? 'No ar' : STATUS[c.status!].label}
+                </Badge>
+                {c.live && c.active_now ? (
+                  <span className="text-caption text-fg-secondary">
+                    Valendo agora: {REASON[c.active_now]}
+                  </span>
+                ) : null}
+              </div>
             ),
           },
         ]}
@@ -416,7 +441,13 @@ function Editor({
           </p>
         ) : null}
 
-        {value.id ? <Rewards campaign={value} onChanged={() => onSaved(null)} /> : null}
+        {value.id && c.kind === 'bonus_entrega' ? <BonusSummary campaign={value} /> : null}
+        {value.id && c.kind !== 'bonus_entrega' ? (
+          <Rewards campaign={value} onChanged={() => onSaved(null)} />
+        ) : null}
+        {c.kind === 'bonus_entrega' && c.config.triggers?.rain && c.city_id ? (
+          <WeatherCard cityId={c.city_id} />
+        ) : null}
 
         <Input
           label="Nome interno"
@@ -508,6 +539,104 @@ function Editor({
         <ErrorNote message={err} />
       </div>
     </Sheet>
+  );
+}
+
+/** Bônus por entrega: quantas entregas ganharam, quanto foi pago e quanto o limite semanal cortou. */
+function BonusSummary({ campaign }: { campaign: Campaign }) {
+  const b = campaign.bonus ?? { orders: 0, paid: 0, platform: 0, capped: 0, couriers: 0 };
+  const items: [string, string][] = [
+    ['Entregas com bônus', String(b.orders)],
+    ['Motoboys', String(b.couriers)],
+    ['Pago aos motoboys', brl(b.paid)],
+    ['Custo da MotoFreela', brl(b.platform)],
+    ['Retido pelo limite semanal', brl(b.capped)],
+  ];
+  return (
+    <Card className="flex flex-col gap-3 p-4" data-testid="campanha-bonus">
+      <div className="flex items-baseline justify-between gap-2">
+        <div className="font-semibold">Bônus pagos</div>
+        {campaign.live && campaign.active_now ? (
+          <Badge tone="success" dot>
+            Valendo agora · {REASON[campaign.active_now]}
+          </Badge>
+        ) : (
+          <Badge tone="neutral">Sem gatilho agora</Badge>
+        )}
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {items.map(([l, v]) => (
+          <div key={l} className="rounded-xl bg-fill px-3 py-2">
+            <div className="text-caption text-fg-secondary">{l}</div>
+            <div className="font-semibold">{v}</div>
+          </div>
+        ))}
+      </div>
+      <p className="text-caption text-fg-secondary">
+        O motoboy recebe o bônus na carteira ao concluir a entrega. A parte paga pelo cliente entra
+        no frete, sem aparecer separada.
+      </p>
+    </Card>
+  );
+}
+
+/** Chuva na cidade (Open-Meteo a cada 10 min) com ajuste manual por 3 horas. */
+function WeatherCard({ cityId }: { cityId: string }) {
+  const { client } = useAuth();
+  const args = useMemo(() => ({ p_city: cityId }), [cityId]);
+  const {
+    data: w,
+    error,
+    reload,
+  } = useRpc<Weather | null>('admin_city_weather', args, {
+    refreshMs: 60_000,
+  });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const set = async (v: boolean | null) => {
+    setBusy(true);
+    setErr(null);
+    const { error: e } = await client.rpc('admin_set_rain', {
+      p_city: cityId,
+      p_raining: v as boolean,
+    });
+    setBusy(false);
+    if (e) return setErr(rpcMessage(e));
+    await reload();
+  };
+  const time = (iso: string | null) =>
+    iso ? new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '—';
+  return (
+    <Card className="flex flex-col gap-3 p-4" data-testid="campanha-chuva">
+      <div className="flex items-baseline justify-between gap-2">
+        <div className="font-semibold">Chuva na cidade</div>
+        <Badge tone={w?.raining ? 'limeSoft' : 'neutral'}>
+          {w?.raining ? 'Chovendo' : 'Sem chuva'}
+        </Badge>
+      </div>
+      <p className="text-sm text-fg-secondary">
+        {w?.manual !== null && w?.manual !== undefined
+          ? `Ajuste manual: ${w.manual ? 'chovendo' : 'sem chuva'} até ${time(w.manual_until)}.`
+          : w?.checked_at
+            ? `Automático (Open-Meteo): ${w.auto_raining ? `${Number(w.precip_mm ?? 0).toLocaleString('pt-BR')} mm agora` : 'sem chuva'} · conferido às ${time(w.checked_at)}.`
+            : 'Automático (Open-Meteo): a primeira leitura sai em até 10 minutos depois de ativar.'}
+        {w?.demand ? ' Alta demanda agora.' : ''}
+      </p>
+      <ErrorNote message={error ?? err} />
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="secondary" disabled={busy} onClick={() => void set(true)}>
+          Está chovendo (3 h)
+        </Button>
+        <Button size="sm" variant="secondary" disabled={busy} onClick={() => void set(false)}>
+          Não está chovendo (3 h)
+        </Button>
+        {w?.manual !== null && w?.manual !== undefined ? (
+          <Button size="sm" variant="ghost" disabled={busy} onClick={() => void set(null)}>
+            Voltar ao automático
+          </Button>
+        ) : null}
+      </div>
+    </Card>
   );
 }
 

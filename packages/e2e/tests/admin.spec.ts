@@ -337,3 +337,78 @@ test('Campanhas: prêmios com análise, brinde a entregar e pagamento no Pix', a
   await card.getByRole('button', { name: /Pagar R\$/ }).click();
   await expect(card.getByText('Pago na carteira')).toBeVisible();
 });
+
+test('Campanhas: bônus por entrega mostra o que foi pago e deixa ajustar a chuva', async ({
+  context,
+  page,
+}) => {
+  const camp = {
+    id: 'k3',
+    name: 'Bônus de pico',
+    kind: 'bonus_entrega',
+    city_id: 'c1',
+    city_name: 'Mateus Leme',
+    status: 'ativa',
+    live: true,
+    active_now: 'horario',
+    starts_at: new Date(Date.now() - 86_400_000).toISOString(),
+    ends_at: null,
+    budget: 500,
+    config: {
+      amount: 2,
+      paid_by: 'cliente',
+      weekly_cap: 40,
+      triggers: {
+        rain: true,
+        demand: true,
+        schedule: [{ days: [5, 6], start: '18:00', end: '23:00' }],
+      },
+    },
+    banner_title: 'Bônus de pico',
+    banner_text: null,
+    banner_image: null,
+    rules: null,
+    spent: 0,
+    bonus: { orders: 31, paid: 58, platform: 0, capped: 4, couriers: 6 },
+  };
+  let weather = {
+    raining: false,
+    auto_raining: false,
+    precip_mm: 0,
+    checked_at: new Date().toISOString(),
+    manual: null as boolean | null,
+    manual_until: null as string | null,
+    demand: false,
+  };
+  const calls = await mockSupabase(context, { uid: ADMIN, mfa: true }, (path, body) => {
+    if (path === 'profiles') return profile;
+    if (path === 'cities') return [{ id: 'c1', name: 'Mateus Leme' }];
+    if (path === 'rpc/admin_campaigns') return [camp];
+    if (path === 'rpc/admin_city_weather') return weather;
+    if (path === 'rpc/admin_set_rain') {
+      weather = {
+        ...weather,
+        raining: body?.p_raining === true,
+        manual: body?.p_raining as boolean,
+        manual_until: new Date(Date.now() + 3 * 3_600_000).toISOString(),
+      };
+      return weather;
+    }
+    return undefined;
+  });
+  await page.goto('/campanhas/');
+  await expect(page.getByText('Valendo agora: horário de pico')).toBeVisible();
+  await page.getByText('Bônus de pico').first().click();
+  const bonus = page.getByTestId('campanha-bonus');
+  await expect(bonus.getByText('Entregas com bônus')).toBeVisible();
+  await expect(bonus.getByText('31')).toBeVisible();
+  const chuva = page.getByTestId('campanha-chuva');
+  await expect(chuva.getByText('Sem chuva')).toBeVisible();
+  await page.screenshot({ path: 'test-results/visual/admin-campanha-bonus.png', fullPage: true });
+  await chuva.getByRole('button', { name: 'Está chovendo (3 h)' }).click();
+  await expect
+    .poll(() => calls.find((c) => c.path === 'rpc/admin_set_rain')?.body)
+    .toMatchObject({ p_city: 'c1', p_raining: true });
+  await expect(chuva.getByText('Chovendo', { exact: true })).toBeVisible();
+  await expect(chuva.getByRole('button', { name: 'Voltar ao automático' })).toBeVisible();
+});

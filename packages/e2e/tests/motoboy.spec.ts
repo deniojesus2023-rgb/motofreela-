@@ -98,7 +98,7 @@ for (const theme of ['claro', 'escuro'] as const) {
               expires_at: isoIn(1),
               created_at: isoIn(0),
               order_id: 'o1',
-              order: { ...order, status: 'buscando', courier_id: null },
+              order: { ...order, status: 'buscando', courier_id: null, campaign_bonus: 2 },
               shift_id: null,
               shift: null,
             },
@@ -123,6 +123,7 @@ for (const theme of ['claro', 'escuro'] as const) {
     await page.goto('/oportunidades');
     await expect(page.getByText('Food · Brasa Burger').first()).toBeVisible();
     await expect(page.getByText('Ana P.').first()).toBeVisible();
+    await expect(page.getByText(/\+ R\$\s?2,00 de bônus da campanha/).first()).toBeVisible();
     await page.waitForTimeout(2500); // abertura animada do app
     await page.screenshot({ path: `test-results/visual/motoboy-oferta-${theme}.png` });
 
@@ -220,4 +221,68 @@ test('Campanhas no Parceiro: banner no Início e progresso das metas', async ({ 
     path: 'test-results/visual/motoboy-campanha-detalhe.png',
     fullPage: true,
   });
+});
+
+test('Bônus por entrega no Parceiro: valendo agora com chuva e ganho da semana', async ({
+  context,
+  page,
+}) => {
+  const UIDC = '23e1c1fd-717c-4466-b322-42415ff5351d';
+  const camp = {
+    id: 'k2',
+    name: 'Bônus de pico',
+    kind: 'bonus_entrega',
+    starts_at: isoIn(-60 * 24),
+    ends_at: null,
+    banner_title: 'Bônus de pico',
+    banner_text: 'R$ 2 a mais por entrega na chuva e no pico.',
+    banner_image: null,
+    rules: null,
+    eligible: true,
+    window_end: null,
+    deliveries: 7,
+    rewards: [],
+    referrals: null,
+    referred_by: null,
+    bonus_now: 'chuva',
+    week_earned: 14,
+    config: {
+      amount: 2,
+      paid_by: 'cliente',
+      weekly_cap: 40,
+      triggers: {
+        rain: true,
+        demand: true,
+        schedule: [{ days: [5, 6], start: '18:00', end: '23:00' }],
+      },
+    },
+  };
+  await mockSupabase(context, { uid: UIDC }, (path) => {
+    if (path === 'profiles')
+      return {
+        id: UIDC,
+        role: 'motoboy',
+        admin_role: null,
+        full_name: 'Denis Jesus',
+        phone: '+5531990001801',
+        city_id: '00000000-0000-4000-c000-000000000001',
+        contact_email: null,
+        theme: 'claro',
+        deleted_at: null,
+        cpf_masked: null,
+        couriers: { status: 'aprovado', docs_pending: false, online: true },
+      };
+    if (path === 'rpc/courier_campaigns') return [camp];
+    if (path === 'rpc/courier_dashboard')
+      return { hoje: 0, semana: 0, mes: 0, saldo: 0, entregas_hoje: 0, ofertas_abertas: 0 };
+    return undefined;
+  });
+  await page.goto('/');
+  await expect(page.getByText('Valendo agora (chuva): + R$ 2,00 por entrega')).toBeVisible();
+  await page.goto('/campanhas/k2');
+  await expect(page.getByText('Valendo agora: chuva')).toBeVisible();
+  await expect(page.getByText(/R\$\s?14,00/)).toBeVisible();
+  await expect(page.getByText(/Limite de R\$\s?40,00 por semana/)).toBeVisible();
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: 'test-results/visual/motoboy-campanha-bonus.png', fullPage: true });
 });

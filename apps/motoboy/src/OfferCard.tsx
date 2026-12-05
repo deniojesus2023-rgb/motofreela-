@@ -57,6 +57,11 @@ export function OfferCard({
             Você recebe
           </Text>
           <Text variant="title2">{brl(offer.amount)}</Text>
+          {Number(o?.campaign_bonus ?? 0) > 0 ? (
+            <Text variant="small" style={styles.bold}>
+              + {brl(o?.campaign_bonus)} de bônus da campanha
+            </Text>
+          ) : null}
         </View>
         <Badge
           label={

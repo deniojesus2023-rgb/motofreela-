@@ -15,6 +15,9 @@ import {
 import { CampaignBanner } from '../../src/CampaignBanner';
 import { ReferralClaimCard } from '../../src/ReferralClaimCard';
 import {
+  BONUS_REASON,
+  bonusWhen,
+  brl,
   progressText,
   progressValue,
   rewardStatusText,
@@ -75,6 +78,58 @@ export default function Campanha() {
                   ) : null}
                 </View>
               </View>
+            </Card>
+          ) : c.kind === 'bonus_entrega' ? (
+            <Card padding={16}>
+              <View style={styles.bonusHead}>
+                <View
+                  style={[
+                    styles.badge,
+                    { backgroundColor: c.bonus_now ? palette.lime : colors.fill },
+                  ]}
+                >
+                  <Icon
+                    name={c.bonus_now === 'chuva' ? 'CloudRain' : c.bonus_now ? 'Zap' : 'Clock'}
+                    size={18}
+                    color={c.bonus_now ? palette.graphite : colors.text}
+                  />
+                </View>
+                <View style={styles.flex}>
+                  <Text variant="bodyStrong">
+                    {c.bonus_now
+                      ? `Valendo agora: ${BONUS_REASON[c.bonus_now]}`
+                      : 'Fora do horário do bônus agora'}
+                  </Text>
+                  <Text variant="small" tone="secondary">
+                    + {brl(c.config.amount ?? 0)} por entrega concluída, direto na carteira
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.bonusStats}>
+                <View style={styles.flex}>
+                  <Text variant="caption" tone="secondary">
+                    Nesta semana
+                  </Text>
+                  <Text variant="title3">
+                    {brl(c.week_earned ?? 0)}
+                    {c.config.weekly_cap ? (
+                      <Text variant="small" tone="secondary">
+                        {' '}
+                        de {brl(c.config.weekly_cap)}
+                      </Text>
+                    ) : null}
+                  </Text>
+                </View>
+                <View style={styles.flex}>
+                  <Text variant="caption" tone="secondary">
+                    Entregas com bônus
+                  </Text>
+                  <Text variant="title3">{c.deliveries}</Text>
+                </View>
+              </View>
+              <Text variant="caption" tone="secondary">
+                {bonusWhen(c)}
+              </Text>
             </Card>
           ) : (
             <Card padding={16}>
@@ -213,6 +268,8 @@ export default function Campanha() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   bold: { fontWeight: '700' },
+  bonusHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  bonusStats: { flexDirection: 'row', gap: 12, marginVertical: 12 },
   head: { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   tier: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
