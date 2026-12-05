@@ -7,11 +7,14 @@ import {
   createHtmlMarker,
   drawRoute,
   fitTo,
+  headingTracker,
   loadGoogleMaps,
   MAP_THEME,
   mapOptions,
   markerHtml,
+  motinhaHtml,
   pillHtml,
+  rotateMotinha,
   type HtmlMarker,
   type LatLng,
 } from '@motofreela/ui/maps';
@@ -29,6 +32,9 @@ interface Props {
 const V = 'light' as const;
 const PAD = { top: 72, right: 72, bottom: 72, left: 48 };
 
+/** Motinha vista de cima; livre ganha um halo limão (em entrega, sem halo). */
+const courierHtml = (deg: number, busy: boolean) => motinhaHtml(deg, busy ? undefined : '#CBFA38');
+
 /** Mapa ao vivo do painel (Google Maps JS, estilo 17a). */
 export function GoogleCityMap({
   apiKey,
@@ -44,6 +50,7 @@ export function GoogleCityMap({
   const map = useRef<any>(null);
   const layer = useRef<{ markers: HtmlMarker[]; lines: any[] }>({ markers: [], lines: [] });
   const people = useRef(new Map<string, { dot: HtmlMarker; pill: HtmlMarker; busy: boolean }>());
+  const heading = useRef(headingTracker());
   const framed = useRef(false);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -118,7 +125,7 @@ export function GoogleCityMap({
     const seen = new Set<string>();
     for (const c of couriers) {
       seen.add(c.id);
-      const kind = c.busy ? 'busy' : 'free';
+      const deg = heading.current.next(c.id, c);
       const first = c.name.split(' ')[0] ?? c.name;
       const cur = people.current.get(c.id);
       if (!cur) {
@@ -126,21 +133,21 @@ export function GoogleCityMap({
           busy: c.busy,
           dot: createHtmlMarker(google, m, {
             position: c,
-            html: markerHtml(V, kind),
+            html: courierHtml(deg, c.busy),
             zIndex: c.busy ? 11 : 10,
           }),
           pill: createHtmlMarker(google, m, {
             position: c,
             html: pillHtml(V, first),
             zIndex: 12,
-            offsetY: c.busy ? -36 : -26,
+            offsetY: -34,
           }),
         });
       } else {
         if (cur.busy !== c.busy) {
-          cur.dot.setHtml(markerHtml(V, kind));
+          cur.dot.setHtml(courierHtml(deg, c.busy));
           cur.busy = c.busy;
-        }
+        } else rotateMotinha(cur.dot.el, deg);
         cur.dot.setPosition(c);
         cur.pill.setPosition(c);
       }
@@ -150,6 +157,7 @@ export function GoogleCityMap({
         p.dot.remove();
         p.pill.remove();
         people.current.delete(id);
+        heading.current.forget(id);
       }
     }
     if (!framed.current && (couriers.length || orders.length)) {

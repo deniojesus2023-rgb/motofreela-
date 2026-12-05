@@ -1,11 +1,12 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
-import Svg, { Circle, G, Path, Polyline, Rect } from 'react-native-svg';
+import Svg, { Circle, G, Image as SvgImage, Path, Polyline, Rect } from 'react-native-svg';
 import { fontFamily, palette, radius } from '../tokens';
 import { Icon } from './Icon';
 import { Text } from './Text';
 import { useTheme } from './theme';
 import { GoogleMapView } from './GoogleMap';
+import { headingTracker, MOTINHA_SIZE, motinhaUri } from '../../maps/motinha';
 import type { MapVariant, Padding } from '../../maps';
 
 export interface LatLng {
@@ -95,6 +96,8 @@ function DrawnMap({
   height = 240,
   rounded = 0,
 }: MiniMapProps) {
+  const heading = useRef(headingTracker());
+  const deg = courier ? heading.current.next('courier', courier) : 0;
   const pts = [pickup, dropoff, courier, ...others].filter(Boolean) as LatLng[];
   const H = (W * height) / 360;
   const pad = 46;
@@ -215,18 +218,16 @@ function DrawnMap({
           />
         ) : null}
         {c ? (
-          <G>
-            <Rect
-              x={c.x - 18}
-              y={c.y - 18}
-              width={36}
-              height={36}
-              rx={11}
-              fill={palette.lime}
-              opacity={0.6}
+          // A motinha vista de cima, virada para onde ele está indo.
+          <G transform={`rotate(${deg} ${c.x} ${c.y})`}>
+            <SvgImage
+              href={motinhaUri}
+              x={c.x - MOTINHA_SIZE.w / 2}
+              y={c.y - MOTINHA_SIZE.h / 2}
+              width={MOTINHA_SIZE.w}
+              height={MOTINHA_SIZE.h}
+              testID="mapa-motinha"
             />
-            <Rect x={c.x - 12} y={c.y - 12} width={24} height={24} rx={8} fill={palette.graphite} />
-            <Rect x={c.x - 4} y={c.y - 4} width={8} height={8} rx={2} fill={palette.lime} />
           </G>
         ) : null}
       </Svg>

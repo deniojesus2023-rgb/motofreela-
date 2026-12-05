@@ -73,6 +73,8 @@ export interface HtmlMarker {
   setPosition(p: LatLng, animate?: boolean): void;
   setHtml(html: string): void;
   remove(): void;
+  /** O elemento do marcador (para girar a motinha sem recriar). */
+  el: HTMLDivElement;
 }
 
 /**
@@ -119,6 +121,7 @@ export function createHtmlMarker(
   const o = new Overlay();
   o.setMap(map);
   return {
+    el: o.div,
     setPosition(next, animate = true) {
       cancelAnimationFrame(o.raf);
       const from = o.pos;
@@ -127,7 +130,7 @@ export function createHtmlMarker(
         o.draw();
         return;
       }
-      // Interpolação de 800 ms entre as posições (sem girar o ícone).
+      // Interpolação de 800 ms entre as posições (a motinha gira à parte, por CSS).
       const t0 = performance.now();
       const step = (t: number) => {
         const k = Math.min(1, (t - t0) / 800);
