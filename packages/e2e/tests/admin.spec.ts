@@ -177,3 +177,76 @@ test('Rewards: relatório, nova versão da regra e ajuste manual com motivo', as
     p_reason: 'Compensação por atraso',
   });
 });
+
+test('Campanhas: criar a partir do modelo, conferir lucro, salvar e ativar', async ({
+  context,
+  page,
+}) => {
+  type Row = Record<string, any>; // campanhas simuladas
+  let list: Row[] = [];
+  const calls = await mockSupabase(context, { uid: ADMIN, mfa: true }, (path, body) => {
+    if (path === 'profiles') return profile;
+    if (path === 'cities') return [{ id: 'c1', name: 'Mateus Leme' }];
+    if (path === 'rpc/admin_campaigns') return list;
+    if (path === 'rpc/admin_campaign_save') {
+      const c = {
+        ...(body?.p as Row),
+        id: 'k1',
+        status: 'rascunho',
+        live: false,
+        city_name: 'Mateus Leme',
+      };
+      list = [c];
+      return c;
+    }
+    if (path === 'rpc/admin_campaign_status') {
+      list = list.map((c) => ({ ...c, status: body?.p_status, live: body?.p_status === 'ativa' }));
+      return list[0];
+    }
+    return undefined;
+  });
+  await page.goto('/campanhas/');
+  await expect(page.getByText('Nenhuma campanha ainda', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Nova campanha' }).click();
+  await page.getByRole('button', { name: /Boas-vindas/ }).click();
+  await expect(page.getByText('Lucro garantido', { exact: false })).toBeVisible();
+  await expect(page.getByText('Rodou, ganhou!').first()).toBeVisible();
+  await page.screenshot({ path: 'test-results/visual/admin-campanha-editor.png', fullPage: true });
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect
+    .poll(() => calls.find((c) => c.path === 'rpc/admin_campaign_save')?.body?.p)
+    .toMatchObject({
+      kind: 'boas_vindas',
+      budget: 500,
+      config: {
+        window_days: 90,
+        tiers: [{ deliveries: 25 }, { deliveries: 130 }, { deliveries: 300 }],
+      },
+    });
+  await page.getByRole('button', { name: 'Ativar' }).click();
+  await expect
+    .poll(() => calls.find((c) => c.path === 'rpc/admin_campaign_status')?.body)
+    .toMatchObject({ p_id: 'k1', p_status: 'ativa' });
+  await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible();
+
+  // Meta que dá prejuízo acende o aviso.
+  await page.getByRole('button', { name: 'Duplicar' }).waitFor();
+});
+
+test('Campanhas: aviso de prejuízo quando o prêmio passa de metade da margem', async ({
+  context,
+  page,
+}) => {
+  await mockSupabase(context, { uid: ADMIN, mfa: true }, (path) => {
+    if (path === 'profiles') return profile;
+    if (path === 'cities') return [{ id: 'c1', name: 'Mateus Leme' }];
+    if (path === 'rpc/admin_campaigns') return [];
+    return undefined;
+  });
+  await page.goto('/campanhas/');
+  await page.getByRole('button', { name: 'Nova campanha' }).click();
+  await page.getByRole('button', { name: /Desafio/ }).click();
+  await expect(page.getByText('Lucro garantido', { exact: false })).toBeVisible();
+  await page.getByLabel('Prêmio em R$').fill('100,00');
+  await expect(page.getByText('Pode dar prejuízo', { exact: false })).toBeVisible();
+});

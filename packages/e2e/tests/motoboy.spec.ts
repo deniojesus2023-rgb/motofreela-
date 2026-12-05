@@ -148,3 +148,60 @@ for (const theme of ['claro', 'escuro'] as const) {
     await expect(page.getByText('Food', { exact: true }).first()).toBeVisible();
   });
 }
+
+test('Campanhas no Parceiro: banner no Início e progresso das metas', async ({ context, page }) => {
+  const UIDC = '23e1c1fd-717c-4466-b322-42415ff5351d';
+  const camp = {
+    id: 'k1',
+    name: 'Boas-vindas',
+    kind: 'boas_vindas',
+    starts_at: isoIn(-60 * 24),
+    ends_at: isoIn(60 * 24 * 20),
+    banner_title: 'Rodou, ganhou!',
+    banner_text: 'Faça suas primeiras entregas e ganhe camiseta, bag e até um capacete.',
+    banner_image: null,
+    rules: 'Só entregas concluídas com o código do cliente.',
+    eligible: true,
+    window_end: isoIn(60 * 24 * 50),
+    deliveries: 13,
+    config: {
+      window_days: 60,
+      tiers: [
+        { deliveries: 25, prize: 'Camiseta ou capa de chuva', amount: 30 },
+        { deliveries: 100, prize: 'Bag MotoFreela', amount: 120 },
+      ],
+    },
+  };
+  await mockSupabase(context, { uid: UIDC }, (path) => {
+    if (path === 'profiles')
+      return {
+        id: UIDC,
+        role: 'motoboy',
+        admin_role: null,
+        full_name: 'Denis Jesus',
+        phone: '+5531990001801',
+        city_id: '00000000-0000-4000-c000-000000000001',
+        contact_email: null,
+        theme: 'claro',
+        deleted_at: null,
+        cpf_masked: null,
+        couriers: { status: 'aprovado', docs_pending: false, online: true },
+      };
+    if (path === 'rpc/courier_campaigns') return [camp];
+    if (path === 'rpc/courier_dashboard')
+      return { hoje: 0, semana: 0, mes: 0, saldo: 0, entregas_hoje: 0, ofertas_abertas: 0 };
+    return undefined;
+  });
+  await page.goto('/');
+  await expect(page.getByText('Rodou, ganhou!')).toBeVisible();
+  await expect(page.getByText('Faltam 12 entregas para camiseta ou capa de chuva')).toBeVisible();
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: 'test-results/visual/motoboy-campanha-inicio.png' });
+  await page.getByRole('button', { name: /Rodou, ganhou!/ }).click();
+  await expect(page.getByText('Suas entregas na campanha')).toBeVisible();
+  await expect(page.getByText('Bag MotoFreela')).toBeVisible();
+  await page.screenshot({
+    path: 'test-results/visual/motoboy-campanha-detalhe.png',
+    fullPage: true,
+  });
+});

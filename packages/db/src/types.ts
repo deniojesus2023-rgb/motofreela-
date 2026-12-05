@@ -3536,6 +3536,11 @@ export type Database = {
       };
     };
     Functions: {
+      admin_campaign_duplicate: { Args: { p_id: string }; Returns: Json };
+      admin_campaign_save: { Args: { p: Json }; Returns: Json };
+      admin_campaign_status: { Args: { p_id: string; p_status: string }; Returns: Json };
+      admin_campaigns: { Args: Record<PropertyKey, never>; Returns: Json };
+      courier_campaigns: { Args: Record<PropertyKey, never>; Returns: Json };
       add_order_bonus: {
         Args: { p_amount: number; p_order_id: string };
         Returns: {
