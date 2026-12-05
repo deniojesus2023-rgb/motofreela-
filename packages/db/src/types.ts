@@ -124,6 +124,82 @@ export type Database = {
           },
         ];
       };
+      campaigns: {
+        Row: {
+          activated_at: string | null;
+          banner_image: string | null;
+          banner_text: string | null;
+          banner_title: string;
+          budget: number;
+          city_id: string | null;
+          config: NonNullable<Json>;
+          created_at: string;
+          created_by: string | null;
+          ends_at: string | null;
+          id: string;
+          kind: string;
+          name: string;
+          rules: string | null;
+          starts_at: string;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          activated_at?: string | null;
+          banner_image?: string | null;
+          banner_text?: string | null;
+          banner_title: string;
+          budget?: number;
+          city_id?: string | null;
+          config?: NonNullable<Json>;
+          created_at?: string;
+          created_by?: string | null;
+          ends_at?: string | null;
+          id?: string;
+          kind: string;
+          name: string;
+          rules?: string | null;
+          starts_at?: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          activated_at?: string | null;
+          banner_image?: string | null;
+          banner_text?: string | null;
+          banner_title?: string;
+          budget?: number;
+          city_id?: string | null;
+          config?: NonNullable<Json>;
+          created_at?: string;
+          created_by?: string | null;
+          ends_at?: string | null;
+          id?: string;
+          kind?: string;
+          name?: string;
+          rules?: string | null;
+          starts_at?: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'campaigns_city_id_fkey';
+            columns: ['city_id'];
+            isOneToOne: false;
+            referencedRelation: 'cities';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'campaigns_created_by_fkey';
+            columns: ['created_by'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       cities: {
         Row: {
           active: boolean;
@@ -773,6 +849,7 @@ export type Database = {
       food_orders: {
         Row: {
           accept_deadline: string;
+          accept_reminders: number;
           accepted_at: string | null;
           cancel_reason: string | null;
           cancelled_by: string | null;
@@ -789,6 +866,7 @@ export type Database = {
           discount_points: number;
           dropoff_address_id: string;
           id: string;
+          idem_key: string | null;
           items: NonNullable<Json>;
           notes: string | null;
           payment_method: Database['public']['Enums']['payment_method'];
@@ -809,6 +887,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           accept_deadline: string;
+          accept_reminders?: number;
           accepted_at?: string | null;
           cancel_reason?: string | null;
           cancelled_by?: string | null;
@@ -825,6 +904,7 @@ export type Database = {
           discount_points?: number;
           dropoff_address_id: string;
           id?: string;
+          idem_key?: string | null;
           items: NonNullable<Json>;
           notes?: string | null;
           payment_method: Database['public']['Enums']['payment_method'];
@@ -844,6 +924,7 @@ export type Database = {
         };
         Update: {
           accept_deadline?: string;
+          accept_reminders?: number;
           accepted_at?: string | null;
           cancel_reason?: string | null;
           cancelled_by?: string | null;
@@ -860,6 +941,7 @@ export type Database = {
           discount_points?: number;
           dropoff_address_id?: string;
           id?: string;
+          idem_key?: string | null;
           items?: NonNullable<Json>;
           notes?: string | null;
           payment_method?: Database['public']['Enums']['payment_method'];
@@ -3536,11 +3618,6 @@ export type Database = {
       };
     };
     Functions: {
-      admin_campaign_duplicate: { Args: { p_id: string }; Returns: Json };
-      admin_campaign_save: { Args: { p: Json }; Returns: Json };
-      admin_campaign_status: { Args: { p_id: string; p_status: string }; Returns: Json };
-      admin_campaigns: { Args: Record<PropertyKey, never>; Returns: Json };
-      courier_campaigns: { Args: Record<PropertyKey, never>; Returns: Json };
       add_order_bonus: {
         Args: { p_amount: number; p_order_id: string };
         Returns: {
@@ -3625,6 +3702,91 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_campaign_duplicate: {
+        Args: { p_id: string };
+        Returns: {
+          activated_at: string | null;
+          banner_image: string | null;
+          banner_text: string | null;
+          banner_title: string;
+          budget: number;
+          city_id: string | null;
+          config: NonNullable<Json>;
+          created_at: string;
+          created_by: string | null;
+          ends_at: string | null;
+          id: string;
+          kind: string;
+          name: string;
+          rules: string | null;
+          starts_at: string;
+          status: string;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'campaigns';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_campaign_save: {
+        Args: { p: Json };
+        Returns: {
+          activated_at: string | null;
+          banner_image: string | null;
+          banner_text: string | null;
+          banner_title: string;
+          budget: number;
+          city_id: string | null;
+          config: NonNullable<Json>;
+          created_at: string;
+          created_by: string | null;
+          ends_at: string | null;
+          id: string;
+          kind: string;
+          name: string;
+          rules: string | null;
+          starts_at: string;
+          status: string;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'campaigns';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_campaign_status: {
+        Args: { p_id: string; p_status: string };
+        Returns: {
+          activated_at: string | null;
+          banner_image: string | null;
+          banner_text: string | null;
+          banner_title: string;
+          budget: number;
+          city_id: string | null;
+          config: NonNullable<Json>;
+          created_at: string;
+          created_by: string | null;
+          ends_at: string | null;
+          id: string;
+          kind: string;
+          name: string;
+          rules: string | null;
+          starts_at: string;
+          status: string;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: '*';
+          to: 'campaigns';
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_campaigns: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_confirm_invoice: {
         Args: { p_company: string; p_month: string };
         Returns: number;
@@ -3661,6 +3823,7 @@ export type Database = {
         Args: { p_order: string; p_reason: string };
         Returns: {
           accept_deadline: string;
+          accept_reminders: number;
           accepted_at: string | null;
           cancel_reason: string | null;
           cancelled_by: string | null;
@@ -3677,6 +3840,7 @@ export type Database = {
           discount_points: number;
           dropoff_address_id: string;
           id: string;
+          idem_key: string | null;
           items: NonNullable<Json>;
           notes: string | null;
           payment_method: Database['public']['Enums']['payment_method'];
@@ -3866,6 +4030,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      campaigns_close_expired: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       cancel_shift: {
         Args: { p_reason?: string; p_shift: string };
         Returns: {
@@ -3957,6 +4125,7 @@ export type Database = {
         Args: { p_order_id: string; p_provider_ref: string };
         Returns: undefined;
       };
+      courier_campaigns: { Args: Record<PropertyKey, never>; Returns: Json };
       courier_catalog: {
         Args: { p_city: string; p_lat?: number; p_lng?: number };
         Returns: {
@@ -4319,6 +4488,10 @@ export type Database = {
         Returns: number;
       };
       expire_offers: { Args: Record<PropertyKey, never>; Returns: number };
+      food_accept_reminders: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       food_accept_timeout: { Args: Record<PropertyKey, never>; Returns: number };
       food_for_delivery: { Args: { p_order: string }; Returns: Json };
       food_last_orders: { Args: { p_limit?: number }; Returns: Json };
@@ -4326,6 +4499,7 @@ export type Database = {
         Args: { p_order: string; p_reason?: string };
         Returns: {
           accept_deadline: string;
+          accept_reminders: number;
           accepted_at: string | null;
           cancel_reason: string | null;
           cancelled_by: string | null;
@@ -4342,6 +4516,7 @@ export type Database = {
           discount_points: number;
           dropoff_address_id: string;
           id: string;
+          idem_key: string | null;
           items: NonNullable<Json>;
           notes: string | null;
           payment_method: Database['public']['Enums']['payment_method'];
@@ -4381,6 +4556,7 @@ export type Database = {
         };
         Returns: {
           accept_deadline: string;
+          accept_reminders: number;
           accepted_at: string | null;
           cancel_reason: string | null;
           cancelled_by: string | null;
@@ -4397,6 +4573,7 @@ export type Database = {
           discount_points: number;
           dropoff_address_id: string;
           id: string;
+          idem_key: string | null;
           items: NonNullable<Json>;
           notes: string | null;
           payment_method: Database['public']['Enums']['payment_method'];
@@ -4430,6 +4607,7 @@ export type Database = {
         };
         Returns: {
           accept_deadline: string;
+          accept_reminders: number;
           accepted_at: string | null;
           cancel_reason: string | null;
           cancelled_by: string | null;
@@ -4446,6 +4624,7 @@ export type Database = {
           discount_points: number;
           dropoff_address_id: string;
           id: string;
+          idem_key: string | null;
           items: NonNullable<Json>;
           notes: string | null;
           payment_method: Database['public']['Enums']['payment_method'];
@@ -4549,10 +4728,15 @@ export type Database = {
         Args: { p_lat?: number; p_lng?: number };
         Returns: Json;
       };
+      food_retry_dispatch_tick: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       food_store_delivers: {
         Args: { p_order: string };
         Returns: {
           accept_deadline: string;
+          accept_reminders: number;
           accepted_at: string | null;
           cancel_reason: string | null;
           cancelled_by: string | null;
@@ -4569,6 +4753,7 @@ export type Database = {
           discount_points: number;
           dropoff_address_id: string;
           id: string;
+          idem_key: string | null;
           items: NonNullable<Json>;
           notes: string | null;
           payment_method: Database['public']['Enums']['payment_method'];
