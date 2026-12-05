@@ -1,10 +1,10 @@
 {
-  "at": "2026-12-02T22:51:01.208Z",
+  "at": "2026-12-05T15:08:43.385Z",
   "results": [
     {
       "name": "checkout salva o pedido (dinheiro)",
       "ok": true,
-      "detail": "19.7 ms"
+      "detail": "11.4 ms"
     },
     {
       "name": "subtotal = soma dos itens",
@@ -39,7 +39,7 @@
     {
       "name": "entrega criada e aguardando a hora (pendente)",
       "ok": true,
-      "detail": "{\"id\":\"fa9106a2-8913-43fa-b257-cfb84415002e\",\"status\":\"pendente\",\"scheduled_for\":\"2026-12-02T23:16:01.078Z\",\"courier_amount\":\"9.51\",\"price_total\":\"11.84\"}"
+      "detail": "{\"id\":\"14bb45dc-fefd-4fc2-89c8-714488afb39e\",\"status\":\"pendente\",\"scheduled_for\":\"2026-12-05T15:33:43.289Z\",\"courier_amount\":\"9.51\",\"price_total\":\"11.84\"}"
     },
     {
       "name": "outro atendente marca pronto",
@@ -200,9 +200,9 @@
     },
     {
       "etapa": "checkout",
-      "ms": 19.71256799999999,
+      "ms": 11.416166000000004,
       "pedido": {
-        "id": "dbd56013-8c7f-4a97-85b1-641bdfae013c",
+        "id": "a445f530-4cb8-40fa-9d6c-5e35d722de92",
         "code": "MF-48300",
         "restaurant_id": "b0000000-0000-4000-b000-00000000000a",
         "customer_id": "cccccccc-0000-4000-a000-000000000001",
@@ -246,16 +246,18 @@
         "status": "novo",
         "delivered_by": "motoboy",
         "prep_minutes": null,
-        "accept_deadline": "2026-12-02T22:54:01.053231+00:00",
+        "accept_deadline": "2026-12-05T15:18:43.274781+00:00",
         "accepted_at": null,
         "ready_at": null,
         "delivered_at": null,
         "cancel_reason": null,
         "cancelled_by": null,
         "scheduled_for": null,
-        "created_at": "2026-12-02T22:51:01.053231+00:00",
-        "updated_at": "2026-12-02T22:51:01.053231+00:00",
-        "tier_free_delivery": false
+        "created_at": "2026-12-05T15:08:43.274781+00:00",
+        "updated_at": "2026-12-05T15:08:43.274781+00:00",
+        "tier_free_delivery": false,
+        "idem_key": null,
+        "accept_reminders": 0
       }
     },
     {

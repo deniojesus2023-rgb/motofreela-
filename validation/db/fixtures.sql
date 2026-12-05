@@ -55,6 +55,11 @@ select ('f0000000-0000-4000-a000-' || lpad(n::text, 12, '0'))::uuid, ('cccccccc-
   -19.9878 + ((n % 7) - 3) * 0.004, -44.4250 + ((n % 5) - 2) * 0.005
 from generate_series(1, 120) n;
 
+-- Admin de operação (recebe o alerta de pedido não aceito).
+insert into auth.users (id, phone, raw_user_meta_data) values
+  ('aaaaaaaa-0000-4000-a000-000000000099', '5531903000099', '{"role": "cliente", "full_name": "Admin Operação"}');
+update public.profiles set role = 'admin', admin_role = 'operacao' where id = 'aaaaaaaa-0000-4000-a000-000000000099';
+
 -- Simulação automática do motoboy desligada: quem move a entrega é o teste.
 update private.settings set value = 'false'::jsonb where key = 'simulation';
 commit;

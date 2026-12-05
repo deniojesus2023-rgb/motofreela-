@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-02T23:13:36.384Z",
+  "at": "2026-12-05T15:12:57.448Z",
   "results": [
     {
       "name": "pico 25: todo pedido tentado foi salvo",
@@ -23,8 +23,8 @@
     },
     {
       "name": "pico 25: todos entregues ao fim",
-      "ok": false,
-      "detail": "{\"pronto\":8,\"entregue\":17}"
+      "ok": true,
+      "detail": "{\"entregue\":25}"
     },
     {
       "name": "pico 25: nenhum ganho duplicado",
@@ -46,46 +46,48 @@
   "vistos_pelos_dois_atendentes": 25,
   "salvar_ms": {
     "n": 25,
-    "p50": 10.2,
-    "p95": 86.2,
-    "max": 86.4
+    "p50": 12.2,
+    "p95": 84.6,
+    "max": 87.1
   },
   "aparecer_no_painel_ms": {
     "n": 25,
-    "p50": 898.5,
-    "p95": 955.8,
-    "max": 1016.2
+    "p50": 832.6,
+    "p95": 969.7,
+    "max": 1006.5
   },
   "busca_painel_ms": {
-    "n": 476,
-    "p50": 4.6,
-    "p95": 7,
-    "max": 49.5
+    "n": 470,
+    "p50": 4.2,
+    "p95": 6.7,
+    "max": 44.6
   },
-  "buscas": 476,
+  "buscas": 470,
   "buscas_simultaneas_max_dois_paineis": 2,
   "conflitos_atendentes": 50,
   "conflitos_exemplos": [
     "Este pedido já foi respondido",
     "Só pedidos em preparo podem ser marcados como prontos"
   ],
-  "erros_ofertas": 11,
+  "erros_ofertas": 18,
   "erros_ofertas_exemplos": [
-    "Oferta já respondida",
-    "deadlock detected"
+    "Este pedido já foi aceito por outro profissional"
   ],
   "banco": {
     "pedidos": 25,
-    "entregues": 17,
-    "abertos": 8,
+    "entregues": 25,
+    "abertos": 0,
     "por_status": {
-      "pronto": 8,
-      "entregue": 17
+      "entregue": 25
     },
     "entregas": 25,
     "despachos_duplicados": 0,
-    "ofertas": 77,
-    "sem_motoboy": 8,
+    "ofertas": 92,
+    "sem_motoboy": 0,
+    "entregas_por_status": {
+      "entregue": 25
+    },
+    "minutos_ate_ultima_entrega": 40,
     "ganho_duplicado": 0
   }
 }

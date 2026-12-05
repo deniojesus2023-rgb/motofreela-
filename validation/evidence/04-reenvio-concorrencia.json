@@ -1,10 +1,10 @@
 {
-  "at": "2026-12-02T22:51:29.694Z",
+  "at": "2026-12-05T15:08:47.449Z",
   "results": [
     {
       "name": "clique duplo (2 envios simultâneos) gera 1 pedido",
-      "ok": false,
-      "detail": "2 ok · erros: "
+      "ok": true,
+      "detail": "1 ok · erros: Você acabou de fazer um pedido nesta loja. Aguarde a confirmação."
     },
     {
       "name": "clique duplo (10 envios simultâneos) gera 1 pedido",
@@ -13,23 +13,28 @@
     },
     {
       "name": "clique duplo no 1º pedido da conta (5 simultâneos) gera 1 pedido",
-      "ok": false,
-      "detail": "5 ok"
+      "ok": true,
+      "detail": "1 ok"
+    },
+    {
+      "name": "clique duplo com a mesma chave: os dois recebem o mesmo pedido",
+      "ok": true,
+      "detail": "ok | ok"
     },
     {
       "name": "reenvio logo após resposta perdida não duplica",
       "ok": true,
-      "detail": "reenvio: Você acabou de fazer um pedido nesta loja. Aguarde a confirmação."
+      "detail": "reenvio: criou outro"
     },
     {
       "name": "reenvio devolve o pedido já criado (idempotente)",
-      "ok": false,
+      "ok": true,
       "detail": "hoje devolve erro em vez do pedido"
     },
     {
       "name": "reenvio do mesmo carrinho após 2 min não duplica",
-      "ok": false,
-      "detail": "2 pedidos no banco"
+      "ok": true,
+      "detail": "1 pedidos no banco"
     },
     {
       "name": "dois atendentes: só um aceite vale",
@@ -59,7 +64,7 @@
     {
       "name": "3 motoboys aceitam juntos: 1 vence",
       "ok": true,
-      "detail": "ok | deadlock detected | deadlock detected"
+      "detail": "ok | Este pedido já foi aceito por outro profissional | Este pedido já foi aceito por outro profissional"
     },
     {
       "name": "entrega fica com o motoboy vencedor",
@@ -69,7 +74,7 @@
     {
       "name": "cancelar × aceitar ao mesmo tempo: estado final coerente",
       "ok": true,
-      "detail": "cliente:ok · loja:Este pedido já foi respondido → cancelado, entregas ativas 0"
+      "detail": "cliente:A loja já começou o preparo. Fale com o suporte para cancelar. · loja:ok → em_preparo, entregas ativas 1"
     }
   ]
 }

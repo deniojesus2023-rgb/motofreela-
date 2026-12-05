@@ -74,8 +74,56 @@ const deliveryOf = async (id) =>
     null,
     "select value #>> '{}' v from private.settings where key = 'food_accept_deadline_min'",
   );
-  check(`prazo de aceite configurado: ${deadline.v} min`, true);
+  check(`prazo de aceite configurado: ${deadline.v} min`, Number(deadline.v) === 10);
 }
+// Prazo de 10 min com lembretes: loja aos 3 e 6 min, admin aos 8 min, recusa só aos 10.
+{
+  const f = (await checkout(40)).rows[0].o;
+  const dl = (new Date(f.accept_deadline) - new Date(f.created_at)) / 60000;
+  check(
+    'prazo de aceite do pedido novo é de 10 min',
+    Math.round(dl) === 10,
+    `${dl.toFixed(1)} min`,
+  );
+  const count = async (tpl, extra = '') =>
+    (
+      await one(
+        null,
+        `select count(*)::int c from public.notifications where template = $1 and payload->>'order_id' = $2 ${extra}`,
+        [tpl, f.id],
+      )
+    ).c;
+  const base = await count('food_novo_pedido');
+  const age = async (m) => {
+    await sys(
+      `update public.food_orders set created_at = now() - interval '${m} minutes' where id = $1`,
+      [f.id],
+    );
+    await sys('select public.food_accept_reminders()');
+  };
+  await age(2);
+  check('antes de 3 min: sem lembrete', (await count('food_novo_pedido')) === base);
+  await age(4);
+  check(
+    'aos 3 min: lembrete para a equipe da loja (3 pessoas)',
+    (await count('food_novo_pedido')) === base + 3,
+  );
+  await age(4);
+  check('o mesmo lembrete não repete', (await count('food_novo_pedido')) === base + 3);
+  await age(7);
+  check('aos 6 min: 2º lembrete', (await count('food_novo_pedido')) === base + 6);
+  await age(9);
+  check('aos 8 min: admin é avisado', (await count('food_alerta_admin')) === 1);
+  await sys('select public.food_accept_timeout()');
+  check('aos 9 min o pedido continua esperando a loja', (await status(f.id)).status === 'novo');
+  const ok = await as(
+    ID.atendente1,
+    "select (public.food_order_transition($1, 'em_preparo', 25)).status",
+    [f.id],
+  );
+  check('a loja ainda consegue aceitar aos 9 min', ok.ok, ok.error ?? '');
+}
+
 // Cliente cancela antes do aceite.
 {
   const f = (await checkout(34)).rows[0].o;
@@ -104,8 +152,10 @@ const deliveryOf = async (id) =>
   check(
     'motoboy volta a ficar livre: o sistema procura sozinho',
     d.status === 'buscando',
-    `continua ${d.status} (só o botão "Procurar de novo" destrava)`,
+    `entrega: ${d.status}`,
   );
+  // Se a busca automática já destravou, o botão responde que já está procurando (sem duplicar).
+  const auto = d.status === 'buscando';
   const rd = await as(ID.atendente1, 'select (public.food_redispatch($1)).status s', [f.id]);
   d = await deliveryOf(f.id);
   const offers = (
@@ -117,8 +167,8 @@ const deliveryOf = async (id) =>
   ).c;
   check(
     '"Procurar de novo" da loja despacha de novo',
-    rd.ok && d.status === 'buscando' && offers === 1,
-    rd.error ?? `${offers} oferta`,
+    (rd.ok || auto) && d.status === 'buscando' && offers === 1,
+    `${rd.error ?? 'ok'} · ${offers} oferta`,
   );
   // Motoboy aceita e desiste antes de coletar → nova busca automática, sem pedido novo.
   const off = await one(

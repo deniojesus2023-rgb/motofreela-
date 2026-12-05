@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
@@ -56,6 +56,8 @@ export default function Finalizar() {
   const [quote, setQuote] = useState<FoodQuote | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Chave desta tentativa: reenviar (toque duplo, rede, resposta perdida) devolve o mesmo pedido.
+  const idem = useRef(`${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
   const key = JSON.stringify([
     bag.lines.map((l) => [l.key, l.qty]),
     bag.coupon,
@@ -129,6 +131,7 @@ export default function Finalizar() {
       p_payment_method: bag.payment,
       p_notes: bag.notes || undefined,
       p_coupon: bag.coupon || undefined,
+      p_idem: idem.current,
       ...bagRewardsArgs(bag, true),
     });
     if (e || !data) {

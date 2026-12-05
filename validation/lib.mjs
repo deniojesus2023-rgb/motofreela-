@@ -93,12 +93,21 @@ export const ITENS_PIZZA = [
   { item_id: ID.pizza, qty: 1, options: [], notes: null },
   { item_id: ID.refri, qty: 1, options: [], notes: null },
 ];
-export const checkout = (n, pay = 'dinheiro', restaurant = ID.lojaA, items = ITENS_PIZZA, client) =>
+/** Checkout como o app: `idem` é a chave da tentativa (o app manda uma por carrinho). */
+export const checkout = (
+  n,
+  pay = 'dinheiro',
+  restaurant = ID.lojaA,
+  items = ITENS_PIZZA,
+  client,
+  idem = null,
+) =>
   as(
     ID.cliente(n),
     `select row_to_json(f) as o from public.food_order_create(
-       p_restaurant => $1, p_items => $2::jsonb, p_dropoff => $3::jsonb, p_payment_method => $4::public.payment_method) f`,
-    [restaurant, JSON.stringify(items), JSON.stringify({ address_id: ID.endereco(n) }), pay],
+       p_restaurant => $1, p_items => $2::jsonb, p_dropoff => $3::jsonb, p_payment_method => $4::public.payment_method,
+       p_idem => $5) f`,
+    [restaurant, JSON.stringify(items), JSON.stringify({ address_id: ID.endereco(n) }), pay, idem],
     client,
   );
 export const painel = (uid, restaurant = ID.lojaA) =>

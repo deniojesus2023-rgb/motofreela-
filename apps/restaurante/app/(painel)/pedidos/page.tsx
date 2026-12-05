@@ -166,8 +166,12 @@ export default function Pedidos() {
       });
   }, [client, r.id]);
 
+  // Buscas podem se sobrepor (tempo real + 15 s + ações): só a mais recente atualiza a tela.
+  const seq = useRef(0);
   const load = useCallback(async () => {
+    const mine = ++seq.current;
     const { data, error: e } = await client.rpc('restaurant_orders', { p_restaurant: r.id });
+    if (mine !== seq.current) return;
     if (e) return setError(rpcMessage(e));
     const list = (data as unknown as LiveOrder[]) ?? [];
     const fresh = list.filter((o) => o.status === 'novo').map((o) => o.id);
@@ -232,6 +236,18 @@ export default function Pedidos() {
     for (const o of orders ?? []) c[TAB_OF[o.status]] += 1;
     return c;
   }, [orders]);
+  // Lembrete: enquanto houver pedido novo esperando há mais de 3 min, o alarme toca a cada minuto.
+  const waiting = (orders ?? []).some(
+    (o) => o.status === 'novo' && Date.now() - Date.parse(o.created_at) > 3 * 60_000,
+  );
+  useEffect(() => {
+    if (!waiting) return;
+    const t = setInterval(() => {
+      if (soundOn()) void new Audio('/sounds/oferta.wav').play().catch(() => undefined);
+    }, 60_000);
+    return () => clearInterval(t);
+  }, [waiting]);
+
   const shown = (orders ?? []).filter((o) => TAB_OF[o.status] === tab);
 
   const run = async (id: string, fn: () => PromiseLike<{ error: unknown }>) => {

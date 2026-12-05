@@ -33,10 +33,25 @@ await sys('delete from public.reward_accounts where profile_id = $1', [ID.client
   );
 }
 
-// b) Resposta perdida: o banco salvou, o app não soube e o cliente toca de novo.
+// a2) Clique duplo com a chave da tentativa (o que o app manda): os dois recebem o mesmo pedido.
 {
-  const first = await checkout(13);
-  const retry = await checkout(13);
+  const rs = await Promise.all([
+    checkout(14, 'dinheiro', undefined, undefined, undefined, 'k-14'),
+    checkout(14, 'dinheiro', undefined, undefined, undefined, 'k-14'),
+  ]);
+  check(
+    'clique duplo com a mesma chave: os dois recebem o mesmo pedido',
+    rs.every((r) => r.ok) &&
+      rs[0].rows[0].o.id === rs[1].rows[0].o.id &&
+      (await countOrders(14)) === 1,
+    rs.map((r) => (r.ok ? 'ok' : r.error)).join(' | '),
+  );
+}
+
+// b) Resposta perdida: o banco salvou, o app não soube e o cliente toca de novo (mesma chave).
+{
+  const first = await checkout(13, 'dinheiro', undefined, undefined, undefined, 'k-13');
+  const retry = await checkout(13, 'dinheiro', undefined, undefined, undefined, 'k-13');
   check(
     'reenvio logo após resposta perdida não duplica',
     (await countOrders(13)) === 1,
@@ -52,7 +67,7 @@ await sys('delete from public.reward_accounts where profile_id = $1', [ID.client
     "update public.food_orders set created_at = now() - interval '3 minutes' where customer_id = $1",
     [ID.cliente(13)],
   );
-  await checkout(13);
+  await checkout(13, 'dinheiro', undefined, undefined, undefined, 'k-13');
   check(
     'reenvio do mesmo carrinho após 2 min não duplica',
     (await countOrders(13)) === 1,

@@ -4365,6 +4365,7 @@ export type Database = {
         Args: {
           p_coupon?: string;
           p_dropoff: Json;
+          p_idem?: string;
           p_items: Json;
           p_notes?: string;
           p_payment_method?: Database['public']['Enums']['payment_method'];
