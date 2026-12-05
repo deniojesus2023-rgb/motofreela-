@@ -1,10 +1,10 @@
 {
-  "at": "2026-12-05T16:41:07.362Z",
+  "at": "2026-12-05T17:30:34.735Z",
   "results": [
     {
       "name": "checkout salva o pedido (dinheiro)",
       "ok": true,
-      "detail": "18.0 ms"
+      "detail": "15.2 ms"
     },
     {
       "name": "subtotal = soma dos itens",
@@ -39,7 +39,7 @@
     {
       "name": "entrega criada e aguardando a hora (pendente)",
       "ok": true,
-      "detail": "{\"id\":\"58056672-ef03-4442-a226-8fddab2bef4b\",\"status\":\"pendente\",\"scheduled_for\":\"2026-12-05T17:06:07.227Z\",\"courier_amount\":\"9.51\",\"price_total\":\"11.84\"}"
+      "detail": "{\"id\":\"37342a83-91a7-497b-b015-1085bb97b03a\",\"status\":\"pendente\",\"scheduled_for\":\"2026-12-05T17:55:34.634Z\",\"courier_amount\":\"9.51\",\"price_total\":\"11.84\"}"
     },
     {
       "name": "outro atendente marca pronto",
@@ -200,9 +200,9 @@
     },
     {
       "etapa": "checkout",
-      "ms": 17.981360000000002,
+      "ms": 15.185757999999993,
       "pedido": {
-        "id": "4cc46ff0-ee4a-45cb-8c5e-9b5d2041c2f4",
+        "id": "24784009-d9e3-4dec-98ef-2087ff5e9292",
         "code": "MF-48300",
         "restaurant_id": "b0000000-0000-4000-b000-00000000000a",
         "customer_id": "cccccccc-0000-4000-a000-000000000001",
@@ -246,15 +246,15 @@
         "status": "novo",
         "delivered_by": "motoboy",
         "prep_minutes": null,
-        "accept_deadline": "2026-12-05T16:51:07.203874+00:00",
+        "accept_deadline": "2026-12-05T17:40:34.614843+00:00",
         "accepted_at": null,
         "ready_at": null,
         "delivered_at": null,
         "cancel_reason": null,
         "cancelled_by": null,
         "scheduled_for": null,
-        "created_at": "2026-12-05T16:41:07.203874+00:00",
-        "updated_at": "2026-12-05T16:41:07.203874+00:00",
+        "created_at": "2026-12-05T17:30:34.614843+00:00",
+        "updated_at": "2026-12-05T17:30:34.614843+00:00",
         "tier_free_delivery": false,
         "idem_key": null,
         "accept_reminders": 0

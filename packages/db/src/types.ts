@@ -124,6 +124,69 @@ export type Database = {
           },
         ];
       };
+      campaign_bonus_payouts: {
+        Row: {
+          amount: number;
+          campaign_id: string;
+          capped: number;
+          courier_id: string;
+          created_at: string;
+          order_id: string;
+          platform_part: number;
+          wallet_entry_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          campaign_id: string;
+          capped?: number;
+          courier_id: string;
+          created_at?: string;
+          order_id: string;
+          platform_part?: number;
+          wallet_entry_id?: string | null;
+        };
+        Update: {
+          amount?: number;
+          campaign_id?: string;
+          capped?: number;
+          courier_id?: string;
+          created_at?: string;
+          order_id?: string;
+          platform_part?: number;
+          wallet_entry_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'campaign_bonus_payouts_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'campaign_bonus_payouts_courier_id_fkey';
+            columns: ['courier_id'];
+            isOneToOne: false;
+            referencedRelation: 'couriers';
+            referencedColumns: ['profile_id'];
+          },
+          {
+            foreignKeyName: 'campaign_bonus_payouts_order_id_fkey';
+            columns: ['order_id'];
+            isOneToOne: true;
+            referencedRelation: 'orders';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'campaign_bonus_payouts_wallet_entry_id_fkey';
+            columns: ['wallet_entry_id'];
+            isOneToOne: false;
+            referencedRelation: 'wallet_entries';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       campaign_rewards: {
         Row: {
           amount: number;
@@ -327,6 +390,48 @@ export type Database = {
           uf?: string;
         };
         Relationships: [];
+      };
+      city_weather: {
+        Row: {
+          checked_at: string | null;
+          city_id: string;
+          manual_raining: boolean | null;
+          manual_until: string | null;
+          precip_mm: number | null;
+          raining: boolean;
+          updated_at: string;
+          weather_code: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          checked_at?: string | null;
+          city_id: string;
+          manual_raining?: boolean | null;
+          manual_until?: string | null;
+          precip_mm?: number | null;
+          raining?: boolean;
+          updated_at?: string;
+          weather_code?: number | null;
+        };
+        Update: {
+          checked_at?: string | null;
+          city_id?: string;
+          manual_raining?: boolean | null;
+          manual_until?: string | null;
+          precip_mm?: number | null;
+          raining?: boolean;
+          updated_at?: string;
+          weather_code?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'city_weather_city_id_fkey';
+            columns: ['city_id'];
+            isOneToOne: true;
+            referencedRelation: 'cities';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       companies: {
         Row: {
@@ -1599,6 +1704,9 @@ export type Database = {
           accepted_at: string | null;
           approval_deadline: string | null;
           approval_status: string | null;
+          campaign_bonus: number;
+          campaign_id: string | null;
+          campaign_platform: number;
           cancel_reason: string | null;
           cancelled_by: string | null;
           category: Database['public']['Enums']['delivery_category'];
@@ -1654,6 +1762,9 @@ export type Database = {
           accepted_at?: string | null;
           approval_deadline?: string | null;
           approval_status?: string | null;
+          campaign_bonus?: number;
+          campaign_id?: string | null;
+          campaign_platform?: number;
           cancel_reason?: string | null;
           cancelled_by?: string | null;
           category: Database['public']['Enums']['delivery_category'];
@@ -1708,6 +1819,9 @@ export type Database = {
           accepted_at?: string | null;
           approval_deadline?: string | null;
           approval_status?: string | null;
+          campaign_bonus?: number;
+          campaign_id?: string | null;
+          campaign_platform?: number;
           cancel_reason?: string | null;
           cancelled_by?: string | null;
           category?: Database['public']['Enums']['delivery_category'];
@@ -1759,6 +1873,13 @@ export type Database = {
           weight_kg?: number | null;
         };
         Relationships: [
+          {
+            foreignKeyName: 'orders_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'orders_cancelled_by_fkey';
             columns: ['cancelled_by'];
@@ -3755,6 +3876,9 @@ export type Database = {
           accepted_at: string | null;
           approval_deadline: string | null;
           approval_status: string | null;
+          campaign_bonus: number;
+          campaign_id: string | null;
+          campaign_platform: number;
           cancel_reason: string | null;
           cancelled_by: string | null;
           category: Database['public']['Enums']['delivery_category'];
@@ -3948,6 +4072,7 @@ export type Database = {
         };
       };
       admin_campaigns: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_city_weather: { Args: { p_city: string }; Returns: Json };
       admin_confirm_invoice: {
         Args: { p_company: string; p_month: string };
         Returns: number;
@@ -4165,6 +4290,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_set_rain: {
+        Args: { p_city: string; p_raining: boolean };
+        Returns: Json;
+      };
       admin_set_role: {
         Args: {
           p_profile: string;
@@ -4373,6 +4502,9 @@ export type Database = {
           accepted_at: string | null;
           approval_deadline: string | null;
           approval_status: string | null;
+          campaign_bonus: number;
+          campaign_id: string | null;
+          campaign_platform: number;
           cancel_reason: string | null;
           cancelled_by: string | null;
           category: Database['public']['Enums']['delivery_category'];
@@ -4448,6 +4580,9 @@ export type Database = {
           accepted_at: string | null;
           approval_deadline: string | null;
           approval_status: string | null;
+          campaign_bonus: number;
+          campaign_id: string | null;
+          campaign_platform: number;
           cancel_reason: string | null;
           cancelled_by: string | null;
           category: Database['public']['Enums']['delivery_category'];
@@ -4834,6 +4969,9 @@ export type Database = {
           accepted_at: string | null;
           approval_deadline: string | null;
           approval_status: string | null;
+          campaign_bonus: number;
+          campaign_id: string | null;
+          campaign_platform: number;
           cancel_reason: string | null;
           cancelled_by: string | null;
           category: Database['public']['Enums']['delivery_category'];
@@ -5045,6 +5183,9 @@ export type Database = {
           accepted_at: string | null;
           approval_deadline: string | null;
           approval_status: string | null;
+          campaign_bonus: number;
+          campaign_id: string | null;
+          campaign_platform: number;
           cancel_reason: string | null;
           cancelled_by: string | null;
           category: Database['public']['Enums']['delivery_category'];
@@ -5221,6 +5362,9 @@ export type Database = {
           accepted_at: string | null;
           approval_deadline: string | null;
           approval_status: string | null;
+          campaign_bonus: number;
+          campaign_id: string | null;
+          campaign_platform: number;
           cancel_reason: string | null;
           cancelled_by: string | null;
           category: Database['public']['Enums']['delivery_category'];
@@ -5392,6 +5536,9 @@ export type Database = {
           accepted_at: string | null;
           approval_deadline: string | null;
           approval_status: string | null;
+          campaign_bonus: number;
+          campaign_id: string | null;
+          campaign_platform: number;
           cancel_reason: string | null;
           cancelled_by: string | null;
           category: Database['public']['Enums']['delivery_category'];
@@ -5453,6 +5600,7 @@ export type Database = {
         Args: { p_code: string; p_order_id: string };
         Returns: Json;
       };
+      weather_tick: { Args: Record<PropertyKey, never>; Returns: number };
     };
     Enums: {
       admin_role: 'super_admin' | 'operacao' | 'financeiro' | 'suporte';
