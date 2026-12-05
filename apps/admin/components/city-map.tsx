@@ -1,5 +1,7 @@
 'use client';
 
+import { useRef } from 'react';
+import { headingTracker, MOTINHA_SIZE, motinhaUri } from '@motofreela/ui/maps';
 import { GoogleCityMap } from './google-city-map';
 
 /** Mapa estilizado (SVG) com posições reais projetadas; troca pelo Google Maps quando houver chave. */
@@ -20,8 +22,12 @@ export function DrawnCityMap({
   onSelect?: (id: string) => void;
   selected?: string | null;
 }) {
+  const heading = useRef(headingTracker());
   const W = 1000;
   const H = (W * height) / 700;
+  // O mapa desenhado é escalado (viewBox 1000 de largura); a motinha fica ~1,3× maior.
+  const mw = MOTINHA_SIZE.w * 1.3;
+  const mh = MOTINHA_SIZE.h * 1.3;
   const pts = [...couriers, ...orders.flatMap((o) => [o.pickup, o.dropoff])];
   const lats = pts.map((p) => p.lat);
   const lngs = pts.map((p) => p.lng);
@@ -113,28 +119,35 @@ export function DrawnCityMap({
           />
         </g>
       ))}
-      {couriers.map((c) => (
-        <g key={c.id}>
-          <circle
-            cx={x(c.lng)}
-            cy={y(c.lat)}
-            r={14}
-            fill={c.busy ? '#131713' : '#CBFA38'}
-            stroke="#131713"
-            strokeWidth={3}
-          />
-          <text
-            x={x(c.lng)}
-            y={y(c.lat) - 20}
-            textAnchor="middle"
-            fontSize={16}
-            fontWeight={600}
-            fill="#131713"
-          >
-            {c.name.split(' ')[0]}
-          </text>
-        </g>
-      ))}
+      {couriers.map((c) => {
+        const cx = x(c.lng);
+        const cy = y(c.lat);
+        return (
+          <g key={c.id} data-testid="mapa-motinha">
+            {c.busy ? null : (
+              <circle cx={cx} cy={cy} r={mw / 2 + 4} fill="#CBFA38" opacity={0.55} />
+            )}
+            <image
+              href={motinhaUri}
+              x={cx - mw / 2}
+              y={cy - mh / 2}
+              width={mw}
+              height={mh}
+              transform={`rotate(${heading.current.next(c.id, c)} ${cx} ${cy})`}
+            />
+            <text
+              x={cx}
+              y={cy - mh / 2 - 6}
+              textAnchor="middle"
+              fontSize={16}
+              fontWeight={600}
+              fill="#131713"
+            >
+              {c.name.split(' ')[0]}
+            </text>
+          </g>
+        );
+      })}
     </svg>
   );
 }

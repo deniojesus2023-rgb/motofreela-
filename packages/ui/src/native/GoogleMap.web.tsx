@@ -5,13 +5,16 @@ import {
   createHtmlMarker,
   drawRoute,
   fitTo,
+  headingTracker,
   isVisible,
   loadGoogleMaps,
   MAP_THEME,
   mapOptions,
   markerHtml,
+  motinhaHtml,
   nearestIndex,
   pillHtml,
+  rotateMotinha,
   type HtmlMarker,
   type LatLng,
   type MapVariant,
@@ -66,6 +69,7 @@ export function GoogleMapView({
   const map = useRef<any>(null);
   const layers = useRef<{ markers: HtmlMarker[]; lines: any[] }>({ markers: [], lines: [] });
   const courierMarker = useRef<HtmlMarker | null>(null);
+  const heading = useRef(headingTracker());
   const framed = useRef<string>('');
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -169,17 +173,19 @@ export function GoogleMapView({
       courierMarker.current = null;
       return;
     }
+    // A motinha vista de cima, virada para onde ele está indo.
+    const deg = heading.current.next('courier', courier);
     if (!courierMarker.current) {
       courierMarker.current = createHtmlMarker(g.current, map.current, {
         position: courier,
-        html: markerHtml(variant, 'busy'),
+        html: motinhaHtml(deg),
         zIndex: 10,
       });
     } else {
-      courierMarker.current.setHtml(markerHtml(variant, 'busy'));
+      rotateMotinha(courierMarker.current.el, deg);
       courierMarker.current.setPosition(courier);
     }
-  }, [ready, variant, courier?.lat, courier?.lng, courier]);
+  }, [ready, courier?.lat, courier?.lng]);
 
   useEffect(
     () => () => {
