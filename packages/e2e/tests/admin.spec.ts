@@ -403,9 +403,9 @@ test('Campanhas: bônus por entrega mostra o que foi pago e deixa ajustar a chuv
   await expect(bonus.getByText('Entregas com bônus')).toBeVisible();
   await expect(bonus.getByText('31')).toBeVisible();
   const chuva = page.getByTestId('campanha-chuva');
-  await expect(chuva.getByText('Sem chuva')).toBeVisible();
+  await expect(chuva.getByText('Sem chuva', { exact: true })).toBeVisible();
   await page.screenshot({ path: 'test-results/visual/admin-campanha-bonus.png', fullPage: true });
-  await chuva.getByRole('button', { name: 'Está chovendo (3 h)' }).click();
+  await chuva.getByRole('button', { name: 'Está chovendo (3 h)', exact: true }).click();
   await expect
     .poll(() => calls.find((c) => c.path === 'rpc/admin_set_rain')?.body)
     .toMatchObject({ p_city: 'c1', p_raining: true });

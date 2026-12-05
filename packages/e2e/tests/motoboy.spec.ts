@@ -283,6 +283,6 @@ test('Bônus por entrega no Parceiro: valendo agora com chuva e ganho da semana'
   await expect(page.getByText('Valendo agora: chuva')).toBeVisible();
   await expect(page.getByText(/R\$\s?14,00/)).toBeVisible();
   await expect(page.getByText(/Limite de R\$\s?40,00 por semana/)).toBeVisible();
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(3000);
   await page.screenshot({ path: 'test-results/visual/motoboy-campanha-bonus.png', fullPage: true });
 });
