@@ -9,6 +9,7 @@ import {
   PARTNER_THEME,
   partnerMapOptions,
   partnerMeHtml,
+  partnerPinHtml,
   rotateMotinha,
   type HtmlMarker,
 } from '../../maps';
@@ -24,7 +25,12 @@ export function PartnerGoogleMap({
   offers,
   recenter,
   fallback,
+  pin = 'moto',
+  focusY = 0.42,
+  interactive = true,
 }: PartnerGoogleMapProps) {
+  const meHtml = () =>
+    pin === 'simbolo' ? partnerPinHtml(variant) : partnerMeHtml(variant, deg.current);
   const host = useRef<any>(null);
   const g = useRef<any>(null);
   const map = useRef<any>(null);
@@ -42,7 +48,7 @@ export function PartnerGoogleMap({
       .then((google) => {
         if (!alive || !host.current) return;
         g.current = google;
-        map.current = new google.maps.Map(host.current, partnerMapOptions(variant));
+        map.current = new google.maps.Map(host.current, partnerMapOptions(variant, interactive));
         setReady(true);
       })
       .catch(() => alive && setFailed(true));
@@ -58,7 +64,7 @@ export function PartnerGoogleMap({
       styles: partnerMapOptions(variant).styles,
       backgroundColor: PARTNER_THEME[variant].map.terrain,
     });
-    meMarker.current?.setHtml(partnerMeHtml(variant, deg.current));
+    meMarker.current?.setHtml(meHtml());
     dots.current.forEach((d) => d.setHtml(offerDotHtml(variant)));
   }, [ready, variant]);
 
@@ -69,11 +75,11 @@ export function PartnerGoogleMap({
     if (!meMarker.current)
       meMarker.current = createHtmlMarker(g.current, map.current, {
         position: me,
-        html: partnerMeHtml(variant, deg.current),
+        html: meHtml(),
         zIndex: 5,
       });
     else {
-      rotateMotinha(meMarker.current.el, deg.current);
+      if (pin === 'moto') rotateMotinha(meMarker.current.el, deg.current);
       meMarker.current.setPosition(me);
     }
     if (!centered.current) {
@@ -90,10 +96,10 @@ export function PartnerGoogleMap({
     }
   }, [recenter]);
 
-  /** Sobe o ponto do parceiro (≈42% da altura) para não ficar sob o botão online. */
+  /** Põe o ponto do parceiro na altura `focusY` da tela (fora dos controles por cima). */
   function lift() {
     const h = (host.current as unknown as HTMLElement | null)?.clientHeight ?? 0;
-    if (h) map.current.panBy(0, Math.round(h * 0.08));
+    if (h) map.current.panBy(0, Math.round(h * (0.5 - focusY)));
   }
 
   const offersKey = offers.map((o) => `${o.lat.toFixed(5)},${o.lng.toFixed(5)}`).join(';');

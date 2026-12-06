@@ -1,4 +1,3 @@
-import { BackHeader } from '../../src/Visual';
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
@@ -169,7 +168,9 @@ export default function Agenda() {
 
   return (
     <Screen bottomInset={PARTNER_TAB_BAR_CLEARANCE}>
-      <BackHeader title="Agenda" />
+      <Text variant="title1" style={{ marginTop: 8 }}>
+        Agenda
+      </Text>
       <Segmented
         accessibilityLabel="Visualização"
         value={view}

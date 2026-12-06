@@ -5,6 +5,7 @@ import { PARTNER_THEME, type LatLng, type MapVariant } from '../../maps';
 import { headingTracker, MOTINHA_SIZE, motinhaUri } from '../../maps/motinha';
 import { PartnerGoogleMap } from './PartnerGoogleMap';
 import { getMapsKey } from './Tracking';
+import { LogoSymbol } from './Logo';
 
 export interface PartnerMapProps {
   variant: MapVariant;
@@ -14,11 +15,27 @@ export interface PartnerMapProps {
   offers?: LatLng[];
   /** Muda a cada toque em "recentralizar". */
   recenter?: number;
+  /** 'simbolo' = círculo verde-limão com o símbolo (Início 50); 'moto' = motinha. */
+  pin?: 'moto' | 'simbolo';
+  /** Altura do ponto do parceiro na tela (0 = topo, 1 = base). */
+  focusY?: number;
+  /** false = mapa parado (sem gestos). */
+  interactive?: boolean;
 }
 
 /** Mapa em tela cheia do Início do parceiro (41a/41b). Sem chave do Google, mapa desenhado. */
-export function PartnerMap({ variant, me, offers = [], recenter = 0 }: PartnerMapProps) {
-  const drawn = <DrawnPartnerMap variant={variant} me={me} offers={offers} />;
+export function PartnerMap({
+  variant,
+  me,
+  offers = [],
+  recenter = 0,
+  pin = 'moto',
+  focusY,
+  interactive = true,
+}: PartnerMapProps) {
+  const drawn = (
+    <DrawnPartnerMap variant={variant} me={me} offers={offers} pin={pin} focusY={focusY ?? 0.45} />
+  );
   const key = getMapsKey();
   if (Platform.OS !== 'web' || !key) return drawn;
   return (
@@ -29,6 +46,9 @@ export function PartnerMap({ variant, me, offers = [], recenter = 0 }: PartnerMa
       offers={offers}
       recenter={recenter}
       fallback={drawn}
+      pin={pin}
+      focusY={focusY ?? 0.42}
+      interactive={interactive}
     />
   );
 }
@@ -47,7 +67,13 @@ const VH = 824;
 /** Pixels por km no mapa desenhado (ofertas a até ~1,6 km ficam visíveis). */
 const PX_PER_KM = 110;
 
-function DrawnPartnerMap({ variant, me, offers }: Omit<PartnerMapProps, 'recenter'>) {
+function DrawnPartnerMap({
+  variant,
+  me,
+  offers,
+  pin,
+  focusY,
+}: Omit<PartnerMapProps, 'recenter' | 'interactive'> & { focusY: number }) {
   const t = PARTNER_THEME[variant];
   const [size, setSize] = useState({ w: VW, h: VH });
   const heading = useRef(headingTracker());
@@ -66,7 +92,7 @@ function DrawnPartnerMap({ variant, me, offers }: Omit<PartnerMapProps, 'recente
     });
   }, []);
   const cx = size.w / 2;
-  const cy = size.h * 0.45; // acima do botão online do Início
+  const cy = size.h * focusY;
   const dots = (offers ?? [])
     .map((o) => {
       if (!me) return null;
@@ -132,7 +158,12 @@ function DrawnPartnerMap({ variant, me, offers }: Omit<PartnerMapProps, 'recente
       </Svg>
       {/* Pontos e posição em coordenadas da tela (não escalam com o desenho). */}
       <Svg width={size.w} height={size.h} style={StyleSheet.absoluteFill} pointerEvents="none">
-        {me ? (
+        {me && pin === 'simbolo' ? (
+          <>
+            <Circle cx={cx} cy={cy} r={46} fill="#CBFA38" opacity={t.halo[1]} />
+            <Circle cx={cx} cy={cy} r={32} fill="#CBFA38" opacity={t.halo[0]} />
+          </>
+        ) : me ? (
           <>
             <Circle cx={cx} cy={cy} r={80} fill="#CBFA38" opacity={t.halo[1]} />
             <Circle cx={cx} cy={cy} r={48} fill="#CBFA38" opacity={t.halo[0]} />
@@ -153,7 +184,22 @@ function DrawnPartnerMap({ variant, me, offers }: Omit<PartnerMapProps, 'recente
           />
         ))}
       </Svg>
-      {me ? (
+      {me && pin === 'simbolo' ? (
+        <View
+          testID="mapa-parceiro"
+          pointerEvents="none"
+          style={[
+            styles.pin,
+            {
+              left: cx - 25,
+              top: cy - 25,
+              borderColor: variant === 'dark' ? '#0C0F0C' : '#FFFFFF',
+            },
+          ]}
+        >
+          <LogoSymbol size={26} on="limao" />
+        </View>
+      ) : me ? (
         // A motinha vista de cima, virada para onde o parceiro está indo.
         <Svg
           testID="mapa-parceiro"
@@ -176,3 +222,16 @@ function DrawnPartnerMap({ variant, me, offers }: Omit<PartnerMapProps, 'recente
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  pin: {
+    position: 'absolute',
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    borderWidth: 4,
+    backgroundColor: '#CBFA38',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

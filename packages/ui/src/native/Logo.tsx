@@ -13,14 +13,17 @@ export function LogoSymbol({
   size = 34,
   on = 'claro',
   dot: showDot = true,
+  color,
 }: {
   size?: number;
   on?: LogoOn;
+  /** Uma cor só para o traço e o ponto (ex.: símbolo verde-limão no escuro). */
+  color?: string;
   /** false = sem o ponto (a animação de abertura desenha o ponto à parte). */
   dot?: boolean;
 }) {
-  const stroke = on === 'escuro' ? palette.white : palette.graphite;
-  const dot = on === 'escuro' ? palette.lime : palette.graphite;
+  const stroke = color ?? (on === 'escuro' ? palette.white : palette.graphite);
+  const dot = color ?? (on === 'escuro' ? palette.lime : palette.graphite);
   return (
     <Svg viewBox="0 0 48 48" width={size} height={size} accessibilityElementsHidden>
       <Path
