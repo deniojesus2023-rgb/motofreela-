@@ -234,7 +234,8 @@ const webLabelIn = {
 const webPress = { transitionProperty: 'transform', transitionDuration: '120ms' } as object;
 
 /** Espaço a reservar no fim das listas para não ficar atrás da barra. */
-export const TAB_BAR_CLEARANCE = sizes.tabBar + tabBarLayout.bottomInset + 24;
+/** Espaço no fim das telas para a barra flutuante 52b (pílula + botão central). */
+export const TAB_BAR_CLEARANCE = Math.max(sizes.tabBar + tabBarLayout.bottomInset + 24, 118);
 
 const styles = StyleSheet.create({
   bar: {

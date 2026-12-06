@@ -1,44 +1,58 @@
-import type { ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { PARTNER_THEME } from '../../maps';
-import { fontFamily, palette } from '../tokens';
+import { palette } from '../tokens';
 import { Icon } from './Icon';
 import { LogoSymbol } from './Logo';
 import type { TabItem } from './TabBar';
-import { Text } from './Text';
 import { useTheme } from './theme';
 
-/** Altura da barra sem a área do indicador de início (104 px com 34 px de indicador). */
-export const PARTNER_BAR_BODY = 70;
-const BAR_BODY = PARTNER_BAR_BODY;
-/** Espaço a reservar no fim das telas do parceiro (barra e botão central). */
-export const PARTNER_TAB_BAR_CLEARANCE = 140;
+/** Cores da barra 52b (pílula flutuante). */
+const BAR = {
+  light: {
+    surface: 'rgba(255,255,255,0.97)',
+    line: 'rgba(19,23,19,0.07)',
+    text: '#131713',
+    weak: '#6A706B',
+    shadow: '0 10px 30px rgba(19,23,19,0.14)',
+    nativeShadow: 'rgba(19,23,19,0.14)',
+  },
+  dark: {
+    surface: 'rgba(21,25,21,0.96)',
+    line: 'rgba(255,255,255,0.10)',
+    text: '#F4F6F2',
+    weak: '#9AA09A',
+    shadow: '0 10px 30px rgba(0,0,0,0.55)',
+    nativeShadow: 'rgba(0,0,0,0.55)',
+  },
+};
+
+const PILL_H = 64;
+const PILL_BOTTOM = 26;
+/** Espaço a reservar no fim das telas (pílula, botão central e folga). */
+export const PARTNER_TAB_BAR_CLEARANCE = 118;
+/** Mesmo valor, com o nome usado no app do cliente. */
+export const FLOATING_TAB_BAR_CLEARANCE = PARTNER_TAB_BAR_CLEARANCE;
 
 /**
- * Barra inferior do parceiro (50a–d): 104 px, fundo sólido e borda de 1 px no topo, quatro itens
- * com nome embaixo e o Início no centro (62 px, raio 22, limão, símbolo de 28 px, anel de 6 px
- * na cor da barra e o nome embaixo).
- * `center` é a aba do botão central; as outras ficam nas laterais na ordem dada.
- * `centerNode` troca o botão central por outro elemento (ex.: o liga/desliga do parceiro).
+ * Barra inferior 52b: pílula flutuante (64 px, raio 26, a 16 px das laterais e 26 px do fundo),
+ * só com ícones e um ponto verde-limão sob a aba ativa. O Início fica no botão central
+ * (60 px, raio 22, verde-limão, símbolo de 28 px), elevado acima da pílula.
+ * Usada no app Parceiro e no app do cliente; `center` é a aba do botão central.
  */
 export function PartnerTabBar<K extends string>({
   items,
   center,
-  centerNode,
   active,
   onChange,
 }: {
   items: TabItem<K>[];
-  center?: K;
-  centerNode?: ReactNode;
+  center: K;
   active: K;
   onChange: (key: K) => void;
 }) {
   const { scheme } = useTheme();
-  const t = PARTNER_THEME[scheme === 'dark' ? 'dark' : 'light'];
+  const t = BAR[scheme === 'dark' ? 'dark' : 'light'];
   const insets = useSafeAreaInsets();
-  const height = BAR_BODY + Math.max(insets.bottom, 34);
   const mid = items.find((i) => i.key === center);
   const sides = items.filter((i) => i.key !== center);
   const half = Math.ceil(sides.length / 2);
@@ -51,31 +65,15 @@ export function PartnerTabBar<K extends string>({
         accessibilityRole="tab"
         accessibilityLabel={it.badge && !on ? `${it.label}, há novidades` : it.label}
         accessibilityState={{ selected: on }}
+        hitSlop={10}
         onPress={() => onChange(it.key)}
         style={styles.item}
       >
         <View>
-          <Icon
-            name={it.icon}
-            size={22}
-            color={on ? t.text : t.secondary}
-            strokeWidth={on ? 2.1 : 1.7}
-          />
-          {it.badge && !on ? <View style={[styles.dot, { borderColor: t.bar }]} /> : null}
+          <Icon name={it.icon} size={21} color={on ? t.text : t.weak} strokeWidth={on ? 2 : 1.7} />
+          {it.badge && !on ? <View style={[styles.badge, { borderColor: t.surface }]} /> : null}
         </View>
-        <Text
-          style={[
-            styles.label,
-            {
-              color: on ? t.text : t.secondary,
-              fontFamily: on ? fontFamily.bodyBold : fontFamily.bodyMedium,
-            },
-          ]}
-          numberOfLines={1}
-        >
-          {it.label}
-        </Text>
-        {on ? <View style={styles.activeMark} /> : null}
+        <View style={[styles.dot, { backgroundColor: on ? palette.lime : 'transparent' }]} />
       </Pressable>
     );
   };
@@ -84,47 +82,33 @@ export function PartnerTabBar<K extends string>({
     <View
       accessibilityRole="tablist"
       style={[
-        styles.bar,
+        styles.pill,
         {
-          height,
-          backgroundColor: t.bar,
-          borderTopColor: t.border,
+          bottom: Math.max(PILL_BOTTOM, insets.bottom),
+          backgroundColor: t.surface,
+          borderColor: t.line,
         },
+        Platform.OS === 'web'
+          ? ({ boxShadow: t.shadow, backdropFilter: 'blur(20px)' } as object)
+          : { shadowColor: t.nativeShadow, ...styles.nativeShadow },
       ]}
     >
       {sides.slice(0, half).map(side)}
-      {centerNode ? (
-        <View style={styles.centerSlot}>{centerNode}</View>
-      ) : mid ? (
+      {mid ? (
         <View style={styles.centerSlot}>
           <Pressable
             accessibilityRole="tab"
             accessibilityLabel={mid.label}
             accessibilityState={{ selected: active === mid.key }}
             onPress={() => onChange(mid.key)}
-            style={styles.centerPress}
+            style={[
+              styles.center,
+              Platform.OS === 'web'
+                ? ({ boxShadow: '0 8px 22px rgba(203,250,56,0.5)' } as object)
+                : styles.centerShadow,
+            ]}
           >
-            <View
-              style={[
-                styles.center,
-                Platform.OS === 'web'
-                  ? ({ boxShadow: `0 0 0 6px ${t.bar}` } as object)
-                  : { borderWidth: 6, borderColor: t.bar },
-              ]}
-            >
-              <LogoSymbol size={28} on="limao" />
-            </View>
-            <Text
-              style={[
-                styles.centerLabel,
-                {
-                  color: active === mid.key ? t.text : t.secondary,
-                  fontFamily: active === mid.key ? fontFamily.bodyBold : fontFamily.bodyMedium,
-                },
-              ]}
-            >
-              {mid.label}
-            </Text>
+            <LogoSymbol size={28} on="limao" />
           </Pressable>
         </View>
       ) : null}
@@ -134,21 +118,26 @@ export function PartnerTabBar<K extends string>({
 }
 
 const styles = StyleSheet.create({
-  bar: {
+  pill: {
     position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    borderTopWidth: 1,
+    left: 16,
+    right: 16,
+    height: PILL_H,
+    borderRadius: 26,
+    borderWidth: 1,
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    paddingTop: 10,
+    alignItems: 'center',
     paddingHorizontal: 10,
   },
-  item: { flex: 1, alignItems: 'center', gap: 5, paddingTop: 6, minHeight: 56 },
-  label: { fontSize: 12 },
-  activeMark: { width: 18, height: 3, borderRadius: 2, backgroundColor: palette.lime },
-  dot: {
+  nativeShadow: {
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 1,
+    shadowRadius: 30,
+    elevation: 12,
+  },
+  item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 48 },
+  dot: { width: 5, height: 5, borderRadius: 999 },
+  badge: {
     position: 'absolute',
     top: -1,
     right: -3,
@@ -158,15 +147,22 @@ const styles = StyleSheet.create({
     backgroundColor: palette.error,
     borderWidth: 2,
   },
-  centerSlot: { width: 78, alignItems: 'center' },
-  centerPress: { position: 'absolute', top: -10, alignItems: 'center', gap: 4, width: 78 },
+  centerSlot: { width: 66, alignItems: 'center', alignSelf: 'stretch' },
   center: {
-    width: 62,
-    height: 62,
+    position: 'absolute',
+    top: -14,
+    width: 60,
+    height: 60,
     borderRadius: 22,
     backgroundColor: palette.lime,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  centerLabel: { fontSize: 12 },
+  centerShadow: {
+    shadowColor: palette.lime,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.5,
+    shadowRadius: 22,
+    elevation: 10,
+  },
 });
