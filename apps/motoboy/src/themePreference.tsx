@@ -34,7 +34,9 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
 
   return (
     <PreferenceContext.Provider value={{ preference, setPreference }}>
-      <ThemeProvider preference={preference}>{children}</ThemeProvider>
+      <ThemeProvider preference={preference} palette="parceiro">
+        {children}
+      </ThemeProvider>
     </PreferenceContext.Provider>
   );
 }

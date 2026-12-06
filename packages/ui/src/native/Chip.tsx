@@ -14,9 +14,11 @@ export interface ChipProps {
 
 /** Chip selecionável (categorias, filtros, tags de avaliação). Ativo = grafite. */
 export function Chip({ label, icon, selected, onPress, size = 'md' }: ChipProps) {
-  const { colors, scheme } = useTheme();
-  const activeBg = scheme === 'dark' ? palette.lime : palette.graphite;
-  const activeFg = scheme === 'dark' ? palette.graphite : '#FFFFFF';
+  const { colors, scheme, palette: pal } = useTheme();
+  // Estilo 42a (Parceiro): selecionado sempre verde-limão com texto grafite.
+  const lime = scheme === 'dark' || pal === 'parceiro';
+  const activeBg = lime ? palette.lime : palette.graphite;
+  const activeFg = lime ? palette.graphite : '#FFFFFF';
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : 'text'}

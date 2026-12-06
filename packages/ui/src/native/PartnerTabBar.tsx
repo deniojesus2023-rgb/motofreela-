@@ -10,8 +10,8 @@ import { useTheme } from './theme';
 
 /** Altura da barra 41 sem a área do indicador de início (110 px com 34 px de indicador). */
 const BAR_BODY = 76;
-/** Espaço a reservar no fim das telas do parceiro (barra + botão elevado). */
-export const PARTNER_TAB_BAR_CLEARANCE = BAR_BODY + 34 + 24;
+/** Espaço a reservar no fim das telas do parceiro (barra, botão elevado e pílula online). */
+export const PARTNER_TAB_BAR_CLEARANCE = 190;
 
 /**
  * Barra inferior do parceiro (41a/41b): 110 px, raio 30 no topo, quatro itens com nome embaixo
@@ -49,7 +49,12 @@ export function PartnerTabBar<K extends string>({
         style={styles.item}
       >
         <View>
-          <Icon name={it.icon} size={22} color={on ? t.text : t.secondary} strokeWidth={1.7} />
+          <Icon
+            name={it.icon}
+            size={22}
+            color={on ? t.text : t.secondary}
+            strokeWidth={on ? 2.1 : 1.7}
+          />
           {it.badge && !on ? <View style={[styles.dot, { borderColor: t.bar }]} /> : null}
         </View>
         <Text
@@ -57,7 +62,7 @@ export function PartnerTabBar<K extends string>({
             styles.label,
             {
               color: on ? t.text : t.secondary,
-              fontFamily: on ? fontFamily.bodySemibold : fontFamily.bodyMedium,
+              fontFamily: on ? fontFamily.bodyBold : fontFamily.bodyMedium,
             },
           ]}
           numberOfLines={1}
@@ -132,7 +137,7 @@ const styles = StyleSheet.create({
   },
   item: { flex: 1, alignItems: 'center', gap: 5, paddingTop: 6, minHeight: 56 },
   label: { fontSize: 12 },
-  activeMark: { width: 4, height: 4, borderRadius: 2, backgroundColor: palette.lime },
+  activeMark: { width: 18, height: 3, borderRadius: 2, backgroundColor: palette.lime },
   dot: {
     position: 'absolute',
     top: -1,

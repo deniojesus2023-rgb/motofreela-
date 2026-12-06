@@ -3,7 +3,15 @@ import { Image, Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@motofreela/auth';
 import { palette } from '@motofreela/ui';
-import { Button, Icon, IconButton, Logo, Skeleton, Text } from '@motofreela/ui/native';
+import {
+  Button,
+  Icon,
+  IconButton,
+  Logo,
+  Skeleton,
+  Text,
+  PaletteScope,
+} from '@motofreela/ui/native';
 import { supabase } from '../../src/supabase';
 import { brl, initials } from '../../src/work';
 import { pageUrl, PUBLIC_HOST, useMyPage } from '../../src/page';
@@ -42,7 +50,7 @@ const SERVICE_TEXT: Record<
 };
 
 /** Pré-visualização da página pública (19a) com os dados reais, inclusive em rascunho. */
-export default function Previa() {
+function PreviaScreen() {
   const { profile } = useAuth();
   const { page } = useMyPage(profile?.id);
   const [data, setData] = useState<PublicData | null | undefined>(undefined);
@@ -221,3 +229,12 @@ const styles = StyleSheet.create({
   price: { alignItems: 'flex-end' },
   review: { padding: 14, borderRadius: 18, backgroundColor: '#ECEEEA', gap: 6 },
 });
+
+/** Perfil e telas ligadas a ele ficam com a paleta de antes (fora do estilo 42a). */
+export default function Previa() {
+  return (
+    <PaletteScope palette="padrao">
+      <PreviaScreen />
+    </PaletteScope>
+  );
+}

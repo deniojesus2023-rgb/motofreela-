@@ -22,6 +22,7 @@ import {
   Text,
   useInstallState,
   useTheme,
+  PaletteScope,
 } from '@motofreela/ui/native';
 import { useAppearance } from '../../src/themePreference';
 import { useSoundPreference } from '../../src/sounds';
@@ -73,7 +74,7 @@ function useDocsAndSeal(profileId: string | undefined) {
 }
 
 /** 20c · Perfil do parceiro com abas Profissional e Conta. */
-export default function Perfil() {
+function PerfilScreen() {
   const { client, profile, refreshProfile } = useAuth();
   const { colors } = useTheme();
   const params = useLocalSearchParams<{ aba?: string }>();
@@ -445,3 +446,12 @@ const styles = StyleSheet.create({
     marginBottom: -4,
   },
 });
+
+/** Perfil e telas ligadas a ele ficam com a paleta de antes (fora do estilo 42a). */
+export default function Perfil() {
+  return (
+    <PaletteScope palette="padrao">
+      <PerfilScreen />
+    </PaletteScope>
+  );
+}

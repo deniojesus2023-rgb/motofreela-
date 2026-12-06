@@ -1,12 +1,12 @@
 import { router } from 'expo-router';
 import { NC_PREFS, useAuth, useNotificationPrefs } from '@motofreela/auth';
-import { NotificationPrefsScreen, PushPromptCard } from '@motofreela/ui/native';
+import { NotificationPrefsScreen, PushPromptCard, PaletteScope } from '@motofreela/ui/native';
 import { goBack } from '../src/nav';
 import { enableWebPush } from '../src/push';
 import { supabase } from '../src/supabase';
 
 /** Engrenagem da central: quais avisos tocam no celular. */
-export default function PreferenciasNotificacao() {
+function PreferenciasNotificacaoScreen() {
   const { client, profile } = useAuth();
   const { values, set } = useNotificationPrefs(client, profile?.id);
   return (
@@ -24,5 +24,14 @@ export default function PreferenciasNotificacao() {
         ) : null
       }
     />
+  );
+}
+
+/** Perfil e telas ligadas a ele ficam com a paleta de antes (fora do estilo 42a). */
+export default function PreferenciasNotificacao() {
+  return (
+    <PaletteScope palette="padrao">
+      <PreferenciasNotificacaoScreen />
+    </PaletteScope>
   );
 }

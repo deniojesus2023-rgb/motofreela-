@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'rea
 import { palette, radius } from '../tokens';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
-import { useTheme } from './theme';
+import { useCardShadow, useTheme } from './theme';
 
 export interface CardProps {
   children: ReactNode;
@@ -26,16 +26,26 @@ export function Card({
   accessibilityLabel,
   style,
 }: CardProps) {
-  const { colors, scheme } = useTheme();
+  const { colors, scheme, palette: pal } = useTheme();
+  const shadow = useCardShadow();
+  const partner = pal === 'parceiro';
   const bg = {
     surface: colors.surface,
     ink: scheme === 'dark' ? colors.ink : palette.graphite,
     lime: palette.lime,
     limeSoft: colors.primarySoft,
   }[tone];
+  // Estilo 42a (Parceiro): raio 24, borda fina e sombra nos cartões de superfície.
   const s = [
     styles.card,
-    { backgroundColor: bg, padding, borderColor: colors.border, borderWidth: bordered ? 1 : 0 },
+    {
+      backgroundColor: bg,
+      padding,
+      borderColor: colors.border,
+      borderWidth: bordered || (partner && tone === 'surface') ? 1 : 0,
+    },
+    partner ? styles.cardPartner : null,
+    partner && tone === 'surface' ? shadow : null,
     style,
   ];
   if (!onPress) return <View style={s}>{children}</View>;
@@ -62,7 +72,9 @@ export function ListGroup({
   /** Lista compacta (Perfil 20c): raio 20 e divisória de ponta a ponta. */
   compact?: boolean;
 }) {
-  const { colors, scheme } = useTheme();
+  const { colors, scheme, palette: pal } = useTheme();
+  const shadow = useCardShadow();
+  const partner = pal === 'parceiro' && !compact;
   const items = Children.toArray(children).filter(isValidElement);
   return (
     <View
@@ -70,6 +82,7 @@ export function ListGroup({
         styles.group,
         compact && styles.groupCompact,
         { backgroundColor: colors.surface },
+        partner ? [styles.groupPartner, { borderColor: colors.border }, shadow] : null,
         style,
       ]}
     >
@@ -118,8 +131,9 @@ export function ListItem({
   destructive,
   compact,
 }: ListItemProps) {
-  const { colors, scheme } = useTheme();
+  const { colors, scheme, palette: pal } = useTheme();
   const light = scheme === 'light';
+  const partner = pal === 'parceiro' && !compact;
   const tileBg =
     destructive && compact
       ? light
@@ -131,7 +145,14 @@ export function ListItem({
   const content = (
     <>
       {icon ? (
-        <View style={[styles.tile, compact && styles.tileCompact, { backgroundColor: tileBg }]}>
+        <View
+          style={[
+            styles.tile,
+            compact && styles.tileCompact,
+            partner && styles.tilePartner,
+            { backgroundColor: tileBg },
+          ]}
+        >
           <Icon
             name={icon}
             size={compact ? 17 : 18}
@@ -145,12 +166,16 @@ export function ListItem({
           tone={destructive ? undefined : 'primary'}
           color={destructive ? (light && compact ? '#DC2626' : colors.error) : undefined}
           numberOfLines={1}
-          style={compact ? styles.titleCompact : undefined}
+          style={compact ? styles.titleCompact : partner ? styles.titlePartner : undefined}
         >
           {title}
         </Text>
         {subtitle ? (
-          <Text variant={compact ? 'caption' : 'small'} tone="secondary" numberOfLines={2}>
+          <Text
+            variant={compact || partner ? 'caption' : 'small'}
+            tone="secondary"
+            numberOfLines={2}
+          >
             {subtitle}
           </Text>
         ) : null}
@@ -192,6 +217,10 @@ export function ListItem({
 
 const styles = StyleSheet.create({
   card: { borderRadius: radius.xl, gap: 10 },
+  cardPartner: { borderRadius: 24 },
+  groupPartner: { borderRadius: 24, borderWidth: 1 },
+  tilePartner: { borderRadius: 13 },
+  titlePartner: { fontSize: 14, fontWeight: '600' },
   group: { borderRadius: radius.lg, overflow: 'hidden' },
   divider: { height: 1, marginLeft: 16 },
   item: {

@@ -12,6 +12,7 @@ import {
   Skeleton,
   Text,
   useTheme,
+  PaletteScope,
 } from '@motofreela/ui/native';
 import { supabase } from '../src/supabase';
 import { goBack } from '../src/nav';
@@ -28,7 +29,7 @@ type Rating = {
 type Filtro = 'todas' | '5' | '4' | 'baixas' | 'comentario';
 
 /** 08 · Avaliações recebidas. */
-export default function Avaliacoes() {
+function AvaliacoesScreen() {
   const { profile } = useAuth();
   const { colors } = useTheme();
   const [list, setList] = useState<Rating[] | null>(null);
@@ -193,3 +194,12 @@ const styles = StyleSheet.create({
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tag: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
 });
+
+/** Perfil e telas ligadas a ele ficam com a paleta de antes (fora do estilo 42a). */
+export default function Avaliacoes() {
+  return (
+    <PaletteScope palette="padrao">
+      <AvaliacoesScreen />
+    </PaletteScope>
+  );
+}
