@@ -15,6 +15,7 @@ import {
   ListGroup,
   ListItem,
   Text,
+  PaletteScope,
 } from '@motofreela/ui/native';
 import { DOCUMENT_LABELS } from '../src/onboarding';
 import { compressPhoto } from '../src/photo';
@@ -38,7 +39,7 @@ const daysTo = (d: string) =>
 const br = (d: string) => d.split('-').reverse().join('/');
 
 /** 08 · Documentos e verificação. */
-export default function Documentacao() {
+function DocumentacaoScreen() {
   const { profile, refreshProfile } = useAuth();
   const [docs, setDocs] = useState<Partial<Record<DocumentKind, Doc>>>({});
   const [busy, setBusy] = useState<DocumentKind | null>(null);
@@ -211,3 +212,12 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
 });
+
+/** Perfil e telas ligadas a ele ficam com a paleta de antes (fora do estilo 42a). */
+export default function Documentacao() {
+  return (
+    <PaletteScope palette="padrao">
+      <DocumentacaoScreen />
+    </PaletteScope>
+  );
+}

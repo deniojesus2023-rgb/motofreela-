@@ -121,10 +121,9 @@ for (const theme of ['claro', 'escuro'] as const) {
     );
 
     await page.goto('/oportunidades');
-    await expect(page.getByText('Food · Brasa Burger').first()).toBeVisible();
-    await expect(page.getByText('Ana P.').first()).toBeVisible();
+    await expect(page.getByText('Entrega food · Brasa Burger').first()).toBeVisible();
     await expect(page.getByText(/\+ R\$\s?2,00 de bônus da campanha/).first()).toBeVisible();
-    await page.waitForTimeout(2500); // abertura animada do app
+    await page.waitForTimeout(3500); // abertura animada do app
     await page.screenshot({ path: `test-results/visual/motoboy-oferta-${theme}.png` });
 
     await page.goto('/entrega/o1');

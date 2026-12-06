@@ -16,6 +16,7 @@ import {
   Skeleton,
   Stepper,
   Text,
+  PaletteScope,
 } from '@motofreela/ui/native';
 import { supabase } from '../src/supabase';
 import { initials } from '../src/work';
@@ -41,7 +42,7 @@ type Info = {
 };
 
 /** 08 · Perfil profissional: o que os clientes veem no catálogo. */
-export default function PerfilProfissional() {
+function PerfilProfissionalScreen() {
   const { publicar } = useLocalSearchParams<{ publicar?: string }>();
   const { client, profile } = useAuth();
   const city = useCity(client, profile?.city_id);
@@ -229,3 +230,12 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });
+
+/** Perfil e telas ligadas a ele ficam com a paleta de antes (fora do estilo 42a). */
+export default function PerfilProfissional() {
+  return (
+    <PaletteScope palette="padrao">
+      <PerfilProfissionalScreen />
+    </PaletteScope>
+  );
+}

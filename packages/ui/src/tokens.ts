@@ -47,6 +47,10 @@ export interface ColorScheme {
   warning: string;
   error: string;
   placeholder: string;
+  /** Texto sobre o verde suave (chips "Food", "Turno"). */
+  onPrimarySoft?: string;
+  /** Sombra dos cartões flutuantes (CSS; no nativo vira shadow*). */
+  shadow?: string;
 }
 
 export const light: ColorScheme = {
@@ -88,6 +92,39 @@ export const dark: ColorScheme = {
   warning: palette.warning,
   error: '#EF4444',
   placeholder: '#6B716B',
+};
+
+/** Parceiro · estilo 42a (claro). */
+export const partnerLight: ColorScheme = {
+  ...light,
+  bg: '#F5F6F3',
+  surface: '#FFFFFF',
+  fill: '#F1F2EE',
+  border: 'rgba(19,23,19,0.07)',
+  inputBorder: 'rgba(19,23,19,0.10)',
+  text: '#131713',
+  textSecondary: '#5E635F',
+  primarySoft: '#EDF8D2',
+  onPrimarySoft: '#3F5200',
+  tabBar: 'rgba(255,255,255,0.97)',
+  error: '#DC2626',
+  shadow: '0 10px 28px rgba(19,23,19,.08)',
+};
+
+/** Parceiro · estilo 42a (escuro). */
+export const partnerDark: ColorScheme = {
+  ...dark,
+  bg: '#0E110E',
+  surface: '#1A1F1B',
+  fill: '#252B25',
+  border: 'rgba(255,255,255,0.08)',
+  inputBorder: 'rgba(255,255,255,0.12)',
+  text: '#FFFFFF',
+  textSecondary: '#A7ADA8',
+  primarySoft: '#2A3514',
+  onPrimarySoft: '#CBFA38',
+  error: '#DC2626',
+  shadow: '0 10px 30px rgba(0,0,0,.45)',
 };
 
 /** Chips de status: o texto continua grafite/escuro nos dois modos. */
