@@ -1,4 +1,5 @@
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PARTNER_THEME } from '../../maps';
 import { fontFamily, palette } from '../tokens';
@@ -17,6 +18,10 @@ export const PARTNER_TAB_BAR_CLEARANCE = BAR_BODY + 34 + 24;
  * Barra inferior do parceiro (41a/41b): 110 px, raio 30 no topo, quatro itens com nome embaixo
  * e o botão Início no centro (84 × 84, limão, elevado 26 px, com o símbolo oficial).
  * `center` é a aba do botão central; as outras ficam nas laterais na ordem dada.
+ *
+ * Vidro fosco: só a camada de fundo desfoca (o mapa aparece borrado por trás); ícones e textos
+ * ficam por cima, nítidos. Web: backdrop-filter numa camada própria. iOS: BlurView. Android:
+ * fundo quase opaco (desfoque de fundo não é confiável lá).
  */
 export function PartnerTabBar<K extends string>({
   items,
@@ -69,6 +74,7 @@ export function PartnerTabBar<K extends string>({
     );
   };
 
+  const dark = scheme === 'dark';
   return (
     <View
       accessibilityRole="tablist"
@@ -76,15 +82,42 @@ export function PartnerTabBar<K extends string>({
         styles.bar,
         {
           height,
-          backgroundColor: t.bar,
-          borderTopColor: t.border,
+          borderColor: t.glassBorder,
+          backgroundColor: Platform.OS === 'android' ? t.bar : 'transparent',
         },
-        Platform.OS === 'web' ? ({ boxShadow: t.barShadow } as object) : styles.nativeShadow,
+        Platform.OS === 'web'
+          ? ({ boxShadow: t.glassShadow, ...webLayer } as object)
+          : styles.nativeShadow,
       ]}
     >
+      {Platform.OS === 'web' ? (
+        <View
+          pointerEvents="none"
+          testID="barra-vidro"
+          style={[StyleSheet.absoluteFill, styles.glass, { backgroundColor: t.glass }, webBlur]}
+        />
+      ) : null}
+      {Platform.OS === 'ios' ? (
+        <BlurView
+          intensity={40}
+          tint={dark ? 'dark' : 'light'}
+          style={[StyleSheet.absoluteFill, styles.glass, { backgroundColor: t.glass }]}
+        />
+      ) : null}
       {sides.slice(0, half).map(side)}
       {mid ? (
         <View style={styles.centerSlot}>
+          {/* Anel de 6 px em vidro, com o mesmo desfoque da barra. */}
+          <View
+            pointerEvents="none"
+            style={[
+              styles.ring,
+              { borderColor: t.glassBorder },
+              Platform.OS === 'web'
+                ? ({ backgroundColor: t.glass, ...webBlur } as object)
+                : { backgroundColor: Platform.OS === 'android' ? t.bar : t.glass },
+            ]}
+          />
           <Pressable
             accessibilityRole="tab"
             accessibilityLabel={mid.label}
@@ -93,10 +126,8 @@ export function PartnerTabBar<K extends string>({
             style={[
               styles.center,
               Platform.OS === 'web'
-                ? ({
-                    boxShadow: `0 0 0 6px ${t.bar}, 0 8px 28px rgba(203,250,56,.55)`,
-                  } as object)
-                : { borderWidth: 6, borderColor: t.bar },
+                ? ({ boxShadow: '0 8px 28px rgba(203,250,56,.55)' } as object)
+                : null,
             ]}
           >
             <LogoSymbol size={34} on="limao" />
@@ -109,6 +140,15 @@ export function PartnerTabBar<K extends string>({
   );
 }
 
+/** 12 px: as ruas do mapa (2–7 px) continuam aparecendo, só suavizadas. */
+const BLUR = 12;
+const webBlur = {
+  backdropFilter: `saturate(170%) blur(${BLUR}px)`,
+  WebkitBackdropFilter: `saturate(170%) blur(${BLUR}px)`,
+} as object;
+/** Camada própria de composição: evita o blur "apagar" a tela no Safari. */
+const webLayer = { transform: 'translateZ(0)', isolation: 'isolate' } as object;
+
 const styles = StyleSheet.create({
   bar: {
     position: 'absolute',
@@ -118,15 +158,26 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 30,
     borderTopRightRadius: 30,
     borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
     flexDirection: 'row',
     alignItems: 'flex-start',
     paddingTop: 14,
     paddingHorizontal: 10,
   },
+  glass: { borderTopLeftRadius: 30, borderTopRightRadius: 30, overflow: 'hidden' },
+  ring: {
+    position: 'absolute',
+    top: -46,
+    width: 96,
+    height: 96,
+    borderRadius: 30,
+    borderWidth: 1,
+  },
   nativeShadow: {
     shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
+    shadowOpacity: 0.14,
+    shadowRadius: 14,
     shadowOffset: { width: 0, height: -4 },
     elevation: 12,
   },
