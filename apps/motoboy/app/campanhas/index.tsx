@@ -1,41 +1,41 @@
 import { StyleSheet, View } from 'react-native';
-import { AuthLayout, EmptyState, Skeleton, Text } from '@motofreela/ui/native';
-import { CampaignBanner } from '../../src/CampaignBanner';
+import { EmptyState, Screen, Skeleton, Text } from '@motofreela/ui/native';
 import { useCampaigns } from '../../src/campaigns';
-import { goBack } from '../../src/nav';
+import { PromoCard } from '../../src/PromoCard';
+import { BackHeader, SurfaceCard } from '../../src/Visual';
 
-/** Promoções ativas: todas as campanhas no ar para este motoboy. */
+/** 48c/48d · Promoções: bônus valendo agora em destaque, desafios e indique e ganhe. */
 export default function Campanhas() {
   const { list } = useCampaigns();
+  // Bônus valendo agora primeiro.
+  const sorted = [...(list ?? [])].sort((a, b) => Number(!!b.bonus_now) - Number(!!a.bonus_now));
   return (
-    <AuthLayout
-      onBack={() => goBack('/(tabs)')}
-      headerTitle="Promoções ativas"
-      title="Promoções ativas"
-      subtitle="Bata as metas e ganhe prêmios e bônus na carteira."
-    >
+    <Screen>
+      <BackHeader title="Promoções" />
       {!list ? (
         <View style={styles.gap}>
-          <Skeleton height={140} rounded={20} />
-          <Skeleton height={140} rounded={20} />
+          <Skeleton height={130} rounded={24} />
+          <Skeleton height={150} rounded={24} />
         </View>
-      ) : list.length ? (
+      ) : sorted.length ? (
         <View style={styles.gap}>
-          {list.map((c) => (
-            <CampaignBanner key={c.id} c={c} wide />
+          {sorted.map((c) => (
+            <PromoCard key={c.id} c={c} />
           ))}
         </View>
       ) : (
-        <EmptyState
-          icon="Megaphone"
-          title="Nenhuma promoção agora"
-          description="Quando uma campanha começar, ela aparece aqui e no seu Início."
-        />
+        <SurfaceCard>
+          <EmptyState
+            icon="Megaphone"
+            title="Nenhuma promoção agora"
+            description="Quando uma campanha começar, ela aparece aqui e em Ganhos."
+          />
+        </SurfaceCard>
       )}
       <Text variant="caption" tone="secondary">
         Só contam entregas concluídas com o código do cliente.
       </Text>
-    </AuthLayout>
+    </Screen>
   );
 }
 

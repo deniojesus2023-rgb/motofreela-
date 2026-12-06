@@ -2,17 +2,16 @@ import { StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { palette } from '@motofreela/ui';
 import {
-  AuthLayout,
-  Button,
-  Card,
   EmptyState,
   Icon,
   ProgressRing,
+  Screen,
+  SectionTitle,
   Skeleton,
   Text,
   useTheme,
 } from '@motofreela/ui/native';
-import { CampaignBanner } from '../../src/CampaignBanner';
+import { BackHeader, LimeButton, SurfaceCard, Tag, Tile } from '../../src/Visual';
 import { ReferralClaimCard } from '../../src/ReferralClaimCard';
 import {
   BONUS_REASON,
@@ -26,12 +25,11 @@ import {
   tiersOf,
   useCampaigns,
 } from '../../src/campaigns';
-import { goBack } from '../../src/nav';
 
 const day = (iso: string) =>
   new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 
-/** Detalhe da campanha: metas com progresso, período e regulamento. */
+/** 48e · Detalhe da campanha: progresso, metas, prêmios e regulamento. */
 export default function Campanha() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { list, reload } = useCampaigns();
@@ -40,7 +38,8 @@ export default function Campanha() {
 
   if (list && !c)
     return (
-      <AuthLayout onBack={() => goBack('/campanhas')} headerTitle="Promoção">
+      <Screen>
+        <BackHeader title="Promoção" />
         <EmptyState
           icon="Megaphone"
           title="Promoção encerrada"
@@ -48,29 +47,39 @@ export default function Campanha() {
           actionLabel="Ver promoções"
           onAction={() => router.replace('/campanhas')}
         />
-      </AuthLayout>
+      </Screen>
     );
 
   const tiers = c ? tiersOf(c) : [];
+  const next = c
+    ? (tiers.find((t) => c.deliveries < t.deliveries) ?? tiers[tiers.length - 1])
+    : null;
   const countsDeliveries = c && c.kind !== 'indicacao' && c.kind !== 'bonus_entrega';
   return (
-    <AuthLayout onBack={() => goBack('/campanhas')} headerTitle={c?.name ?? 'Promoção'}>
+    <Screen>
+      <BackHeader title={c?.name ?? 'Promoção'} />
       {!c ? (
-        <Skeleton height={160} rounded={20} />
+        <Skeleton height={160} rounded={24} />
       ) : (
         <>
-          <CampaignBanner c={c} wide />
           {countsDeliveries ? (
-            <Card padding={16}>
+            <SurfaceCard>
               <View style={styles.row}>
-                <ProgressRing size={64} stroke={5} inset={8} progress={progressValue(c)}>
-                  <Text variant="bodyStrong">{c.deliveries}</Text>
+                <ProgressRing size={84} stroke={7} inset={9} progress={progressValue(c)}>
+                  <View style={styles.ringText}>
+                    <Text style={[styles.ringNum, { color: colors.text }]}>{c.deliveries}</Text>
+                    {next ? (
+                      <Text variant="caption" tone="secondary">
+                        de {next.deliveries}
+                      </Text>
+                    ) : null}
+                  </View>
                 </ProgressRing>
                 <View style={styles.flex}>
                   <Text variant="caption" tone="secondary">
                     Suas entregas na campanha
                   </Text>
-                  <Text variant="bodyStrong">{progressText(c)}</Text>
+                  <Text style={[styles.big, { color: colors.text }]}>{progressText(c)}</Text>
                   {c.window_end ? (
                     <Text variant="caption" tone="secondary">
                       Conta até {day(c.window_end)}
@@ -78,9 +87,9 @@ export default function Campanha() {
                   ) : null}
                 </View>
               </View>
-            </Card>
+            </SurfaceCard>
           ) : c.kind === 'bonus_entrega' ? (
-            <Card padding={16}>
+            <SurfaceCard>
               <View style={styles.bonusHead}>
                 <View
                   style={[
@@ -130,54 +139,64 @@ export default function Campanha() {
               <Text variant="caption" tone="secondary">
                 {bonusWhen(c)}
               </Text>
-            </Card>
+            </SurfaceCard>
           ) : (
-            <Card padding={16}>
+            <SurfaceCard>
               <Text variant="bodyStrong">{progressText(c)}</Text>
-            </Card>
+            </SurfaceCard>
           )}
 
           {tiers.length ? (
-            <Card padding={0}>
-              {tiers.map((t, i) => {
-                const done = countsDeliveries && c.eligible && c.deliveries >= t.deliveries;
-                return (
-                  <View
-                    key={i}
-                    style={[
-                      styles.tier,
-                      i > 0 && { borderTopWidth: 1, borderTopColor: colors.border },
-                    ]}
-                  >
+            <>
+              <SectionTitle>Metas</SectionTitle>
+              <SurfaceCard style={styles.list}>
+                {tiers.map((t, i) => {
+                  const done = countsDeliveries && c.eligible && c.deliveries >= t.deliveries;
+                  const paid = c.rewards.some(
+                    (r) => r.tier === i && (r.status === 'pago' || r.status === 'entregue'),
+                  );
+                  const left = t.deliveries - c.deliveries;
+                  return (
                     <View
-                      style={[styles.badge, { backgroundColor: done ? palette.lime : colors.fill }]}
+                      key={i}
+                      style={[
+                        styles.tier,
+                        i > 0 && { borderTopWidth: 1, borderTopColor: colors.border },
+                      ]}
                     >
-                      {done ? (
-                        <Icon name="Check" size={16} color={palette.graphite} strokeWidth={2.4} />
-                      ) : (
-                        <Text variant="caption" style={styles.bold}>
-                          {t.deliveries}
+                      <Tile
+                        icon={done ? 'Check' : i === tiers.length - 1 ? 'Trophy' : 'Zap'}
+                        tone={done ? 'limeSoft' : 'soft'}
+                      />
+                      <View style={styles.flex}>
+                        <Text style={[styles.tierTitle, { color: colors.text }]}>
+                          {c.kind === 'indicacao'
+                            ? `Indicado com ${t.deliveries} entregas`
+                            : `${t.deliveries} entregas`}
                         </Text>
-                      )}
+                        <Text variant="caption" tone="secondary">
+                          {[
+                            tierReward(c, t),
+                            countsDeliveries && c.eligible
+                              ? done
+                                ? 'conquistado'
+                                : `faltam ${left}`
+                              : '',
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </Text>
+                      </View>
+                      {paid ? <Tag label="Pago" tone="success" /> : null}
                     </View>
-                    <View style={styles.flex}>
-                      <Text variant="bodyStrong">
-                        {c.kind === 'indicacao'
-                          ? `Indicado com ${t.deliveries} entregas`
-                          : `${t.deliveries} entregas`}
-                      </Text>
-                      <Text variant="small" tone="secondary">
-                        {tierReward(c, t)}
-                      </Text>
-                    </View>
-                  </View>
-                );
-              })}
-            </Card>
+                  );
+                })}
+              </SurfaceCard>
+            </>
           ) : null}
 
           {c.rewards.length ? (
-            <Card padding={0}>
+            <SurfaceCard style={styles.list}>
               <Text variant="caption" tone="secondary" style={styles.head}>
                 Seus prêmios
               </Text>
@@ -199,11 +218,11 @@ export default function Campanha() {
                   </View>
                 </View>
               ))}
-            </Card>
+            </SurfaceCard>
           ) : null}
 
           {c.kind === 'indicacao' && c.referred_by ? (
-            <Card padding={16}>
+            <SurfaceCard>
               <Text variant="caption" tone="secondary">
                 Você foi indicado por
               </Text>
@@ -211,13 +230,13 @@ export default function Campanha() {
               <Text variant="small" tone="secondary">
                 Suas entregas que contam: {c.referred_by.deliveries}
               </Text>
-            </Card>
+            </SurfaceCard>
           ) : null}
 
           {c.kind === 'indicacao' ? <ReferralClaimCard onClaimed={() => void reload()} /> : null}
 
           {c.kind === 'indicacao' && c.referrals?.length ? (
-            <Card padding={0}>
+            <SurfaceCard style={styles.list}>
               <Text variant="caption" tone="secondary" style={styles.head}>
                 Motoboys que você indicou
               </Text>
@@ -236,13 +255,13 @@ export default function Campanha() {
                   </View>
                 </View>
               ))}
-            </Card>
+            </SurfaceCard>
           ) : null}
 
           {c.kind === 'indicacao' ? (
-            <Button
+            <LimeButton
               label="Pegar meu link de indicação"
-              iconLeft="Gift"
+              icon="Gift"
               onPress={() => router.push('/indica')}
             />
           ) : null}
@@ -252,21 +271,29 @@ export default function Campanha() {
             {c.ends_at ? ` a ${day(c.ends_at)}` : ', sem data para acabar'}
           </Text>
           {c.rules ? (
-            <Card padding={16}>
-              <Text variant="caption" tone="secondary">
-                Regulamento
-              </Text>
-              <Text variant="small">{c.rules}</Text>
-            </Card>
+            <>
+              <SectionTitle>Regulamento</SectionTitle>
+              <SurfaceCard>
+                <Text variant="small" tone="secondary" style={styles.rules}>
+                  {c.rules}
+                </Text>
+              </SurfaceCard>
+            </>
           ) : null}
         </>
       )}
-    </AuthLayout>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  list: { padding: 0, overflow: 'hidden' },
+  ringText: { alignItems: 'center' },
+  ringNum: { fontSize: 24, fontWeight: '800', letterSpacing: -0.6, lineHeight: 26 },
+  big: { fontSize: 17, fontWeight: '800', letterSpacing: -0.4, marginVertical: 2 },
+  tierTitle: { fontSize: 14, fontWeight: '600' },
+  rules: { lineHeight: 20 },
   bold: { fontWeight: '700' },
   bonusHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   bonusStats: { flexDirection: 'row', gap: 12, marginVertical: 12 },
