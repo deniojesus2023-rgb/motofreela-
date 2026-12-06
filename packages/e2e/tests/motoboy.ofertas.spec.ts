@@ -113,7 +113,7 @@ for (const theme of ['escuro', 'claro'] as const) {
     await expect(page.getByText(/\+ R\$\s?3,00 de bônus da campanha/)).toBeVisible();
     await expect(page.getByText('1,2 km · 22 min')).toBeVisible();
     await expect(page.getByText('Combustível incluso')).toBeVisible();
-    await expect(page.getByTestId('online-pilula')).toBeVisible();
+    await expect(page.getByTestId('online-pilula')).toHaveCount(0);
     // Filtro Turnos mostra só o turno.
     await page.getByRole('button', { name: /^Turnos/ }).click();
     await expect(page.getByText('Entrega avulsa · Cartório Central')).toHaveCount(0);

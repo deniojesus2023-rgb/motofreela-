@@ -128,14 +128,14 @@ export default function Inicio() {
         }}
         style={[
           styles.recenter,
-          { top: insets.top + 132, backgroundColor: t.card, borderColor: t.border },
+          { top: insets.top + 144, backgroundColor: t.card, borderColor: t.border },
           Platform.OS === 'web' ? ({ boxShadow: t.shadow } as object) : null,
         ]}
       >
         <Icon name="LocateFixed" size={22} strokeWidth={1.8} color={t.text} />
       </Pressable>
 
-      <View style={[styles.bottom, { bottom: bar + 22 }]} pointerEvents="box-none">
+      <View style={[styles.bottom, { bottom: bar + 46 }]} pointerEvents="box-none">
         {order ? (
           <Pressable
             accessibilityRole="button"
@@ -226,7 +226,7 @@ const pulseWeb = {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  top: { position: 'absolute', left: 12, right: 12, top: 0, gap: 12 },
+  top: { position: 'absolute', left: 12, right: 12, top: 0, gap: 24 },
   searching: {
     alignSelf: 'center',
     flexDirection: 'row',

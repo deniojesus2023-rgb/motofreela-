@@ -10,8 +10,8 @@ import {
   useOnline,
 } from '../../src/work';
 
-/** Abas com a pílula online flutuante (no Início fica o deslizar; Perfil não muda). */
-const QUICK_TOGGLE: MotoboyTab[] = ['oportunidades', 'agenda', 'ganhos'];
+/** Abas com a pílula online flutuante (Início tem o deslizar; Ofertas e Perfil não têm). */
+const QUICK_TOGGLE: MotoboyTab[] = ['agenda', 'ganhos'];
 
 export default function TabsLayout() {
   const { online, toggle, busy } = useOnline();
