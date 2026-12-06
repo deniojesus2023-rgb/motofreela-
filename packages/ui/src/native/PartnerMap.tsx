@@ -118,7 +118,14 @@ function DrawnPartnerMap({ variant, me, offers }: Omit<PartnerMapProps, 'recente
           'M-20 620 C120 580 240 660 400 600',
           'M-20 160 L400 250',
         ].map((d) => (
-          <Path key={d} d={d} stroke={t.map.avenue} strokeWidth={7} strokeLinecap="round" fill="none" />
+          <Path
+            key={d}
+            d={d}
+            stroke={t.map.avenue}
+            strokeWidth={7}
+            strokeLinecap="round"
+            fill="none"
+          />
         ))}
       </Svg>
       {/* Pontos e posição em coordenadas da tela (não escalam com o desenho). */}
@@ -148,7 +155,11 @@ function DrawnPartnerMap({ variant, me, offers }: Omit<PartnerMapProps, 'recente
         <View
           testID="mapa-parceiro"
           pointerEvents="none"
-          style={[styles.me, { left: cx - 20, top: cy - 20 }, Platform.OS === 'web' ? meGlow : null]}
+          style={[
+            styles.me,
+            { left: cx - 20, top: cy - 20 },
+            Platform.OS === 'web' ? meGlow : null,
+          ]}
         >
           <LogoSymbol size={22} on="limao" />
         </View>

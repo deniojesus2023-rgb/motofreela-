@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-05T17:31:03.917Z",
+  "at": "2026-12-06T01:08:00.457Z",
   "results": [
     {
       "name": "admin cria o bônus de chuva",
@@ -9,7 +9,7 @@
     {
       "name": "sem chuva: frete normal",
       "ok": true,
-      "detail": "frete 11.84"
+      "detail": "frete 13.91"
     },
     {
       "name": "consulta o Open-Meteo com as coordenadas da cidade",
@@ -19,12 +19,12 @@
     {
       "name": "resposta lida: está chovendo",
       "ok": true,
-      "detail": "{\"demand\":false,\"manual\":null,\"city_id\":\"00000000-0000-4000-c000-000000000001\",\"raining\":true,\"precip_mm\":1.4,\"checked_at\":\"2026-12-05T17:31:03.437562+00:00\",\"auto_raining\":true,\"manual_until\":null}"
+      "detail": "{\"demand\":false,\"manual\":null,\"city_id\":\"00000000-0000-4000-c000-000000000001\",\"raining\":true,\"precip_mm\":1.4,\"checked_at\":\"2026-12-06T01:07:59.870822+00:00\",\"auto_raining\":true,\"manual_until\":null}"
     },
     {
       "name": "com chuva: frete sobe R$ 2,00",
       "ok": true,
-      "detail": "11.84 → 13.84"
+      "detail": "13.91 → 15.91"
     },
     {
       "name": "cotação não mostra o bônus como linha",
@@ -34,7 +34,7 @@
     {
       "name": "entrega guarda o bônus da campanha",
       "ok": true,
-      "detail": "{\"campaign_id\":\"adaea844-8798-4855-af35-846ff3d7ee46\",\"b\":2,\"c\":9.84,\"p\":4.36,\"t\":14.2}"
+      "detail": "{\"campaign_id\":\"fd1986a5-eca6-4d01-b379-7ee0c6ab815b\",\"b\":2,\"c\":11.81,\"p\":4.53,\"t\":16.34}"
     },
     {
       "name": "valores da entrega fecham (motoboy + plataforma = total)",
@@ -109,7 +109,7 @@
     {
       "name": "3 pedidos esperando motoboy e ninguém livre: bônus de demanda entra",
       "ok": true,
-      "detail": "buscando 0 · 13.34"
+      "detail": "buscando 0 · 15.41"
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Platform, Share, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { formatDateTime } from '@motofreela/core';
@@ -16,6 +16,7 @@ import {
   ListGroup,
   ListItem,
   Modal,
+  PushPromptCard,
   playSound,
   Screen,
   SectionLabel,
@@ -26,6 +27,9 @@ import {
   useTheme,
 } from '@motofreela/ui/native';
 import { supabase } from '../../src/supabase';
+import { CampaignBanners } from '../../src/CampaignBanner';
+import { useCampaigns } from '../../src/campaigns';
+import { enableWebPush } from '../../src/push';
 import { brl, dayLabel, isoDay } from '../../src/work';
 
 type Entry = {
@@ -56,6 +60,17 @@ export default function Ganhos() {
   const { profile } = useAuth();
   const { colors, scheme } = useTheme();
   const [periodo, setPeriodo] = useState<Periodo>('semana');
+  const { list: campaigns } = useCampaigns();
+  const [indicaMonth, setIndicaMonth] = useState<number | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      void supabase
+        .rpc('my_referral_summary')
+        .then(({ data: s }) =>
+          setIndicaMonth(Number((s as { month_amount?: number } | null)?.month_amount ?? 0)),
+        );
+    }, []),
+  );
   const params = useLocalSearchParams<{ filtro?: string }>();
   const [filtro, setFiltro] = useState<Filtro>(
     params.filtro === 'indicacoes' ? 'indicacoes' : 'todos',
@@ -200,6 +215,13 @@ export default function Ganhos() {
       <Text variant="title1" style={{ marginTop: 8 }}>
         Ganhos
       </Text>
+      {profile ? (
+        <PushPromptCard
+          reason="Receba o alerta de nova entrega mesmo com o celular bloqueado."
+          onEnable={() => enableWebPush(supabase, profile.id)}
+        />
+      ) : null}
+      <CampaignBanners list={campaigns} />
       <Segmented
         accessibilityLabel="Período"
         value={periodo}
@@ -300,6 +322,47 @@ export default function Ganhos() {
       </Card>
 
       <View style={[styles.row, { justifyContent: 'space-between' }]}>
+        <View style={styles.shortcuts}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`MotoFreela Indica. Indique empresas e ganhe comissões. ${brl(indicaMonth ?? 0)} este mês`}
+            onPress={() => router.push('/indica')}
+            style={[
+              styles.shortcut,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            <Icon name="Gift" size={20} color={colors.text} />
+            <Text variant="small" style={styles.bold}>
+              MotoFreela Indica
+            </Text>
+            <Text variant="caption" tone="secondary" numberOfLines={2}>
+              Indique empresas e ganhe comissões
+            </Text>
+            {indicaMonth ? (
+              <Text variant="caption" color={colors.success}>
+                {brl(indicaMonth)} este mês
+              </Text>
+            ) : null}
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Minha página profissional"
+            onPress={() => router.push('/perfil-profissional')}
+            style={[
+              styles.shortcut,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+            ]}
+          >
+            <Icon name="Globe" size={20} color={colors.text} />
+            <Text variant="small" style={styles.bold}>
+              Minha página profissional
+            </Text>
+            <Text variant="caption" tone="secondary" numberOfLines={2}>
+              Mostre seu trabalho e receba chamados
+            </Text>
+          </Pressable>
+        </View>
         <SectionLabel>Extrato</SectionLabel>
         <Button
           label="Exportar"
@@ -408,6 +471,9 @@ export default function Ganhos() {
 }
 
 const styles = StyleSheet.create({
+  shortcuts: { flexDirection: 'row', gap: 8, marginTop: 8 },
+  bold: { fontWeight: '700' },
+  shortcut: { flex: 1, gap: 6, padding: 14, borderRadius: 18, borderWidth: 1, minHeight: 96 },
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 6, marginTop: 14, height: 100 },

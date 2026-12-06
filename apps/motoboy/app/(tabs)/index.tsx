@@ -1,41 +1,27 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { useAuth, useCity, useInboxContext } from '@motofreela/auth';
-import { formatHourRange, formatPoint } from '@motofreela/db';
+import { StatusBar } from 'expo-status-bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAuth, useInboxContext } from '@motofreela/auth';
+import { formatPoint } from '@motofreela/db';
 import { palette } from '@motofreela/ui';
-import {
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  FormError,
-  Icon,
-  IconButton,
-  PushPromptCard,
-  Screen,
-  SectionLabel,
-  Skeleton,
-  PARTNER_TAB_BAR_CLEARANCE,
-  Text,
-  useTheme,
-} from '@motofreela/ui/native';
-import { OfferCard } from '../../src/OfferCard';
-import { CampaignBanners } from '../../src/CampaignBanner';
-import { useCampaigns } from '../../src/campaigns';
+import { PARTNER_THEME } from '@motofreela/ui/maps';
+import { FormError, Icon, PartnerMap, Text, useTheme } from '@motofreela/ui/native';
+import { HomeHeader } from '../../src/HomeHeader';
+import { SlideOnline } from '../../src/SlideOnline';
 import { supabase } from '../../src/supabase';
-import { enableWebPush } from '../../src/push';
 import {
   brl,
-  firstName,
+  CITY_CENTER,
+  dayLabel,
   initials,
+  startsIn,
   useActiveOrder,
   useDashboard,
+  useNextShift,
   useOffers,
   useOnline,
-  useNextShift,
-  startsIn,
-  dayLabel,
 } from '../../src/work';
 
 const STEP_LABEL: Record<string, string> = {
@@ -45,406 +31,243 @@ const STEP_LABEL: Record<string, string> = {
   em_transito: 'Em trânsito · peça o código',
 };
 
-/** 01 · Dashboard do parceiro. */
+/** Altura da barra 41 (76 + área do indicador de início). */
+const barHeight = (bottomInset: number) => 76 + Math.max(bottomInset, 34);
+
+/** 41a/41b · Início do parceiro: mapa em tela cheia com os controles por cima. */
 export default function Inicio() {
-  const { client, profile } = useAuth();
-  const city = useCity(client, profile?.city_id);
-  const { colors } = useTheme();
+  const { profile } = useAuth();
+  const { scheme } = useTheme();
+  const variant = scheme === 'dark' ? 'dark' : 'light';
+  const t = PARTNER_THEME[variant];
+  const insets = useSafeAreaInsets();
   const { online, toggle, busy, error } = useOnline();
   const { data, reload } = useDashboard();
-  const { offers, respond } = useOffers();
+  const { offers } = useOffers();
   const { order } = useActiveOrder();
   const next = useNextShift();
-  const [rating, setRating] = useState<{ avg: number; count: number } | null>(null);
   const { unread } = useInboxContext();
-  const [indicaMonth, setIndicaMonth] = useState<number | null>(null);
-  const { list: campaigns } = useCampaigns();
+  const [me, setMe] = useState<{ lat: number; lng: number } | null>(null);
+  const [recenter, setRecenter] = useState(0);
 
+  const loadMe = useCallback(() => {
+    if (!profile) return;
+    void supabase
+      .from('couriers')
+      .select('last_lat, last_lng')
+      .eq('profile_id', profile.id)
+      .maybeSingle()
+      .then(({ data: c }) =>
+        setMe(
+          c?.last_lat != null && c?.last_lng != null
+            ? { lat: Number(c.last_lat), lng: Number(c.last_lng) }
+            : CITY_CENTER,
+        ),
+      );
+  }, [profile]);
   useFocusEffect(
     useCallback(() => {
-      if (!profile) return;
-      void supabase
-        .from('couriers')
-        .select('rating_avg, rating_count')
-        .eq('profile_id', profile.id)
-        .maybeSingle()
-        .then(
-          ({ data: c }) => c && setRating({ avg: Number(c.rating_avg), count: c.rating_count }),
-        );
-      void supabase
-        .rpc('my_referral_summary')
-        .then(({ data: s }) =>
-          setIndicaMonth(Number((s as { month_amount?: number } | null)?.month_amount ?? 0)),
-        );
-    }, [profile]),
+      loadMe();
+      // Tempo online e ganhos andam enquanto a tela está aberta.
+      const id = setInterval(() => void reload(), 60_000);
+      return () => clearInterval(id);
+    }, [loadMe, reload]),
   );
   useEffect(() => {
     void reload();
-  }, [offers?.length, reload]);
+    loadMe();
+  }, [online, offers?.length, reload, loadMe]);
 
-  const pending = offers ?? [];
+  const nearby = (offers ?? [])
+    .map((o) => o.order?.pickup)
+    .filter((p): p is NonNullable<typeof p> => p?.lat != null && p?.lng != null)
+    .map((p) => ({ lat: Number(p.lat), lng: Number(p.lng) }));
+
+  const bar = barHeight(insets.bottom);
+  const floating = [
+    styles.floating,
+    { backgroundColor: t.card, borderColor: t.border },
+    Platform.OS === 'web' ? ({ boxShadow: t.shadow } as object) : null,
+  ];
+
   return (
-    <Screen bottomInset={PARTNER_TAB_BAR_CLEARANCE}>
-      <View style={styles.header}>
-        <View style={[styles.avatar, { backgroundColor: palette.graphite }]}>
-          <Text variant="title3" color={palette.lime}>
-            {initials(profile?.full_name)}
-          </Text>
-        </View>
-        <View style={styles.flex}>
-          <Text variant="title3">Olá, {firstName(profile?.full_name)}</Text>
-          <View style={styles.inline}>
-            <Icon name="Star" size={13} color={palette.warning} fill={palette.warning} />
-            <Text variant="caption" tone="secondary">
-              {rating ? rating.avg.toFixed(1).replace('.', ',') : '–'}
-              {city ? ` · ${city.name}` : ''}
-            </Text>
+    <View style={[styles.flex, { backgroundColor: t.map.terrain }]}>
+      <StatusBar style={variant === 'dark' ? 'light' : 'dark'} />
+      <PartnerMap variant={variant} me={me} offers={nearby} recenter={recenter} />
+
+      <View style={[styles.top, { paddingTop: insets.top + 4 }]} pointerEvents="box-none">
+        <HomeHeader
+          initials={initials(profile?.full_name)}
+          earnings={brl(data?.hoje ?? 0)}
+          deliveries={data?.entregas_hoje ?? 0}
+          onlineMin={data?.online_min ?? 0}
+          unread={Boolean(unread)}
+          onBell={() => router.push('/notificacoes')}
+        />
+        {online ? (
+          <View
+            testID="procurando-ofertas"
+            style={[
+              styles.searching,
+              { backgroundColor: t.card, borderColor: t.border },
+              Platform.OS === 'web' ? ({ boxShadow: t.shadow } as object) : null,
+            ]}
+          >
+            <View style={[styles.pulse, Platform.OS === 'web' ? pulseWeb : null]} />
+            <Text style={[styles.searchingText, { color: t.text }]}>Procurando ofertas perto</Text>
           </View>
-        </View>
-        <View>
-          <IconButton
-            icon="Bell"
-            accessibilityLabel={unread ? `Notificações, ${unread} novas` : 'Notificações'}
-            onPress={() => router.push('/notificacoes')}
-          />
-          {unread ? <View style={styles.dot} /> : null}
-        </View>
+        ) : null}
       </View>
 
       <Pressable
-        accessibilityRole="switch"
-        accessibilityState={{ checked: online, busy }}
-        accessibilityLabel={
-          online
-            ? 'Você está online. Toque para ficar offline'
-            : 'Você está offline. Toque para ficar online'
-        }
-        onPress={() => void toggle()}
+        accessibilityRole="button"
+        accessibilityLabel="Centralizar no meu local"
+        onPress={() => {
+          loadMe();
+          setRecenter((n) => n + 1);
+        }}
         style={[
-          styles.online,
-          {
-            backgroundColor: online ? palette.lime : colors.surface,
-            borderColor: online ? palette.lime : colors.border,
-          },
+          styles.recenter,
+          { top: insets.top + 132, backgroundColor: t.card, borderColor: t.border },
+          Platform.OS === 'web' ? ({ boxShadow: t.shadow } as object) : null,
         ]}
       >
-        <View style={[styles.power, { backgroundColor: palette.graphite }]}>
-          <Icon name="Power" size={22} color={online ? palette.lime : '#FFFFFF'} />
-        </View>
-        <View style={styles.flex}>
-          <Text variant="title3" color={online ? palette.graphite : colors.text}>
-            {busy ? 'Atualizando…' : online ? 'Você está online' : 'Você está offline'}
-          </Text>
-          <Text variant="small" color={online ? '#3B4A12' : colors.textSecondary}>
-            {online ? 'Recebendo oportunidades perto de você' : 'Toque para receber oportunidades'}
-          </Text>
-        </View>
-        <View style={[styles.track, { backgroundColor: online ? palette.graphite : colors.fill }]}>
-          <View
-            style={[
-              styles.knob,
-              {
-                alignSelf: online ? 'flex-end' : 'flex-start',
-                backgroundColor: online ? palette.lime : '#FFFFFF',
-              },
-            ]}
-          />
-        </View>
+        <Icon name="LocateFixed" size={22} strokeWidth={1.8} color={t.text} />
       </Pressable>
-      {profile?.couriers?.docs_pending ? (
-        <Card
-          onPress={() => router.push('/documentacao')}
-          accessibilityLabel="Documentação pendente"
-        >
-          <View style={styles.inline}>
-            <Icon name="TriangleAlert" size={20} color={palette.warning} />
+
+      <View style={[styles.bottom, { bottom: bar + 22 }]} pointerEvents="box-none">
+        {order ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Abrir entrega em andamento"
+            onPress={() => router.push({ pathname: '/entrega/[id]', params: { id: order.id } })}
+            style={floating}
+          >
+            <View style={[styles.badge, { backgroundColor: palette.lime }]}>
+              <Icon name="Navigation" size={18} color={palette.graphite} />
+            </View>
             <View style={styles.flex}>
-              <Text variant="bodyStrong">Falta um documento para ficar online</Text>
-              <Text variant="small" tone="secondary">
+              <Text style={[styles.cardTitle, { color: t.text }]} numberOfLines={1}>
+                {STEP_LABEL[order.status] ?? 'Entrega em andamento'}
+              </Text>
+              <Text style={[styles.cardSub, { color: t.secondary }]} numberOfLines={1}>
+                {formatPoint(
+                  order.status === 'coletado' || order.status === 'em_transito'
+                    ? order.dropoff
+                    : order.pickup,
+                )}{' '}
+                · {brl(order.courier_amount)}
+              </Text>
+            </View>
+            <Icon name="ChevronRight" size={18} color={t.secondary} />
+          </Pressable>
+        ) : next ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Ver próximo turno na agenda"
+            onPress={() => router.push('/(tabs)/agenda')}
+            style={floating}
+          >
+            <View style={[styles.badge, { backgroundColor: t.bell }]}>
+              <Icon name="CalendarDays" size={18} color={t.text} />
+            </View>
+            <View style={styles.flex}>
+              <Text style={[styles.cardTitle, { color: t.text }]} numberOfLines={1}>
+                Turno · {next.quem} · {brl(next.amount)}
+              </Text>
+              <Text style={[styles.cardSub, { color: t.secondary }]} numberOfLines={1}>
+                {dayLabel(next.date)} · {startsIn(next.starts_at)}
+              </Text>
+            </View>
+            <Icon name="ChevronRight" size={18} color={t.secondary} />
+          </Pressable>
+        ) : null}
+        <FormError message={error} />
+        {profile?.couriers?.docs_pending ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Documentação pendente. Toque para enviar a foto"
+            onPress={() => router.push('/documentacao')}
+            style={[floating, styles.docs]}
+          >
+            <View style={[styles.badge, { backgroundColor: palette.warning }]}>
+              <Icon name="TriangleAlert" size={18} color={palette.graphite} />
+            </View>
+            <View style={styles.flex}>
+              <Text style={[styles.cardTitle, { color: t.text }]} numberOfLines={1}>
+                Falta um documento para ficar online
+              </Text>
+              <Text style={[styles.cardSub, { color: t.secondary }]} numberOfLines={1}>
                 Toque para enviar a foto
               </Text>
             </View>
-            <Icon name="ChevronRight" size={18} color={colors.textSecondary} />
-          </View>
-        </Card>
-      ) : null}
-      <FormError message={error} />
-      {profile ? (
-        <PushPromptCard
-          reason="Receba o alerta de nova entrega mesmo com o celular bloqueado."
-          onEnable={() => enableWebPush(supabase, profile.id)}
-        />
-      ) : null}
-
-      <CampaignBanners list={campaigns} />
-
-      <Card tone="ink">
-        <Text variant="caption" color="#BEC2BE">
-          Ganhos de hoje
-        </Text>
-        {data ? (
-          <Text variant="display" color="#FFFFFF">
-            {brl(data.hoje)}
-          </Text>
+            <Icon name="ChevronRight" size={18} color={t.secondary} />
+          </Pressable>
         ) : (
-          <Skeleton height={36} width={160} />
+          <SlideOnline online={online} busy={busy} onToggle={() => void toggle()} />
         )}
-        <Text variant="small" color="#BEC2BE">
-          {data
-            ? `${data.entregas_hoje} ${data.entregas_hoje === 1 ? 'entrega' : 'entregas'} hoje`
-            : ' '}
-        </Text>
-        <View style={styles.split}>
-          <View style={styles.flex}>
-            <Text variant="caption" color="#9AA09A">
-              Semana
-            </Text>
-            <Text variant="title3" color="#FFFFFF">
-              {data ? brl(data.semana) : '–'}
-            </Text>
-          </View>
-          <View style={styles.flex}>
-            <Text variant="caption" color="#9AA09A">
-              {new Intl.DateTimeFormat('pt-BR', { month: 'long', timeZone: 'America/Sao_Paulo' })
-                .format(new Date())
-                .replace(/^./, (c) => c.toUpperCase())}
-            </Text>
-            <Text variant="title3" color="#FFFFFF">
-              {data ? brl(data.mes) : '–'}
-            </Text>
-          </View>
-        </View>
-      </Card>
-
-      {next ? (
-        <>
-          <SectionLabel>Próximo trabalho</SectionLabel>
-          <Card
-            onPress={() => router.push('/(tabs)/agenda')}
-            accessibilityLabel="Ver próximo turno na agenda"
-          >
-            <View style={styles.inline}>
-              <Badge label={dayLabel(next.date)} tone="dark" />
-              <Text variant="caption" tone="secondary">
-                {Number(next.start_time.slice(0, 2))}h
-              </Text>
-            </View>
-            <View style={[styles.inline, { justifyContent: 'space-between', marginTop: 8 }]}>
-              <View style={styles.flex}>
-                <Text variant="title3">Turno · {next.quem}</Text>
-                <Text variant="small" tone="secondary">
-                  {formatHourRange(next.start_time, next.end_time)} · {next.endereco}
-                </Text>
-              </View>
-              <Text variant="title3">{brl(next.amount)}</Text>
-            </View>
-            <View style={[styles.inline, { justifyContent: 'space-between', marginTop: 10 }]}>
-              <View style={styles.inline}>
-                <Icon name="Clock" size={14} color={colors.textSecondary} />
-                <Text variant="small" tone="secondary">
-                  {startsIn(next.starts_at)}
-                </Text>
-              </View>
-              <Button
-                label="Rota"
-                variant="outline"
-                size="sm"
-                iconLeft="Navigation"
-                onPress={() =>
-                  void Linking.openURL(
-                    `https://www.google.com/maps/dir/?api=1&destination=${next.lat},${next.lng}`,
-                  )
-                }
-              />
-            </View>
-          </Card>
-        </>
-      ) : null}
-
-      {order ? (
-        <>
-          <SectionLabel>Entrega em andamento</SectionLabel>
-          <Card
-            tone="limeSoft"
-            onPress={() => router.push({ pathname: '/entrega/[id]', params: { id: order.id } })}
-            accessibilityLabel="Abrir entrega em andamento"
-          >
-            <View style={styles.inline}>
-              <Badge label={STEP_LABEL[order.status] ?? order.status} tone="dark" />
-              <Text variant="caption" tone="secondary">
-                {order.code}
-              </Text>
-            </View>
-            <Text variant="title3" style={{ marginTop: 8 }}>
-              {formatPoint(
-                order.status === 'coletado' || order.status === 'em_transito'
-                  ? order.dropoff
-                  : order.pickup,
-              )}
-            </Text>
-            <View style={[styles.inline, { marginTop: 8, justifyContent: 'space-between' }]}>
-              <Text variant="small">Você recebe {brl(order.courier_amount)}</Text>
-              <View style={styles.inline}>
-                <Text variant="small">Continuar</Text>
-                <Icon name="ArrowRight" size={16} color={colors.text} />
-              </View>
-            </View>
-          </Card>
-        </>
-      ) : null}
-
-      <View style={[styles.inline, { justifyContent: 'space-between' }]}>
-        <SectionLabel>Solicitações para você</SectionLabel>
-        {pending.length ? <Badge label={String(pending.length)} tone="lime" /> : null}
       </View>
-      {!online && !pending.length ? (
-        <Card>
-          <EmptyState
-            icon="Power"
-            title="Fique online para ver"
-            description="As oportunidades perto de você aparecem aqui."
-          />
-        </Card>
-      ) : offers === null ? (
-        <Skeleton height={140} rounded={18} />
-      ) : pending.length ? (
-        pending.slice(0, 3).map((o) => (
-          <OfferCard
-            key={o.id}
-            offer={o}
-            compact
-            onOpen={() => router.push({ pathname: '/oferta/[id]', params: { id: o.id } })}
-            onRespond={async (accept) => {
-              await respond(o.id, accept);
-              if (accept && o.order_id)
-                router.push({ pathname: '/entrega/[id]', params: { id: o.order_id } });
-            }}
-          />
-        ))
-      ) : (
-        <Card>
-          <EmptyState
-            icon="Radar"
-            title="Tudo respondido."
-            description="Avisamos assim que surgir algo perto."
-          />
-        </Card>
-      )}
-      {pending.length > 3 ? (
-        <Button
-          label="Ver todas"
-          variant="ghost"
-          size="sm"
-          onPress={() => router.push('/(tabs)/oportunidades')}
-        />
-      ) : null}
-
-      <SectionLabel>Atalhos</SectionLabel>
-      <View style={styles.shortcuts}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Minha página profissional"
-          onPress={() => router.push('/perfil-profissional')}
-          style={[styles.shortcut, { backgroundColor: colors.surface, borderColor: colors.border }]}
-        >
-          <Icon name="Globe" size={20} color={colors.text} />
-          <Text variant="small" style={styles.bold}>
-            Minha página profissional
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`MotoFreela Indica. Indique empresas e ganhe comissões. ${brl(indicaMonth ?? 0)} este mês`}
-          onPress={() => router.push('/indica')}
-          style={[styles.shortcut, { backgroundColor: colors.surface, borderColor: colors.border }]}
-        >
-          <Icon name="Gift" size={20} color={colors.text} />
-          <Text variant="small" style={styles.bold}>
-            MotoFreela Indica
-          </Text>
-          <Text variant="caption" tone="secondary" numberOfLines={2}>
-            Indique empresas e ganhe comissões
-          </Text>
-          {indicaMonth ? (
-            <Text variant="caption" color={colors.success}>
-              {brl(indicaMonth)} este mês
-            </Text>
-          ) : null}
-        </Pressable>
-      </View>
-
-      <SectionLabel>Sua reputação</SectionLabel>
-      <Card>
-        <View style={styles.inline}>
-          <Text variant="display">{rating ? rating.avg.toFixed(1).replace('.', ',') : '–'}</Text>
-          <View>
-            <View style={styles.inline}>
-              {[1, 2, 3, 4, 5].map((i) => (
-                <Icon
-                  key={i}
-                  name="Star"
-                  size={14}
-                  color={palette.warning}
-                  fill={rating && i <= Math.round(rating.avg) ? palette.warning : 'none'}
-                />
-              ))}
-            </View>
-            <Text variant="caption" tone="secondary">
-              {rating ? `${rating.count} avaliações` : ''}
-            </Text>
-          </View>
-        </View>
-      </Card>
-    </Screen>
+    </View>
   );
 }
 
+const pulseWeb = {
+  boxShadow: '0 0 8px rgba(203,250,56,.9)',
+  animationKeyframes: [
+    {
+      '0%': { opacity: 1, transform: 'scale(1)' },
+      '50%': { opacity: 0.45, transform: 'scale(.75)' },
+      '100%': { opacity: 1, transform: 'scale(1)' },
+    },
+  ],
+  animationDuration: '1.6s',
+  animationIterationCount: 'infinite',
+} as object;
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  bold: { fontWeight: '700' },
-  shortcuts: { flexDirection: 'row', gap: 8 },
-  shortcut: { flex: 1, gap: 6, padding: 14, borderRadius: 18, borderWidth: 1, minHeight: 96 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 8 },
-  avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  inline: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  dot: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    width: 9,
-    height: 9,
-    borderRadius: 5,
-    backgroundColor: palette.error,
-  },
-  online: {
+  top: { position: 'absolute', left: 12, right: 12, top: 0, gap: 12 },
+  searching: {
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    padding: 14,
-    borderRadius: 20,
+    gap: 10,
+    height: 36,
+    paddingHorizontal: 18,
+    borderRadius: 999,
     borderWidth: 1,
   },
-  power: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+  pulse: { width: 9, height: 9, borderRadius: 999, backgroundColor: palette.lime },
+  searchingText: { fontSize: 14, fontFamily: 'Inter_500Medium' },
+  recenter: {
+    position: 'absolute',
+    right: 14,
+    width: 44,
+    height: 44,
+    borderRadius: 999,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  track: { width: 46, height: 28, borderRadius: 14, padding: 3, justifyContent: 'center' },
-  knob: { width: 22, height: 22, borderRadius: 11 },
-  split: {
+  bottom: { position: 'absolute', left: 20, right: 20, gap: 10 },
+  floating: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: 12,
-    marginTop: 14,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#2E342E',
+    minHeight: 60,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 22,
+    borderWidth: 1,
   },
+  docs: { minHeight: 76, borderRadius: 999 },
+  badge: {
+    width: 40,
+    height: 40,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cardTitle: { fontSize: 14, fontFamily: 'Inter_600SemiBold' },
+  cardSub: { fontSize: 12, marginTop: 2 },
 });

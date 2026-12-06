@@ -100,7 +100,9 @@ export function PartnerGoogleMap({
 
   if (failed) return <>{fallback}</>;
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: PARTNER_THEME[variant].map.terrain }]}>
+    <View
+      style={[StyleSheet.absoluteFill, { backgroundColor: PARTNER_THEME[variant].map.terrain }]}
+    >
       <View ref={host} style={StyleSheet.absoluteFill} />
     </View>
   );

@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-06T01:08:04.429Z",
+  "results": [
+    {
+      "name": "parceiro não consegue forjar o tempo online",
+      "ok": true,
+      "detail": "{\"online_since\":null,\"s\":0}"
+    },
+    {
+      "name": "ficar online marca o início",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sessão aberta conta no painel (50 min)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ao pausar, soma no dia (50 min)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "segunda sessão soma com a primeira (72 min)",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

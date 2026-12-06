@@ -150,7 +150,7 @@ for (const theme of ['claro', 'escuro'] as const) {
   });
 }
 
-test('Campanhas no Parceiro: banner no Início e progresso das metas', async ({ context, page }) => {
+test('Campanhas no Parceiro: banner em Ganhos e progresso das metas', async ({ context, page }) => {
   const UIDC = '23e1c1fd-717c-4466-b322-42415ff5351d';
   const camp = {
     id: 'k1',
@@ -206,7 +206,7 @@ test('Campanhas no Parceiro: banner no Início e progresso das metas', async ({ 
       return { hoje: 0, semana: 0, mes: 0, saldo: 0, entregas_hoje: 0, ofertas_abertas: 0 };
     return undefined;
   });
-  await page.goto('/');
+  await page.goto('/ganhos');
   await expect(page.getByText('Rodou, ganhou!')).toBeVisible();
   await expect(page.getByText('Faltam 12 entregas para camiseta ou capa de chuva')).toBeVisible();
   await page.waitForTimeout(2500);
@@ -277,7 +277,7 @@ test('Bônus por entrega no Parceiro: valendo agora com chuva e ganho da semana'
       return { hoje: 0, semana: 0, mes: 0, saldo: 0, entregas_hoje: 0, ofertas_abertas: 0 };
     return undefined;
   });
-  await page.goto('/');
+  await page.goto('/ganhos');
   await expect(page.getByText('Valendo agora (chuva): + R$ 2,00 por entrega')).toBeVisible();
   await page.goto('/campanhas/k2');
   await expect(page.getByText('Valendo agora: chuva')).toBeVisible();

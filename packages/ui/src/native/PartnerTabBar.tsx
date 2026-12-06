@@ -55,7 +55,10 @@ export function PartnerTabBar<K extends string>({
         <Text
           style={[
             styles.label,
-            { color: on ? t.text : t.secondary, fontFamily: on ? fontFamily.bodySemibold : fontFamily.bodyMedium },
+            {
+              color: on ? t.text : t.secondary,
+              fontFamily: on ? fontFamily.bodySemibold : fontFamily.bodyMedium,
+            },
           ]}
           numberOfLines={1}
         >

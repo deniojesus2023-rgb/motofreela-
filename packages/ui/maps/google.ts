@@ -53,7 +53,11 @@ export function partnerMapStyles(v: MapVariant) {
     { featureType: 'road.highway', elementType: 'geometry.fill', stylers: [{ color: m.avenue }] },
     { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: m.park }] },
     // Só bairros; nunca o nome da cidade.
-    { featureType: 'administrative.locality', elementType: 'labels', stylers: [{ visibility: 'off' }] },
+    {
+      featureType: 'administrative.locality',
+      elementType: 'labels',
+      stylers: [{ visibility: 'off' }],
+    },
     {
       featureType: 'administrative.neighborhood',
       elementType: 'labels.text',
