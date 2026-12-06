@@ -88,3 +88,14 @@ export async function mockSupabase(
 }
 
 export const isoIn = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString();
+
+/**
+ * Hoje às 14:00 de Brasília (17:00 UTC). Testes que agrupam por "Hoje" fixam o relógio
+ * do navegador aqui (`context.clock.install`) para não quebrar perto da meia-noite.
+ */
+export function middayBase(): number {
+  const d = new Date();
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 17, 0, 0);
+}
+export const isoFrom = (base: number, minutes: number) =>
+  new Date(base + minutes * 60_000).toISOString();

@@ -1,5 +1,8 @@
 import { expect, test, type BrowserContext } from '@playwright/test';
-import { isoIn, mockSupabase } from './mock';
+import { isoFrom, middayBase, mockSupabase } from './mock';
+
+const BASE = middayBase();
+const isoIn = (m: number) => isoFrom(BASE, m);
 
 const UID = '255c874d-c4e2-4466-a38d-36c9d77908dc';
 const profile = {
@@ -68,6 +71,7 @@ const notes = [
 ];
 
 async function setup(context: BrowserContext, opts: { company?: boolean } = {}) {
+  await context.clock.install({ time: BASE });
   return mockSupabase(context, { storage: opts.company ? { 'mf.mode': C1 } : {} }, (path, body) => {
     if (path === 'profiles') return profile;
     if (path === 'cities') return { id: profile.city_id, name: 'Juatuba', uf: 'MG' };
