@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-import { isoIn, mockSupabase } from './mock';
+import { expect, test, type BrowserContext } from '@playwright/test';
+import { isoFrom, isoIn, middayBase, mockSupabase } from './mock';
 
 const UID = '23e1c1fd-717c-4466-b322-42415ff5351d';
 const pickup = (lat: number, lng: number) => ({
@@ -30,145 +30,160 @@ const offer = (id: string, lat: number, lng: number) => ({
   shift: null,
 });
 
-/** Segura o botão redondo pelo tempo dado (1 s alterna online/offline). */
-async function hold(page: Page, ms = 1300) {
-  const box = (await page.getByTestId('online-anel-botao').boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(ms);
-  await page.mouse.up();
+const BASE = middayBase();
+const promo = {
+  id: 'k1',
+  name: 'Pico do almoço',
+  kind: 'desafio',
+  starts_at: isoFrom(BASE, -60),
+  ends_at: isoFrom(BASE, 4 * 60),
+  banner_title: 'Ganhe R$ 40',
+  banner_text: 'Complete 20 entregas até as 18h.',
+  banner_image: null,
+  rules: 'Valem entregas concluídas com o código do cliente.',
+  eligible: true,
+  window_end: null,
+  deliveries: 7,
+  rewards: [],
+  bonus_now: null,
+  week_earned: null,
+  referrals: null,
+  referred_by: null,
+  config: { deliveries: 20, amount: 40 },
+};
+
+async function setup(
+  context: BrowserContext,
+  theme: 'claro' | 'escuro',
+  opts: { online: boolean; docsPending: boolean; promos: unknown[] },
+) {
+  let online = opts.online;
+  const calls = await mockSupabase(
+    context,
+    { uid: UID, storage: { 'mf.parceiro.aparencia': theme } },
+    (path, body) => {
+      if (path === 'profiles')
+        return {
+          id: UID,
+          role: 'motoboy',
+          admin_role: null,
+          full_name: 'Rafael Faria',
+          phone: '+5531990001801',
+          city_id: '00000000-0000-4000-c000-000000000001',
+          contact_email: null,
+          theme,
+          deleted_at: null,
+          cpf_masked: null,
+          couriers: { status: 'aprovado', docs_pending: opts.docsPending, online },
+        };
+      if (path === 'couriers') {
+        if (body && typeof body.online === 'boolean') online = body.online;
+        return [{ last_lat: -20.0019, last_lng: -44.4258, rating_avg: 4.9, rating_count: 12 }];
+      }
+      if (path === 'cities') return { name: 'Centro' };
+      if (path === 'rpc/courier_dashboard')
+        return {
+          hoje: 148.5,
+          semana: 900,
+          mes: 3000,
+          saldo: 300,
+          entregas_hoje: 9,
+          aceitas_hoje: 23,
+          ofertas_abertas: 3,
+          online_min: 252,
+        };
+      if (path === 'rpc/courier_campaigns') return opts.promos;
+      if (path === 'rpc/my_referral_summary')
+        return { rule: { pct: 0.2, months: 12, version: '1', release_days: 30 } };
+      if (path === 'order_offers')
+        return [offer('a', -19.998, -44.429), offer('b', -20.004, -44.422)];
+      return undefined;
+    },
+  );
+  return { calls, isOnline: () => online };
 }
 
-for (const theme of ['escuro', 'claro'] as const) {
-  test(`Início do parceiro ${theme === 'escuro' ? '41a' : '41b'} (${theme}): mapa, cabeçalho, botão online e barra`, async ({
+for (const theme of ['claro', 'escuro'] as const) {
+  const id = theme === 'claro' ? ['50a', '50b'] : ['50c', '50d'];
+
+  test(`Início ${id[0]} (${theme}): disponível com promoção e ganhos`, async ({
     context,
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    let online = true;
-    let goal = 200;
-    const calls = await mockSupabase(
-      context,
-      { uid: UID, storage: { 'mf.parceiro.aparencia': theme } },
-      (path, body) => {
-        if (path === 'profiles')
-          return {
-            id: UID,
-            role: 'motoboy',
-            admin_role: null,
-            full_name: 'Rafael Faria',
-            phone: '+5531990001801',
-            city_id: '00000000-0000-4000-c000-000000000001',
-            contact_email: null,
-            theme,
-            deleted_at: null,
-            cpf_masked: null,
-            couriers: { status: 'aprovado', docs_pending: false, online },
-          };
-        if (path === 'couriers') {
-          if (body && typeof body.online === 'boolean') online = body.online;
-          if (body && typeof body.daily_goal === 'number') goal = body.daily_goal;
-          return [
-            {
-              last_lat: -20.0019,
-              last_lng: -44.4258,
-              rating_avg: 4.9,
-              rating_count: 12,
-              daily_goal: goal,
-            },
-          ];
-        }
-        if (path === 'rpc/courier_dashboard')
-          return {
-            hoje: 1248.5,
-            semana: 2000,
-            mes: 5000,
-            saldo: 300,
-            entregas_hoje: 12,
-            ofertas_abertas: 3,
-            online_min: 272,
-          };
-        if (path === 'order_offers')
-          return [
-            offer('a', -19.998, -44.429),
-            offer('b', -20.004, -44.422),
-            offer('c', -20.006, -44.43),
-          ];
-        return undefined;
-      },
-    );
+    await context.clock.install({ time: BASE });
+    const { calls } = await setup(context, theme, {
+      online: true,
+      docsPending: false,
+      promos: [promo],
+    });
     await page.goto('/');
-    await expect(page.getByText('Ganhos de hoje')).toBeVisible();
-    await expect(page.getByTestId('inicio-ganhos')).toHaveText('R$ 1.248,50');
-    await expect(page.getByText('12 entregas')).toBeVisible();
-    await expect(page.getByTestId('inicio-tempo-online')).toHaveText('4h 32min');
-    await expect(page.getByTestId('procurando-ofertas')).toBeVisible();
-    await expect(page.getByTestId('mapa-parceiro')).toBeVisible();
-    // Liga/desliga no centro da barra; sem a faixa "Você está online" no mapa.
-    await expect(page.getByRole('switch', { name: /^Online\./ })).toBeVisible();
-    await expect(page.getByText('Você está online')).toHaveCount(0);
-    await expect(page.getByRole('tab', { name: 'Início' })).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Agenda' })).toHaveCount(0);
 
-    // Nada transborda no cabeçalho com valor de 4 dígitos.
-    const card = await page.getByText('Ganhos de hoje').locator('xpath=../..').boundingBox();
-    const value = await page.getByTestId('inicio-ganhos').boundingBox();
-    expect(value!.x + value!.width).toBeLessThanOrEqual(card!.x + card!.width);
+    const toggle = page.getByRole('switch', { name: 'Disponível' });
+    await expect(toggle).toBeVisible();
+    await expect(page.getByTestId('inicio-aviso')).toHaveText(/Procurando ofertas perto de você/);
+    await expect(page.getByTestId('mapa-parceiro')).toBeVisible();
+    await expect(page.getByText('Promoção', { exact: true })).toBeVisible();
+    await expect(page.getByText('Ganhe R$ 40')).toBeVisible();
+    await expect(page.getByText('Conclua')).toBeVisible();
+    await expect(page.getByText('7 de 20')).toBeVisible();
+    await expect(page.getByText('Termina às 18:00')).toBeVisible();
+    await expect(page.getByText('Centro', { exact: true })).toBeVisible();
+    await expect(page.getByText('Novidades')).toHaveCount(0);
+    await expect(page.getByTestId('inicio-ganhos')).toHaveText('R$ 148,50');
+    await expect(page.getByTestId('inicio-aceitas')).toHaveText('23');
+    // Barra: Ofertas, Agenda, [Início], Ganhos, Perfil.
+    for (const t of ['Ofertas', 'Agenda', 'Início', 'Ganhos', 'Perfil'])
+      await expect(page.getByRole('tab', { name: new RegExp(`^${t}`) })).toBeVisible();
     const scrollW = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollW).toBeLessThanOrEqual(390);
-
     await page.waitForTimeout(3500);
-    await page.screenshot({
-      path: `test-results/visual/inicio-parceiro-${theme === 'escuro' ? '41a' : '41b'}.png`,
-    });
+    await page.screenshot({ path: `test-results/visual/inicio-${id[0]}-${theme}.png` });
 
-    // Toque rápido não muda o estado: abre a meta do dia (R$ 1.248,50 de R$ 200 → batida).
-    await hold(page, 100);
-    await expect(page.getByTestId('meta-progresso')).toHaveText(/Meta de R\$\s?200,00 batida!/);
-    expect(calls.some((c) => c.path === 'couriers' && c.body?.online === false)).toBe(false);
-    await page.waitForTimeout(400);
-    await page.screenshot({ path: `test-results/visual/inicio-parceiro-meta-${theme}.png` });
+    // Olho esconde e mostra os valores.
+    await page.getByRole('button', { name: 'Esconder valores' }).click();
+    await expect(page.getByTestId('inicio-ganhos')).toHaveText('R$ ••••');
+    await page.getByRole('button', { name: 'Mostrar valores' }).click();
+    await expect(page.getByTestId('inicio-ganhos')).toHaveText('R$ 148,50');
 
-    // Mudar a meta: R$ 500.
-    await page.getByRole('button', { name: /R\$\s?500,00/ }).click();
-    await expect.poll(() => goal).toBe(500);
-    await expect(page.getByTestId('meta-progresso')).toHaveCount(0);
+    // Emergência pede confirmação antes de ligar.
+    await page.getByRole('button', { name: 'Emergência' }).click();
+    await expect(page.getByText('Emergência na rua?')).toBeVisible();
+    await page.getByRole('button', { name: 'Fechar', exact: true }).last().click();
+    await expect(page.getByText('Emergência na rua?')).toHaveCount(0);
 
-    // Segurar 1 s pausa.
-    await hold(page);
-    await expect(page.getByRole('switch', { name: /^Offline\./ })).toBeVisible();
-    await expect(page.getByTestId('procurando-ofertas')).toHaveCount(0);
+    // Um toque troca o estado e a faixa de aviso.
+    await toggle.click();
+    await expect(page.getByRole('switch', { name: 'Indisponível' })).toBeVisible();
+    await expect(page.getByTestId('inicio-aviso')).toHaveText(/Você não está recebendo ofertas/);
     expect(calls.some((c) => c.path === 'couriers' && c.body?.online === false)).toBe(true);
-    await page.screenshot({
-      path: `test-results/visual/inicio-parceiro-offline-${theme}.png`,
-    });
+    await page.getByRole('switch', { name: 'Indisponível' }).click();
+    await expect(page.getByRole('switch', { name: 'Disponível' })).toBeVisible();
 
-    // E volta a ficar online.
-    await hold(page);
-    await expect(page.getByRole('switch', { name: /^Online\./ })).toBeVisible();
-    await expect(page.getByTestId('procurando-ofertas')).toBeVisible();
+    // A promoção leva ao detalhe com o regulamento.
+    await page.getByTestId('inicio-promocao').click();
+    await expect(
+      page.getByText('Valem entregas concluídas com o código do cliente.'),
+    ).toBeVisible();
+  });
 
-    // Fica na conta: sem nada guardado no aparelho, a meta volta do banco.
-    await page.evaluate(() => localStorage.removeItem('mf.parceiro.meta'));
-    await page.reload();
-    await expect(page.getByRole('switch', { name: /^Online\./ })).toBeVisible();
-    await page.waitForTimeout(1500);
-    await hold(page, 100);
-    await expect(page.getByTestId('meta-progresso')).toHaveText(/Meta de R\$\s?500,00 batida!/);
-    await page.getByRole('button', { name: /R\$\s?200,00/ }).click();
-    await expect.poll(() => goal).toBe(200);
-
-    // A Agenda abre pelo Perfil e volta.
-    await page.getByRole('tab', { name: 'Perfil' }).click();
-    await page.getByText('Agenda', { exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Voltar' })).toBeVisible();
-    await page.getByRole('button', { name: 'Voltar' }).click();
-    await page.getByRole('tab', { name: 'Início' }).click();
-
-    // Recentralizar responde e a barra leva às outras abas.
-    await page.getByRole('button', { name: 'Centralizar no meu local' }).click();
-    await page.getByRole('tab', { name: /Ganhos/ }).click();
-    await expect(page.getByText('Disponível para saque')).toBeVisible();
-    await expect(page.getByRole('tab', { name: 'Início' })).toBeVisible();
+  test(`Início ${id[1]} (${theme}): indisponível, pendência e Novidades`, async ({
+    context,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await context.clock.install({ time: BASE });
+    await setup(context, theme, { online: false, docsPending: true, promos: [] });
+    await page.goto('/');
+    await expect(page.getByRole('switch', { name: 'Indisponível' })).toBeVisible();
+    await expect(page.getByTestId('inicio-aviso')).toHaveText(/Documentação pendente na sua conta/);
+    await expect(page.getByText('Novidades')).toBeVisible();
+    await expect(page.getByText('INDICA')).toBeVisible();
+    await expect(page.getByText('20%')).toBeVisible();
+    await expect(page.getByText('Promoção', { exact: true })).toHaveCount(0);
+    await page.waitForTimeout(3500);
+    await page.screenshot({ path: `test-results/visual/inicio-${id[1]}-${theme}.png` });
+    await page.getByTestId('inicio-aviso').click();
+    await expect(page).toHaveURL(/documentacao/);
   });
 }

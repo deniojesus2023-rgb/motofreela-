@@ -68,9 +68,9 @@ export function partnerMapStyles(v: MapVariant) {
 }
 
 /** Opções do mapa do Início do parceiro. */
-export function partnerMapOptions(v: MapVariant) {
+export function partnerMapOptions(v: MapVariant, interactive = true) {
   return {
-    ...mapOptions(v, true),
+    ...mapOptions(v, interactive),
     styles: partnerMapStyles(v),
     backgroundColor: PARTNER_THEME[v].map.terrain,
     zoom: 15,
@@ -83,6 +83,16 @@ export function partnerMeHtml(v: MapVariant, deg = 0): string {
   const ring = (r: number, o: number) =>
     `<span style="position:absolute;left:50%;top:50%;width:${r * 2}px;height:${r * 2}px;margin:-${r}px 0 0 -${r}px;border-radius:50%;background:rgba(203,250,56,${o})"></span>`;
   return `<div data-testid="mapa-parceiro" style="position:relative;width:50px;height:50px">${ring(80, h2)}${ring(48, h1)}<div style="position:absolute;inset:0">${motinhaHtml(deg)}</div></div>`;
+}
+
+/** Posição do parceiro no Início (50a–d): círculo verde-limão de 46 px com o símbolo e dois halos. */
+export function partnerPinHtml(v: MapVariant): string {
+  const [h1, h2] = PARTNER_THEME[v].halo;
+  const ring = (r: number, o: number) =>
+    `<span style="position:absolute;left:50%;top:50%;width:${r * 2}px;height:${r * 2}px;margin:-${r}px 0 0 -${r}px;border-radius:50%;background:rgba(203,250,56,${o})"></span>`;
+  const border = v === 'dark' ? '#0C0F0C' : '#FFFFFF';
+  const sym = `<svg viewBox="0 0 48 48" width="26" height="26"><path d="M8 25 C8 16 12 11 18 11 L26.5 36" fill="none" stroke="#131713" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M31.5 11 L40 36" fill="none" stroke="#131713" stroke-width="7" stroke-linecap="round"/><circle cx="8" cy="37" r="4" fill="#131713"/></svg>`;
+  return `<div data-testid="mapa-parceiro" style="position:relative;width:46px;height:46px">${ring(46, h2)}${ring(32, h1)}<div style="position:absolute;inset:-4px;border-radius:50%;background:${border}"></div><div style="position:absolute;inset:0;border-radius:50%;background:#CBFA38;display:flex;align-items:center;justify-content:center">${sym}</div></div>`;
 }
 
 /** Oferta próxima: ponto branco de 11 px com halo leve (contorno no claro). */

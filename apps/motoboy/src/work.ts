@@ -28,6 +28,8 @@ export interface Dashboard {
   mes: number;
   saldo: number;
   entregas_hoje: number;
+  /** Ofertas aceitas hoje. */
+  aceitas_hoje?: number;
   ofertas_abertas: number;
   /** Minutos online hoje. */
   online_min?: number;

@@ -9,14 +9,16 @@ import type { TabItem } from './TabBar';
 import { Text } from './Text';
 import { useTheme } from './theme';
 
-/** Altura da barra 41 sem a área do indicador de início (110 px com 34 px de indicador). */
-const BAR_BODY = 76;
-/** Espaço a reservar no fim das telas do parceiro (barra, botão elevado e pílula online). */
-export const PARTNER_TAB_BAR_CLEARANCE = 190;
+/** Altura da barra sem a área do indicador de início (104 px com 34 px de indicador). */
+export const PARTNER_BAR_BODY = 70;
+const BAR_BODY = PARTNER_BAR_BODY;
+/** Espaço a reservar no fim das telas do parceiro (barra e botão central). */
+export const PARTNER_TAB_BAR_CLEARANCE = 140;
 
 /**
- * Barra inferior do parceiro (41a/41b): 110 px, raio 30 no topo, quatro itens com nome embaixo
- * e o botão Início no centro (84 × 84, limão, elevado 26 px, com o símbolo oficial).
+ * Barra inferior do parceiro (50a–d): 104 px, fundo sólido e borda de 1 px no topo, quatro itens
+ * com nome embaixo e o Início no centro (62 px, raio 22, limão, símbolo de 28 px, anel de 6 px
+ * na cor da barra e o nome embaixo).
  * `center` é a aba do botão central; as outras ficam nas laterais na ordem dada.
  * `centerNode` troca o botão central por outro elemento (ex.: o liga/desliga do parceiro).
  */
@@ -88,7 +90,6 @@ export function PartnerTabBar<K extends string>({
           backgroundColor: t.bar,
           borderTopColor: t.border,
         },
-        Platform.OS === 'web' ? ({ boxShadow: t.barShadow } as object) : styles.nativeShadow,
       ]}
     >
       {sides.slice(0, half).map(side)}
@@ -101,17 +102,29 @@ export function PartnerTabBar<K extends string>({
             accessibilityLabel={mid.label}
             accessibilityState={{ selected: active === mid.key }}
             onPress={() => onChange(mid.key)}
-            style={[
-              styles.center,
-              Platform.OS === 'web'
-                ? ({
-                    boxShadow: `0 0 0 6px ${t.bar}, 0 8px 28px rgba(203,250,56,.55)`,
-                  } as object)
-                : { borderWidth: 6, borderColor: t.bar },
-            ]}
+            style={styles.centerPress}
           >
-            <LogoSymbol size={34} on="limao" />
-            <Text style={styles.centerLabel}>{mid.label}</Text>
+            <View
+              style={[
+                styles.center,
+                Platform.OS === 'web'
+                  ? ({ boxShadow: `0 0 0 6px ${t.bar}` } as object)
+                  : { borderWidth: 6, borderColor: t.bar },
+              ]}
+            >
+              <LogoSymbol size={28} on="limao" />
+            </View>
+            <Text
+              style={[
+                styles.centerLabel,
+                {
+                  color: active === mid.key ? t.text : t.secondary,
+                  fontFamily: active === mid.key ? fontFamily.bodyBold : fontFamily.bodyMedium,
+                },
+              ]}
+            >
+              {mid.label}
+            </Text>
           </Pressable>
         </View>
       ) : null}
@@ -126,20 +139,11 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
     borderTopWidth: 1,
     flexDirection: 'row',
     alignItems: 'flex-start',
-    paddingTop: 14,
+    paddingTop: 10,
     paddingHorizontal: 10,
-  },
-  nativeShadow: {
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: -4 },
-    elevation: 12,
   },
   item: { flex: 1, alignItems: 'center', gap: 5, paddingTop: 6, minHeight: 56 },
   label: { fontSize: 12 },
@@ -154,17 +158,15 @@ const styles = StyleSheet.create({
     backgroundColor: palette.error,
     borderWidth: 2,
   },
-  centerSlot: { width: 90, alignItems: 'center' },
+  centerSlot: { width: 78, alignItems: 'center' },
+  centerPress: { position: 'absolute', top: -10, alignItems: 'center', gap: 4, width: 78 },
   center: {
-    position: 'absolute',
-    top: -40,
-    width: 84,
-    height: 84,
-    borderRadius: 24,
+    width: 62,
+    height: 62,
+    borderRadius: 22,
     backgroundColor: palette.lime,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
   },
-  centerLabel: { fontFamily: fontFamily.displayExtrabold, fontSize: 13, color: palette.graphite },
+  centerLabel: { fontSize: 12 },
 });

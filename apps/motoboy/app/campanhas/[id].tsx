@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { palette } from '@motofreela/ui';
 import {
@@ -16,6 +16,7 @@ import { ReferralClaimCard } from '../../src/ReferralClaimCard';
 import {
   BONUS_REASON,
   bonusWhen,
+  campaignImage,
   brl,
   progressText,
   progressValue,
@@ -62,6 +63,23 @@ export default function Campanha() {
         <Skeleton height={160} rounded={24} />
       ) : (
         <>
+          {campaignImage(c.banner_image) ? (
+            <Image
+              source={{ uri: campaignImage(c.banner_image)! }}
+              style={styles.banner}
+              resizeMode="cover"
+              accessibilityLabel={c.banner_title}
+              testID="promocao-banner"
+            />
+          ) : null}
+          <View style={styles.intro}>
+            <Text style={[styles.introTitle, { color: colors.text }]}>{c.banner_title}</Text>
+            {c.banner_text ? (
+              <Text variant="small" tone="secondary">
+                {c.banner_text}
+              </Text>
+            ) : null}
+          </View>
           {countsDeliveries ? (
             <SurfaceCard>
               <View style={styles.row}>
@@ -288,6 +306,9 @@ export default function Campanha() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  banner: { width: '100%', aspectRatio: 2.5, borderRadius: 20 },
+  intro: { gap: 4 },
+  introTitle: { fontSize: 22, fontWeight: '800', letterSpacing: -0.6 },
   list: { padding: 0, overflow: 'hidden' },
   ringText: { alignItems: 'center' },
   ringNum: { fontSize: 24, fontWeight: '800', letterSpacing: -0.6, lineHeight: 26 },

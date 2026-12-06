@@ -11,17 +11,28 @@ export function photoUrl(path: string | null | undefined): string | null {
   return `${base}/storage/v1/object/public/${BUCKET}/${path}`;
 }
 
-function loadImage(file: File): Promise<HTMLImageElement> {
+/**
+ * Abre a imagem do arquivo. Com `keepUrl`, o endereço temporário continua valendo para mostrar
+ * a imagem na tela (quem chamou libera com URL.revokeObjectURL(img.src)).
+ */
+export function loadImage(file: File, keepUrl = false): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
-      URL.revokeObjectURL(url);
+      if (!keepUrl) URL.revokeObjectURL(url);
       resolve(img);
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error('Não foi possível abrir esta imagem. Use JPG, PNG ou WebP.'));
+      const heic = /\.(heic|heif)$/i.test(file.name) || /hei[cf]/i.test(file.type);
+      reject(
+        new Error(
+          heic
+            ? 'Este navegador não abre fotos HEIC do iPhone. Abra o painel no Safari ou salve a foto como JPG.'
+            : 'Não foi possível abrir esta imagem. Tente salvar como JPG, PNG ou WebP.',
+        ),
+      );
     };
     img.src = url;
   });
@@ -108,9 +119,72 @@ export const parseBrl = (s: string): number | null => {
   return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
 };
 
-/** Banner de campanha: food/campanhas/{aleatório}.jpg (2,5:1, mínimo 400 px de altura útil). */
-export async function uploadCampaignBanner(client: MotoFreelaClient, file: File): Promise<string> {
-  const blob = await cropImage(file, { aspect: 2.5, width: 1200, minSide: 400 });
+/** Banner de campanha: 2,5:1, salvo em 1200 × 480 (leve e nítido no celular). */
+export const BANNER = { aspect: 2.5, width: 1200 };
+
+/** Enquadramento escolhido no editor: zoom (1 = cobre o quadro) e centro (0–1 na imagem). */
+export interface Frame {
+  zoom: number;
+  cx: number;
+  cy: number;
+}
+
+/** Escala para a imagem cobrir um quadro de w × h com o zoom dado. */
+export function frameScale(
+  img: { width: number; height: number },
+  w: number,
+  h: number,
+  zoom: number,
+) {
+  return Math.max(w / img.width, h / img.height) * zoom;
+}
+
+/** Mantém o centro dentro dos limites para o quadro nunca mostrar borda vazia. */
+export function clampFrame(
+  img: { width: number; height: number },
+  w: number,
+  h: number,
+  f: Frame,
+): Frame {
+  const s = frameScale(img, w, h, f.zoom);
+  const hx = w / 2 / (img.width * s);
+  const hy = h / 2 / (img.height * s);
+  return {
+    zoom: f.zoom,
+    cx: Math.min(1 - hx, Math.max(hx, f.cx)),
+    cy: Math.min(1 - hy, Math.max(hy, f.cy)),
+  };
+}
+
+/** Recorta a parte enquadrada e salva em JPEG no tamanho do banner. */
+export function renderFrame(img: HTMLImageElement, f: Frame): Promise<Blob> {
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
+  const outW = BANNER.width;
+  const outH = Math.round(outW / BANNER.aspect);
+  const s = frameScale({ width: w, height: h }, outW, outH, f.zoom);
+  const sw = outW / s;
+  const sh = outH / s;
+  const canvas = document.createElement('canvas');
+  canvas.width = outW;
+  canvas.height = outH;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return Promise.reject(new Error('Seu navegador não conseguiu preparar a imagem.'));
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, outW, outH);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, f.cx * w - sw / 2, f.cy * h - sh / 2, sw, sh, 0, 0, outW, outH);
+  return new Promise((resolve, reject) =>
+    canvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error('Falha ao preparar a imagem.'))),
+      'image/jpeg',
+      0.86,
+    ),
+  );
+}
+
+/** Envia o banner já enquadrado: food/campanhas/{aleatório}.jpg. */
+export async function uploadCampaignBanner(client: MotoFreelaClient, blob: Blob): Promise<string> {
   const path = `campanhas/${crypto.randomUUID()}.jpg`;
   const { error } = await client.storage.from(BUCKET).upload(path, blob, {
     contentType: 'image/jpeg',

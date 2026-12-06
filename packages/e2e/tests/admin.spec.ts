@@ -416,3 +416,97 @@ test('Campanhas: bônus por entrega mostra o que foi pago e deixa ajustar a chuv
   await expect(chuva.getByText('Chovendo', { exact: true })).toBeVisible();
   await expect(chuva.getByRole('button', { name: 'Voltar ao automático' })).toBeVisible();
 });
+
+test('Campanhas: banner com enquadramento, otimizado para o app Parceiro', async ({
+  context,
+  page,
+}) => {
+  type Row = Record<string, any>; // campanhas simuladas
+  const calls = await mockSupabase(context, { uid: ADMIN, mfa: true }, (path, body) => {
+    if (path === 'profiles') return profile;
+    if (path === 'cities') return [{ id: 'c1', name: 'Mateus Leme' }];
+    if (path === 'rpc/admin_campaigns') return [];
+    if (path === 'rpc/admin_campaign_save') return { ...(body?.p as Row), id: 'k1' };
+    return undefined;
+  });
+  // O arquivo enviado volta como a imagem pública (mesma URL do bucket).
+  let uploaded: Buffer | null = null;
+  let uploadedType = '';
+  await context.route('**/storage/v1/object/**', async (r) => {
+    if (r.request().method() === 'POST') {
+      // O supabase-js manda o arquivo dentro de um multipart: separa o JPEG (FFD8 … FFD9).
+      const raw = r.request().postDataBuffer() ?? Buffer.alloc(0);
+      const start = raw.indexOf(Buffer.from([0xff, 0xd8, 0xff]));
+      const end = raw.lastIndexOf(Buffer.from([0xff, 0xd9]));
+      uploaded = start >= 0 && end > start ? raw.subarray(start, end + 2) : null;
+      uploadedType = raw.toString('latin1').match(/Content-Type: (image\/[a-z]+)/i)?.[1] ?? '';
+      return r.fulfill({ json: { Key: 'food/campanhas/x.jpg' } });
+    }
+    return r.fulfill({ body: uploaded ?? Buffer.alloc(0), contentType: 'image/jpeg' });
+  });
+
+  await page.goto('/campanhas/');
+  await page.getByRole('button', { name: 'Nova campanha' }).click();
+  await page.getByRole('button', { name: /Desafio/ }).click();
+
+  // Uma foto grande e fora da proporção (3000 × 2000), como sai do celular.
+  const png = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 3000;
+    c.height = 2000;
+    const g = c.getContext('2d')!;
+    const grd = g.createLinearGradient(0, 0, 3000, 2000);
+    grd.addColorStop(0, '#131713');
+    grd.addColorStop(1, '#CBFA38');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 3000, 2000);
+    g.fillStyle = '#FFFFFF';
+    g.font = 'bold 260px sans-serif';
+    g.fillText('MOTOFREELA', 400, 1100);
+    return c.toDataURL('image/png').split(',')[1]!;
+  });
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'banner.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(png, 'base64'),
+  });
+
+  const frame = page.getByRole('img', { name: 'Enquadramento do banner' });
+  await expect(frame).toBeVisible();
+  await expect(page.getByText('Como fica no app Parceiro')).toBeVisible();
+  // Arrasta para o lado e aproxima.
+  await frame.scrollIntoViewIfNeeded();
+  const box = (await frame.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 80, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await page.getByRole('button', { name: 'Aproximar' }).click();
+  await page.waitForTimeout(300);
+  await page.getByText('Como fica no app Parceiro').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'test-results/visual/admin-banner-editor.png' });
+
+  await page.getByRole('button', { name: 'Usar esta imagem' }).click();
+  await expect(frame).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Tirar imagem/ })).toBeVisible();
+  expect(uploadedType).toContain('image/jpeg');
+  // Saiu no tamanho do banner (1200 × 480) e leve.
+  const size = await page.evaluate(
+    async (b64) => {
+      const img = new Image();
+      img.src = `data:image/jpeg;base64,${b64}`;
+      await img.decode();
+      return [img.naturalWidth, img.naturalHeight];
+    },
+    (uploaded as unknown as Buffer).toString('base64'),
+  );
+  expect(size).toEqual([1200, 480]);
+  expect((uploaded as unknown as Buffer).length).toBeLessThan(400_000);
+
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect
+    .poll(
+      () => (calls.find((c) => c.path === 'rpc/admin_campaign_save')?.body?.p as Row)?.banner_image,
+    )
+    .toMatch(/^campanhas\/.+\.jpg$/);
+});

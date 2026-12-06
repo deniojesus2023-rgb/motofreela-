@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { DataTable, ErrorNote, Page, PageHeader } from '@/components/page';
 import { brl, useRpc } from '@/lib/admin';
 import { brlInput, parseBrl, photoUrl, uploadCampaignBanner } from '@/lib/media';
+import { BannerEditor } from '@/components/banner-editor';
 
 type Kind = 'boas_vindas' | 'indicacao' | 'desafio' | 'bonus_entrega';
 type Status = 'rascunho' | 'ativa' | 'pausada' | 'encerrada';
@@ -379,16 +380,14 @@ function Editor({
   const duplicate = () =>
     run('duplicar', () => client.rpc('admin_campaign_duplicate', { p_id: value.id! }));
 
-  const upload = async (file: File | undefined) => {
-    if (!file) return;
-    setBusy('imagem');
+  const [picked, setPicked] = useState<File | null>(null);
+  const upload = async (blob: Blob) => {
     setErr(null);
     try {
-      set({ banner_image: await uploadCampaignBanner(client, file) });
+      set({ banner_image: await uploadCampaignBanner(client, blob) });
+      setPicked(null);
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Não foi possível enviar a imagem.');
-    } finally {
-      setBusy(null);
     }
   };
 
@@ -510,22 +509,42 @@ function Editor({
             value={c.banner_text ?? ''}
             onChange={(e) => set({ banner_text: e.target.value })}
           />
-          <div className="flex flex-wrap gap-2">
-            <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-hairline px-3 text-sm font-semibold">
-              <Upload className="size-4" /> {busy === 'imagem' ? 'Enviando…' : 'Imagem (opcional)'}
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={(e) => void upload(e.target.files?.[0])}
-              />
-            </label>
-            {c.banner_image ? (
-              <Button variant="ghost" size="sm" onClick={() => set({ banner_image: null })}>
-                <Trash2 /> Tirar imagem
-              </Button>
-            ) : null}
-          </div>
+          {picked ? (
+            <BannerEditor
+              file={picked}
+              title={c.banner_title}
+              onCancel={() => setPicked(null)}
+              onDone={upload}
+            />
+          ) : (
+            <div className="flex flex-col gap-1">
+              <div className="flex flex-wrap gap-2">
+                <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-hairline px-3 text-sm font-semibold">
+                  <Upload className="size-4" />{' '}
+                  {c.banner_image ? 'Trocar imagem' : 'Imagem do banner (opcional)'}
+                  <input
+                    type="file"
+                    accept="image/*,.heic,.heif,.avif,.webp"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = '';
+                      if (f) setPicked(f);
+                    }}
+                  />
+                </label>
+                {c.banner_image ? (
+                  <Button variant="ghost" size="sm" onClick={() => set({ banner_image: null })}>
+                    <Trash2 /> Tirar imagem
+                  </Button>
+                ) : null}
+              </div>
+              <span className="text-caption text-muted">
+                Qualquer foto ou arte. Você escolhe o enquadramento e ela sai otimizada para o app
+                (1200 × 480).
+              </span>
+            </div>
+          )}
           <Field label="Regulamento (aparece no app)">
             <textarea
               rows={4}
@@ -1052,23 +1071,23 @@ function Pill({
   );
 }
 
-/** Como o banner aparece no app Parceiro (grafite, verde-limão no destaque). */
+/** Como a promoção aparece no Início do app Parceiro (bloco Promoção, tema claro). */
 function BannerPreview({ c }: { c: Campaign }) {
   const img = photoUrl(c.banner_image);
   return (
-    <div className="relative max-w-[360px] overflow-hidden rounded-[20px] bg-graphite p-4 text-white">
-      {img ? (
-        <img src={img} alt="" className="absolute inset-0 size-full object-cover opacity-40" />
-      ) : null}
-      <div className="relative flex flex-col gap-1">
-        <span className="w-fit rounded-md bg-lime px-2 py-0.5 text-caption font-bold text-graphite">
-          {KIND[c.kind].label}
-        </span>
-        <span className="font-display text-lg font-bold leading-tight">
-          {c.banner_title || 'Título do banner'}
-        </span>
-        {c.banner_text ? <span className="text-sm text-white/80">{c.banner_text}</span> : null}
-        <span className="mt-1 text-sm font-semibold text-lime">Ver detalhes →</span>
+    <div className="flex max-w-[360px] flex-col gap-2 rounded-[20px] border border-hairline bg-white p-4 text-graphite">
+      <div className="flex items-center justify-between">
+        <span className="font-display text-[17px] font-extrabold">Promoção</span>
+        <span className="text-sm font-semibold text-muted">Ver mais</span>
+      </div>
+      <div className="overflow-hidden rounded-[16px] bg-[#F2F3EF]">
+        {img ? <img src={img} alt="" className="aspect-[5/2] w-full object-cover" /> : null}
+        <div className="flex flex-col gap-0.5 p-3.5">
+          <span className="font-display text-[16px] font-extrabold leading-tight">
+            {c.banner_title || 'Título da promoção'}
+          </span>
+          {c.banner_text ? <span className="text-sm text-muted">{c.banner_text}</span> : null}
+        </div>
       </div>
     </div>
   );

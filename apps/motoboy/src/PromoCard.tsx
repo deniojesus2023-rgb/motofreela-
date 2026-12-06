@@ -1,8 +1,8 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { palette } from '@motofreela/ui';
 import { Icon, Text, useCardShadow, useTheme, type IconName } from '@motofreela/ui/native';
-import { BONUS_REASON, KIND_LABEL, brl, tiersOf, type Campaign } from './campaigns';
+import { BONUS_REASON, KIND_LABEL, brl, campaignImage, tiersOf, type Campaign } from './campaigns';
 import { Tile } from './Visual';
 
 const KIND_ICON: Record<Campaign['kind'], IconName> = {
@@ -52,6 +52,14 @@ export function PromoCard({ c }: { c: Campaign }) {
         { opacity: pressed ? 0.9 : 1 },
       ]}
     >
+      {campaignImage(c.banner_image) ? (
+        <Image
+          source={{ uri: campaignImage(c.banner_image)! }}
+          style={styles.banner}
+          resizeMode="cover"
+          accessibilityIgnoresInvertColors
+        />
+      ) : null}
       <View style={styles.head}>
         {live ? (
           <View style={styles.liveTile}>
@@ -110,5 +118,6 @@ const styles = StyleSheet.create({
   progress: { gap: 8 },
   progressText: { fontSize: 12, fontWeight: '700' },
   track: { height: 6, borderRadius: 3, overflow: 'hidden' },
+  banner: { width: '100%', aspectRatio: 2.5, borderRadius: 16 },
   fill: { height: 6, borderRadius: 3, backgroundColor: palette.lime },
 });
