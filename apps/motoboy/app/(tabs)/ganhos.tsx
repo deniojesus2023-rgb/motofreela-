@@ -6,21 +6,17 @@ import { formatDateTime } from '@motofreela/core';
 import { rpcMessage } from '@motofreela/db';
 import { palette } from '@motofreela/ui';
 import {
-  Badge,
-  Button,
-  Card,
+  Chip,
   EmptyState,
   FormError,
   Icon,
   Input,
-  ListGroup,
-  ListItem,
   Modal,
+  Money,
   PushPromptCard,
   playSound,
   Screen,
-  SectionLabel,
-  Segmented,
+  SectionTitle,
   Skeleton,
   PARTNER_TAB_BAR_CLEARANCE,
   Text,
@@ -29,7 +25,9 @@ import {
 import { supabase } from '../../src/supabase';
 import { CampaignBanners } from '../../src/CampaignBanner';
 import { useCampaigns } from '../../src/campaigns';
+import { usePageStats } from '../../src/page';
 import { enableWebPush } from '../../src/push';
+import { InkCard, LimeButton, PillSegment, SurfaceCard, Tag, Tile } from '../../src/Visual';
 import { brl, dayLabel, isoDay } from '../../src/work';
 
 type Entry = {
@@ -52,13 +50,23 @@ const KIND_ICON = {
   taxa: 'Receipt',
   indicacao: 'Gift',
 } as const;
+const hhmm = (iso: string) =>
+  new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(iso));
+const signed = (v: number) => `${v >= 0 ? '+ ' : '− '}${brl(Math.abs(v))}`;
 type Filtro = 'todos' | 'servicos' | 'indicacoes';
 type Pending = { id: string; company: string; kind: string; amount: number; release_at: string };
 
-/** 07 · Ganhos: período, saldo, saque via Pix e extrato. */
+/** 45a–d · Ganhos: período, saldo, saque via Pix e extrato por dia. */
 export default function Ganhos() {
   const { profile } = useAuth();
   const { colors, scheme } = useTheme();
+  const dark = scheme === 'dark';
+  const [hide, setHide] = useState(false);
+  const pageStats = usePageStats(30);
   const [periodo, setPeriodo] = useState<Periodo>('semana');
   const { list: campaigns } = useCampaigns();
   const [indicaMonth, setIndicaMonth] = useState<number | null>(null);
@@ -132,15 +140,23 @@ export default function Ganhos() {
     const earn = list.filter((x) => x.kind === 'ganho' || x.kind === 'ajuste');
     const weekDays = Array.from({ length: 7 }, (_, i) => isoDay(i - 6));
     const monthPrefix = today.slice(0, 7);
-    const inP = (x: Entry) => {
-      const d = localDay(x.created_at);
-      return periodo === 'hoje'
+    const dom = today.slice(8);
+    const prevMonth = isoDay(-Number(dom)).slice(0, 7);
+    const sum = (f: (d: string) => boolean) =>
+      earn.filter((x) => f(localDay(x.created_at))).reduce((t, x) => t + Number(x.amount), 0);
+    const inP = (d: string) =>
+      periodo === 'hoje'
         ? d === today
         : periodo === 'semana'
           ? d >= weekDays[0]!
           : d.startsWith(monthPrefix);
-    };
-    const sel = earn.filter(inP);
+    const inPrev = (d: string) =>
+      periodo === 'hoje'
+        ? d === isoDay(-1)
+        : periodo === 'semana'
+          ? d >= isoDay(-13) && d <= isoDay(-7)
+          : d.startsWith(prevMonth) && d.slice(8) <= dom;
+    const sel = earn.filter((x) => inP(localDay(x.created_at)));
     const bars =
       periodo === 'mes'
         ? Array.from({ length: 5 }, (_, w) => {
@@ -148,25 +164,48 @@ export default function Ganhos() {
             const to = `${monthPrefix}-${String(Math.min(w * 7 + 7, 31)).padStart(2, '0')}`;
             return {
               label: `${w * 7 + 1}–${Math.min(w * 7 + 7, 31)}`,
-              v: earn
-                .filter((x) => localDay(x.created_at) >= from && localDay(x.created_at) <= to)
-                .reduce((s, x) => s + Number(x.amount), 0),
+              v: sum((d) => d >= from && d <= to),
+              today: today >= from && today <= to,
             };
           })
         : weekDays.map((d) => ({
             label: dayLabel(d, { weekday: 'narrow' }).toUpperCase(),
-            v: earn
-              .filter((x) => localDay(x.created_at) === d)
-              .reduce((s, x) => s + Number(x.amount), 0),
+            v: sum((x) => x === d),
             today: d === today,
           }));
+    const total = sel.reduce((t, x) => t + Number(x.amount), 0);
+    const prev = sum(inPrev);
     return {
-      total: sel.reduce((s, x) => s + Number(x.amount), 0),
+      total,
+      delta: prev > 0 ? Math.round(((total - prev) / prev) * 100) : null,
       entregas: sel.filter((x) => x.order_id).length,
       turnos: sel.filter((x) => x.shift_id).length,
       bars,
     };
   }, [entries, periodo]);
+
+  const groups = useMemo(() => {
+    const list = (entries ?? [])
+      .filter((x) =>
+        filtro === 'todos'
+          ? true
+          : filtro === 'indicacoes'
+            ? x.kind === 'indicacao'
+            : x.kind !== 'indicacao',
+      )
+      .slice(0, 60);
+    const out: { day: string; items: Entry[] }[] = [];
+    for (const x of list) {
+      const d = localDay(x.created_at);
+      const g = out[out.length - 1];
+      if (g?.day === d) g.items.push(x);
+      else out.push({ day: d, items: [x] });
+    }
+    return out;
+  }, [entries, filtro]);
+  const dayName = (d: string) =>
+    d === isoDay(0) ? 'Hoje' : d === isoDay(-1) ? 'Ontem' : dayLabel(d);
+  const pendingTotal = pending.reduce((t, x) => t + Number(x.amount), 0);
 
   const fee = paidToday > 0 ? 1.5 : 0;
   const available = Math.max(0, balance - fee);
@@ -210,107 +249,126 @@ export default function Ganhos() {
     }
   };
 
+  const money = (v: number, size: number, color?: string) =>
+    hide ? (
+      <Text style={{ fontSize: size * 0.8, fontWeight: '800', color }}>R$ ••••</Text>
+    ) : (
+      <Money value={v} size={size} color={color} />
+    );
+
   return (
     <Screen bottomInset={PARTNER_TAB_BAR_CLEARANCE}>
-      <Text variant="title1" style={{ marginTop: 8 }}>
-        Ganhos
-      </Text>
-      {profile ? (
-        <PushPromptCard
-          reason="Receba o alerta de nova entrega mesmo com o celular bloqueado."
-          onEnable={() => enableWebPush(supabase, profile.id)}
+      <View style={styles.head}>
+        <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
+          Ganhos
+        </Text>
+        <PillSegment<Periodo>
+          label="Período"
+          value={periodo}
+          onChange={setPeriodo}
+          options={[
+            { value: 'hoje', label: 'Hoje' },
+            { value: 'semana', label: 'Semana' },
+            { value: 'mes', label: 'Mês' },
+          ]}
         />
-      ) : null}
-      <CampaignBanners list={campaigns} />
-      <Segmented
-        accessibilityLabel="Período"
-        value={periodo}
-        onChange={setPeriodo}
-        options={[
-          { value: 'hoje', label: 'Hoje' },
-          { value: 'semana', label: 'Semana' },
-          { value: 'mes', label: 'Mês' },
-        ]}
-      />
-      <Card tone="ink">
-        <Text variant="caption" color="#BEC2BE">
-          {periodo === 'hoje'
-            ? 'Ganhos de hoje'
-            : periodo === 'semana'
-              ? 'Últimos 7 dias'
-              : dayLabel(isoDay(0), { month: 'long' }).replace(/^./, (c) => c.toUpperCase())}
-        </Text>
-        {entries ? (
-          <Text variant="display" color="#FFFFFF">
-            {brl(stats.total)}
+      </View>
+
+      <InkCard>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={hide ? 'Mostrar valores' : 'Esconder valores'}
+          onPress={() => setHide((h) => !h)}
+          style={styles.row}
+        >
+          <Text style={styles.inkLabel}>
+            {periodo === 'hoje'
+              ? 'Ganhos de hoje'
+              : periodo === 'semana'
+                ? 'Últimos 7 dias'
+                : dayLabel(isoDay(0), { month: 'long' }).replace(/^./, (c) => c.toUpperCase())}
           </Text>
-        ) : (
-          <Skeleton height={36} width={160} />
-        )}
-        <Text variant="small" color="#BEC2BE">
-          {stats.entregas} {stats.entregas === 1 ? 'entrega' : 'entregas'}
-          {stats.turnos ? ` · ${stats.turnos} ${stats.turnos === 1 ? 'turno' : 'turnos'}` : ''}
-        </Text>
+          <Icon name={hide ? 'EyeOff' : 'Eye'} size={15} color="#BEC2BE" />
+        </Pressable>
+        <View style={[styles.row, styles.total]}>
+          {entries ? money(stats.total, 40, '#FFFFFF') : <Skeleton height={40} width={170} />}
+          {stats.delta != null && !hide ? (
+            <View style={[styles.delta, stats.delta < 0 && styles.deltaDown]}>
+              <Text style={[styles.deltaText, stats.delta < 0 && { color: '#FCA5A5' }]}>
+                {stats.delta >= 0 ? '+' : ''}
+                {stats.delta}%
+              </Text>
+            </View>
+          ) : null}
+        </View>
+        <View style={styles.row}>
+          <Icon name="Zap" size={14} color="#BEC2BE" />
+          <Text style={styles.inkStat}>
+            <Text style={styles.inkStatStrong}>{stats.entregas}</Text>{' '}
+            {stats.entregas === 1 ? 'entrega' : 'entregas'}
+          </Text>
+          <View style={{ width: 8 }} />
+          <Icon name="Clock" size={14} color="#BEC2BE" />
+          <Text style={styles.inkStat}>
+            <Text style={styles.inkStatStrong}>{stats.turnos}</Text>{' '}
+            {stats.turnos === 1 ? 'turno' : 'turnos'}
+          </Text>
+        </View>
         {periodo !== 'hoje' ? (
-          <View style={styles.bars}>
+          <View style={styles.bars} testID="ganhos-barras">
             {stats.bars.map((b, i) => (
               <View key={`${b.label}${i}`} style={styles.barCol}>
+                {b.today && b.v > 0 && !hide ? (
+                  <Text style={styles.barValue}>{Math.round(b.v)}</Text>
+                ) : null}
                 <View
                   style={[
                     styles.bar,
                     {
-                      height: 8 + (b.v / max) * 72,
-                      backgroundColor: 'today' in b && b.today ? palette.lime : '#3A413A',
+                      height: 14 + (b.v / max) * 58,
+                      backgroundColor: b.today ? palette.lime : dark ? '#2A302B' : '#2E342E',
                     },
                   ]}
                 />
-                <Text variant="caption" color="#9AA09A">
+                <Text style={[styles.barLabel, b.today && { color: '#FFFFFF', fontWeight: '700' }]}>
                   {b.label}
                 </Text>
               </View>
             ))}
           </View>
         ) : null}
-      </Card>
+      </InkCard>
 
-      <Card>
+      <SurfaceCard style={styles.gap}>
         <View style={styles.row}>
           <View style={styles.flex}>
             <Text variant="caption" tone="secondary">
               Disponível para saque
             </Text>
-            <Text variant="title1">{brl(Math.max(0, balance))}</Text>
+            {money(Math.max(0, balance), 26)}
           </View>
-          <Badge label="Pix na hora" tone="limeSoft" icon="Zap" />
+          <Tag label="⚡ Pix na hora" tone="limeSoft" />
         </View>
-        {pending.length ? (
-          <View style={styles.row}>
-            <Text variant="small" tone="secondary" style={styles.flex}>
-              Pendente: {brl(pending.reduce((t, x) => t + Number(x.amount), 0))} (fora do saldo)
-            </Text>
-            <Text variant="caption" tone="secondary">
-              Inclui indicações liberadas
-            </Text>
-          </View>
-        ) : null}
-        <View style={[styles.row, styles.pix, { borderColor: colors.border }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={pix ? 'Editar chave Pix' : 'Cadastrar chave Pix'}
+          onPress={() => router.push('/(onboarding)/pix')}
+          style={[styles.pix, { backgroundColor: dark ? colors.fill : '#F3F4F1' }]}
+        >
           <Icon name="KeyRound" size={18} color={colors.text} />
           <View style={styles.flex}>
-            <Text variant="small" tone="secondary">
+            <Text variant="caption" tone="secondary">
               Chave Pix{pix ? ` · ${pix.type.toUpperCase()}` : ''}
             </Text>
-            <Text variant="bodyStrong">{pix?.key_masked ?? 'Nenhuma chave cadastrada'}</Text>
+            <Text style={[styles.pixKey, { color: colors.text }]}>
+              {pix?.key_masked ?? 'Nenhuma chave cadastrada'}
+            </Text>
           </View>
-          <Button
-            label={pix ? 'Editar' : 'Cadastrar'}
-            variant="ghost"
-            size="sm"
-            onPress={() => router.push('/(onboarding)/pix')}
-          />
-        </View>
-        <Button
+          <Text style={[styles.link, { color: colors.text }]}>{pix ? 'Editar' : 'Cadastrar'}</Text>
+        </Pressable>
+        <LimeButton
           label={balance >= 10 ? `Sacar ${brl(available)}` : 'Saque a partir de R$ 10,00'}
-          iconLeft="Download"
+          icon="Download"
           disabled={!pix || balance < 10}
           onPress={openAsk}
         />
@@ -318,125 +376,149 @@ export default function Ganhos() {
           {paidToday
             ? 'Você já sacou hoje: o próximo saque custa R$ 1,50.'
             : 'O primeiro saque do dia é grátis.'}
+          {pendingTotal ? ` · pendente ${brl(pendingTotal)}` : ''}
         </Text>
-      </Card>
+      </SurfaceCard>
 
-      <View style={[styles.row, { justifyContent: 'space-between' }]}>
-        <View style={styles.shortcuts}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`MotoFreela Indica. Indique empresas e ganhe comissões. ${brl(indicaMonth ?? 0)} este mês`}
-            onPress={() => router.push('/indica')}
-            style={[
-              styles.shortcut,
-              { backgroundColor: colors.surface, borderColor: colors.border },
-            ]}
-          >
-            <Icon name="Gift" size={20} color={colors.text} />
-            <Text variant="small" style={styles.bold}>
+      {profile ? (
+        <PushPromptCard
+          reason="Receba o alerta de nova entrega mesmo com o celular bloqueado."
+          onEnable={() => enableWebPush(supabase, profile.id)}
+        />
+      ) : null}
+      <CampaignBanners list={campaigns} />
+
+      <View style={styles.shortcuts}>
+        <SurfaceCard
+          style={styles.shortcut}
+          onPress={() => router.push('/indica')}
+          label={`MotoFreela Indica. ${brl(indicaMonth ?? 0)} este mês`}
+        >
+          <Tile icon="Gift" />
+          <View style={styles.flex}>
+            <Text style={[styles.shortTitle, { color: colors.text }]} numberOfLines={2}>
               MotoFreela Indica
             </Text>
-            <Text variant="caption" tone="secondary" numberOfLines={2}>
-              Indique empresas e ganhe comissões
+            <Text
+              variant="caption"
+              color={indicaMonth ? (dark ? palette.lime : colors.success) : colors.textSecondary}
+              numberOfLines={2}
+            >
+              {indicaMonth ? `${brl(indicaMonth)} este mês` : 'Indique empresas'}
             </Text>
-            {indicaMonth ? (
-              <Text variant="caption" color={colors.success}>
-                {brl(indicaMonth)} este mês
-              </Text>
-            ) : null}
-          </Pressable>
+          </View>
+        </SurfaceCard>
+        <SurfaceCard
+          style={styles.shortcut}
+          onPress={() => router.push('/perfil-profissional')}
+          label="Minha página profissional"
+        >
+          <Tile icon="Globe" />
+          <View style={styles.flex}>
+            <Text style={[styles.shortTitle, { color: colors.text }]} numberOfLines={1}>
+              Minha página
+            </Text>
+            <Text variant="caption" tone="secondary" numberOfLines={1}>
+              {pageStats ? `${pageStats.views} visitas` : 'Seu perfil público'}
+            </Text>
+          </View>
+        </SurfaceCard>
+      </View>
+
+      <SectionTitle
+        right={
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Minha página profissional"
-            onPress={() => router.push('/perfil-profissional')}
-            style={[
-              styles.shortcut,
-              { backgroundColor: colors.surface, borderColor: colors.border },
-            ]}
+            accessibilityLabel="Exportar extrato"
+            disabled={!entries?.length}
+            onPress={() => void exportCsv()}
+            style={[styles.row, { opacity: entries?.length ? 1 : 0.4 }]}
           >
-            <Icon name="Globe" size={20} color={colors.text} />
-            <Text variant="small" style={styles.bold}>
-              Minha página profissional
-            </Text>
-            <Text variant="caption" tone="secondary" numberOfLines={2}>
-              Mostre seu trabalho e receba chamados
-            </Text>
+            <Icon name="Share" size={16} color={colors.text} />
+            <Text style={[styles.link, { color: colors.text }]}>Exportar</Text>
           </Pressable>
-        </View>
-        <SectionLabel>Extrato</SectionLabel>
-        <Button
-          label="Exportar"
-          variant="ghost"
-          size="sm"
-          iconLeft="Share2"
-          disabled={!entries?.length}
-          onPress={() => void exportCsv()}
-        />
+        }
+      >
+        Extrato
+      </SectionTitle>
+      <View style={styles.chips} accessibilityRole="tablist" accessibilityLabel="Filtrar extrato">
+        {(
+          [
+            { value: 'todos', label: 'Todos' },
+            { value: 'servicos', label: 'Serviços' },
+            { value: 'indicacoes', label: 'Indicações' },
+          ] as { value: Filtro; label: string }[]
+        ).map((c) => (
+          <Chip
+            key={c.value}
+            label={c.label}
+            selected={filtro === c.value}
+            onPress={() => setFiltro(c.value)}
+          />
+        ))}
       </View>
-      <Segmented<Filtro>
-        accessibilityLabel="Filtrar extrato"
-        value={filtro}
-        onChange={setFiltro}
-        options={[
-          { value: 'todos', label: 'Todos' },
-          { value: 'servicos', label: 'Serviços' },
-          { value: 'indicacoes', label: 'Indicações' },
-        ]}
-      />
+
       {entries === null ? (
-        <Skeleton height={200} rounded={18} />
-      ) : entries.length || pending.length ? (
-        <ListGroup>
-          {filtro !== 'servicos'
-            ? pending.map((x) => (
-                <ListItem
-                  key={x.id}
-                  icon="Gift"
-                  title={`${x.kind === 'ajuste' ? 'Ajuste de indicação' : 'Comissão de indicação'} — ${x.company}`}
-                  subtitle={`Pendente até ${dayLabel(x.release_at.slice(0, 10))}`}
-                  value={`${Number(x.amount) > 0 ? '+ ' : '− '}${brl(Math.abs(Number(x.amount)))}`}
-                  right={<Badge label="Pendente" tone="neutral" />}
-                />
-              ))
-            : null}
-          {entries
-            .filter((x) =>
-              filtro === 'todos'
-                ? true
-                : filtro === 'indicacoes'
-                  ? x.kind === 'indicacao'
-                  : x.kind !== 'indicacao',
-            )
-            .slice(0, 40)
-            .map((x) => (
-              <ListItem
-                key={x.id}
-                icon={KIND_ICON[x.kind]}
-                title={x.description ?? x.kind}
-                subtitle={`${formatDateTime(new Date(x.created_at))}${x.kind === 'indicacao' ? ' · liberada' : ''}`}
-                value={`${Number(x.amount) > 0 ? '+ ' : '− '}${brl(Math.abs(Number(x.amount)))}`}
-                right={
-                  x.kind === 'indicacao' ? (
-                    <Badge label="Indicação" tone="limeSoft" />
-                  ) : x.order?.type === 'food' ? (
-                    <Badge
-                      label="Food"
-                      tone={scheme === 'dark' ? 'lime' : 'dark'}
-                      icon="UtensilsCrossed"
-                    />
-                  ) : undefined
-                }
-              />
-            ))}
-        </ListGroup>
+        <Skeleton height={200} rounded={24} />
+      ) : groups.length || (pending.length && filtro !== 'servicos') ? (
+        <>
+          {pending.length && filtro !== 'servicos' ? (
+            <View style={styles.group}>
+              <Text variant="caption" tone="secondary">
+                A liberar · {signed(pendingTotal)}
+              </Text>
+              <SurfaceCard style={styles.list}>
+                {pending.map((x, i) => (
+                  <Row
+                    key={x.id}
+                    first={i === 0}
+                    icon="Gift"
+                    tone="limeSoft"
+                    title={`${x.kind === 'ajuste' ? 'Ajuste' : 'Comissão'} — ${x.company}`}
+                    subtitle={`Pendente até ${dayLabel(x.release_at.slice(0, 10))}`}
+                    value={signed(Number(x.amount))}
+                    tag={<Tag label="Pendente" tone="warning" />}
+                  />
+                ))}
+              </SurfaceCard>
+            </View>
+          ) : null}
+          {groups.map((g) => (
+            <View key={g.day} style={styles.group}>
+              <Text variant="caption" tone="secondary">
+                {dayName(g.day)} · {signed(g.items.reduce((t, x) => t + Number(x.amount), 0))}
+              </Text>
+              <SurfaceCard style={styles.list}>
+                {g.items.map((x, i) => (
+                  <Row
+                    key={x.id}
+                    first={i === 0}
+                    icon={KIND_ICON[x.kind]}
+                    tone={x.kind === 'indicacao' ? 'limeSoft' : 'soft'}
+                    title={x.description ?? x.kind}
+                    subtitle={`${hhmm(x.created_at)}${x.kind === 'indicacao' ? ' · liberada' : ''}`}
+                    value={signed(Number(x.amount))}
+                    tag={
+                      x.kind === 'indicacao' ? (
+                        <Tag label="Indicação" tone="limeSoft" />
+                      ) : x.order?.type === 'food' ? (
+                        <Tag label="Food" tone="lime" />
+                      ) : null
+                    }
+                  />
+                ))}
+              </SurfaceCard>
+            </View>
+          ))}
+        </>
       ) : (
-        <Card>
+        <SurfaceCard>
           <EmptyState
             icon="Wallet"
             title="Sem movimentações"
             description="Suas entregas e turnos concluídos aparecem aqui."
           />
-        </Card>
+        </SurfaceCard>
       )}
 
       <Modal
@@ -470,14 +552,95 @@ export default function Ganhos() {
   );
 }
 
+/** Linha do extrato: ícone, título, horário e valor com etiqueta. */
+function Row({
+  icon,
+  tone,
+  title,
+  subtitle,
+  value,
+  tag,
+  first,
+}: {
+  icon: (typeof KIND_ICON)[keyof typeof KIND_ICON];
+  tone: 'soft' | 'limeSoft';
+  title: string;
+  subtitle: string;
+  value: string;
+  tag?: React.ReactNode;
+  first: boolean;
+}) {
+  const { colors } = useTheme();
+  return (
+    <View
+      style={[styles.item, !first && { borderTopWidth: 1, borderTopColor: colors.border }]}
+      accessible
+      accessibilityLabel={`${title}, ${subtitle}, ${value}`}
+    >
+      <Tile icon={icon} tone={tone} />
+      <View style={styles.flex}>
+        <Text style={[styles.itemTitle, { color: colors.text }]} numberOfLines={1}>
+          {title}
+        </Text>
+        <Text variant="caption" tone="secondary" numberOfLines={1}>
+          {subtitle}
+        </Text>
+      </View>
+      <View style={styles.itemRight}>
+        <Text style={[styles.itemValue, { color: colors.text }]}>{value}</Text>
+        {tag}
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  shortcuts: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  bold: { fontWeight: '700' },
-  shortcut: { flex: 1, gap: 6, padding: 14, borderRadius: 18, borderWidth: 1, minHeight: 96 },
   flex: { flex: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 6, marginTop: 14, height: 100 },
-  barCol: { flex: 1, alignItems: 'center', gap: 4, justifyContent: 'flex-end' },
-  bar: { width: '70%', borderRadius: 6 },
-  pix: { borderWidth: 1, borderRadius: 14, padding: 12, marginVertical: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  head: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 8,
+    gap: 10,
+  },
+  title: { fontSize: 26, fontWeight: '800', letterSpacing: -0.9 },
+  inkLabel: { fontSize: 13, color: '#BEC2BE' },
+  total: { gap: 10, marginTop: 6, marginBottom: 10 },
+  delta: {
+    backgroundColor: 'rgba(203,250,56,.16)',
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    height: 24,
+    justifyContent: 'center',
+  },
+  deltaDown: { backgroundColor: 'rgba(239,68,68,.18)' },
+  deltaText: { color: palette.lime, fontSize: 12, fontWeight: '700' },
+  inkStat: { color: '#BEC2BE', fontSize: 13 },
+  inkStatStrong: { color: '#FFFFFF', fontWeight: '700' },
+  bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, marginTop: 18, height: 106 },
+  barCol: { flex: 1, alignItems: 'center', gap: 6, justifyContent: 'flex-end' },
+  bar: { width: '100%', maxWidth: 26, borderRadius: 8 },
+  barValue: { color: palette.lime, fontSize: 11, fontWeight: '700' },
+  barLabel: { color: '#8C928C', fontSize: 11 },
+  gap: { gap: 14 },
+  pix: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 12 },
+  pixKey: { fontSize: 14, fontWeight: '700', marginTop: 1 },
+  link: { fontSize: 14, fontWeight: '700' },
+  shortcuts: { flexDirection: 'row', gap: 10 },
+  shortcut: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 9, padding: 11 },
+  shortTitle: { fontSize: 13, fontWeight: '700' },
+  chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
+  group: { gap: 8 },
+  list: { padding: 0, overflow: 'hidden' },
+  item: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  itemTitle: { fontSize: 14, fontWeight: '600' },
+  itemRight: { alignItems: 'flex-end', gap: 4 },
+  itemValue: { fontSize: 14, fontWeight: '700' },
 });

@@ -5,15 +5,14 @@ import { router, useFocusEffect } from 'expo-router';
 import { rpcMessage } from '@motofreela/db';
 import { palette } from '@motofreela/ui';
 import {
-  AuthLayout,
-  Button,
-  Card,
   FormError,
   ListGroup,
   ListItem,
-  SectionLabel,
+  Money,
+  Screen,
   Skeleton,
   Text,
+  useTheme,
 } from '@motofreela/ui/native';
 import { supabase } from '../../src/supabase';
 import { brl } from '../../src/work';
@@ -26,10 +25,12 @@ import {
   pctLabel,
   type Summary,
 } from '../../src/indica';
-import { goBack } from '../../src/nav';
+import { useCampaigns } from '../../src/campaigns';
 import { ReferralClaimCard } from '../../src/ReferralClaimCard';
+import { BackHeader, InkCard, LimeButton, SoftButton, SurfaceCard } from '../../src/Visual';
+import { mono } from '../../src/Exec';
 
-/** 09 · MotoFreela Indica: ganhos, código/link e acessos. */
+/** 48a/48b · MotoFreela Indica: ganhos, código/link e acessos. */
 export default function Indica() {
   useEffect(() => {
     void AsyncStorage.setItem(INDICA_SEEN_KEY, '1').catch(() => undefined);
@@ -37,6 +38,8 @@ export default function Indica() {
   const [sum, setSum] = useState<Summary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const { colors, scheme } = useTheme();
+  const { list: campaigns } = useCampaigns();
 
   useFocusEffect(
     useCallback(() => {
@@ -57,85 +60,76 @@ export default function Indica() {
     setTimeout(() => setCopied(false), 1800);
   };
 
+  const share = () =>
+    code &&
+    void shareLink(
+      inviteUrl(code),
+      `Cadastre sua empresa na MotoFreela com o meu código ${code} e peça entregas com motoboys da cidade:`,
+    ).then((r) => r === 'copiado' && setCopied(true));
+  const off = !code || !sum?.code?.active;
+
   return (
-    <AuthLayout
-      onBack={() => goBack()}
-      headerTitle="MotoFreela Indica"
-      top={
-        <View style={styles.rules}>
-          <Button
-            label="Regras"
-            variant="ghost"
-            size="sm"
-            fullWidth={false}
+    <Screen>
+      <BackHeader
+        title="MotoFreela Indica"
+        right={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Regras"
             onPress={() => router.push('/indica/regulamento')}
-          />
-        </View>
-      }
-    >
+            style={styles.rules}
+          >
+            <Text style={[styles.link, { color: colors.text }]}>Regras</Text>
+          </Pressable>
+        }
+      />
       {!sum ? (
-        <Skeleton height={260} rounded={22} />
+        <Skeleton height={280} rounded={26} />
       ) : (
         <>
-          <Card tone="ink" padding={18}>
-            <View style={styles.gap}>
-              <Text variant="title2" color="#FFFFFF">
-                Ganhe indicando{' '}
-                <Text variant="title2" color={palette.lime}>
-                  empresas.
-                </Text>
-              </Text>
-              <Text variant="small" color="#BEC2BE">
-                Receba {pctLabel(sum.rule.pct)} da receita elegível da MotoFreela gerada pelas
-                empresas que você indicar, durante {sum.rule.months} meses.
-              </Text>
-              <View style={styles.monthBox}>
-                <Text variant="caption" color="#BEC2BE">
-                  Ganhos com indicações em {monthName(sum.month).toLowerCase()}
-                </Text>
-                <Text variant="title1" color={palette.lime}>
-                  {brl(sum.month_amount)}
-                </Text>
-              </View>
-              <View style={styles.stats}>
-                {[
-                  ['Acumulado', brl(sum.accumulated)],
-                  ['Pendente', brl(sum.pending)],
-                  ['Ativas', `${sum.active} de ${sum.total}`],
-                ].map(([l, v]) => (
-                  <View key={l} style={styles.stat}>
-                    <Text variant="caption" color="#9AA09A">
-                      {l}
-                    </Text>
-                    <Text variant="bodyStrong" color="#FFFFFF">
-                      {v}
-                    </Text>
-                  </View>
-                ))}
-              </View>
+          <InkCard>
+            <Text style={styles.hero} accessibilityRole="header">
+              Ganhe indicando{'\n'}
+              <Text style={[styles.hero, { color: palette.lime }]}>empresas.</Text>
+            </Text>
+            <Text style={styles.heroText}>
+              Receba {pctLabel(sum.rule.pct)} da receita elegível gerada pelas empresas que você
+              indicar, por {sum.rule.months} meses.
+            </Text>
+            <View style={styles.divider} />
+            <Text style={styles.inkLabel}>
+              Ganhos com indicações em {monthName(sum.month).toLowerCase()}
+            </Text>
+            <Money value={sum.month_amount} size={34} color="#FFFFFF" testID="indica-mes" />
+            <View style={styles.stats}>
+              {[
+                ['Acumulado', brl(sum.accumulated)],
+                ['Pendente', brl(sum.pending)],
+                ['Ativas', `${sum.active} de ${sum.total}`],
+              ].map(([l, v]) => (
+                <View
+                  key={l}
+                  style={[
+                    styles.stat,
+                    { backgroundColor: scheme === 'dark' ? '#232923' : '#1F241F' },
+                  ]}
+                >
+                  <Text style={styles.statLabel}>{l}</Text>
+                  <Text style={styles.statValue} numberOfLines={1}>
+                    {v}
+                  </Text>
+                </View>
+              ))}
             </View>
-          </Card>
+          </InkCard>
 
-          <ListGroup>
-            <ListItem
-              icon="Megaphone"
-              title="Promoções ativas"
-              subtitle="Boas-vindas, indique e ganhe, desafios e bônus"
-              chevron
-              onPress={() => router.push('/campanhas')}
-            />
-          </ListGroup>
-
-          <ReferralClaimCard />
-
-          <SectionLabel>Seu link de indicação</SectionLabel>
-          <Card padding={16}>
-            <View style={styles.gap}>
-              <View style={styles.codeRow}>
+          <SurfaceCard style={styles.codeCard}>
+            <View style={styles.codeRow}>
+              <View>
                 <Text variant="caption" tone="secondary">
-                  Código
+                  Seu código
                 </Text>
-                <Text variant="title3" style={styles.mono}>
+                <Text style={[styles.code, { color: colors.text, fontFamily: mono }]}>
                   {code ?? '—'}
                 </Text>
               </View>
@@ -143,48 +137,52 @@ export default function Indica() {
                 accessibilityRole="button"
                 accessibilityLabel="Copiar link de indicação"
                 onPress={() => void copy()}
+                style={styles.flex}
               >
-                <Text variant="caption" tone="secondary" numberOfLines={1}>
-                  {INVITE_HOST}
-                </Text>
-                <Text variant="small" style={styles.bold} numberOfLines={1}>
-                  /i/{code?.toLowerCase()}
+                <Text variant="caption" tone="secondary" numberOfLines={1} align="right">
+                  {INVITE_HOST}/i/{code?.toLowerCase()}
                 </Text>
               </Pressable>
-              <View style={styles.row}>
-                <View style={styles.flex}>
-                  <Button
-                    label={copied ? 'Copiado' : 'Copiar'}
-                    variant="secondary"
-                    iconLeft={copied ? 'Check' : 'Copy'}
-                    disabled={!code || !sum.code?.active}
-                    onPress={() => void copy()}
-                  />
-                </View>
-                <View style={styles.flex}>
-                  <Button
-                    label="Compartilhar"
-                    iconLeft="Share2"
-                    disabled={!code || !sum.code?.active}
-                    onPress={() =>
-                      code &&
-                      void shareLink(
-                        inviteUrl(code),
-                        `Cadastre sua empresa na MotoFreela com o meu código ${code} e peça entregas com motoboys da cidade:`,
-                      ).then((r) => r === 'copiado' && setCopied(true))
-                    }
-                  />
-                </View>
-              </View>
-              {sum.code && !sum.code.active ? (
-                <Text variant="small" tone="error">
-                  Seu código está bloqueado. Fale com o suporte.
-                </Text>
-              ) : null}
             </View>
-          </Card>
+            <View style={styles.row}>
+              <SoftButton
+                label={copied ? 'Copiado' : 'Copiar'}
+                icon={copied ? 'Check' : 'Copy'}
+                onPress={() => void copy()}
+                style={styles.flex}
+              />
+              <LimeButton
+                label="Compartilhar"
+                icon="Share"
+                disabled={off}
+                onPress={share}
+                style={styles.flex}
+              />
+            </View>
+            {sum.code && !sum.code.active ? (
+              <Text variant="small" tone="error">
+                Seu código está bloqueado. Fale com o suporte.
+              </Text>
+            ) : null}
+          </SurfaceCard>
+
+          <ReferralClaimCard />
 
           <ListGroup>
+            <ListItem
+              icon="Megaphone"
+              title="Promoções ativas"
+              subtitle="Boas-vindas, desafios e bônus"
+              right={
+                campaigns?.length ? (
+                  <View style={styles.count}>
+                    <Text style={styles.countText}>{campaigns.length}</Text>
+                  </View>
+                ) : undefined
+              }
+              chevron={!campaigns?.length}
+              onPress={() => router.push('/campanhas')}
+            />
             <ListItem
               icon="Building2"
               title="Minhas indicações"
@@ -219,19 +217,34 @@ export default function Indica() {
         </>
       )}
       <FormError message={error} />
-    </AuthLayout>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  gap: { gap: 12 },
   row: { flexDirection: 'row', gap: 10 },
-  rules: { flexDirection: 'row', justifyContent: 'flex-end', marginTop: -8 },
-  monthBox: { gap: 2, paddingTop: 4 },
-  stats: { flexDirection: 'row', gap: 8 },
-  stat: { flex: 1, backgroundColor: '#1C211C', borderRadius: 14, padding: 10, gap: 2 },
-  codeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  mono: { letterSpacing: 1 },
-  bold: { fontWeight: '700' },
+  rules: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
+  link: { fontSize: 14, fontWeight: '700' },
+  hero: { fontSize: 26, fontWeight: '800', letterSpacing: -0.9, color: '#FFFFFF', lineHeight: 30 },
+  heroText: { color: '#BEC2BE', fontSize: 13, lineHeight: 19, marginTop: 10 },
+  divider: { height: 1, backgroundColor: 'rgba(255,255,255,0.1)', marginVertical: 14 },
+  inkLabel: { color: '#BEC2BE', fontSize: 12, marginBottom: 2 },
+  stats: { flexDirection: 'row', gap: 8, marginTop: 14 },
+  stat: { flex: 1, borderRadius: 14, padding: 10, gap: 2 },
+  statLabel: { color: '#9AA09A', fontSize: 11 },
+  statValue: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
+  codeCard: { gap: 14 },
+  codeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  code: { fontSize: 18, fontWeight: '700', letterSpacing: 2, marginTop: 2 },
+  count: {
+    minWidth: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: palette.lime,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+  },
+  countText: { fontSize: 12, fontWeight: '800', color: palette.graphite },
 });
