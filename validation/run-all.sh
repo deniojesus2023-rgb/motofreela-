@@ -14,5 +14,6 @@ run node scenarios/07-campanhas.mjs
 run node scenarios/08-campanhas-premios.mjs
 run node scenarios/09-campanhas-bonus.mjs
 run node scenarios/10-tempo-online.mjs
+run node scenarios/11-meta-diaria.mjs
 for N in ${PICOS:-10 25 50}; do ORDERS=$N WINDOW_S=${WINDOW_S:-90} run node scenarios/03-pico.mjs; done
 exit $status
