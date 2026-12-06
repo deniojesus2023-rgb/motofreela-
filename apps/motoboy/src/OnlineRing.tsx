@@ -11,9 +11,9 @@ import { brl } from './work';
 import { supabase } from './supabase';
 
 const HOLD_MS = 1000;
-const SIZE = 112;
-const STROKE = 7;
-const BTN = 82;
+const SIZE = 84;
+const STROKE = 6;
+const BTN = 62;
 const META_KEY = 'mf.parceiro.meta';
 const METAS = [100, 150, 200, 250, 300, 400, 500];
 
@@ -74,26 +74,28 @@ const vibrate = () => {
 };
 
 /**
- * Botão redondo de online/offline com anel da meta do dia.
- * Segurar 1 s alterna o estado (o anel de segurar enche por cima); toque rápido só avisa.
+ * Liga/desliga do parceiro no centro da barra inferior, com o anel da meta do dia.
+ * Segurar 1 s alterna o estado (o anel de segurar enche por cima); toque rápido abre a meta.
  */
 export function OnlineRing({
   online,
   busy,
   earnings,
   onToggle,
+  onOpen,
 }: {
   online: boolean;
   busy: boolean;
   earnings: number;
   onToggle: () => void;
+  /** Chamado ao abrir a meta (para atualizar os ganhos do dia). */
+  onOpen?: () => void;
 }) {
   const { scheme } = useTheme();
   const dark = scheme === 'dark';
   const t = PARTNER_THEME[dark ? 'dark' : 'light'];
   const [meta, setMeta] = useMeta();
   const [hold, setHold] = useState(0);
-  const [hint, setHint] = useState(false);
   const [picker, setPicker] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const started = useRef(0);
@@ -108,7 +110,6 @@ export function OnlineRing({
 
   const pressIn = () => {
     if (busy) return;
-    setHint(false);
     started.current = Date.now();
     stop();
     timer.current = setInterval(() => {
@@ -125,7 +126,10 @@ export function OnlineRing({
   const pressOut = () => {
     if (!timer.current) return;
     stop();
-    if (Date.now() - started.current < 250) setHint(true);
+    if (Date.now() - started.current < 250) {
+      onOpen?.();
+      setPicker(true);
+    }
     setHold(0);
   };
 
@@ -134,22 +138,13 @@ export function OnlineRing({
   const progress = online ? Math.max(0, Math.min(1, earnings / meta)) : 0;
   const done = earnings >= meta;
   const holdColor = dark ? '#FFFFFF' : palette.graphite;
-  const title = busy ? 'Atualizando…' : online ? 'Você está online' : 'Você está offline';
-  const sub = hint
-    ? online
-      ? 'Segure o botão para pausar'
-      : 'Segure o botão para ficar online'
-    : online
-      ? done
-        ? `Meta de ${brl(meta)} batida!`
-        : `${brl(earnings)} de ${brl(meta)} · segure para pausar`
-      : 'Segure para ficar online';
+  const state = busy ? 'Atualizando' : online ? 'Online' : 'Offline';
 
   return (
-    <View style={styles.wrap} pointerEvents="box-none">
+    <>
       <Pressable
         accessibilityRole="switch"
-        accessibilityLabel={`${title}. Segure por 1 segundo para ${online ? 'pausar' : 'ficar online'}`}
+        accessibilityLabel={`${state}. Segure por 1 segundo para ${online ? 'pausar' : 'ficar online'}. Toque para ver a meta do dia`}
         accessibilityState={{ checked: online, busy }}
         accessibilityActions={[{ name: 'activate', label: online ? 'Pausar' : 'Ficar online' }]}
         onAccessibilityAction={() => !busy && onToggle()}
@@ -158,8 +153,13 @@ export function OnlineRing({
         testID="online-anel"
         style={[
           styles.disc,
-          { backgroundColor: t.card, borderColor: t.border },
-          Platform.OS === 'web' ? ({ boxShadow: t.shadow, userSelect: 'none' } as object) : null,
+          { backgroundColor: t.card },
+          Platform.OS === 'web'
+            ? ({
+                boxShadow: `0 0 0 6px ${t.bar}, 0 8px 24px rgba(0,0,0,${dark ? 0.45 : 0.16})`,
+                userSelect: 'none',
+              } as object)
+            : { borderWidth: 6, borderColor: t.bar },
         ]}
       >
         <Svg width={SIZE} height={SIZE} style={StyleSheet.absoluteFill}>
@@ -205,43 +205,26 @@ export function OnlineRing({
               transform: [{ scale: hold > 0 ? 0.93 : 1 }],
             },
             Platform.OS === 'web' && online
-              ? ({ boxShadow: '0 0 22px rgba(203,250,56,.55)' } as object)
+              ? ({ boxShadow: '0 0 18px rgba(203,250,56,.55)' } as object)
               : null,
           ]}
         >
           <Icon
             name="Power"
-            size={30}
+            size={26}
             strokeWidth={2.2}
             color={online ? palette.graphite : t.secondary}
           />
         </View>
       </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${title}. ${sub}. Toque para mudar a meta do dia`}
-        onPress={() => setPicker(true)}
-        style={[
-          styles.pill,
-          { backgroundColor: t.card, borderColor: t.border },
-          Platform.OS === 'web' ? ({ boxShadow: t.shadow } as object) : null,
-        ]}
-      >
-        <View style={[styles.dot, { backgroundColor: online ? palette.lime : t.secondary }]} />
-        <View style={styles.texts}>
-          <Text style={[styles.title, { color: t.text }]} numberOfLines={1}>
-            {title}
-          </Text>
-          <Text style={[styles.sub, { color: t.secondary }]} numberOfLines={1}>
-            {sub}
-          </Text>
-        </View>
-        <Icon name="Target" size={16} color={t.secondary} />
-      </Pressable>
 
       <BottomSheet visible={picker} onClose={() => setPicker(false)} title="Meta de ganhos do dia">
+        <Text variant="bodyStrong" testID="meta-progresso">
+          {done ? `Meta de ${brl(meta)} batida!` : `${brl(earnings)} de ${brl(meta)} hoje`}
+        </Text>
         <Text tone="secondary" variant="small">
-          O anel do botão enche conforme você ganha no dia.
+          O anel do botão enche conforme você ganha no dia. Segure o botão por 1 segundo para{' '}
+          {online ? 'pausar' : 'ficar online'}.
         </Text>
         <View style={styles.metas}>
           {METAS.map((m) => (
@@ -257,17 +240,17 @@ export function OnlineRing({
           ))}
         </View>
       </BottomSheet>
-    </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: 'center', gap: 10 },
   disc: {
+    position: 'absolute',
+    top: -40,
     width: SIZE,
     height: SIZE,
     borderRadius: SIZE / 2,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -278,21 +261,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    minHeight: 48,
-    paddingLeft: 14,
-    paddingRight: 14,
-    paddingVertical: 7,
-    borderRadius: 999,
-    borderWidth: 1,
-    maxWidth: '100%',
-  },
-  dot: { width: 8, height: 8, borderRadius: 4 },
-  texts: { flexShrink: 1 },
-  title: { fontSize: 14, fontWeight: '700' },
-  sub: { fontSize: 12, marginTop: 1 },
   metas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
 });
