@@ -233,6 +233,7 @@ export function SwipeAction({
       accessibilityRole="button"
       accessibilityLabel={`${label}. Deslize até o fim para confirmar`}
       accessibilityState={{ disabled: off, busy }}
+      aria-disabled={off}
       accessibilityActions={[{ name: 'activate' }]}
       onAccessibilityAction={() => !off && onConfirm()}
       onLayout={(e) => setW(e.nativeEvent.layout.width)}

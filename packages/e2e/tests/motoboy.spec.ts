@@ -128,7 +128,7 @@ for (const theme of ['claro', 'escuro'] as const) {
 
     await page.goto('/entrega/o1');
     await expect(page.getByText(/Aguardando preparo · pronto em/)).toBeVisible();
-    await expect(page.getByText('Ana P.').first()).toBeVisible();
+    await expect(page.getByText('Entrega · Ana Paula').first()).toBeVisible();
     await expect(page.getByText('2× Brasa Clássico · 1× Refrigerante lata')).toBeVisible();
     await expect(page.getByText(/receber R\$\s?88,18 na entrega/)).toBeVisible();
     await expect(

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
@@ -14,25 +14,29 @@ import {
 } from '@motofreela/db';
 import { palette } from '@motofreela/ui';
 import {
-  Avatar,
-  Badge,
   Button,
-  Card,
-  CodeInput,
   EmptyState,
   FormError,
   HeroIcon,
   Icon,
-  IconButton,
   Input,
-  Keypad,
   MiniMap,
   Modal,
-  StepProgress,
+  Money,
   Text,
+  SwipeAction,
+  useCardShadow,
   useTheme,
   playSound,
 } from '@motofreela/ui/native';
+import {
+  CodeBoxes,
+  ExecHeader,
+  ExecKeypad,
+  RouteTimeline,
+  SheetTitle,
+  useSoftBg,
+} from '../../src/Exec';
 import { compressPhoto } from '../../src/photo';
 import { arrivalLabel, useRoute } from '@motofreela/auth';
 import { supabase } from '../../src/supabase';
@@ -42,13 +46,14 @@ import { useOrderCustomer } from '../../src/customer';
 
 type Step = 1 | 2 | 3 | 4 | 5;
 
-const STEPS: Record<Step, { k: string; t: string }> = {
-  1: { k: 'Etapa 1 de 5 · Retirada', t: 'A caminho da retirada' },
-  2: { k: 'Etapa 2 de 5 · Coleta', t: 'Confira e colete' },
-  3: { k: 'Etapa 3 de 5 · Em trânsito', t: 'Leve até o destino' },
-  4: { k: 'Etapa 4 de 5 · Entrega', t: 'Código do cliente' },
-  5: { k: 'Etapa 5 de 5 · Concluída', t: 'Entrega concluída' },
+const STEPS: Record<Step, string> = {
+  1: 'A caminho da retirada',
+  2: 'Confira e colete',
+  3: 'Leve até o destino',
+  4: 'Código do cliente',
+  5: 'Entrega concluída',
 };
+const MAP_H = 300;
 
 function stepOf(o: OrderRow, atDoor: boolean): Step {
   switch (o.status) {
@@ -79,10 +84,13 @@ function openNavigation(p: { lat: number; lng: number } | null) {
   );
 }
 
-/** 04 · Execução da entrega em 5 etapas, pela máquina de estados do servidor. */
+/** 44a–f · Execução da entrega em 5 etapas, pela máquina de estados do servidor. */
 export default function Entrega() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors, scheme } = useTheme();
+  const shadow = useCardShadow();
+  const soft = useSoftBg();
+  const dark = scheme === 'dark';
   const { data: dash, reload: reloadDash } = useDashboard();
   const [order, setOrder] = useState<OrderRow | null | undefined>(undefined);
   const [atDoor, setAtDoor] = useState(false);
@@ -243,13 +251,14 @@ export default function Entrega() {
     });
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)'));
+  const bg = { backgroundColor: colors.bg };
 
   if (order === undefined) {
-    return <SafeAreaView style={[styles.flex, { backgroundColor: colors.bg }]} />;
+    return <SafeAreaView style={[styles.flex, bg]} />;
   }
   if (order === null) {
     return (
-      <SafeAreaView style={[styles.flex, { backgroundColor: colors.bg, justifyContent: 'center' }]}>
+      <SafeAreaView style={[styles.flex, bg, { justifyContent: 'center' }]}>
         <EmptyState
           icon="SearchX"
           title="Entrega não encontrada"
@@ -262,7 +271,7 @@ export default function Entrega() {
   }
   if (order.status === 'cancelada') {
     return (
-      <SafeAreaView style={[styles.flex, styles.center, { backgroundColor: colors.bg }]}>
+      <SafeAreaView style={[styles.flex, styles.center, bg]}>
         <HeroIcon name="CircleX" tone="warning" />
         <Text variant="title1" align="center">
           Cancelada pelo cliente
@@ -272,7 +281,7 @@ export default function Entrega() {
           {order.cancel_reason ? `: ${order.cancel_reason}` : '.'}
         </Text>
         <Button
-          label="Voltar para oportunidades"
+          label="Voltar para ofertas"
           onPress={() => router.replace('/(tabs)/oportunidades')}
           style={styles.full}
         />
@@ -281,10 +290,11 @@ export default function Entrega() {
   }
 
   const step = stepOf(order, atDoor);
-  const s = STEPS[step];
   const toPickup = step <= 2;
   const target = toPickup ? order.pickup : order.dropoff;
   const etaKm = me && target ? Math.round(haversineKm(me, target) * 1.3 * 10) / 10 : null;
+  const etaText =
+    etaKm != null ? `${estimateMinutes(etaKm)} min · ${String(etaKm).replace('.', ',')} km` : null;
   const cash = order.payment_method === 'dinheiro';
   // No Food em dinheiro o motoboy recebe o valor do pedido inteiro (comida + entrega).
   const cashAmount = food ? food.total : order.price_total;
@@ -292,49 +302,108 @@ export default function Entrega() {
     waitingKitchen && food?.ready_at
       ? Math.round((new Date(food.ready_at).getTime() - now) / 1000)
       : null;
+  const who = customer?.name ?? order.recipient_name ?? null;
+  const card = [
+    styles.card,
+    { backgroundColor: colors.surface, borderColor: colors.border },
+    shadow,
+  ];
 
   if (step === 5) {
+    const minutes = order.duration_min ?? estimateMinutes(Number(order.distance_km)) + 10;
     return (
-      <SafeAreaView style={[styles.flex, styles.center, { backgroundColor: colors.bg }]}>
-        <HeroIcon name="CircleCheck" tone="success" />
-        <Text variant="title1" align="center">
-          Entrega concluída
-        </Text>
-        <Card tone="ink" style={styles.full}>
-          <Text variant="caption" color="#BEC2BE">
-            Adicionado aos ganhos
+      <SafeAreaView edges={['top', 'bottom']} style={[styles.flex, bg]}>
+        <ScrollView contentContainerStyle={styles.doneContent}>
+          <View style={styles.doneIcon}>
+            <Icon name="Check" size={36} strokeWidth={2.6} color={palette.graphite} />
+          </View>
+          <Text style={[styles.kicker, { color: colors.textSecondary }]}>ENTREGA CONCLUÍDA</Text>
+          <Money
+            value={order.courier_amount}
+            sign="+"
+            size={46}
+            color={dark ? palette.lime : colors.text}
+            testID="ganho-entrega"
+          />
+          <Text variant="small" tone="secondary" align="center">
+            {order.code} · {String(order.distance_km).replace('.', ',')} km · {minutes} min
           </Text>
-          <Text variant="display" color={palette.lime}>
-            + {brl(order.courier_amount)}
+          {dash ? (
+            <View style={[card, styles.stats]}>
+              <View style={styles.flex}>
+                <Text variant="caption" tone="secondary">
+                  Hoje
+                </Text>
+                <Text style={[styles.statValue, { color: colors.text }]}>{brl(dash.hoje)}</Text>
+              </View>
+              <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
+              <View style={styles.flex}>
+                <Text variant="caption" tone="secondary">
+                  Entregas hoje
+                </Text>
+                <Text style={[styles.statValue, { color: colors.text }]}>{dash.entregas_hoje}</Text>
+              </View>
+            </View>
+          ) : null}
+          {cash ? (
+            <Text variant="small" tone="secondary" align="center">
+              Pagamento em dinheiro: {brl(cashAmount)} recebidos do cliente.
+            </Text>
+          ) : null}
+          <Text variant="small" tone="secondary" align="center">
+            Problema com o cliente?{' '}
+            <Text
+              variant="small"
+              accessibilityRole="link"
+              style={[styles.link, { color: colors.text }]}
+              onPress={() => router.push({ pathname: '/denuncia', params: { pedido: order.id } })}
+            >
+              Denunciar
+            </Text>
           </Text>
-          <Text variant="small" color="#BEC2BE">
-            {order.code} · {String(order.distance_km).replace('.', ',')} km
-            {dash ? ` · Hoje: ${brl(dash.hoje)}` : ''}
-          </Text>
-        </Card>
-        {cash ? (
-          <Text tone="secondary" align="center">
-            Pagamento em dinheiro: {brl(cashAmount)} recebidos do cliente.
-          </Text>
-        ) : null}
-        <Button
-          label="Voltar para oportunidades"
-          iconRight="ArrowRight"
-          onPress={() => router.replace('/(tabs)')}
-          style={styles.full}
-        />
-        <Button
-          label="Problema com o cliente? Denunciar"
-          variant="ghost"
-          size="sm"
-          onPress={() => router.push({ pathname: '/denuncia', params: { pedido: order.id } })}
-        />
+        </ScrollView>
+        <View style={styles.footer}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Voltar para ofertas"
+            onPress={() => router.replace('/(tabs)/oportunidades')}
+            style={styles.primary}
+          >
+            <Text style={styles.primaryText}>Voltar para ofertas</Text>
+          </Pressable>
+        </View>
       </SafeAreaView>
     );
   }
 
+  const kicker = `Etapa ${step} de 5${step === 4 && who ? ` · ${who}` : ''}`;
+  const pickupLabel = `Retirada${food?.restaurant ? ` · ${food.restaurant}` : ''}`;
+  const dropLabel = `Entrega${order.recipient_name ? ` · ${order.recipient_name}` : who ? ` · ${who}` : ''}`;
+
+  const swipe =
+    step === 1
+      ? { label: 'Iniciar ida à retirada', run: () => void act(() => move('a_caminho_retirada')) }
+      : step === 2
+        ? {
+            label: waitingKitchen ? 'Aguardando a loja marcar pronto' : 'Confirmar coleta',
+            disabled: waitingKitchen,
+            run: () =>
+              void act(async () => {
+                if (await move('coletado')) await move('em_transito');
+              }),
+          }
+        : step === 3
+          ? order.status === 'coletado'
+            ? { label: 'Sair para o destino', run: () => void act(() => move('em_transito')) }
+            : { label: 'Cheguei no destino', run: () => setAtDoor(true) }
+          : {
+              label: 'Confirmar entrega',
+              disabled: codeState !== 'ok' || receivedBy.trim().length < 2,
+              run: () => void finish(),
+            };
+
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={[styles.flex, { backgroundColor: colors.bg }]}>
+    <SafeAreaView edges={['top', 'bottom']} style={[styles.flex, bg]}>
       <View style={styles.map}>
         <MiniMap
           pickup={order.pickup}
@@ -342,117 +411,97 @@ export default function Entrega() {
           courier={me}
           path={route?.path}
           eta={route ? arrivalLabel(route.minutes) : null}
-          variant={scheme === 'dark' ? 'dark' : 'light'}
-          padding={{ top: 80, bottom: 40 }}
-          height={220}
+          variant={dark ? 'dark' : 'light'}
+          padding={{ top: 96, bottom: 56, left: 40, right: 40 }}
+          height={step === 4 ? MAP_H - 70 : MAP_H}
         />
         <View style={styles.mapTop}>
-          <IconButton icon="ArrowLeft" accessibilityLabel="Voltar" onPress={back} />
-          <View style={[styles.pill, { backgroundColor: palette.graphite }]}>
-            <Text variant="small" color={palette.lime}>
-              {brl(order.courier_amount)}
-            </Text>
-            <Text variant="caption" color="#BEC2BE">
-              {order.code}
-            </Text>
-          </View>
-          <Button
-            label="SOS"
-            variant="danger"
-            size="sm"
-            iconLeft="Siren"
-            onPress={() => setSos(true)}
+          <ExecHeader
+            amount={order.courier_amount}
+            code={order.code}
+            step={step}
+            onBack={back}
+            onSos={() => setSos(true)}
           />
         </View>
       </View>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <StepProgress total={5} current={step} />
-        <Text variant="caption" tone="secondary">
-          {s.k}
-        </Text>
-        <View style={styles.row}>
-          <Text variant="title1" style={styles.flex}>
-            {s.t}
-          </Text>
-          {etaKm != null && step !== 4 ? (
-            <Badge
-              label={`${estimateMinutes(etaKm)} min · ${String(etaKm).replace('.', ',')} km`}
-              tone="neutral"
-              icon="Navigation"
+      <View style={[styles.sheet, bg]}>
+        <View style={[styles.handle, { backgroundColor: colors.border }]} />
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <SheetTitle kicker={kicker} title={STEPS[step]} />
+
+          {step !== 4 ? (
+            <RouteTimeline
+              stops={[
+                {
+                  kind: 'retirada',
+                  label: pickupLabel,
+                  address: formatPoint(order.pickup),
+                  detail: toPickup ? etaText : null,
+                  state: toPickup ? 'atual' : 'feito',
+                },
+                {
+                  kind: 'entrega',
+                  label: dropLabel,
+                  address: formatPoint(order.dropoff),
+                  detail: !toPickup ? etaText : null,
+                  state: toPickup ? 'depois' : 'atual',
+                  avatar:
+                    customer?.avatar_url && !toPickup
+                      ? { url: customer.avatar_url, name: customer.name }
+                      : null,
+                },
+              ]}
+              actions={[
+                {
+                  icon: 'Navigation',
+                  label: 'Navegar',
+                  primary: true,
+                  onPress: () => openNavigation(target),
+                },
+                {
+                  icon: 'MessageCircle',
+                  label: 'Chat',
+                  onPress: () => router.push({ pathname: '/chat/[id]', params: { id: order.id } }),
+                },
+                ...(order.recipient_phone && !toPickup
+                  ? [
+                      {
+                        icon: 'Phone' as const,
+                        label: 'Ligar',
+                        onPress: () => void Linking.openURL(`tel:${order.recipient_phone}`),
+                      },
+                    ]
+                  : []),
+              ]}
             />
           ) : null}
-        </View>
 
-        {customer ? (
-          <View style={[styles.customer, { backgroundColor: colors.surface }]}>
-            <Avatar url={customer.avatar_url} name={customer.name} size={44} radius={14} />
-            <View style={styles.flex}>
-              <Text variant="caption" tone="secondary">
-                {customer.company ? `Cliente · ${customer.company}` : 'Cliente'}
-              </Text>
-              <Text variant="bodyStrong" numberOfLines={1}>
-                {customer.name}
-              </Text>
-            </View>
-            {!customer.avatar_url ? (
-              <Text variant="caption" tone="tertiary">
-                sem foto
-              </Text>
-            ) : null}
-          </View>
-        ) : null}
-
-        {step !== 4 ? (
-          <Card>
-            <View style={styles.row}>
-              <HeroIcon name={toPickup ? 'Store' : 'House'} tone="lime" />
-              <View style={styles.flex}>
-                <Text variant="caption" tone="secondary">
-                  {toPickup ? 'Retirada' : `Destino · ${order.recipient_name ?? 'quem recebe'}`}
-                </Text>
-                <Text variant="title3">{formatPoint(target)}</Text>
-              </View>
-            </View>
-            <View style={styles.actionsRow}>
-              <Button
-                label="Navegar"
-                variant="outline"
-                size="sm"
-                iconLeft="Navigation"
-                style={styles.flex}
-                onPress={() => openNavigation(target)}
-              />
-              <Button
-                label="Chat"
-                variant="outline"
-                size="sm"
-                iconLeft="MessageCircle"
-                style={styles.flex}
-                onPress={() => router.push({ pathname: '/chat/[id]', params: { id: order.id } })}
-              />
-              {order.recipient_phone && !toPickup ? (
-                <Button
-                  label="Ligar"
-                  variant="outline"
-                  size="sm"
-                  iconLeft="Phone"
-                  style={styles.flex}
-                  onPress={() => void Linking.openURL(`tel:${order.recipient_phone}`)}
+          {food && step <= 2 ? (
+            <View
+              style={[
+                styles.food,
+                {
+                  backgroundColor: waitingKitchen ? colors.primarySoft : colors.surface,
+                  borderColor: waitingKitchen ? 'transparent' : colors.border,
+                },
+              ]}
+            >
+              <View style={styles.foodIcon}>
+                <Icon
+                  name={waitingKitchen ? 'ChefHat' : 'PackageCheck'}
+                  size={20}
+                  color={palette.graphite}
                 />
-              ) : null}
-            </View>
-          </Card>
-        ) : null}
-
-        {food && step <= 2 ? (
-          <Card tone={waitingKitchen ? 'limeSoft' : 'surface'}>
-            <View style={styles.row}>
-              <HeroIcon name={waitingKitchen ? 'ChefHat' : 'PackageCheck'} tone="lime" />
+              </View>
               <View style={styles.flex}>
-                <Text variant="caption" tone="secondary">
-                  Food · {food.restaurant} · {food.code}
+                <Text variant="caption" tone="secondary" numberOfLines={2}>
+                  Food · {food.code}
+                  {food.items?.length
+                    ? ` · ${food.items.map((i) => `${i.qty}× ${i.name}`).join(' · ')}`
+                    : ''}
                 </Text>
-                <Text variant="title3">
+                <Text style={[styles.foodTitle, { color: colors.text }]}>
                   {waitingKitchen
                     ? readyIn != null && readyIn > 0
                       ? `Aguardando preparo · pronto em ${Math.floor(readyIn / 60)}:${String(readyIn % 60).padStart(2, '0')}`
@@ -461,124 +510,92 @@ export default function Entrega() {
                 </Text>
               </View>
             </View>
-            {food.items?.length ? (
-              <Text variant="small" tone="secondary" style={styles.items}>
-                {food.items.map((i) => `${i.qty}× ${i.name}`).join(' · ')}
-              </Text>
-            ) : null}
-          </Card>
-        ) : null}
+          ) : null}
 
-        {step === 2 ? (
-          <Card>
-            <Text variant="title3">Confira antes de sair</Text>
-            {[
-              food
-                ? 'Confira os itens com a loja e se a embalagem está lacrada'
-                : 'O pacote está fechado e sem danos',
-              order.notes ? `Observação: ${order.notes}` : 'Tamanho e peso conferem com o pedido',
-              cash
-                ? `Pagamento em dinheiro: receber ${brl(cashAmount)} na entrega`
-                : `Pago no app (${PAYMENT_LABEL[order.payment_method]})`,
-            ].map((t) => (
-              <View key={t} style={styles.check}>
-                <Icon name="Check" size={16} color={palette.success} />
-                <Text variant="small" style={styles.flex}>
-                  {t}
-                </Text>
-              </View>
-            ))}
-          </Card>
-        ) : null}
-
-        {step === 4 ? (
-          <>
-            <CodeInput
-              value={code}
-              onChange={(v) => void typeCode(v)}
-              length={4}
-              state={codeState}
-              hint={busy ? 'Conferindo…' : codeHint}
-            />
-            {codeState === 'ok' ? (
-              <Card>
-                <Input
-                  label="Quem recebeu"
-                  value={receivedBy}
-                  onChangeText={setReceivedBy}
-                  placeholder="Nome de quem recebeu"
-                />
-                <Button
-                  label={
-                    photo ? 'Foto do comprovante adicionada' : 'Foto do comprovante (opcional)'
-                  }
-                  variant={photo ? 'secondary' : 'dashed'}
-                  size="sm"
-                  iconLeft={photo ? 'CircleCheck' : 'Camera'}
-                  onPress={() => void pickPhoto()}
-                />
-                {cash ? (
-                  <Text variant="small" tone="secondary">
-                    Receba {brl(cashAmount)} em dinheiro antes de concluir.
+          {step === 2 ? (
+            <View style={card}>
+              <Text style={[styles.cardTitle, { color: colors.text }]}>Confira antes de sair</Text>
+              {[
+                food
+                  ? 'Confira os itens com a loja e se a embalagem está lacrada'
+                  : 'O pacote está fechado e sem danos',
+                order.notes ? `Observação: ${order.notes}` : 'Tamanho e peso conferem com o pedido',
+                cash
+                  ? `Pagamento em dinheiro: receber ${brl(cashAmount)} na entrega`
+                  : `Pago no app (${PAYMENT_LABEL[order.payment_method]})`,
+              ].map((t) => (
+                <View key={t} style={styles.check}>
+                  <View style={[styles.checkIcon, { backgroundColor: colors.primarySoft }]}>
+                    <Icon name="Check" size={13} strokeWidth={2.6} color={colors.onPrimarySoft} />
+                  </View>
+                  <Text variant="small" style={styles.flex}>
+                    {t}
                   </Text>
-                ) : null}
-              </Card>
-            ) : (
-              <Keypad
-                disabled={busy}
-                onKey={(k) =>
-                  void typeCode(k === 'del' ? code.slice(0, -1) : (code + k).slice(0, 4))
-                }
-              />
-            )}
-          </>
-        ) : null}
-        <FormError message={error} />
-      </ScrollView>
-      <View style={styles.footer}>
-        {step === 1 ? (
-          <Button
-            label="Iniciar ida à retirada"
-            iconRight="ArrowRight"
-            loading={busy}
-            onPress={() => void act(() => move('a_caminho_retirada'))}
+                </View>
+              ))}
+            </View>
+          ) : null}
+
+          {step === 4 ? (
+            <>
+              <CodeBoxes value={code} length={4} state={codeState} />
+              <Text
+                variant="small"
+                tone={codeState === 'erro' ? undefined : 'secondary'}
+                color={codeState === 'erro' ? colors.error : undefined}
+                accessibilityLiveRegion="polite"
+              >
+                {busy ? 'Conferindo…' : codeHint}
+              </Text>
+              {codeState === 'ok' ? (
+                <View style={card}>
+                  <Input
+                    label="Quem recebeu"
+                    value={receivedBy}
+                    onChangeText={setReceivedBy}
+                    placeholder="Nome de quem recebeu"
+                  />
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      photo ? 'Foto do comprovante adicionada' : 'Foto do comprovante (opcional)'
+                    }
+                    onPress={() => void pickPhoto()}
+                    style={[styles.photo, { backgroundColor: soft }]}
+                  >
+                    <Icon name={photo ? 'CircleCheck' : 'Camera'} size={18} color={colors.text} />
+                    <Text style={[styles.photoText, { color: colors.text }]}>
+                      {photo ? 'Foto do comprovante adicionada' : 'Foto do comprovante (opcional)'}
+                    </Text>
+                  </Pressable>
+                  {cash ? (
+                    <Text variant="small" tone="secondary">
+                      Receba {brl(cashAmount)} em dinheiro antes de concluir.
+                    </Text>
+                  ) : null}
+                </View>
+              ) : (
+                <ExecKeypad
+                  disabled={busy}
+                  onKey={(k) =>
+                    void typeCode(k === 'del' ? code.slice(0, -1) : (code + k).slice(0, 4))
+                  }
+                />
+              )}
+            </>
+          ) : null}
+          <FormError message={error} />
+        </ScrollView>
+        <View style={styles.footer}>
+          <SwipeAction
+            key={swipe.label}
+            label={swipe.label}
+            disabled={swipe.disabled}
+            busy={busy && step !== 3}
+            onConfirm={swipe.run}
+            testID="exec-deslizar"
           />
-        ) : step === 2 ? (
-          <Button
-            label={waitingKitchen ? 'Aguardando a loja marcar pronto' : 'Confirmar coleta'}
-            iconRight="ArrowRight"
-            loading={busy}
-            disabled={waitingKitchen}
-            onPress={() =>
-              void act(async () => {
-                if (await move('coletado')) await move('em_transito');
-              })
-            }
-          />
-        ) : step === 3 ? (
-          order.status === 'coletado' ? (
-            <Button
-              label="Sair para o destino"
-              iconRight="ArrowRight"
-              loading={busy}
-              onPress={() => void act(() => move('em_transito'))}
-            />
-          ) : (
-            <Button
-              label="Cheguei no destino"
-              iconRight="ArrowRight"
-              onPress={() => setAtDoor(true)}
-            />
-          )
-        ) : (
-          <Button
-            label="Confirmar entrega"
-            iconRight="ArrowRight"
-            loading={busy}
-            disabled={codeState !== 'ok' || receivedBy.trim().length < 2}
-            onPress={() => void finish()}
-          />
-        )}
+        </View>
       </View>
 
       <Modal
@@ -604,28 +621,81 @@ const styles = StyleSheet.create({
   full: { alignSelf: 'stretch' },
   center: { alignItems: 'center', justifyContent: 'center', gap: 14, padding: 24 },
   map: { position: 'relative' },
-  mapTop: {
-    position: 'absolute',
-    top: 10,
-    left: 12,
-    right: 12,
+  mapTop: { position: 'absolute', top: 10, left: 12, right: 12 },
+  sheet: {
+    flex: 1,
+    marginTop: -26,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    overflow: 'hidden',
+  },
+  handle: { width: 38, height: 4, borderRadius: 2, alignSelf: 'center', marginTop: 8 },
+  content: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 16, gap: 14 },
+  card: { borderRadius: 24, borderWidth: 1, padding: 16, gap: 10 },
+  cardTitle: { fontSize: 15, fontWeight: '700' },
+  check: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  checkIcon: {
+    width: 22,
+    height: 22,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  food: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: 12,
+    borderRadius: 20,
+    borderWidth: 1,
+    padding: 12,
   },
-  pill: {
+  foodIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 13,
+    backgroundColor: palette.lime,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  foodTitle: { fontSize: 14, fontWeight: '700', marginTop: 1 },
+  photo: {
+    height: 48,
+    borderRadius: 15,
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
-    alignItems: 'center',
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
   },
-  content: { padding: 20, gap: 14 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  actionsRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
-  check: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
-  footer: { padding: 16 },
-  customer: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 18 },
-  items: { marginTop: 10 },
+  photoText: { fontSize: 14, fontWeight: '600' },
+  footer: { paddingHorizontal: 14, paddingTop: 6, paddingBottom: 14 },
+  primary: {
+    height: 58,
+    borderRadius: 19,
+    backgroundColor: palette.lime,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primaryText: { fontSize: 16, fontWeight: '700', color: palette.graphite },
+  doneContent: {
+    flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    padding: 20,
+  },
+  doneIcon: {
+    width: 84,
+    height: 84,
+    borderRadius: 42,
+    backgroundColor: palette.lime,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 34,
+    boxShadow: '0 0 0 14px rgba(203,250,56,.25), 0 0 0 30px rgba(203,250,56,.12)',
+  },
+  kicker: { fontSize: 12, fontWeight: '700', letterSpacing: 0.7 },
+  stats: { flexDirection: 'row', alignSelf: 'stretch', gap: 14, marginTop: 10 },
+  statDivider: { width: 1, alignSelf: 'stretch' },
+  statValue: { fontSize: 17, fontWeight: '800', letterSpacing: -0.4, marginTop: 2 },
+  link: { fontWeight: '700', textDecorationLine: 'underline' },
 });
