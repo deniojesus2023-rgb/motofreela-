@@ -29,6 +29,8 @@ export interface Dashboard {
   saldo: number;
   entregas_hoje: number;
   ofertas_abertas: number;
+  /** Minutos online hoje. */
+  online_min?: number;
 }
 
 export type OfferRow = {

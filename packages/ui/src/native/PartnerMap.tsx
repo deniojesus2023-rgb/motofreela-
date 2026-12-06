@@ -1,0 +1,185 @@
+import { useMemo, useState } from 'react';
+import { Platform, StyleSheet, View } from 'react-native';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import { PARTNER_THEME, type LatLng, type MapVariant } from '../../maps';
+import { LogoSymbol } from './Logo';
+import { PartnerGoogleMap } from './PartnerGoogleMap';
+import { getMapsKey } from './Tracking';
+
+export interface PartnerMapProps {
+  variant: MapVariant;
+  /** Posição do parceiro (centro do mapa). */
+  me: LatLng | null;
+  /** Ofertas abertas perto (retirada). */
+  offers?: LatLng[];
+  /** Muda a cada toque em "recentralizar". */
+  recenter?: number;
+}
+
+/** Mapa em tela cheia do Início do parceiro (41a/41b). Sem chave do Google, mapa desenhado. */
+export function PartnerMap({ variant, me, offers = [], recenter = 0 }: PartnerMapProps) {
+  const drawn = <DrawnPartnerMap variant={variant} me={me} offers={offers} />;
+  const key = getMapsKey();
+  if (Platform.OS !== 'web' || !key) return drawn;
+  return (
+    <PartnerGoogleMap
+      apiKey={key}
+      variant={variant}
+      me={me}
+      offers={offers}
+      recenter={recenter}
+      fallback={drawn}
+    />
+  );
+}
+
+/** Gerador simples e fixo: o desenho das ruas é sempre o mesmo. */
+function seeded(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+const VW = 370;
+const VH = 824;
+/** Pixels por km no mapa desenhado (ofertas a até ~1,6 km ficam visíveis). */
+const PX_PER_KM = 110;
+
+function DrawnPartnerMap({ variant, me, offers }: Omit<PartnerMapProps, 'recenter'>) {
+  const t = PARTNER_THEME[variant];
+  const [size, setSize] = useState({ w: VW, h: VH });
+  const streets = useMemo(() => {
+    const r = seeded(41);
+    return Array.from({ length: 48 }, () => {
+      const x = r() * VW;
+      const y = r() * VH;
+      const a = r() * Math.PI;
+      const len = 80 + r() * 180;
+      return {
+        d: `M${x.toFixed(0)} ${y.toFixed(0)} L${(x + Math.cos(a) * len).toFixed(0)} ${(y + Math.sin(a) * len).toFixed(0)}`,
+        w: 2 + r() * 2,
+      };
+    });
+  }, []);
+  const cx = size.w / 2;
+  const cy = size.h * 0.53;
+  const dots = (offers ?? [])
+    .map((o) => {
+      if (!me) return null;
+      const dx = (o.lng - me.lng) * 111.32 * Math.cos((me.lat * Math.PI) / 180) * PX_PER_KM;
+      const dy = -(o.lat - me.lat) * 110.57 * PX_PER_KM;
+      const x = cx + dx;
+      const y = cy + dy;
+      return x > 12 && x < size.w - 12 && y > 12 && y < size.h - 12 ? { x, y } : null;
+    })
+    .filter(Boolean) as { x: number; y: number }[];
+
+  return (
+    <View
+      style={[StyleSheet.absoluteFill, { backgroundColor: t.map.terrain }]}
+      onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+      accessibilityLabel="Mapa perto de você"
+      accessible
+    >
+      <Svg
+        width="100%"
+        height="100%"
+        viewBox={`0 0 ${VW} ${VH}`}
+        preserveAspectRatio="xMidYMid slice"
+        style={StyleSheet.absoluteFill}
+      >
+        <Rect width={VW} height={VH} fill={t.map.terrain} />
+        {[
+          [40, 330, 46, 38],
+          [150, 470, 32, 26],
+          [300, 560, 48, 40],
+          [200, 650, 36, 30],
+          [330, 160, 40, 30],
+          [30, 700, 30, 40],
+        ].map(([x, y, w, h], i) => (
+          <Rect key={i} x={x} y={y} width={w} height={h} rx={6} fill={t.map.park} opacity={0.9} />
+        ))}
+        {streets.map((s, i) => (
+          <Path
+            key={i}
+            d={s.d}
+            stroke={t.map.street}
+            strokeWidth={s.w}
+            strokeLinecap="round"
+            fill="none"
+          />
+        ))}
+        {[
+          'M-20 380 C80 360 180 420 400 380',
+          'M100 -10 C120 200 90 500 170 860',
+          'M300 -10 C280 300 200 520 150 860',
+          'M-20 620 C120 580 240 660 400 600',
+          'M-20 160 L400 250',
+        ].map((d) => (
+          <Path
+            key={d}
+            d={d}
+            stroke={t.map.avenue}
+            strokeWidth={7}
+            strokeLinecap="round"
+            fill="none"
+          />
+        ))}
+      </Svg>
+      {/* Pontos e posição em coordenadas da tela (não escalam com o desenho). */}
+      <Svg width={size.w} height={size.h} style={StyleSheet.absoluteFill} pointerEvents="none">
+        {me ? (
+          <>
+            <Circle cx={cx} cy={cy} r={80} fill="#CBFA38" opacity={t.halo[1]} />
+            <Circle cx={cx} cy={cy} r={48} fill="#CBFA38" opacity={t.halo[0]} />
+          </>
+        ) : null}
+        {dots.map((d, i) => (
+          <Circle key={`h${i}`} cx={d.x} cy={d.y} r={9} fill="#FFFFFF" opacity={0.12} />
+        ))}
+        {dots.map((d, i) => (
+          <Circle
+            key={`d${i}`}
+            cx={d.x}
+            cy={d.y}
+            r={5.5}
+            fill="#FFFFFF"
+            stroke={t.offerStroke ?? undefined}
+            strokeWidth={t.offerStroke ? 1 : 0}
+          />
+        ))}
+      </Svg>
+      {me ? (
+        <View
+          testID="mapa-parceiro"
+          pointerEvents="none"
+          style={[
+            styles.me,
+            { left: cx - 20, top: cy - 20 },
+            Platform.OS === 'web' ? meGlow : null,
+          ]}
+        >
+          <LogoSymbol size={22} on="limao" />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const meGlow = {
+  boxShadow: '0 0 0 4px rgba(203,250,56,.25), 0 0 24px rgba(203,250,56,.55)',
+} as object;
+
+const styles = StyleSheet.create({
+  me: {
+    position: 'absolute',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#CBFA38',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

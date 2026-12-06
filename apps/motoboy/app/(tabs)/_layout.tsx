@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { TabBar } from '@motofreela/ui/native';
+import { PartnerTabBar } from '@motofreela/ui/native';
 import { MOTOBOY_TABS, type MotoboyTab } from '../../src/tabs';
 import {
   useIncomingOffers,
@@ -16,10 +16,12 @@ export default function TabsLayout() {
   useNotificationSounds();
   return (
     <Tabs
+      initialRouteName="index"
       screenOptions={{ headerShown: false }}
       tabBar={({ state, navigation }) => (
-        <TabBar<MotoboyTab>
+        <PartnerTabBar<MotoboyTab>
           items={MOTOBOY_TABS}
+          center="index"
           active={state.routes[state.index]?.name as MotoboyTab}
           onChange={(key) => navigation.navigate(key)}
         />

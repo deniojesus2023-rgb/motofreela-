@@ -18,7 +18,7 @@ import {
   Screen,
   Segmented,
   Switch,
-  TAB_BAR_CLEARANCE,
+  PARTNER_TAB_BAR_CLEARANCE,
   Text,
   useInstallState,
   useTheme,
@@ -128,7 +128,7 @@ export default function Perfil() {
   const published = page?.status === 'publicada';
 
   return (
-    <Screen bottomInset={TAB_BAR_CLEARANCE}>
+    <Screen bottomInset={PARTNER_TAB_BAR_CLEARANCE}>
       <View style={styles.head}>
         <Avatar
           url={profile.avatar_url}

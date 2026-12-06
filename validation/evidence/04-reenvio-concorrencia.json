@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-05T17:30:39.236Z",
+  "at": "2026-12-06T01:07:37.686Z",
   "results": [
     {
       "name": "clique duplo (2 envios simultâneos) gera 1 pedido",
@@ -74,7 +74,7 @@
     {
       "name": "cancelar × aceitar ao mesmo tempo: estado final coerente",
       "ok": true,
-      "detail": "cliente:ok · loja:Este pedido já foi respondido → cancelado, entregas ativas 0"
+      "detail": "cliente:A loja já começou o preparo. Fale com o suporte para cancelar. · loja:ok → em_preparo, entregas ativas 1"
     }
   ]
 }

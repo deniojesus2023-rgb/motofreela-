@@ -1,0 +1,109 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import {
+  createHtmlMarker,
+  loadGoogleMaps,
+  offerDotHtml,
+  PARTNER_THEME,
+  partnerMapOptions,
+  partnerMeHtml,
+  type HtmlMarker,
+} from '../../maps';
+import type { PartnerGoogleMapProps } from './PartnerGoogleMap';
+
+export type { PartnerGoogleMapProps } from './PartnerGoogleMap';
+
+/** Mapa em tela cheia do Início do parceiro (Google Maps JS, estilo 41a/41b). */
+export function PartnerGoogleMap({
+  apiKey,
+  variant,
+  me,
+  offers,
+  recenter,
+  fallback,
+}: PartnerGoogleMapProps) {
+  const host = useRef<any>(null);
+  const g = useRef<any>(null);
+  const map = useRef<any>(null);
+  const meMarker = useRef<HtmlMarker | null>(null);
+  const dots = useRef<HtmlMarker[]>([]);
+  const centered = useRef(false);
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    loadGoogleMaps(apiKey)
+      .then((google) => {
+        if (!alive || !host.current) return;
+        g.current = google;
+        map.current = new google.maps.Map(host.current, partnerMapOptions(variant));
+        setReady(true);
+      })
+      .catch(() => alive && setFailed(true));
+    return () => {
+      alive = false;
+    };
+  }, [apiKey]);
+
+  // Troca de tema sem recriar o mapa (o fundo já tem a cor do terreno, sem piscar).
+  useEffect(() => {
+    if (!ready) return;
+    map.current.setOptions({
+      styles: partnerMapOptions(variant).styles,
+      backgroundColor: PARTNER_THEME[variant].map.terrain,
+    });
+    meMarker.current?.setHtml(partnerMeHtml(variant));
+    dots.current.forEach((d) => d.setHtml(offerDotHtml(variant)));
+  }, [ready, variant]);
+
+  useEffect(() => {
+    if (!ready || !me) return;
+    if (!meMarker.current)
+      meMarker.current = createHtmlMarker(g.current, map.current, {
+        position: me,
+        html: partnerMeHtml(variant),
+        zIndex: 5,
+      });
+    else meMarker.current.setPosition(me);
+    if (!centered.current) {
+      centered.current = true;
+      map.current.setCenter(me);
+    }
+  }, [ready, me?.lat, me?.lng]);
+
+  useEffect(() => {
+    if (ready && me && recenter) map.current.panTo(me);
+  }, [recenter]);
+
+  const offersKey = offers.map((o) => `${o.lat.toFixed(5)},${o.lng.toFixed(5)}`).join(';');
+  useEffect(() => {
+    if (!ready) return;
+    dots.current.forEach((d) => d.remove());
+    dots.current = offers.map((o) =>
+      createHtmlMarker(g.current, map.current, {
+        position: o,
+        html: offerDotHtml(variant),
+        zIndex: 4,
+      }),
+    );
+  }, [ready, offersKey]);
+
+  useEffect(
+    () => () => {
+      meMarker.current?.remove();
+      dots.current.forEach((d) => d.remove());
+    },
+    [],
+  );
+
+  if (failed) return <>{fallback}</>;
+  return (
+    <View
+      style={[StyleSheet.absoluteFill, { backgroundColor: PARTNER_THEME[variant].map.terrain }]}
+    >
+      <View ref={host} style={StyleSheet.absoluteFill} />
+    </View>
+  );
+}
