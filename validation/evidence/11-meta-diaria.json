@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-06T12:37:32.377Z",
+  "results": [
+    {
+      "name": "meta começa em R$ 200",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "parceiro salva a própria meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "outra sessão do parceiro lê a mesma meta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "outro parceiro não muda a meta dele",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "meta fora do limite é recusada",
+      "ok": true,
+      "detail": "new row for relation \"couriers\" violates check constraint \"couriers_daily_goal_range\""
+    }
+  ]
+}
