@@ -6,6 +6,7 @@
 import mapaClaro from './mapa-claro.json';
 import mapaEscuro from './mapa-escuro.json';
 import { MARKER_SVG } from './markers';
+import { motinhaHtml } from './motinha';
 import { MAP_THEME, MARKER_SIZE, PARTNER_THEME, type MapVariant, type MarkerKind } from './theme';
 
 export interface LatLng {
@@ -76,15 +77,12 @@ export function partnerMapOptions(v: MapVariant) {
   };
 }
 
-const SYMBOL_SVG = (size: number, color = '#131713') =>
-  `<svg viewBox="0 0 48 48" width="${size}" height="${size}" style="display:block"><path d="M8 25 C8 16 12 11 18 11 L26.5 36" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M31.5 11 L40 36" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round"/><circle cx="8" cy="37" r="4" fill="${color}"/></svg>`;
-
-/** Posição do parceiro: círculo limão de 40 px com o símbolo e dois halos (48 e 80 px de raio). */
-export function partnerMeHtml(v: MapVariant): string {
+/** Posição do parceiro: a motinha vista de cima (gira com `rotateMotinha`) sobre dois halos. */
+export function partnerMeHtml(v: MapVariant, deg = 0): string {
   const [h1, h2] = PARTNER_THEME[v].halo;
   const ring = (r: number, o: number) =>
     `<span style="position:absolute;left:50%;top:50%;width:${r * 2}px;height:${r * 2}px;margin:-${r}px 0 0 -${r}px;border-radius:50%;background:rgba(203,250,56,${o})"></span>`;
-  return `<div data-testid="mapa-parceiro" style="position:relative;width:40px;height:40px">${ring(80, h2)}${ring(48, h1)}<div style="position:absolute;inset:0;border-radius:50%;background:#CBFA38;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgba(203,250,56,.25),0 0 24px rgba(203,250,56,.55)">${SYMBOL_SVG(22)}</div></div>`;
+  return `<div data-testid="mapa-parceiro" style="position:relative;width:50px;height:50px">${ring(80, h2)}${ring(48, h1)}<div style="position:absolute;inset:0">${motinhaHtml(deg)}</div></div>`;
 }
 
 /** Oferta próxima: ponto branco de 11 px com halo leve (contorno no claro). */

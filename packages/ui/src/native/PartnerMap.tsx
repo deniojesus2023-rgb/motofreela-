@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, G, Image as SvgImage, Path, Rect } from 'react-native-svg';
 import { PARTNER_THEME, type LatLng, type MapVariant } from '../../maps';
-import { LogoSymbol } from './Logo';
+import { headingTracker, MOTINHA_SIZE, motinhaUri } from '../../maps/motinha';
 import { PartnerGoogleMap } from './PartnerGoogleMap';
 import { getMapsKey } from './Tracking';
 
@@ -50,6 +50,8 @@ const PX_PER_KM = 110;
 function DrawnPartnerMap({ variant, me, offers }: Omit<PartnerMapProps, 'recenter'>) {
   const t = PARTNER_THEME[variant];
   const [size, setSize] = useState({ w: VW, h: VH });
+  const heading = useRef(headingTracker());
+  const deg = me ? heading.current.next('me', me) : 0;
   const streets = useMemo(() => {
     const r = seeded(41);
     return Array.from({ length: 48 }, () => {
@@ -152,34 +154,25 @@ function DrawnPartnerMap({ variant, me, offers }: Omit<PartnerMapProps, 'recente
         ))}
       </Svg>
       {me ? (
-        <View
+        // A motinha vista de cima, virada para onde o parceiro está indo.
+        <Svg
           testID="mapa-parceiro"
+          width={size.w}
+          height={size.h}
+          style={StyleSheet.absoluteFill}
           pointerEvents="none"
-          style={[
-            styles.me,
-            { left: cx - 20, top: cy - 20 },
-            Platform.OS === 'web' ? meGlow : null,
-          ]}
         >
-          <LogoSymbol size={22} on="limao" />
-        </View>
+          <G transform={`rotate(${deg} ${cx} ${cy})`}>
+            <SvgImage
+              href={motinhaUri}
+              x={cx - MOTINHA_SIZE.w / 2}
+              y={cy - MOTINHA_SIZE.h / 2}
+              width={MOTINHA_SIZE.w}
+              height={MOTINHA_SIZE.h}
+            />
+          </G>
+        </Svg>
       ) : null}
     </View>
   );
 }
-
-const meGlow = {
-  boxShadow: '0 0 0 4px rgba(203,250,56,.25), 0 0 24px rgba(203,250,56,.55)',
-} as object;
-
-const styles = StyleSheet.create({
-  me: {
-    position: 'absolute',
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#CBFA38',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

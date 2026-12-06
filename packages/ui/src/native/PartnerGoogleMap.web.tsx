@@ -3,11 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import {
   createHtmlMarker,
+  headingTracker,
   loadGoogleMaps,
   offerDotHtml,
   PARTNER_THEME,
   partnerMapOptions,
   partnerMeHtml,
+  rotateMotinha,
   type HtmlMarker,
 } from '../../maps';
 import type { PartnerGoogleMapProps } from './PartnerGoogleMap';
@@ -29,6 +31,8 @@ export function PartnerGoogleMap({
   const meMarker = useRef<HtmlMarker | null>(null);
   const dots = useRef<HtmlMarker[]>([]);
   const centered = useRef(false);
+  const heading = useRef(headingTracker());
+  const deg = useRef(0);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -54,19 +58,24 @@ export function PartnerGoogleMap({
       styles: partnerMapOptions(variant).styles,
       backgroundColor: PARTNER_THEME[variant].map.terrain,
     });
-    meMarker.current?.setHtml(partnerMeHtml(variant));
+    meMarker.current?.setHtml(partnerMeHtml(variant, deg.current));
     dots.current.forEach((d) => d.setHtml(offerDotHtml(variant)));
   }, [ready, variant]);
 
   useEffect(() => {
     if (!ready || !me) return;
+    // A motinha aponta para onde o parceiro está indo.
+    deg.current = heading.current.next('me', me);
     if (!meMarker.current)
       meMarker.current = createHtmlMarker(g.current, map.current, {
         position: me,
-        html: partnerMeHtml(variant),
+        html: partnerMeHtml(variant, deg.current),
         zIndex: 5,
       });
-    else meMarker.current.setPosition(me);
+    else {
+      rotateMotinha(meMarker.current.el, deg.current);
+      meMarker.current.setPosition(me);
+    }
     if (!centered.current) {
       centered.current = true;
       map.current.setCenter(me);
