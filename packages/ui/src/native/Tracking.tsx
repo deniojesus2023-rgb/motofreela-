@@ -44,6 +44,7 @@ let mapsKey = '';
 export function setMapsKey(key: string | undefined) {
   mapsKey = key ?? '';
 }
+export const getMapsKey = () => mapsKey;
 
 /** Mapa da entrega: Google Maps no estilo da marca, ou o mapa desenhado (sem chave / nativo). */
 export function MiniMap(props: MiniMapProps) {

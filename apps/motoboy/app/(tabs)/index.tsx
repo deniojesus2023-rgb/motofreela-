@@ -16,7 +16,7 @@ import {
   Screen,
   SectionLabel,
   Skeleton,
-  TAB_BAR_CLEARANCE,
+  PARTNER_TAB_BAR_CLEARANCE,
   Text,
   useTheme,
 } from '@motofreela/ui/native';
@@ -84,7 +84,7 @@ export default function Inicio() {
 
   const pending = offers ?? [];
   return (
-    <Screen bottomInset={TAB_BAR_CLEARANCE}>
+    <Screen bottomInset={PARTNER_TAB_BAR_CLEARANCE}>
       <View style={styles.header}>
         <View style={[styles.avatar, { backgroundColor: palette.graphite }]}>
           <Text variant="title3" color={palette.lime}>

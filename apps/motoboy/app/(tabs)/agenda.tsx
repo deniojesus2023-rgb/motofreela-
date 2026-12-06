@@ -19,7 +19,7 @@ import {
   Screen,
   Segmented,
   SectionLabel,
-  TAB_BAR_CLEARANCE,
+  PARTNER_TAB_BAR_CLEARANCE,
   Text,
   useTheme,
 } from '@motofreela/ui/native';
@@ -167,7 +167,7 @@ export default function Agenda() {
   const st = PERIODOS.map((p) => statusOf(day, p));
 
   return (
-    <Screen bottomInset={TAB_BAR_CLEARANCE}>
+    <Screen bottomInset={PARTNER_TAB_BAR_CLEARANCE}>
       <Text variant="title1" style={{ marginTop: 8 }}>
         Agenda
       </Text>

@@ -901,6 +901,9 @@ export type Database = {
           last_lng: number | null;
           last_seen_at: string | null;
           online: boolean;
+          online_day: string | null;
+          online_day_seconds: number;
+          online_since: string | null;
           profile_id: string;
           rating_avg: number;
           rating_count: number;
@@ -920,6 +923,9 @@ export type Database = {
           last_lng?: number | null;
           last_seen_at?: string | null;
           online?: boolean;
+          online_day?: string | null;
+          online_day_seconds?: number;
+          online_since?: string | null;
           profile_id: string;
           rating_avg?: number;
           rating_count?: number;
@@ -938,6 +944,9 @@ export type Database = {
           last_lng?: number | null;
           last_seen_at?: string | null;
           online?: boolean;
+          online_day?: string | null;
+          online_day_seconds?: number;
+          online_since?: string | null;
           profile_id?: string;
           rating_avg?: number;
           rating_count?: number;
@@ -4274,6 +4283,9 @@ export type Database = {
           last_lng: number | null;
           last_seen_at: string | null;
           online: boolean;
+          online_day: string | null;
+          online_day_seconds: number;
+          online_since: string | null;
           profile_id: string;
           rating_avg: number;
           rating_count: number;

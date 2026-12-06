@@ -2,11 +2,11 @@ import type { TabItem } from '@motofreela/ui/native';
 
 export type MotoboyTab = 'index' | 'oportunidades' | 'agenda' | 'ganhos' | 'perfil';
 
-/** Barra 2a do parceiro: Início, Oportunidades, Agenda, Ganhos, Perfil. */
+/** Barra 41 do parceiro: Ofertas, Agenda, [Início], Ganhos, Perfil. */
 export const MOTOBOY_TABS: TabItem<MotoboyTab>[] = [
-  { key: 'index', label: 'Início', icon: 'House' },
-  { key: 'oportunidades', label: 'Ofertas', icon: 'Zap', badge: true },
+  { key: 'oportunidades', label: 'Ofertas', icon: 'Tag', badge: true },
   { key: 'agenda', label: 'Agenda', icon: 'CalendarDays' },
-  { key: 'ganhos', label: 'Ganhos', icon: 'Wallet' },
-  { key: 'perfil', label: 'Perfil', icon: 'CircleUser' },
+  { key: 'index', label: 'Início', icon: 'House' },
+  { key: 'ganhos', label: 'Ganhos', icon: 'ChartNoAxesColumnIncreasing' },
+  { key: 'perfil', label: 'Perfil', icon: 'User' },
 ];

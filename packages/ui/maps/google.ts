@@ -6,7 +6,7 @@
 import mapaClaro from './mapa-claro.json';
 import mapaEscuro from './mapa-escuro.json';
 import { MARKER_SVG } from './markers';
-import { MAP_THEME, MARKER_SIZE, type MapVariant, type MarkerKind } from './theme';
+import { MAP_THEME, MARKER_SIZE, PARTNER_THEME, type MapVariant, type MarkerKind } from './theme';
 
 export interface LatLng {
   lat: number;
@@ -37,6 +37,57 @@ export function loadGoogleMaps(key: string): Promise<any> {
 }
 
 export const mapStyles = (v: MapVariant) => (v === 'dark' ? mapaEscuro : mapaClaro);
+
+/** Estilo do Início do parceiro (41a/41b): 17a/17c com as cores novas e nomes de bairro. */
+export function partnerMapStyles(v: MapVariant) {
+  const m = PARTNER_THEME[v].map;
+  return [
+    ...mapStyles(v),
+    { elementType: 'geometry', stylers: [{ color: m.terrain }] },
+    { featureType: 'landscape.man_made', elementType: 'geometry', stylers: [{ color: m.terrain }] },
+    { elementType: 'labels.text.fill', stylers: [{ color: m.label }] },
+    { elementType: 'labels.text.stroke', stylers: [{ color: m.terrain }, { weight: 3 }] },
+    { featureType: 'road', elementType: 'geometry.fill', stylers: [{ color: m.street }] },
+    { featureType: 'road', elementType: 'labels', stylers: [{ visibility: 'off' }] },
+    { featureType: 'road.arterial', elementType: 'geometry.fill', stylers: [{ color: m.avenue }] },
+    { featureType: 'road.highway', elementType: 'geometry.fill', stylers: [{ color: m.avenue }] },
+    { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: m.park }] },
+    // Só bairros; nunca o nome da cidade.
+    { featureType: 'administrative.locality', elementType: 'labels', stylers: [{ visibility: 'off' }] },
+    {
+      featureType: 'administrative.neighborhood',
+      elementType: 'labels.text',
+      stylers: [{ visibility: 'on' }],
+    },
+  ];
+}
+
+/** Opções do mapa do Início do parceiro. */
+export function partnerMapOptions(v: MapVariant) {
+  return {
+    ...mapOptions(v, true),
+    styles: partnerMapStyles(v),
+    backgroundColor: PARTNER_THEME[v].map.terrain,
+    zoom: 15,
+  };
+}
+
+const SYMBOL_SVG = (size: number, color = '#131713') =>
+  `<svg viewBox="0 0 48 48" width="${size}" height="${size}" style="display:block"><path d="M8 25 C8 16 12 11 18 11 L26.5 36" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M31.5 11 L40 36" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round"/><circle cx="8" cy="37" r="4" fill="${color}"/></svg>`;
+
+/** Posição do parceiro: círculo limão de 40 px com o símbolo e dois halos (48 e 80 px de raio). */
+export function partnerMeHtml(v: MapVariant): string {
+  const [h1, h2] = PARTNER_THEME[v].halo;
+  const ring = (r: number, o: number) =>
+    `<span style="position:absolute;left:50%;top:50%;width:${r * 2}px;height:${r * 2}px;margin:-${r}px 0 0 -${r}px;border-radius:50%;background:rgba(203,250,56,${o})"></span>`;
+  return `<div data-testid="mapa-parceiro" style="position:relative;width:40px;height:40px">${ring(80, h2)}${ring(48, h1)}<div style="position:absolute;inset:0;border-radius:50%;background:#CBFA38;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px rgba(203,250,56,.25),0 0 24px rgba(203,250,56,.55)">${SYMBOL_SVG(22)}</div></div>`;
+}
+
+/** Oferta próxima: ponto branco de 11 px com halo leve (contorno no claro). */
+export function offerDotHtml(v: MapVariant): string {
+  const stroke = PARTNER_THEME[v].offerStroke;
+  return `<div style="position:relative;width:18px;height:18px"><span style="position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.12)"></span><span style="position:absolute;left:3.5px;top:3.5px;width:11px;height:11px;border-radius:50%;background:#fff;box-sizing:border-box;${stroke ? `border:1px solid ${stroke}` : ''}"></span></div>`;
+}
 
 /** Opções do mapa: estilo da marca, sem a interface padrão do Google. */
 export function mapOptions(v: MapVariant, interactive: boolean) {

@@ -27,3 +27,50 @@ export const MAP_THEME = {
 /** Tamanho na tela e âncora (centro) de cada marcador. */
 export const MARKER_SIZE = { busy: 40, free: 22, origin: 20, destination: 26 } as const;
 export type MarkerKind = keyof typeof MARKER_SIZE;
+
+/** Início do parceiro (41a escuro · 41b claro): mapa em tela cheia e cartões flutuantes. */
+export const PARTNER_THEME = {
+  dark: {
+    map: {
+      terrain: '#1A1E1B',
+      street: '#272C28',
+      avenue: '#3A403B',
+      park: '#22351A',
+      label: '#7E847F',
+    },
+    halo: [0.12, 0.06],
+    card: 'rgba(22,26,23,0.92)',
+    bar: 'rgba(22,26,23,0.95)',
+    border: 'rgba(255,255,255,0.12)',
+    text: '#FFFFFF',
+    secondary: '#B9BEBA',
+    avatar: '#202521',
+    bell: '#262B27',
+    track: '#2A2F2B',
+    shadow: '0 10px 30px rgba(0,0,0,.45)',
+    barShadow: '0 -8px 24px rgba(0,0,0,.35)',
+    offerStroke: null as string | null,
+  },
+  light: {
+    map: {
+      terrain: '#EEEFEC',
+      street: '#FFFFFF',
+      avenue: '#FFFFFF',
+      park: '#CFF29A',
+      label: '#6E736F',
+    },
+    halo: [0.3, 0.18],
+    card: 'rgba(255,255,255,0.94)',
+    bar: 'rgba(255,255,255,0.96)',
+    border: 'rgba(19,23,19,0.06)',
+    text: '#131713',
+    secondary: '#4A4F4B',
+    avatar: '#F7F8F5',
+    bell: '#F4F5F2',
+    track: '#ECEEEA',
+    shadow: '0 10px 30px rgba(19,23,19,.12)',
+    barShadow: '0 -8px 24px rgba(19,23,19,.06)',
+    offerStroke: '#D5D9D2' as string | null,
+  },
+};
+export type PartnerTheme = (typeof PARTNER_THEME)['dark'];

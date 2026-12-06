@@ -18,6 +18,8 @@ export * from './BrandAuth';
 export * from './Account';
 export * from './Avatar';
 export * from './Tracking';
+export * from './PartnerMap';
+export * from './PartnerTabBar';
 export * from './Chat';
 export * from './Support';
 export * from './sounds';
