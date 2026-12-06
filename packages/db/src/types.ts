@@ -895,6 +895,7 @@ export type Database = {
         Row: {
           bio: string | null;
           created_at: string;
+          daily_goal: number;
           deliveries_count: number;
           docs_pending: boolean;
           last_lat: number | null;
@@ -917,6 +918,7 @@ export type Database = {
         Insert: {
           bio?: string | null;
           created_at?: string;
+          daily_goal?: number;
           deliveries_count?: number;
           docs_pending?: boolean;
           last_lat?: number | null;
@@ -938,6 +940,7 @@ export type Database = {
         Update: {
           bio?: string | null;
           created_at?: string;
+          daily_goal?: number;
           deliveries_count?: number;
           docs_pending?: boolean;
           last_lat?: number | null;
@@ -4277,6 +4280,7 @@ export type Database = {
         Returns: {
           bio: string | null;
           created_at: string;
+          daily_goal: number;
           deliveries_count: number;
           docs_pending: boolean;
           last_lat: number | null;

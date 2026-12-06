@@ -46,6 +46,7 @@ for (const theme of ['escuro', 'claro'] as const) {
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     let online = true;
+    let goal = 200;
     const calls = await mockSupabase(
       context,
       { uid: UID, storage: { 'mf.parceiro.aparencia': theme } },
@@ -66,7 +67,16 @@ for (const theme of ['escuro', 'claro'] as const) {
           };
         if (path === 'couriers') {
           if (body && typeof body.online === 'boolean') online = body.online;
-          return [{ last_lat: -20.0019, last_lng: -44.4258, rating_avg: 4.9, rating_count: 12 }];
+          if (body && typeof body.daily_goal === 'number') goal = body.daily_goal;
+          return [
+            {
+              last_lat: -20.0019,
+              last_lng: -44.4258,
+              rating_avg: 4.9,
+              rating_count: 12,
+              daily_goal: goal,
+            },
+          ];
         }
         if (path === 'rpc/courier_dashboard')
           return {
@@ -136,8 +146,15 @@ for (const theme of ['escuro', 'claro'] as const) {
     await page.getByRole('button', { name: /Toque para mudar a meta/ }).click();
     await page.getByRole('button', { name: /R\$\s?500,00/ }).click();
     await expect(page.getByText(/Meta de R\$\s?500,00 batida!/)).toBeVisible();
+    await expect.poll(() => goal).toBe(500);
+
+    // Fica na conta: sem nada guardado no aparelho, a meta volta do banco.
+    await page.evaluate(() => localStorage.removeItem('mf.parceiro.meta'));
+    await page.reload();
+    await expect(page.getByText(/Meta de R\$\s?500,00 batida!/)).toBeVisible();
     await page.getByRole('button', { name: /Toque para mudar a meta/ }).click();
     await page.getByRole('button', { name: /R\$\s?200,00/ }).click();
+    await expect.poll(() => goal).toBe(200);
 
     // Recentralizar responde e a barra leva às outras abas.
     await page.getByRole('button', { name: 'Centralizar no meu local' }).click();

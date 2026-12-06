@@ -6,7 +6,9 @@ import * as Haptics from 'expo-haptics';
 import { palette } from '@motofreela/ui';
 import { BottomSheet, Chip, Icon, Text, useTheme } from '@motofreela/ui/native';
 import { PARTNER_THEME } from '@motofreela/ui/maps';
+import { useAuth } from '@motofreela/auth';
 import { brl } from './work';
+import { supabase } from './supabase';
 
 const HOLD_MS = 1000;
 const SIZE = 112;
@@ -15,8 +17,13 @@ const BTN = 82;
 const META_KEY = 'mf.parceiro.meta';
 const METAS = [100, 150, 200, 250, 300, 400, 500];
 
-/** Meta de ganhos do dia (só neste aparelho; padrão R$ 200). */
+/**
+ * Meta de ganhos do dia, salva na conta (couriers.daily_goal): trocar de aparelho mantém a meta.
+ * O aparelho guarda uma cópia só para mostrar na hora, antes da resposta do banco.
+ */
 function useMeta() {
+  const { profile } = useAuth();
+  const uid = profile?.id;
   const [meta, setMeta] = useState(200);
   useEffect(() => {
     AsyncStorage.getItem(META_KEY)
@@ -25,10 +32,35 @@ function useMeta() {
         if (n > 0) setMeta(n);
       })
       .catch(() => undefined);
-  }, []);
+    if (!uid) return;
+    void supabase
+      .from('couriers')
+      .select('daily_goal')
+      .eq('profile_id', uid)
+      .maybeSingle()
+      .then(({ data }) => {
+        const n = Number(data?.daily_goal);
+        if (n > 0) {
+          setMeta(n);
+          AsyncStorage.setItem(META_KEY, String(n)).catch(() => undefined);
+        }
+      });
+  }, [uid]);
   const save = (n: number) => {
+    const prev = meta;
     setMeta(n);
     AsyncStorage.setItem(META_KEY, String(n)).catch(() => undefined);
+    if (!uid) return;
+    void supabase
+      .from('couriers')
+      .update({ daily_goal: n })
+      .eq('profile_id', uid)
+      .then(({ error }) => {
+        if (error) {
+          setMeta(prev);
+          AsyncStorage.setItem(META_KEY, String(prev)).catch(() => undefined);
+        }
+      });
   };
   return [meta, save] as const;
 }
