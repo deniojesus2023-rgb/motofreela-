@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { isoIn, mockSupabase } from './mock';
+import { isoFrom, isoIn, middayBase, mockSupabase } from './mock';
 
 const UID = '23e1c1fd-717c-4466-b322-42415ff5351d';
 const line = (name: string, qty: number, total: number, extra = {}) => ({
@@ -222,6 +222,9 @@ test('Notificações da loja (29d): aceitar pedido e reativar produto direto da 
   context,
   page,
 }) => {
+  const BASE = middayBase();
+  const isoAt = (m: number) => isoFrom(BASE, m);
+  await context.clock.install({ time: BASE });
   const calls = await mockSupabase(context, { uid: UID }, (path) => {
     if (path === 'rpc/my_restaurants')
       return [
@@ -249,7 +252,7 @@ test('Notificações da loja (29d): aceitar pedido e reativar produto direto da 
             title: 'Motoboy a caminho para retirar',
             body: 'Rafael Souza · pedido MF-48314 está pronto?',
           },
-          created_at: isoIn(-6),
+          created_at: isoAt(-6),
           read_at: null,
         },
         {
@@ -259,7 +262,7 @@ test('Notificações da loja (29d): aceitar pedido e reativar produto direto da 
             title: 'Nova avaliação ★★★★★',
             body: '“Pizza chegou quentinha e no horário.”',
           },
-          created_at: isoIn(-50),
+          created_at: isoAt(-50),
           read_at: null,
         },
         {
@@ -270,7 +273,7 @@ test('Notificações da loja (29d): aceitar pedido e reativar produto direto da 
             title: 'Produto esgotado',
             body: 'Calabresa ficou indisponível no cardápio. Reativar?',
           },
-          created_at: isoIn(-120),
+          created_at: isoAt(-120),
           read_at: null,
         },
       ];
@@ -281,8 +284,8 @@ test('Notificações da loja (29d): aceitar pedido e reativar produto direto da 
           id: 'f9',
           ref_id: 'f9',
           code: 'MF-48320',
-          deadline: isoIn(2.2),
-          started: isoIn(-0.5),
+          deadline: isoAt(2.2),
+          started: isoAt(-0.5),
           valor: 54,
           itens: '1× Pizza grande Calabresa · 1× Guaraná 2 L',
           cliente: 'Juliana S.',
