@@ -111,6 +111,44 @@ for (const theme of ['escuro', 'claro'] as const) {
       path: `test-results/visual/inicio-parceiro-${theme === 'escuro' ? '41a' : '41b'}.png`,
     });
 
+    // Vidro fosco: só a camada de fundo desfoca; ícones e textos ficam fora dela (nítidos).
+    const glass = page.getByTestId('barra-vidro');
+    const backdrop = await glass.evaluate(
+      (el) =>
+        getComputedStyle(el).backdropFilter ||
+        getComputedStyle(el).getPropertyValue('-webkit-backdrop-filter'),
+    );
+    expect(backdrop).toContain('blur');
+    expect(await glass.locator('text=Ganhos').count()).toBe(0);
+    const labelFilter = await page.getByRole('tab', { name: /Ganhos/ }).evaluate((el) => {
+      for (let n: Element | null = el; n; n = n.parentElement) {
+        const cs = getComputedStyle(n);
+        if (cs.filter !== 'none' || (cs.backdropFilter && cs.backdropFilter !== 'none'))
+          return cs.filter + ' ' + cs.backdropFilter;
+      }
+      return 'none';
+    });
+    expect(labelFilter).toBe('none');
+
+    // Mapa em movimento por baixo da barra: arrasta o desenho e fotografa a barra em 3 momentos.
+    const name = theme === 'escuro' ? '41a' : '41b';
+    for (const [i, dy] of [-120, 0, 140].entries()) {
+      await page.evaluate((y) => {
+        const map = document.querySelector('[aria-label="Mapa perto de você"]') as HTMLElement;
+        map.style.transition = 'transform .4s linear';
+        map.style.transform = `translate(${y / 3}px, ${y}px)`;
+      }, dy);
+      await page.waitForTimeout(450);
+      await page.screenshot({
+        path: `test-results/visual/barra-vidro-${name}-${i + 1}.png`,
+        clip: { x: 0, y: 844 - 230, width: 390, height: 230 },
+      });
+    }
+    await page.evaluate(() => {
+      (document.querySelector('[aria-label="Mapa perto de você"]') as HTMLElement).style.transform =
+        '';
+    });
+
     // Deslizar pausa: o aviso some e o texto muda.
     await slide(page);
     await expect(page.getByText('Você está offline')).toBeVisible();
