@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PARTNER_THEME } from '../../maps';
@@ -17,15 +18,18 @@ export const PARTNER_TAB_BAR_CLEARANCE = 190;
  * Barra inferior do parceiro (41a/41b): 110 px, raio 30 no topo, quatro itens com nome embaixo
  * e o botão Início no centro (84 × 84, limão, elevado 26 px, com o símbolo oficial).
  * `center` é a aba do botão central; as outras ficam nas laterais na ordem dada.
+ * `centerNode` troca o botão central por outro elemento (ex.: o liga/desliga do parceiro).
  */
 export function PartnerTabBar<K extends string>({
   items,
   center,
+  centerNode,
   active,
   onChange,
 }: {
   items: TabItem<K>[];
-  center: K;
+  center?: K;
+  centerNode?: ReactNode;
   active: K;
   onChange: (key: K) => void;
 }) {
@@ -88,7 +92,9 @@ export function PartnerTabBar<K extends string>({
       ]}
     >
       {sides.slice(0, half).map(side)}
-      {mid ? (
+      {centerNode ? (
+        <View style={styles.centerSlot}>{centerNode}</View>
+      ) : mid ? (
         <View style={styles.centerSlot}>
           <Pressable
             accessibilityRole="tab"

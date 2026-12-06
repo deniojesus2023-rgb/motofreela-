@@ -221,6 +221,14 @@ function PerfilScreen() {
           <ListGroup compact>
             <ListItem
               compact
+              icon="CalendarDays"
+              title="Agenda"
+              subtitle="Turnos, agendadas e horários"
+              chevron
+              onPress={() => router.push('/(tabs)/agenda')}
+            />
+            <ListItem
+              compact
               icon="IdCard"
               title="Perfil profissional"
               subtitle="Apresentação, experiência e moto"

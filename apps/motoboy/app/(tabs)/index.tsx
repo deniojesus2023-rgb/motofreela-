@@ -7,9 +7,8 @@ import { useAuth, useInboxContext } from '@motofreela/auth';
 import { formatPoint } from '@motofreela/db';
 import { palette } from '@motofreela/ui';
 import { PARTNER_THEME } from '@motofreela/ui/maps';
-import { FormError, Icon, PartnerMap, Text, useTheme } from '@motofreela/ui/native';
+import { Icon, PartnerMap, Text, useTheme } from '@motofreela/ui/native';
 import { HomeHeader } from '../../src/HomeHeader';
-import { OnlineRing } from '../../src/OnlineRing';
 import { supabase } from '../../src/supabase';
 import {
   brl,
@@ -41,7 +40,7 @@ export default function Inicio() {
   const variant = scheme === 'dark' ? 'dark' : 'light';
   const t = PARTNER_THEME[variant];
   const insets = useSafeAreaInsets();
-  const { online, toggle, busy, error } = useOnline();
+  const { online } = useOnline();
   const { data, reload } = useDashboard();
   const { offers } = useOffers();
   const { order } = useActiveOrder();
@@ -182,7 +181,6 @@ export default function Inicio() {
             <Icon name="ChevronRight" size={18} color={t.secondary} />
           </Pressable>
         ) : null}
-        <FormError message={error} />
         {profile?.couriers?.docs_pending ? (
           <Pressable
             accessibilityRole="button"
@@ -203,14 +201,7 @@ export default function Inicio() {
             </View>
             <Icon name="ChevronRight" size={18} color={t.secondary} />
           </Pressable>
-        ) : (
-          <OnlineRing
-            online={online}
-            busy={busy}
-            earnings={Number(data?.hoje ?? 0)}
-            onToggle={() => void toggle()}
-          />
-        )}
+        ) : null}
       </View>
     </View>
   );

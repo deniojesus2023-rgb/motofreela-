@@ -104,8 +104,11 @@ for (const theme of ['escuro', 'claro'] as const) {
     await expect(page.getByTestId('inicio-tempo-online')).toHaveText('4h 32min');
     await expect(page.getByTestId('procurando-ofertas')).toBeVisible();
     await expect(page.getByTestId('mapa-parceiro')).toBeVisible();
-    await expect(page.getByText('Você está online')).toBeVisible();
+    // Liga/desliga no centro da barra; sem a faixa "Você está online" no mapa.
+    await expect(page.getByRole('switch', { name: /^Online\./ })).toBeVisible();
+    await expect(page.getByText('Você está online')).toHaveCount(0);
     await expect(page.getByRole('tab', { name: 'Início' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Agenda' })).toHaveCount(0);
 
     // Nada transborda no cabeçalho com valor de 4 dígitos.
     const card = await page.getByText('Ganhos de hoje').locator('xpath=../..').boundingBox();
@@ -119,18 +122,21 @@ for (const theme of ['escuro', 'claro'] as const) {
       path: `test-results/visual/inicio-parceiro-${theme === 'escuro' ? '41a' : '41b'}.png`,
     });
 
-    // Anel da meta: R$ 1.248,50 de R$ 200 → meta batida.
-    await expect(page.getByText(/Meta de R\$\s?200,00 batida!/)).toBeVisible();
-
-    // Toque rápido não muda nada: só avisa para segurar.
+    // Toque rápido não muda o estado: abre a meta do dia (R$ 1.248,50 de R$ 200 → batida).
     await hold(page, 100);
-    await expect(page.getByText('Segure o botão para pausar')).toBeVisible();
+    await expect(page.getByTestId('meta-progresso')).toHaveText(/Meta de R\$\s?200,00 batida!/);
     expect(calls.some((c) => c.path === 'couriers' && c.body?.online === false)).toBe(false);
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `test-results/visual/inicio-parceiro-meta-${theme}.png` });
 
-    // Segurar 1 s pausa: o aviso some e o texto muda.
+    // Mudar a meta: R$ 500.
+    await page.getByRole('button', { name: /R\$\s?500,00/ }).click();
+    await expect.poll(() => goal).toBe(500);
+    await expect(page.getByTestId('meta-progresso')).toHaveCount(0);
+
+    // Segurar 1 s pausa.
     await hold(page);
-    await expect(page.getByText('Você está offline')).toBeVisible();
-    await expect(page.getByText('Segure para ficar online')).toBeVisible();
+    await expect(page.getByRole('switch', { name: /^Offline\./ })).toBeVisible();
     await expect(page.getByTestId('procurando-ofertas')).toHaveCount(0);
     expect(calls.some((c) => c.path === 'couriers' && c.body?.online === false)).toBe(true);
     await page.screenshot({
@@ -139,27 +145,30 @@ for (const theme of ['escuro', 'claro'] as const) {
 
     // E volta a ficar online.
     await hold(page);
-    await expect(page.getByText('Você está online')).toBeVisible();
+    await expect(page.getByRole('switch', { name: /^Online\./ })).toBeVisible();
     await expect(page.getByTestId('procurando-ofertas')).toBeVisible();
-
-    // Mudar a meta: R$ 500 → anel parcial com o valor do dia.
-    await page.getByRole('button', { name: /Toque para mudar a meta/ }).click();
-    await page.getByRole('button', { name: /R\$\s?500,00/ }).click();
-    await expect(page.getByText(/Meta de R\$\s?500,00 batida!/)).toBeVisible();
-    await expect.poll(() => goal).toBe(500);
 
     // Fica na conta: sem nada guardado no aparelho, a meta volta do banco.
     await page.evaluate(() => localStorage.removeItem('mf.parceiro.meta'));
     await page.reload();
-    await expect(page.getByText(/Meta de R\$\s?500,00 batida!/)).toBeVisible();
-    await page.getByRole('button', { name: /Toque para mudar a meta/ }).click();
+    await expect(page.getByRole('switch', { name: /^Online\./ })).toBeVisible();
+    await page.waitForTimeout(1500);
+    await hold(page, 100);
+    await expect(page.getByTestId('meta-progresso')).toHaveText(/Meta de R\$\s?500,00 batida!/);
     await page.getByRole('button', { name: /R\$\s?200,00/ }).click();
     await expect.poll(() => goal).toBe(200);
+
+    // A Agenda abre pelo Perfil e volta.
+    await page.getByRole('tab', { name: 'Perfil' }).click();
+    await page.getByText('Agenda', { exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Voltar' })).toBeVisible();
+    await page.getByRole('button', { name: 'Voltar' }).click();
+    await page.getByRole('tab', { name: 'Início' }).click();
 
     // Recentralizar responde e a barra leva às outras abas.
     await page.getByRole('button', { name: 'Centralizar no meu local' }).click();
     await page.getByRole('tab', { name: /Ganhos/ }).click();
-    await expect(page.getByText('MotoFreela Indica')).toBeVisible();
+    await expect(page.getByText('Disponível para saque')).toBeVisible();
     await expect(page.getByRole('tab', { name: 'Início' })).toBeVisible();
   });
 }
