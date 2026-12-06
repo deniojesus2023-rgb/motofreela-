@@ -79,12 +79,22 @@ export function PartnerGoogleMap({
     if (!centered.current) {
       centered.current = true;
       map.current.setCenter(me);
+      lift();
     }
   }, [ready, me?.lat, me?.lng]);
 
   useEffect(() => {
-    if (ready && me && recenter) map.current.panTo(me);
+    if (ready && me && recenter) {
+      map.current.panTo(me);
+      lift();
+    }
   }, [recenter]);
+
+  /** Sobe o ponto do parceiro (≈42% da altura) para não ficar sob o botão online. */
+  function lift() {
+    const h = (host.current as unknown as HTMLElement | null)?.clientHeight ?? 0;
+    if (h) map.current.panBy(0, Math.round(h * 0.08));
+  }
 
   const offersKey = offers.map((o) => `${o.lat.toFixed(5)},${o.lng.toFixed(5)}`).join(';');
   useEffect(() => {

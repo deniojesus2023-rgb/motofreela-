@@ -66,7 +66,7 @@ function DrawnPartnerMap({ variant, me, offers }: Omit<PartnerMapProps, 'recente
     });
   }, []);
   const cx = size.w / 2;
-  const cy = size.h * 0.53;
+  const cy = size.h * 0.45; // acima do botão online do Início
   const dots = (offers ?? [])
     .map((o) => {
       if (!me) return null;

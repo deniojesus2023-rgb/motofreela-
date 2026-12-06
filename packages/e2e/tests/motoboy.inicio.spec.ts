@@ -30,19 +30,17 @@ const offer = (id: string, lat: number, lng: number) => ({
   shift: null,
 });
 
-/** Arrasta o botão do deslizar até o fim do trilho. */
-async function slide(page: Page) {
-  const knob = page.getByTestId('deslizar-botao');
-  const box = (await knob.boundingBox())!;
-  const y = box.y + box.height / 2;
-  await page.mouse.move(box.x + box.width / 2, y);
+/** Segura o botão redondo pelo tempo dado (1 s alterna online/offline). */
+async function hold(page: Page, ms = 1300) {
+  const box = (await page.getByTestId('online-anel-botao').boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
-  for (let dx = 8; dx <= 64; dx += 8) await page.mouse.move(box.x + box.width / 2 + dx, y);
+  await page.waitForTimeout(ms);
   await page.mouse.up();
 }
 
 for (const theme of ['escuro', 'claro'] as const) {
-  test(`Início do parceiro ${theme === 'escuro' ? '41a' : '41b'} (${theme}): mapa, cabeçalho, deslizar e barra`, async ({
+  test(`Início do parceiro ${theme === 'escuro' ? '41a' : '41b'} (${theme}): mapa, cabeçalho, botão online e barra`, async ({
     context,
     page,
   }) => {
@@ -111,17 +109,35 @@ for (const theme of ['escuro', 'claro'] as const) {
       path: `test-results/visual/inicio-parceiro-${theme === 'escuro' ? '41a' : '41b'}.png`,
     });
 
-    // Deslizar pausa: o aviso some e o texto muda.
-    await slide(page);
+    // Anel da meta: R$ 1.248,50 de R$ 200 → meta batida.
+    await expect(page.getByText(/Meta de R\$\s?200,00 batida!/)).toBeVisible();
+
+    // Toque rápido não muda nada: só avisa para segurar.
+    await hold(page, 100);
+    await expect(page.getByText('Segure o botão para pausar')).toBeVisible();
+    expect(calls.some((c) => c.path === 'couriers' && c.body?.online === false)).toBe(false);
+
+    // Segurar 1 s pausa: o aviso some e o texto muda.
+    await hold(page);
     await expect(page.getByText('Você está offline')).toBeVisible();
-    await expect(page.getByText('deslize para ficar online')).toBeVisible();
+    await expect(page.getByText('Segure para ficar online')).toBeVisible();
     await expect(page.getByTestId('procurando-ofertas')).toHaveCount(0);
     expect(calls.some((c) => c.path === 'couriers' && c.body?.online === false)).toBe(true);
+    await page.screenshot({
+      path: `test-results/visual/inicio-parceiro-offline-${theme}.png`,
+    });
 
     // E volta a ficar online.
-    await slide(page);
+    await hold(page);
     await expect(page.getByText('Você está online')).toBeVisible();
     await expect(page.getByTestId('procurando-ofertas')).toBeVisible();
+
+    // Mudar a meta: R$ 500 → anel parcial com o valor do dia.
+    await page.getByRole('button', { name: /Toque para mudar a meta/ }).click();
+    await page.getByRole('button', { name: /R\$\s?500,00/ }).click();
+    await expect(page.getByText(/Meta de R\$\s?500,00 batida!/)).toBeVisible();
+    await page.getByRole('button', { name: /Toque para mudar a meta/ }).click();
+    await page.getByRole('button', { name: /R\$\s?200,00/ }).click();
 
     // Recentralizar responde e a barra leva às outras abas.
     await page.getByRole('button', { name: 'Centralizar no meu local' }).click();

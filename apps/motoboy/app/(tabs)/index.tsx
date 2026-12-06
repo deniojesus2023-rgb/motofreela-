@@ -9,7 +9,7 @@ import { palette } from '@motofreela/ui';
 import { PARTNER_THEME } from '@motofreela/ui/maps';
 import { FormError, Icon, PartnerMap, Text, useTheme } from '@motofreela/ui/native';
 import { HomeHeader } from '../../src/HomeHeader';
-import { SlideOnline } from '../../src/SlideOnline';
+import { OnlineRing } from '../../src/OnlineRing';
 import { supabase } from '../../src/supabase';
 import {
   brl,
@@ -135,7 +135,7 @@ export default function Inicio() {
         <Icon name="LocateFixed" size={22} strokeWidth={1.8} color={t.text} />
       </Pressable>
 
-      <View style={[styles.bottom, { bottom: bar + 46 }]} pointerEvents="box-none">
+      <View style={[styles.bottom, { bottom: bar + 52 }]} pointerEvents="box-none">
         {order ? (
           <Pressable
             accessibilityRole="button"
@@ -204,7 +204,12 @@ export default function Inicio() {
             <Icon name="ChevronRight" size={18} color={t.secondary} />
           </Pressable>
         ) : (
-          <SlideOnline online={online} busy={busy} onToggle={() => void toggle()} />
+          <OnlineRing
+            online={online}
+            busy={busy}
+            earnings={Number(data?.hoje ?? 0)}
+            onToggle={() => void toggle()}
+          />
         )}
       </View>
     </View>
