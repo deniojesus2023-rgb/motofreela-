@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "skills": {
+    "frontend-design": {
+      "source": "registry:anthropic/frontend-design",
+      "commit_sha": "9d2f1ae187231d8199c64b5b762e1bdf2244733d",
+      "digest": "sha256:8e19406d20f4c276658d4fafbd090ddfe8252b3574c5a7baea4a3a2b27399c9c",
+      "agents": [],
+      "mode": {}
+    }
+  }
+}
