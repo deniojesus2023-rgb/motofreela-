@@ -114,7 +114,9 @@ for (const theme of ['escuro', 'claro'] as const) {
     // Vidro fosco: só a camada de fundo desfoca; ícones e textos ficam fora dela (nítidos).
     const glass = page.getByTestId('barra-vidro');
     const backdrop = await glass.evaluate(
-      (el) => getComputedStyle(el).backdropFilter || getComputedStyle(el).webkitBackdropFilter,
+      (el) =>
+        getComputedStyle(el).backdropFilter ||
+        getComputedStyle(el).getPropertyValue('-webkit-backdrop-filter'),
     );
     expect(backdrop).toContain('blur');
     expect(await glass.locator('text=Ganhos').count()).toBe(0);
