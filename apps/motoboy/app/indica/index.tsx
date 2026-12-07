@@ -107,7 +107,7 @@ export default function Indica() {
                 ['Pendente', brl(sum.pending)],
                 ['Ativas', `${sum.active} de ${sum.total}`],
               ].map(([l, v]) => (
-                <View key={l} style={[styles.stat, { backgroundColor: 'rgba(255,255,255,0.7)' }]}>
+                <View key={l} style={[styles.stat, { backgroundColor: '#FFFFFF' }]}>
                   <Text style={styles.statLabel}>{l}</Text>
                   <Text style={styles.statValue} numberOfLines={1}>
                     {v}

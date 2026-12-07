@@ -73,15 +73,9 @@ export function InkCard({
 }) {
   const { colors } = useTheme();
   return (
-    <View
-      style={[
-        styles.ink,
-        { backgroundColor: colors.primarySoft, borderColor: colors.primarySoft },
-        style,
-      ]}
-    >
+    <View style={[styles.ink, { backgroundColor: colors.fill, borderColor: colors.fill }, style]}>
       <View style={styles.mark} pointerEvents="none">
-        <LogoSymbol size={190} color="rgba(141,182,0,0.10)" dot={false} />
+        <LogoSymbol size={190} color="rgba(59,70,60,0.04)" dot={false} />
       </View>
       {children}
     </View>

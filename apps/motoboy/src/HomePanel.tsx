@@ -11,9 +11,10 @@ import { pctLabel } from './indica';
 import { campaignImage, tierReward, tiersOf, type Campaign } from './campaigns';
 
 const HIDE_KEY = 'mf.parceiro.ocultar';
+const PROMO_HIDE_KEY = 'mf.parceiro.promo.oculta';
 const INK = '#3B463C';
 const INK_SUB = '#687269';
-const SOFT = '#F1FCCB';
+const SOFT = '#F5F7F3';
 
 function usePartnerTheme() {
   const { scheme } = useTheme();
@@ -26,11 +27,13 @@ function BlockTitle({
   extra,
   onMore,
   moreLabel,
+  right,
 }: {
   title: string;
   extra?: React.ReactNode;
   onMore?: () => void;
   moreLabel?: string;
+  right?: React.ReactNode;
 }) {
   const t = usePartnerTheme();
   return (
@@ -52,6 +55,7 @@ function BlockTitle({
           <Text style={[styles.moreText, { color: t.secondary }]}>Ver mais</Text>
         </Pressable>
       ) : null}
+      {right}
     </View>
   );
 }
@@ -110,15 +114,51 @@ export function endsText(iso: string | null): string {
 
 /** Promoção valendo: cartão grafite com selo limão, condições e término (Início). */
 export function PromoBlock({ c, region }: { c: Campaign; region: string }) {
+  const t = usePartnerTheme();
   const img = campaignImage(c.banner_image);
   const rows = promoRows(c);
   const open = () => router.push({ pathname: '/campanhas/[id]', params: { id: c.id } });
+  // Quem ocultou a promoção vê só a linha do título (fica salvo por promoção).
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    AsyncStorage.getItem(PROMO_HIDE_KEY)
+      .then((v) => setHidden(v === c.id))
+      .catch(() => undefined);
+  }, [c.id]);
+  const flip = () => {
+    const next = !hidden;
+    setHidden(next);
+    AsyncStorage.setItem(PROMO_HIDE_KEY, next ? c.id : '').catch(() => undefined);
+  };
+  const hideBtn = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={hidden ? 'Mostrar promoção' : 'Ocultar promoção'}
+      onPress={flip}
+      hitSlop={10}
+      testID="promocao-ocultar"
+      style={[styles.hideBtn, { backgroundColor: t.fill }]}
+    >
+      <Icon name={hidden ? 'ChevronDown' : 'ChevronUp'} size={16} color={t.secondary} />
+    </Pressable>
+  );
+  if (hidden)
+    return (
+      <View style={styles.block}>
+        <BlockTitle
+          title="Promoção"
+          extra={<Text style={[styles.moreText, { color: t.secondary }]}>oculta</Text>}
+          right={hideBtn}
+        />
+      </View>
+    );
   return (
     <View style={styles.block}>
       <BlockTitle
         title="Promoção"
         onMore={() => router.push('/campanhas')}
         moreLabel="Ver todas as promoções"
+        right={hideBtn}
       />
       <Pressable
         accessibilityRole="button"
@@ -296,7 +336,7 @@ export function NewsBlock() {
             style={[styles.news, { width: cardW, backgroundColor: SOFT }]}
           >
             <View style={styles.watermark} pointerEvents="none">
-              <LogoSymbol size={170} color="rgba(141,182,0,0.10)" />
+              <LogoSymbol size={170} color="rgba(59,70,60,0.04)" />
             </View>
             <Text style={styles.newsKicker}>{s.kicker}</Text>
             <Text style={styles.newsTitle}>
@@ -329,13 +369,21 @@ export function NewsBlock() {
 const styles = StyleSheet.create({
   block: { gap: 12 },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  titleLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  titleLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
   blockTitle: {
     fontFamily: fontFamily.display,
     fontSize: 17,
     letterSpacing: -0.5,
   },
   more: { minHeight: 32, justifyContent: 'center' },
+  hideBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 10,
+  },
   moreText: { fontSize: 13, fontWeight: '600' },
   eye: { padding: 2 },
   flex1: { flex: 1, minWidth: 0 },

@@ -62,7 +62,7 @@ export function CampaignBanners({ list }: { list: Campaign[] | null }) {
 
 const styles = StyleSheet.create({
   row: { gap: 10 },
-  card: { borderRadius: 24, backgroundColor: '#F1FCCB', overflow: 'hidden' },
+  card: { borderRadius: 24, backgroundColor: '#F5F7F3', overflow: 'hidden' },
   wide: { width: '100%' },
   slide: { width: 290 },
   img: { ...StyleSheet.absoluteFillObject, opacity: 0.4 },

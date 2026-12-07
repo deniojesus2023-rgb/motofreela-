@@ -31,7 +31,7 @@ function Step({
   const { colors } = useTheme();
   return (
     <View style={styles.step}>
-      <View style={[styles.stepN, { backgroundColor: palette.limeSoft }]}>
+      <View style={[styles.stepN, { backgroundColor: '#F5F7F3' }]}>
         <Text variant="small" color={palette.ink}>
           {n}
         </Text>
@@ -202,9 +202,9 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 10,
     paddingHorizontal: 14,
-    backgroundColor: palette.limeSoft,
+    backgroundColor: '#F5F7F3',
     borderBottomWidth: 1,
-    borderBottomColor: '#E2EDB8',
+    borderBottomColor: '#EBEEE8',
   },
   bannerBtn: {
     backgroundColor: palette.lime,

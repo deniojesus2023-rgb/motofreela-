@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: { paddingBottom: 32 },
   cover: {
-    backgroundColor: '#F1FCCB',
+    backgroundColor: '#F5F7F3',
     padding: 20,
     gap: 18,
     borderBottomLeftRadius: 28,

@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
+import {
+  Animated,
+  Linking,
+  PanResponder,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type ScrollView,
+} from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,6 +41,9 @@ import {
 } from '../../src/work';
 
 const MAP_H = 330;
+/** Quanto do painel fica à mostra quando recolhido (alça + título), acima da barra. */
+const PEEK = PARTNER_TAB_BAR_CLEARANCE + 96;
+const native = Platform.OS !== 'web';
 
 /** 50a–50d · Início do parceiro: mapa no topo, cartão de disponibilidade e painel que rola. */
 export default function Inicio() {
@@ -50,6 +63,52 @@ export default function Inicio() {
   const [region, setRegion] = useState('Sua cidade');
   const [sos, setSos] = useState(false);
   const scrollY = useRef(new Animated.Value(0)).current;
+  const scrollRef = useRef<ScrollView>(null);
+  const { height: winH } = useWindowDimensions();
+  // Altura real da tela do Início (a faixa de instalar, no navegador, ocupa parte da janela).
+  const [rootH, setRootH] = useState(0);
+  const H = rootH || winH;
+  // Painel recolhido: desce até deixar só o título à mostra e o mapa ocupa a tela.
+  const [collapsed, setCollapsed] = useState(false);
+  const drop = useRef(new Animated.Value(0)).current;
+  const dist = Math.max(0, H - (insets.top + 300) - PEEK);
+  const distRef = useRef(dist);
+  distRef.current = dist;
+  const collapsedRef = useRef(collapsed);
+  collapsedRef.current = collapsed;
+  const atTop = useRef(true);
+  const settle = useCallback(
+    (down: boolean) => {
+      if (down) scrollRef.current?.scrollTo({ y: 0, animated: false });
+      setCollapsed(down);
+      Animated.spring(drop, {
+        toValue: down ? distRef.current : 0,
+        useNativeDriver: native,
+        speed: 18,
+        bounciness: 4,
+      }).start();
+    },
+    [drop],
+  );
+  const pan = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_e, g) => {
+        if (Math.abs(g.dy) < 8 || Math.abs(g.dy) < Math.abs(g.dx)) return false;
+        // Aberto: só puxa para baixo quando a lista está no topo. Recolhido: qualquer direção.
+        return collapsedRef.current || (g.dy > 0 && atTop.current);
+      },
+      onPanResponderMove: (_e, g) => {
+        const base = collapsedRef.current ? distRef.current : 0;
+        drop.setValue(Math.min(distRef.current, Math.max(0, base + g.dy)));
+      },
+      onPanResponderRelease: (_e, g) => {
+        const base = collapsedRef.current ? distRef.current : 0;
+        const pos = base + g.dy;
+        settle(g.vy > 0.5 ? true : g.vy < -0.5 ? false : pos > distRef.current / 2);
+      },
+      onPanResponderTerminate: () => settle(collapsedRef.current),
+    }),
+  ).current;
 
   const loadMe = useCallback(() => {
     if (!profile) return;
@@ -146,37 +205,54 @@ export default function Inicio() {
         } as object)
       : styles.nativeShadow;
   const round = [styles.round, { backgroundColor: t.card, borderColor: t.border }, shadow];
-  const lift = scrollY.interpolate({
-    inputRange: [-1, 0, 1],
-    outputRange: [1, 0, -1],
-  });
+  const lift = Animated.add(
+    scrollY.interpolate({ inputRange: [-1, 0, 1], outputRange: [1, 0, -1] }),
+    drop,
+  );
+  // Ponto do mapa onde fica o motoboy: no meio da parte visível do mapa.
+  const focusY = collapsed
+    ? (insets.top + 80 + (H - PEEK)) / 2 / H
+    : (insets.top + 80 + panelTop) / 2 / H;
 
   return (
-    <View style={[styles.flex, { backgroundColor: t.bg }]}>
+    <View
+      style={[styles.flex, { backgroundColor: t.bg }]}
+      onLayout={(e) => setRootH(e.nativeEvent.layout.height)}
+    >
       <StatusBar style={variant === 'dark' ? 'light' : 'dark'} />
 
-      <View style={[styles.map, { height: insets.top + MAP_H + 40 }]} pointerEvents="none">
+      <View
+        style={[styles.map, { height: collapsed ? H : insets.top + MAP_H + 40 }]}
+        pointerEvents={collapsed ? 'auto' : 'none'}
+      >
         <PartnerMap
           variant={variant}
           me={me}
           offers={nearby}
           recenter={recenter}
           pin="simbolo"
-          focusY={0.5}
-          interactive={false}
+          focusY={collapsed ? focusY : 0.5}
+          interactive={collapsed}
         />
       </View>
 
       <Animated.ScrollView
-        style={StyleSheet.absoluteFill}
+        ref={scrollRef}
+        pointerEvents="box-none"
+        scrollEnabled={!collapsed}
+        style={[StyleSheet.absoluteFill, { transform: [{ translateY: drop }] }]}
         contentContainerStyle={{ paddingTop: panelTop }}
         showsVerticalScrollIndicator={false}
         scrollEventThrottle={16}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
-          useNativeDriver: Platform.OS !== 'web',
+          useNativeDriver: native,
+          listener: (e: { nativeEvent: { contentOffset: { y: number } } }) => {
+            atTop.current = e.nativeEvent.contentOffset.y <= 2;
+          },
         })}
       >
         <View
+          {...pan.panHandlers}
           testID="inicio-painel"
           style={[
             styles.panel,
@@ -187,7 +263,16 @@ export default function Inicio() {
             Platform.OS === 'web' ? ({ boxShadow: t.barShadow } as object) : null,
           ]}
         >
-          <View style={[styles.grab, { backgroundColor: t.border }]} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={collapsed ? 'Mostrar painel' : 'Recolher painel e ver o mapa'}
+            onPress={() => settle(!collapsed)}
+            hitSlop={12}
+            testID="inicio-alca"
+            style={styles.grabHit}
+          >
+            <View style={[styles.grab, { backgroundColor: t.border }]} />
+          </Pressable>
           <View style={styles.statusRow}>
             <View style={styles.flex}>
               <Text style={[styles.statusTitle, { color: t.text }]} accessibilityRole="header">
@@ -383,7 +468,8 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     gap: 16,
   },
-  grab: { width: 40, height: 4, borderRadius: 99, alignSelf: 'center', marginBottom: 4 },
+  grabHit: { alignSelf: 'center', paddingHorizontal: 24, paddingVertical: 6, marginTop: -6 },
+  grab: { width: 40, height: 4, borderRadius: 99 },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   statusTitle: {
     fontFamily: fontFamily.display,

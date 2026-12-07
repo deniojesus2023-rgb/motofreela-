@@ -160,6 +160,28 @@ for (const theme of ['claro', 'escuro'] as const) {
     await page.getByRole('switch', { name: 'Indisponível' }).click();
     await expect(page.getByRole('switch', { name: 'Disponível' })).toBeVisible();
 
+    // A promoção pode ser ocultada e mostrada de novo.
+    await page.getByRole('button', { name: 'Ocultar promoção' }).click();
+    await expect(page.getByTestId('inicio-promocao')).toHaveCount(0);
+    await expect(page.getByText('oculta', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Mostrar promoção' }).click();
+    await expect(page.getByTestId('inicio-promocao')).toBeVisible();
+
+    // A alça recolhe o painel para mostrar o mapa inteiro e volta com outro toque.
+    const painel = page.getByTestId('inicio-painel');
+    const top0 = (await painel.boundingBox())!.y;
+    await page.getByRole('button', { name: 'Recolher painel e ver o mapa' }).click();
+    await expect
+      .poll(async () => (await painel.boundingBox())!.y, { timeout: 4000 })
+      .toBeGreaterThan(top0 + 200);
+    await expect(page.getByRole('heading', { name: 'Procurando ofertas' })).toBeInViewport();
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `test-results/visual/inicio-${id[0]}-recolhido-${theme}.png` });
+    await page.getByRole('button', { name: 'Mostrar painel' }).click();
+    await expect
+      .poll(async () => (await painel.boundingBox())!.y, { timeout: 4000 })
+      .toBeLessThan(top0 + 5);
+
     // A promoção leva ao detalhe com o regulamento.
     await page.getByTestId('inicio-promocao').click();
     await expect(
