@@ -1,11 +1,11 @@
 import casa from '../assets/images/casa-3d.png';
 import trabalho from '../assets/images/trabalho-3d.png';
-import hamburguer from '../assets/images/hamburguer.png';
-import sacola from '../assets/images/retirar-compra-sacola.png';
-import motoboy from '../assets/images/motoboy-turno.png';
+import hamburguer from '../assets/images/servico-comida.png';
+import sacola from '../assets/images/servico-sacola.png';
+import motoboy from '../assets/images/servico-turno.png';
 import presente from '../assets/images/presente-claro.png';
-import enviar from '../assets/images/enviar-mao.png';
-import buscar from '../assets/images/buscar-mao.png';
+import enviar from '../assets/images/inicio-enviar.png';
+import buscar from '../assets/images/inicio-buscar.png';
 
 /**
  * Visual "refinado" do app Cliente: branco, verde e cinza claro, sem superfície escura.

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Image,
   Platform,
@@ -135,17 +136,18 @@ export function PlaceChip({
   );
 }
 
-function Tile({
+const GAP = 10;
+
+/** Um serviço de "Mais serviços": ilustração redonda com o nome embaixo. */
+function Service({
   label,
   art,
-  artW,
-  artH,
+  size,
   onPress,
 }: {
   label: string;
   art: ImageSourcePropType;
-  artW: number;
-  artH: number;
+  size: number;
   onPress: () => void;
 }) {
   return (
@@ -153,22 +155,22 @@ function Tile({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      style={s.tile}
+      style={({ pressed }) => [s.service, pressed && s.pressed]}
     >
-      <View style={s.tileArt}>
-        <Image
-          source={art}
-          resizeMode="contain"
-          style={{ width: artW, height: artH }}
-          accessibilityIgnoresInvertColors
-        />
-      </View>
-      <Text style={s.tileLabel}>{label}</Text>
+      <Image
+        source={art}
+        resizeMode="contain"
+        style={{ width: size, height: size }}
+        accessibilityIgnoresInvertColors
+      />
+      <Text style={s.serviceLabel} numberOfLines={2}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
 
-/** "Mais serviços": comida em destaque e dois atalhos. */
+/** "Mais serviços": três atalhos com ilustração redonda (comida, retirar compra, motoboy por turno). */
 export function MoreServices({
   onFood,
   onPickup,
@@ -178,38 +180,34 @@ export function MoreServices({
   onPickup: () => void;
   onShift: () => void;
 }) {
+  // Tamanho do círculo pela largura disponível: três por linha, no máximo 124 px.
+  const [w, setW] = useState(0);
+  const size = Math.min(124, Math.floor((w - GAP * 2) / 3));
   return (
-    <View style={s.bento}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Pedir comida, restaurantes da cidade"
-        onPress={onFood}
-        style={s.food}
-      >
-        <Image
-          source={images.hamburguer}
-          resizeMode="contain"
-          style={s.burger}
-          accessibilityIgnoresInvertColors
-        />
-        <Text style={s.foodTitle}>Pedir comida</Text>
-        <Text style={s.small}>Restaurantes da cidade</Text>
-      </Pressable>
-      <View style={s.col}>
-        <Tile label="Retirar compra" art={images.sacola} artW={66} artH={73} onPress={onPickup} />
-        <Tile
-          label="Motoboy por turno"
-          art={images.motoboy}
-          artW={79}
-          artH={86}
-          onPress={onShift}
-        />
-      </View>
+    <View style={s.services} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+      {w ? (
+        <>
+          <Service label="Pedir comida" art={images.hamburguer} size={size} onPress={onFood} />
+          <Service label="Retirar compra" art={images.sacola} size={size} onPress={onPickup} />
+          <Service label="Motoboy por turno" art={images.motoboy} size={size} onPress={onShift} />
+        </>
+      ) : null}
     </View>
   );
 }
 
 const s = StyleSheet.create({
+  services: { flexDirection: 'row', gap: GAP, minHeight: 150 },
+  service: { flex: 1, alignItems: 'center', gap: 8 },
+  pressed: { opacity: 0.85 },
+  serviceLabel: {
+    fontFamily: fontFamily.bodySemibold,
+    fontSize: 15,
+    lineHeight: 19,
+    letterSpacing: -0.2,
+    color: visual.ink,
+    textAlign: 'center',
+  },
   cityRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
   cityName: { fontSize: 13, color: visual.sub },
   modePill: {
@@ -323,45 +321,6 @@ const s = StyleSheet.create({
     fontFamily: fontFamily.bodySemibold,
     fontSize: 14,
     lineHeight: 20,
-    color: visual.ink,
-  },
-  bento: { flexDirection: 'row', gap: 10, height: 160 },
-  food: {
-    flex: 1.1,
-    borderRadius: 20,
-    backgroundColor: visual.fill,
-    padding: 14,
-    alignItems: 'flex-start',
-    justifyContent: 'flex-end',
-  },
-  burger: { position: 'absolute', top: 6, alignSelf: 'center', width: 128, height: 105 },
-  foodTitle: {
-    fontFamily: fontFamily.display,
-    fontSize: 18,
-    lineHeight: 23,
-    fontWeight: '700',
-    letterSpacing: -0.45,
-    color: visual.ink,
-  },
-  col: { flex: 1, gap: 10 },
-  tile: {
-    flex: 1,
-    borderRadius: 20,
-    backgroundColor: visual.fill,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 0,
-    paddingLeft: 6,
-    paddingRight: 10,
-  },
-  tileArt: { width: 70, height: 75, alignItems: 'center', justifyContent: 'center' },
-  tileLabel: {
-    flex: 1,
-    fontFamily: fontFamily.display,
-    fontSize: 15,
-    lineHeight: 19,
-    fontWeight: '700',
-    letterSpacing: -0.2,
     color: visual.ink,
   },
 });
