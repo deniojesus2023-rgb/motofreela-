@@ -238,7 +238,8 @@ export default function Inicio() {
 
       <Animated.ScrollView
         ref={scrollRef}
-        pointerEvents="box-none"
+        // Recolhido: a parte vazia em cima do painel deixa o toque passar para o mapa.
+        pointerEvents={collapsed ? 'box-none' : 'auto'}
         scrollEnabled={!collapsed}
         style={[StyleSheet.absoluteFill, { transform: [{ translateY: drop }] }]}
         contentContainerStyle={{ paddingTop: panelTop }}
@@ -252,7 +253,6 @@ export default function Inicio() {
         })}
       >
         <View
-          {...pan.panHandlers}
           testID="inicio-painel"
           style={[
             styles.panel,
@@ -263,47 +263,50 @@ export default function Inicio() {
             Platform.OS === 'web' ? ({ boxShadow: t.barShadow } as object) : null,
           ]}
         >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={collapsed ? 'Mostrar painel' : 'Recolher painel e ver o mapa'}
-            onPress={() => settle(!collapsed)}
-            hitSlop={12}
-            testID="inicio-alca"
-            style={styles.grabHit}
-          >
-            <View style={[styles.grab, { backgroundColor: t.border }]} />
-          </Pressable>
-          <View style={styles.statusRow}>
-            <View style={styles.flex}>
-              <Text style={[styles.statusTitle, { color: t.text }]} accessibilityRole="header">
-                {busy ? 'Atualizando…' : online ? 'Procurando ofertas' : 'Você está offline'}
-              </Text>
-              <Text style={[styles.statusSub, { color: t.secondary }]} numberOfLines={2}>
-                {online
-                  ? `${region} · ${openOffers} ${openOffers === 1 ? 'oferta' : 'ofertas'} na região`
-                  : 'Fique online para receber ofertas perto de você.'}
-              </Text>
+          {/* Só a alça e o título puxam o painel para baixo; o resto rola normalmente. */}
+          <View {...pan.panHandlers} style={styles.dragArea}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={collapsed ? 'Mostrar painel' : 'Recolher painel e ver o mapa'}
+              onPress={() => settle(!collapsed)}
+              hitSlop={12}
+              testID="inicio-alca"
+              style={styles.grabHit}
+            >
+              <View style={[styles.grab, { backgroundColor: t.border }]} />
+            </Pressable>
+            <View style={styles.statusRow}>
+              <View style={styles.flex}>
+                <Text style={[styles.statusTitle, { color: t.text }]} accessibilityRole="header">
+                  {busy ? 'Atualizando…' : online ? 'Procurando ofertas' : 'Você está offline'}
+                </Text>
+                <Text style={[styles.statusSub, { color: t.secondary }]} numberOfLines={2}>
+                  {online
+                    ? `${region} · ${openOffers} ${openOffers === 1 ? 'oferta' : 'ofertas'} na região`
+                    : 'Fique online para receber ofertas perto de você.'}
+                </Text>
+              </View>
+              {online ? (
+                <Pressable
+                  accessibilityRole="switch"
+                  accessibilityLabel="Disponível"
+                  accessibilityHint="Toque para ficar indisponível"
+                  accessibilityState={{ checked: true, busy }}
+                  aria-checked
+                  disabled={busy}
+                  onPress={() => void toggle()}
+                  testID="disponibilidade"
+                  hitSlop={8}
+                  style={[
+                    styles.switch,
+                    { backgroundColor: palette.green },
+                    busy && { opacity: 0.7 },
+                  ]}
+                >
+                  <View style={[styles.knob, { left: 25 }]} />
+                </Pressable>
+              ) : null}
             </View>
-            {online ? (
-              <Pressable
-                accessibilityRole="switch"
-                accessibilityLabel="Disponível"
-                accessibilityHint="Toque para ficar indisponível"
-                accessibilityState={{ checked: true, busy }}
-                aria-checked
-                disabled={busy}
-                onPress={() => void toggle()}
-                testID="disponibilidade"
-                hitSlop={8}
-                style={[
-                  styles.switch,
-                  { backgroundColor: palette.green },
-                  busy && { opacity: 0.7 },
-                ]}
-              >
-                <View style={[styles.knob, { left: 25 }]} />
-              </Pressable>
-            ) : null}
           </View>
           {notice.tone !== 'neutral' && !(online && !order) ? (
             <Pressable
@@ -468,6 +471,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     gap: 16,
   },
+  dragArea: { gap: 16 },
   grabHit: { alignSelf: 'center', paddingHorizontal: 24, paddingVertical: 6, marginTop: -6 },
   grab: { width: 40, height: 4, borderRadius: 99 },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
