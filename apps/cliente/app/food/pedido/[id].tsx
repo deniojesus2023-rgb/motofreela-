@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { rpcMessage } from '@motofreela/db';
-import { palette } from '@motofreela/ui';
+import { fontFamily } from '@motofreela/ui';
 import {
   AuthLayout,
-  Badge,
   Button,
   FormError,
   Icon,
@@ -17,7 +16,7 @@ import {
   useTheme,
 } from '@motofreela/ui/native';
 import { brl, FOOD_STATUS } from '../../../src/food';
-import { FoodPhoto, SumRow } from '../../../src/FoodUI';
+import { SumRow } from '../../../src/FoodUI';
 import { goBack } from '../../../src/nav';
 
 interface FoodOrder {
@@ -205,24 +204,32 @@ export default function AcompanharFood() {
       onBack={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/food'))}
       headerTitle={`#${o.code}`}
     >
-      <View style={[styles.hero, { backgroundColor: colors.surface }]}>
-        <FoodPhoto path={o.restaurant.logo_path} style={styles.logo} radius={14} icon="Store" />
+      <View style={styles.headRow}>
         <View style={styles.flex}>
-          <Text variant="caption" tone="secondary">
-            {ended ? 'Pedido' : eta ? 'Chega às' : 'Pedido em'}
-          </Text>
-          <Text variant="title1">
+          <Text style={styles.title}>
             {ended
-              ? FOOD_STATUS[o.status]?.label
-              : eta
-                ? hhmm(eta.toISOString())
-                : o.restaurant.name}
+              ? (FOOD_STATUS[o.status]?.label ?? o.status)
+              : rank === 0
+                ? 'Aguardando a loja aceitar'
+                : rank === 1
+                  ? 'Preparando seu pedido'
+                  : rank === 2
+                    ? 'A caminho de você'
+                    : 'Entregue'}
+          </Text>
+          <Text style={styles.sub}>
+            {o.restaurant.name}
+            {!ended && eta ? ` · chega por volta de ${hhmm(eta.toISOString())}` : ''}
           </Text>
         </View>
-        <Badge
-          label={FOOD_STATUS[o.status]?.label ?? o.status}
-          tone={FOOD_STATUS[o.status]?.tone ?? 'neutral'}
-        />
+        {!ended && eta && rank < 3 ? (
+          <View style={styles.eta}>
+            <Text style={styles.etaNum}>
+              {Math.max(1, Math.round((eta.getTime() - now) / 60000))}
+            </Text>
+            <Text style={styles.etaMin}>min</Text>
+          </View>
+        ) : null}
       </View>
 
       {ended ? (
@@ -236,49 +243,23 @@ export default function AcompanharFood() {
           </Text>
         </View>
       ) : (
-        <View style={styles.timeline}>
-          {steps.map((s, i) => {
-            const done = i < rank || (i === rank && i === STEPS.length - 1);
-            const current = i === rank && !done;
-            return (
-              <View key={s.title} style={styles.step}>
-                <View style={styles.rail}>
-                  <View
-                    style={[
-                      styles.dot,
-                      done
-                        ? { backgroundColor: palette.graphite }
-                        : current
-                          ? {
-                              backgroundColor: palette.lime,
-                              borderColor: palette.graphite,
-                              borderWidth: 2,
-                            }
-                          : { backgroundColor: colors.fill },
-                    ]}
-                  >
-                    {done ? <Icon name="Check" size={12} color={palette.lime} /> : null}
-                  </View>
-                  {i < steps.length - 1 ? (
-                    <View
-                      style={[
-                        styles.line,
-                        { backgroundColor: i < rank ? palette.graphite : colors.fill },
-                      ]}
-                    />
-                  ) : null}
-                </View>
-                <View style={[styles.flex, styles.stepText]}>
-                  <Text variant="bodyStrong" tone={!done && !current ? 'secondary' : undefined}>
-                    {s.title}
-                  </Text>
-                  <Text variant="caption" tone="secondary">
-                    {s.detail}
-                  </Text>
-                </View>
-              </View>
-            );
-          })}
+        <View>
+          <View style={styles.bars} accessibilityLabel={`${rank + 1} de 4 etapas`}>
+            {STEPS.map((k, i) => (
+              <View
+                key={k}
+                style={[styles.bar, { backgroundColor: i <= rank ? '#8DB600' : '#EBEEE8' }]}
+              />
+            ))}
+          </View>
+          <View style={styles.labels}>
+            {['Recebido', 'Preparando', 'A caminho', 'Entregue'].map((l, i) => (
+              <Text key={l} style={[styles.label, i === rank && styles.labelOn]}>
+                {l}
+              </Text>
+            ))}
+          </View>
+          <Text style={styles.detail}>{steps[Math.min(rank, 3)]?.detail}</Text>
         </View>
       )}
 
@@ -295,7 +276,7 @@ export default function AcompanharFood() {
         />
       ) : null}
 
-      <View style={[styles.card, { backgroundColor: colors.surface }]}>
+      <View style={styles.card}>
         {o.items.map((it, i) => (
           <View key={i} style={styles.itemRow}>
             <Text variant="bodyStrong">{it.qty}×</Text>
@@ -373,14 +354,24 @@ export default function AcompanharFood() {
         </Text>
       </View>
 
-      <Button
-        label={`Conversar com ${o.restaurant.name}`}
-        variant="outline"
-        iconLeft="MessageCircle"
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Conversar com ${o.restaurant.name}`}
         onPress={() => router.push({ pathname: '/food/chat/[id]', params: { id: o.id } })}
-      />
+        style={styles.chat}
+      >
+        <Text style={styles.chatText}>Falar com o restaurante</Text>
+        <Icon name="MessageCircle" size={20} color="#3B463C" />
+      </Pressable>
       {o.status === 'novo' || o.status === 'aceito' ? (
-        <Button label="Cancelar pedido" variant="ghost" onPress={() => setCancel(true)} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Cancelar pedido"
+          onPress={() => setCancel(true)}
+          style={styles.cancel}
+        >
+          <Text style={styles.cancelText}>Cancelar pedido</Text>
+        </Pressable>
       ) : null}
       {ended ? (
         <Button label="Voltar ao Food" onPress={() => router.replace('/(tabs)/food')} />
@@ -403,8 +394,36 @@ export default function AcompanharFood() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  hero: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 20 },
-  logo: { width: 48, height: 48 },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  title: { fontFamily: fontFamily.display, fontSize: 24, lineHeight: 30, color: '#3B463C' },
+  sub: { fontSize: 14, color: '#687269', marginTop: 2 },
+  eta: {
+    minWidth: 56,
+    paddingVertical: 8,
+    borderRadius: 16,
+    backgroundColor: '#F1FCCB',
+    alignItems: 'center',
+  },
+  etaNum: { fontFamily: fontFamily.display, fontSize: 22, color: '#3B463C' },
+  etaMin: { fontSize: 12, color: '#3B463C' },
+  bars: { flexDirection: 'row', gap: 6 },
+  bar: { flex: 1, height: 4, borderRadius: 99 },
+  labels: { flexDirection: 'row', marginTop: 10 },
+  label: { flex: 1, fontSize: 12.5, color: '#687269' },
+  labelOn: { color: '#3B463C', fontWeight: '600' },
+  detail: { fontSize: 13, color: '#687269', marginTop: 8 },
+  chat: {
+    minHeight: 52,
+    borderRadius: 18,
+    backgroundColor: '#F5F7F3',
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  chatText: { fontFamily: fontFamily.bodySemibold, fontSize: 15, color: '#3B463C' },
+  cancel: { alignItems: 'center', paddingVertical: 8 },
+  cancelText: { fontFamily: fontFamily.bodySemibold, fontSize: 15, color: '#D93025' },
   note: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: 14 },
   timeline: { gap: 0, paddingHorizontal: 4 },
   step: { flexDirection: 'row', gap: 12 },
@@ -412,7 +431,7 @@ const styles = StyleSheet.create({
   dot: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   line: { width: 2, flex: 1, minHeight: 22 },
   stepText: { paddingBottom: 16, gap: 2 },
-  card: { borderRadius: 18, padding: 14, gap: 8 },
+  card: { borderRadius: 20, padding: 14, gap: 8, borderWidth: 1, borderColor: '#EBEEE8' },
   itemRow: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
   divider: { height: 1, marginVertical: 4 },
 });

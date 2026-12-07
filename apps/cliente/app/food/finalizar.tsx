@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { rpcMessage } from '@motofreela/db';
-import { palette } from '@motofreela/ui';
+import { fontFamily, palette } from '@motofreela/ui';
 import {
   AuthLayout,
   FormError,
@@ -176,9 +176,9 @@ export default function Finalizar() {
             params: { alvo: 'dropoff', destino: 'food' },
           })
         }
-        style={[styles.box, { backgroundColor: colors.surface }]}
+        style={[styles.box, { backgroundColor: colors.fill }]}
       >
-        <View style={[styles.icon, { backgroundColor: colors.fill }]}>
+        <View style={[styles.icon, { backgroundColor: colors.surface }]}>
           <Icon name="MapPin" size={18} color={colors.text} />
         </View>
         <View style={styles.flex}>
@@ -215,8 +215,8 @@ export default function Finalizar() {
       <Text variant="caption" tone="secondary" style={styles.caps}>
         Pagamento
       </Text>
-      <View style={[styles.payCard, { backgroundColor: colors.surface }]}>
-        {PAY.map((p, i) => {
+      <View style={styles.payCard}>
+        {PAY.map((p) => {
           const on = bag.payment === p.key;
           return (
             <Pressable
@@ -224,11 +224,7 @@ export default function Finalizar() {
               accessibilityRole="radio"
               accessibilityState={{ checked: on }}
               onPress={() => bagStore.set({ payment: p.key })}
-              style={[
-                styles.payRow,
-                i > 0 && { borderTopWidth: 1, borderTopColor: colors.border },
-                on && { backgroundColor: colors.primarySoft },
-              ]}
+              style={[styles.payRow, on && { backgroundColor: colors.primarySoft }]}
             >
               <View style={[styles.icon, { backgroundColor: on ? palette.lime : colors.fill }]}>
                 <Icon name={p.icon} size={18} color={palette.graphite} />
@@ -249,7 +245,7 @@ export default function Finalizar() {
 
       {quote?.rewards ? <RewardsCheckout quote={quote} /> : null}
 
-      <View style={[styles.sum, { backgroundColor: colors.surface }]}>
+      <View style={styles.sum}>
         {!quote ? (
           <Skeleton height={80} rounded={12} />
         ) : (
@@ -293,11 +289,18 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   bold: { fontWeight: '700' },
   dim: { opacity: 0.5 },
-  caps: { textTransform: 'uppercase', letterSpacing: 0.7, fontWeight: '600', marginBottom: -4 },
+  caps: { fontFamily: fontFamily.display, fontSize: 18, color: '#3B463C', marginBottom: -4 },
   box: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18 },
-  icon: { width: 36, height: 36, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  payCard: { borderRadius: 18, overflow: 'hidden' },
-  payRow: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, minHeight: 64 },
+  icon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  payCard: { gap: 2 },
+  payRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 12,
+    minHeight: 64,
+    borderRadius: 18,
+  },
   radio: {
     width: 24,
     height: 24,
@@ -307,11 +310,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   radioDot: { width: 12, height: 12, borderRadius: 6 },
-  sum: { borderRadius: 18, padding: 14, gap: 8 },
+  sum: { paddingVertical: 4, gap: 8 },
   note: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14 },
   cta: {
     height: 56,
-    borderRadius: 16,
+    borderRadius: 18,
     backgroundColor: palette.lime,
     flexDirection: 'row',
     alignItems: 'center',
