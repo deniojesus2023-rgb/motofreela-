@@ -13,18 +13,34 @@ export const allCategoriesArt: ImageSourcePropType = tudo;
  * Ilustração de cada categoria, achada pelo nome que a loja usa ("Pizzaria", "Hamburgueria"…).
  * A ordem da lista é a ordem em que as categorias aparecem na tela.
  */
-const ART: { words: string[]; img: ImageSourcePropType }[] = [
+const ART: { label: string; words: string[]; img: ImageSourcePropType }[] = [
   {
+    label: 'Marmita',
     words: ['marmit', 'prato feito', 'refeic', 'almoco', 'executivo', 'caseira', 'self'],
     img: marmita,
   },
-  { words: ['doce', 'brigadeir', 'confeit', 'sobremesa', 'bolo', 'chocolat'], img: doces },
-  { words: ['acai', 'sorvet'], img: acai },
-  { words: ['lanche', 'burger', 'hamburg', 'sanduich', 'hot dog', 'cachorro'], img: lanches },
-  { words: ['pizza'], img: pizza },
+  {
+    label: 'Doces',
+    words: ['doce', 'brigadeir', 'confeit', 'sobremesa', 'bolo', 'chocolat'],
+    img: doces,
+  },
+  { label: 'Açaí', words: ['acai', 'sorvet'], img: acai },
+  {
+    label: 'Lanches',
+    words: ['lanche', 'burger', 'hamburg', 'sanduich', 'hot dog', 'cachorro'],
+    img: lanches,
+  },
+  { label: 'Pizza', words: ['pizza'], img: pizza },
 ];
 
-const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+/** As categorias fixas, sempre visíveis na fila (mesmo sem loja daquele tipo). */
+export const FIXED_CATEGORIES = ART.map((a) => a.label);
+
+const norm = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 
 const match = (category: string) => {
   const c = norm(category);
@@ -37,9 +53,17 @@ export const categoryArt = (category: string): ImageSourcePropType | null => {
   return i >= 0 ? ART[i]!.img : null;
 };
 
-/** Ordena as categorias: as que têm ilustração primeiro, na ordem da lista acima. */
-export const sortCategories = (cats: string[]) =>
-  cats
-    .map((c, i) => ({ c, i, k: match(c) }))
-    .sort((a, b) => (a.k < 0 ? 99 : a.k) - (b.k < 0 ? 99 : b.k) || a.i - b.i)
-    .map((x) => x.c);
+/**
+ * Fila de categorias: as 6 fixas primeiro e, depois, as categorias das lojas que não se
+ * encaixam em nenhuma delas.
+ */
+export const categoryRow = (storeCategories: string[]) => [
+  ...FIXED_CATEGORIES,
+  ...[...new Set(storeCategories)].filter((c) => match(c) < 0),
+];
+
+/** A loja entra na categoria escolhida? As fixas juntam nomes parecidos ("Pizzaria" → Pizza). */
+export const inCategory = (storeCategory: string, chosen: string) => {
+  const i = FIXED_CATEGORIES.indexOf(chosen);
+  return i >= 0 ? match(storeCategory) === i : storeCategory === chosen;
+};

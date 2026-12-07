@@ -29,7 +29,7 @@ import {
 } from '../../src/food';
 import { BagBar, FoodPhoto } from '../../src/FoodUI';
 import { screenTitle, visual } from '../../src/visual';
-import { allCategoriesArt, categoryArt, sortCategories } from '../../src/foodArt';
+import { allCategoriesArt, categoryArt, categoryRow, inCategory } from '../../src/foodArt';
 
 interface Dish {
   id: string;
@@ -162,10 +162,7 @@ export default function Food() {
     [stores],
   );
   const storeById = useMemo(() => new Map((stores ?? []).map((s) => [s.id, s])), [stores]);
-  const categories = useMemo(
-    () => sortCategories([...new Set((stores ?? []).map((s) => s.category))]),
-    [stores],
-  );
+  const categories = useMemo(() => categoryRow((stores ?? []).map((s) => s.category)), [stores]);
   const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const term = norm(q.trim());
 
@@ -191,7 +188,7 @@ export default function Food() {
 
   const shownStores = sortedStores.filter(
     (s) =>
-      (!cat || s.category === cat) &&
+      (!cat || inCategory(s.category, cat)) &&
       (!term || norm(`${s.name} ${s.category} ${s.description ?? ''}`).includes(term)),
   );
   const openStores = shownStores.filter((s) => s.open_now);
@@ -200,7 +197,7 @@ export default function Food() {
     .filter((d) => {
       const s = storeById.get(d.restaurant.id);
       if (!s || !rank.has(s.id)) return false;
-      if (cat && s.category !== cat) return false;
+      if (cat && !inCategory(s.category, cat)) return false;
       return !term || norm(`${d.name} ${d.restaurant.name} ${s.category}`).includes(term);
     })
     .map((d, i) => ({ d, i }))
@@ -218,6 +215,12 @@ export default function Food() {
     return s ? (s.logo_path ?? s.cover_path) : null;
   };
   const filtrando = ordem !== 'relevancia' || gratis;
+  /** Categoria escolhida que ainda não tem nenhuma loja na cidade. */
+  const catVazia = !!cat && !term && !(stores ?? []).some((x) => inCategory(x.category, cat));
+  const vazioCat = {
+    title: `Ainda não temos ${cat?.toLowerCase()} por aqui`,
+    description: 'Novas lojas entram no Food com frequência. Veja as outras categorias.',
+  };
 
   const reorder = (o: LastOrder) => {
     const s = storeById.get(o.restaurant_id);
@@ -396,7 +399,7 @@ export default function Food() {
           </ScrollView>
         ) : null}
 
-        {categories.length > 1 ? (
+        {stores?.length ? (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -600,8 +603,10 @@ export default function Food() {
           ) : (
             <EmptyState
               icon="Search"
-              title="Nada encontrado"
-              description="Tente outro nome de prato, loja ou filtro."
+              title={catVazia ? vazioCat.title : 'Nada encontrado'}
+              description={
+                catVazia ? vazioCat.description : 'Tente outro nome de prato, loja ou filtro.'
+              }
             />
           )
         ) : shownStores.length ? (
@@ -620,11 +625,19 @@ export default function Food() {
         ) : (
           <EmptyState
             icon="Store"
-            title={stores.length ? 'Nada encontrado' : 'Nenhuma loja por aqui ainda'}
+            title={
+              catVazia
+                ? vazioCat.title
+                : stores.length
+                  ? 'Nada encontrado'
+                  : 'Nenhuma loja por aqui ainda'
+            }
             description={
-              stores.length
-                ? 'Tente outro nome, categoria ou filtro.'
-                : 'Os restaurantes da cidade entram em breve.'
+              catVazia
+                ? vazioCat.description
+                : stores.length
+                  ? 'Tente outro nome, categoria ou filtro.'
+                  : 'Os restaurantes da cidade entram em breve.'
             }
           />
         )}
