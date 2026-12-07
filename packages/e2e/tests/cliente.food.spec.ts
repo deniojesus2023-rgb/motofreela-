@@ -41,6 +41,8 @@ const store2 = {
   slug: 'acai-da-serra',
   name: 'Açaí da Serra',
   category: 'Açaí',
+  open_now: false,
+  opening_hours: [0, 1, 2, 3, 4, 5, 6].map((dow) => ({ dow, open: '18:00', close: '23:30' })),
 };
 const dish = (id: string, name: string, price: number, featured = false) => ({
   id,
@@ -134,9 +136,27 @@ test('Food no visual novo: lista, cardápio e produto', async ({ context, page }
   });
   await page.goto('/');
   await page.getByRole('tab', { name: 'Food' }).click();
-  await expect(page.getByText('Smash Burger').first()).toBeVisible();
+  // Abre em Restaurantes: abertas primeiro, fechadas no fim com o horário de abertura.
+  await expect(page.getByRole('button', { name: /^Burger Lab, Lanches/ })).toBeVisible();
+  await expect(page.getByText('Fechados agora')).toBeVisible();
+  await expect(page.getByText('Abre às 18h')).toBeVisible();
+  await expect(page.getByText('Destaques perto de você')).toBeVisible();
   await page.waitForTimeout(800);
   await page.screenshot({ path: 'test-results/visual/food-lista.png' });
+  await page.getByText('Fechados agora').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: 'test-results/visual/food-lojas.png' });
+  // Filtro de entrega grátis e ordenação.
+  await page.getByRole('button', { name: 'Ordenar e filtrar' }).click();
+  await page.getByText('Melhor avaliado').click();
+  await page.screenshot({ path: 'test-results/visual/food-filtros.png' });
+  await page.getByRole('button', { name: 'Ordenar e filtrar' }).click();
+  // Categoria Açaí mostra só a loja fechada.
+  await page.getByRole('button', { name: 'Açaí', exact: true }).click();
+  await expect(page.getByRole('button', { name: /^Burger Lab, Lanches/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Todas as categorias' }).click();
+  await page.getByText('Pratos', { exact: true }).click();
+  await expect(page.getByRole('button', { name: /^Smash Burger, Burger Lab/ })).toBeVisible();
   await page.goto('/food/burger-lab');
   await page.waitForTimeout(3200);
   await expect(page.getByText('Burger Lab').first()).toBeVisible();

@@ -171,6 +171,12 @@ export function BagBar({ bottom = 20 }: { bottom?: number }) {
       onPress={() => router.push('/food/sacola')}
       style={[styles.bar, { bottom }]}
     >
+      <View style={styles.barIcon}>
+        <Icon name="ShoppingBag" size={18} color={visual.ink} />
+        <View style={styles.barCount}>
+          <Text style={styles.barCountText}>{n}</Text>
+        </View>
+      </View>
       <View style={styles.flex}>
         <Text style={styles.barTitle}>
           {n} {n === 1 ? 'item' : 'itens'} · {brl(bagSubtotal(bag))}
@@ -222,20 +228,43 @@ const styles = StyleSheet.create({
     right: 16,
     height: 56,
     borderRadius: 18,
-    backgroundColor: visual.ink,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: visual.line,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingLeft: 16,
+    paddingLeft: 8,
     paddingRight: 6,
-    shadowColor: '#3B463C',
-    shadowOpacity: 0.35,
+    shadowColor: '#5C7046',
+    shadowOpacity: 0.22,
     shadowRadius: 24,
-    shadowOffset: { width: 0, height: 8 },
+    shadowOffset: { width: 0, height: 10 },
     elevation: 6,
   },
-  barTitle: { fontFamily: fontFamily.bodyBold, fontSize: 14, lineHeight: 18, color: '#FFFFFF' },
-  barSub: { fontSize: 12, lineHeight: 16, color: 'rgba(255,255,255,0.7)' },
+  barIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: visual.fill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  barCount: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    backgroundColor: visual.green,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  barCountText: { fontSize: 11, fontWeight: '700', color: '#FFFFFF' },
+  barTitle: { fontFamily: fontFamily.bodyBold, fontSize: 14, lineHeight: 18, color: visual.ink },
+  barSub: { fontSize: 12, lineHeight: 16, color: visual.sub },
   barGo: {
     height: 44,
     paddingHorizontal: 14,
