@@ -4,6 +4,8 @@ import hamburguer from '../assets/images/hamburguer.png';
 import sacola from '../assets/images/retirar-compra-sacola.png';
 import motoboy from '../assets/images/motoboy-turno.png';
 import presente from '../assets/images/presente-3d.png';
+import enviar from '../assets/images/enviar-mao.png';
+import buscar from '../assets/images/buscar-mao.png';
 
 /**
  * Visual "refinado" do app Cliente: branco, verde e cinza claro, sem superfície escura.
@@ -41,4 +43,13 @@ export const screenTitle = {
   color: '#3B463C',
 } as const;
 
-export const images = { casa, trabalho, hamburguer, sacola, motoboy, presente } as const;
+export const images = {
+  casa,
+  trabalho,
+  hamburguer,
+  sacola,
+  motoboy,
+  presente,
+  enviar,
+  buscar,
+} as const;

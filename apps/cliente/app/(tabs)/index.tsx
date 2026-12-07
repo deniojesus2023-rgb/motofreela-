@@ -27,7 +27,8 @@ import { CompanyHome } from '../../src/CompanyHome';
 import { enableWebPush } from '../../src/push';
 import { useMyRewards } from '../../src/rewards';
 import { RewardsHomeCard } from '../../src/RewardsUI';
-import { CityRow, Composer, InicioTitle, MoreServices, PlaceChip } from '../../src/InicioUI';
+import { MoreServices, PlaceChip } from '../../src/InicioUI';
+import { SendTiles, TopPills, TrackRow } from '../../src/InicioTop';
 import { OfflineBanner, OfflineRetry, useOnline } from '../../src/Offline';
 import { visual } from '../../src/visual';
 import { giftStore, useGift } from '../../src/customerRef';
@@ -78,6 +79,22 @@ export default function Inicio() {
       void load();
     }, [load]),
   );
+
+  const [trackMsg, setTrackMsg] = useState<string | null>(null);
+  const track = async (raw: string) => {
+    if (!profile) return;
+    const up = raw.toUpperCase().replace(/\s+/g, '');
+    const code = /^\d+$/.test(up) ? `MF-${up}` : up;
+    setTrackMsg(null);
+    const { data } = await client
+      .from('orders')
+      .select('id')
+      .eq('customer_id', profile.id)
+      .eq('code', code)
+      .maybeSingle();
+    if (data?.id) router.push(`/pedido/${data.id}`);
+    else setTrackMsg(`Não achamos a entrega ${code} na sua conta.`);
+  };
 
   const startOrder = (patch: Parameters<typeof draftStore.reset>[0] = {}) => {
     draftStore.reset(patch);
@@ -165,13 +182,28 @@ export default function Inicio() {
         <CompanyHome company={company} />
       ) : (
         <>
+          <TopPills
+            city={city ? city.name : null}
+            pickupMin={couriers.length ? Math.max(3, 9 - couriers.length) : null}
+            mode="Pessoal"
+            onMode={companies[0] ? () => setMode(companies[0]?.id ?? null) : undefined}
+          />
+          <SendTiles
+            onSend={() => startOrder(favs[0] ? { pickup: favs[0] } : {})}
+            onFetch={() => {
+              draftStore.reset(favs[0] ? { dropoff: favs[0] } : {});
+              router.push('/pedido/novo');
+              router.push('/pedido/endereco?alvo=pickup');
+            }}
+          />
           <View>
-            <InicioTitle />
-            <CityRow
-              city={city ? `${city.name}, ${city.uf}` : null}
-              mode="Pessoal"
-              onMode={companies[0] ? () => setMode(companies[0]?.id ?? null) : undefined}
+            <TrackRow
+              onTrack={(c) => void track(c)}
+              onSchedule={() =>
+                startOrder({ when: 'agendar', ...(favs[0] ? { pickup: favs[0] } : {}) })
+              }
             />
+            {trackMsg ? <Text style={styles.trackMsg}>{trackMsg}</Text> : null}
           </View>
 
           {active ? (
@@ -201,13 +233,6 @@ export default function Inicio() {
               }}
             />
           ) : null}
-          <Composer
-            pickup={favs[0] ? streetLine(favs[0]) : null}
-            onDestino={() => startOrder(favs[0] ? { pickup: favs[0] } : {})}
-            onAgendar={() =>
-              startOrder({ when: 'agendar', ...(favs[0] ? { pickup: favs[0] } : {}) })
-            }
-          />
 
           <View style={styles.places}>
             {(['Casa', 'Trabalho'] as const).map((label) => {
@@ -322,6 +347,7 @@ export default function Inicio() {
 }
 
 const styles = StyleSheet.create({
+  trackMsg: { marginTop: 6, fontSize: 13, color: visual.sub },
   cityText: { fontSize: 13 },
   caps: { fontSize: 12, fontWeight: '600', letterSpacing: 0.72, textTransform: 'uppercase' },
   flex: { flex: 1 },
