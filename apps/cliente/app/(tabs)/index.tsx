@@ -261,7 +261,12 @@ export default function Inicio() {
             />
           </View>
 
-          {!rewards.error ? <RewardsHomeCard data={rewards.data} /> : null}
+          {!rewards.error ? (
+            // Afastado de "Mais serviços" para os dois blocos não ficarem colados.
+            <View style={styles.rewardsGap}>
+              <RewardsHomeCard data={rewards.data} />
+            </View>
+          ) : null}
 
           <View style={styles.sectionHead}>
             <Text style={styles.caps} color="#747974">
@@ -383,6 +388,7 @@ const styles = StyleSheet.create({
   city: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
   places: { flexDirection: 'row', gap: 8 },
   more: { gap: 12, marginTop: 8 },
+  rewardsGap: { marginTop: 14 },
   sectionTitle: {
     fontFamily: fontFamily.display,
     fontSize: 18,

@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
+import mulher from '../assets/images/rewards-mulher.png';
 import { bagStore, brl, useBag, type FoodQuote } from './food';
 import { router } from 'expo-router';
 import { fontFamily, palette } from '@motofreela/ui';
@@ -89,6 +90,12 @@ export function RewardsHomeCard({ data }: { data: MyRewards | null }) {
           )}
         </Text>
       </View>
+      <Image
+        source={mulher}
+        resizeMode="contain"
+        style={styles.homeArt}
+        accessibilityIgnoresInvertColors
+      />
       <View style={styles.chev}>
         <Icon name="ChevronRight" size={17} color={palette.graphite} />
       </View>
@@ -319,11 +326,17 @@ const styles = StyleSheet.create({
   home: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    padding: 12,
+    gap: 12,
+    paddingLeft: 12,
+    paddingRight: 12,
+    minHeight: 104,
     borderRadius: 22,
-    backgroundColor: '#FFFFFF',
+    overflow: 'hidden',
+    // Mesmo cinza-claro dos outros cartões do Início.
+    backgroundColor: '#F5F7F3',
   },
+  // A ilustração encosta na borda de baixo do cartão.
+  homeArt: { width: 80, height: 94, alignSelf: 'flex-end', marginLeft: -6 },
   homeText: { flex: 1, minWidth: 0, gap: 3 },
   homeCaps: { fontSize: 11, fontWeight: '600', letterSpacing: 0.66, textTransform: 'uppercase' },
   sep: { width: 3, height: 3, borderRadius: 2, backgroundColor: '#C9CEC6' },
@@ -339,7 +352,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 12,
-    backgroundColor: '#F3F4F1',
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
