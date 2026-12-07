@@ -1,5 +1,5 @@
-import casa from '../assets/images/casa-3d.png';
-import trabalho from '../assets/images/trabalho-3d.png';
+import casa from '../assets/images/local-casa.png';
+import trabalho from '../assets/images/local-trabalho.png';
 import hamburguer from '../assets/images/servico-comida.png';
 import sacola from '../assets/images/servico-sacola.png';
 import motoboy from '../assets/images/servico-turno.png';

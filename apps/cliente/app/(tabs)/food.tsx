@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { fontFamily, palette } from '@motofreela/ui';
@@ -29,6 +29,7 @@ import {
 } from '../../src/food';
 import { BagBar, FoodPhoto } from '../../src/FoodUI';
 import { screenTitle, visual } from '../../src/visual';
+import { allCategoriesArt, categoryArt, categoryRow, inCategory } from '../../src/foodArt';
 
 interface Dish {
   id: string;
@@ -161,7 +162,7 @@ export default function Food() {
     [stores],
   );
   const storeById = useMemo(() => new Map((stores ?? []).map((s) => [s.id, s])), [stores]);
-  const categories = useMemo(() => [...new Set((stores ?? []).map((s) => s.category))], [stores]);
+  const categories = useMemo(() => categoryRow((stores ?? []).map((s) => s.category)), [stores]);
   const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const term = norm(q.trim());
 
@@ -187,7 +188,7 @@ export default function Food() {
 
   const shownStores = sortedStores.filter(
     (s) =>
-      (!cat || s.category === cat) &&
+      (!cat || inCategory(s.category, cat)) &&
       (!term || norm(`${s.name} ${s.category} ${s.description ?? ''}`).includes(term)),
   );
   const openStores = shownStores.filter((s) => s.open_now);
@@ -196,7 +197,7 @@ export default function Food() {
     .filter((d) => {
       const s = storeById.get(d.restaurant.id);
       if (!s || !rank.has(s.id)) return false;
-      if (cat && s.category !== cat) return false;
+      if (cat && !inCategory(s.category, cat)) return false;
       return !term || norm(`${d.name} ${d.restaurant.name} ${s.category}`).includes(term);
     })
     .map((d, i) => ({ d, i }))
@@ -214,6 +215,12 @@ export default function Food() {
     return s ? (s.logo_path ?? s.cover_path) : null;
   };
   const filtrando = ordem !== 'relevancia' || gratis;
+  /** Categoria escolhida que ainda não tem nenhuma loja na cidade. */
+  const catVazia = !!cat && !term && !(stores ?? []).some((x) => inCategory(x.category, cat));
+  const vazioCat = {
+    title: `Ainda não temos ${cat?.toLowerCase()} por aqui`,
+    description: 'Novas lojas entram no Food com frequência. Veja as outras categorias.',
+  };
 
   const reorder = (o: LastOrder) => {
     const s = storeById.get(o.restaurant_id);
@@ -392,7 +399,7 @@ export default function Food() {
           </ScrollView>
         ) : null}
 
-        {categories.length > 1 ? (
+        {stores?.length ? (
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -411,18 +418,26 @@ export default function Food() {
                   style={styles.cat}
                 >
                   <View style={[styles.catRing, on && styles.catRingOn]}>
-                    {c ? (
-                      <FoodPhoto
-                        path={catPhoto(c)}
-                        style={styles.catImg}
-                        radius={28}
-                        icon="Store"
-                      />
-                    ) : (
-                      <View style={[styles.catImg, styles.catAll]}>
-                        <Icon name="LayoutGrid" size={22} color={visual.ink} />
-                      </View>
-                    )}
+                    {(() => {
+                      const art = c ? categoryArt(c) : allCategoriesArt;
+                      return art ? (
+                        <View style={styles.catBubble}>
+                          <Image
+                            source={art}
+                            resizeMode="contain"
+                            style={styles.catArt}
+                            accessibilityIgnoresInvertColors
+                          />
+                        </View>
+                      ) : (
+                        <FoodPhoto
+                          path={c ? catPhoto(c) : null}
+                          style={styles.catImg}
+                          radius={28}
+                          icon="Store"
+                        />
+                      );
+                    })()}
                   </View>
                   <Text style={[styles.catText, on && styles.catTextOn]} numberOfLines={1}>
                     {c ?? 'Tudo'}
@@ -588,8 +603,10 @@ export default function Food() {
           ) : (
             <EmptyState
               icon="Search"
-              title="Nada encontrado"
-              description="Tente outro nome de prato, loja ou filtro."
+              title={catVazia ? vazioCat.title : 'Nada encontrado'}
+              description={
+                catVazia ? vazioCat.description : 'Tente outro nome de prato, loja ou filtro.'
+              }
             />
           )
         ) : shownStores.length ? (
@@ -608,11 +625,19 @@ export default function Food() {
         ) : (
           <EmptyState
             icon="Store"
-            title={stores.length ? 'Nada encontrado' : 'Nenhuma loja por aqui ainda'}
+            title={
+              catVazia
+                ? vazioCat.title
+                : stores.length
+                  ? 'Nada encontrado'
+                  : 'Nenhuma loja por aqui ainda'
+            }
             description={
-              stores.length
-                ? 'Tente outro nome, categoria ou filtro.'
-                : 'Os restaurantes da cidade entram em breve.'
+              catVazia
+                ? vazioCat.description
+                : stores.length
+                  ? 'Tente outro nome, categoria ou filtro.'
+                  : 'Os restaurantes da cidade entram em breve.'
             }
           />
         )}
@@ -672,12 +697,16 @@ const styles = StyleSheet.create({
   catRing: { padding: 2, borderRadius: 32, borderWidth: 2, borderColor: 'transparent' },
   catRingOn: { borderColor: visual.lime },
   catImg: { width: 56, height: 56 },
-  catAll: {
+  catBubble: {
+    width: 56,
+    height: 56,
     borderRadius: 28,
     backgroundColor: visual.fill,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // A ilustração passa um pouco do círculo, como na referência.
+  catArt: { width: 60, height: 60, marginTop: -6 },
   catText: { fontSize: 12, lineHeight: 16, color: visual.sub, fontWeight: '500' },
   catTextOn: { color: visual.ink, fontWeight: '700' },
   hl: { width: 232, gap: 2 },

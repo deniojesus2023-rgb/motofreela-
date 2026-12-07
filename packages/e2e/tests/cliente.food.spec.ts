@@ -151,6 +151,13 @@ test('Food no visual novo: lista, cardápio e produto', async ({ context, page }
   await page.getByText('Melhor avaliado').click();
   await page.screenshot({ path: 'test-results/visual/food-filtros.png' });
   await page.getByRole('button', { name: 'Ordenar e filtrar' }).click();
+  // As 6 categorias aparecem sempre, mesmo sem loja daquele tipo.
+  for (const c of ['Marmita', 'Doces', 'Açaí', 'Lanches', 'Pizza'])
+    await expect(page.getByRole('button', { name: c, exact: true })).toBeVisible();
+  await page.screenshot({ path: 'test-results/visual/food-categorias.png' });
+  await page.getByRole('button', { name: 'Doces', exact: true }).click();
+  await expect(page.getByText('Ainda não temos doces por aqui')).toBeVisible();
+  await page.getByRole('button', { name: 'Doces', exact: true }).click();
   // Categoria Açaí mostra só a loja fechada.
   await page.getByRole('button', { name: 'Açaí', exact: true }).click();
   await expect(page.getByRole('button', { name: /^Burger Lab, Lanches/ })).toHaveCount(0);
