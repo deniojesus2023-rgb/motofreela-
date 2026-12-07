@@ -27,7 +27,6 @@ import { images, visual } from '../../src/visual';
 import { pickAndUploadAvatar } from '../../src/avatar';
 import { useCompanyMode } from '../../src/company';
 import { nextPrizeProgress, pts, useMyRewards, useRedemptions } from '../../src/rewards';
-import { ProgressBar } from '../../src/RewardsUI';
 
 type Aba = 'geral' | 'conta';
 const ABA_KEY = 'mf.cliente.perfil.aba';
@@ -117,7 +116,7 @@ export default function Perfil() {
             {profile.full_name}
           </Text>
           <View style={styles.inline}>
-            <Badge label={isCompany ? 'Cliente e empresa' : 'Cliente'} tone="limeSoft" />
+            <Badge label={isCompany ? 'Cliente e empresa' : 'Cliente'} tone="neutral" />
             {r ? <Badge label={`Nível ${r.tier.name}`} tone="neutral" /> : null}
           </View>
         </View>
@@ -153,24 +152,35 @@ export default function Perfil() {
             style={styles.rewards}
           >
             <View style={styles.rewardsTop}>
-              <Text style={styles.caps} color={visual.green}>
-                MotoFreela Rewards
-              </Text>
               <View style={styles.inline}>
+                <View style={styles.star}>
+                  <Icon name="Sparkles" size={13} color={visual.ink} />
+                </View>
+                <Text style={styles.brand}>Rewards</Text>
+              </View>
+              <View style={styles.pill}>
                 <Text style={styles.small} color={visual.ink}>
                   Ver benefícios
                 </Text>
-                <Icon name="ChevronRight" size={15} color={visual.ink} />
+                <Icon name="ChevronRight" size={14} color={visual.ink} />
               </View>
             </View>
             <View style={styles.rewardsMid}>
-              <View style={styles.flex}>
+              <View style={styles.rewardsText}>
                 <View style={styles.baseline}>
                   <Text style={styles.pts}>{r ? pts(r.balance) : '…'}</Text>
                   <Text style={styles.sub}>pontos</Text>
                 </View>
                 {r && r.pending ? (
-                  <Text style={styles.sub}>{pts(r.pending)} pontos pendentes</Text>
+                  <Text style={styles.small} color={visual.sub}>
+                    +{pts(r.pending)} pts a confirmar
+                  </Text>
+                ) : null}
+                {next?.name ? (
+                  <Text style={styles.nextLine} numberOfLines={2}>
+                    {next.can ? 'Já dá para resgatar: ' : 'Próximo prêmio: '}
+                    <Text style={styles.nextName}>{next.name}</Text>
+                  </Text>
                 ) : null}
               </View>
               <Image
@@ -180,14 +190,51 @@ export default function Perfil() {
                 accessibilityIgnoresInvertColors
               />
             </View>
-            {next ? (
-              <>
-                <ProgressBar pct={next.pct} track={visual.line} />
-                <Text style={styles.small} color={visual.sub}>
-                  {next.text}
-                </Text>
-              </>
+            {next && r?.next_prize ? (
+              <View style={styles.progress}>
+                <View style={styles.trackRow}>
+                  <View style={styles.track}>
+                    <View style={[styles.trackFill, { width: `${Math.max(4, next.pct)}%` }]} />
+                  </View>
+                  <View style={[styles.finish, next.can && styles.finishOn]}>
+                    <Icon name="Gift" size={14} color={visual.ink} />
+                  </View>
+                </View>
+                <View style={styles.progressFoot}>
+                  <Text style={styles.small} color={visual.ink}>
+                    <Text style={styles.bold}>{pts(r.balance)}</Text> /{' '}
+                    {pts(r.next_prize.points_cost)} pts
+                  </Text>
+                  <Text style={styles.small} color={visual.sub}>
+                    {next.can ? 'Prêmio liberado' : `Faltam ${pts(next.missing)} pts`}
+                  </Text>
+                </View>
+              </View>
+            ) : next ? (
+              <Text style={styles.small} color={visual.sub}>
+                {next.text}
+              </Text>
             ) : null}
+            <View style={styles.actions}>
+              {(
+                [
+                  { label: 'Resgatar', icon: 'Gift', to: '/rewards/catalogo' },
+                  { label: 'Extrato', icon: 'ReceiptText', to: '/rewards/extrato' },
+                  { label: 'Indicar', icon: 'UserPlus', to: '/rewards/indique' },
+                ] as const
+              ).map((a) => (
+                <Pressable
+                  key={a.label}
+                  accessibilityRole="button"
+                  accessibilityLabel={a.label}
+                  onPress={() => router.push(a.to)}
+                  style={styles.action}
+                >
+                  <Icon name={a.icon} size={16} color={visual.ink} />
+                  <Text style={styles.actionText}>{a.label}</Text>
+                </Pressable>
+              ))}
+            </View>
           </Pressable>
 
           <ListGroup compact>
@@ -388,7 +435,6 @@ const styles = StyleSheet.create({
   inline: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   baseline: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   bold: { fontWeight: '700' },
-  caps: { textTransform: 'uppercase', letterSpacing: 0.66, fontWeight: '600', fontSize: 11 },
   flex: { flex: 1 },
   small: { fontSize: 12, lineHeight: 16 },
   sub: { fontSize: 13, lineHeight: 18, color: visual.sub },
@@ -407,7 +453,64 @@ const styles = StyleSheet.create({
     letterSpacing: -0.84,
     color: visual.ink,
   },
-  gift: { width: 84, height: 92, marginVertical: -8 },
+  gift: { width: 76, height: 84, marginVertical: -6 },
+  rewardsText: { flex: 1, gap: 2 },
+  star: {
+    width: 22,
+    height: 22,
+    borderRadius: 7,
+    backgroundColor: visual.lime,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  brand: { fontFamily: fontFamily.bodySemibold, fontSize: 14, color: visual.ink },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    height: 30,
+    paddingLeft: 12,
+    paddingRight: 8,
+    borderRadius: 999,
+    backgroundColor: '#FFFFFF',
+  },
+  nextLine: { fontSize: 13, lineHeight: 18, color: visual.sub, marginTop: 4 },
+  nextName: { fontSize: 13, lineHeight: 18, color: visual.ink, fontWeight: '700' },
+  progress: { gap: 6 },
+  trackRow: { flexDirection: 'row', alignItems: 'center' },
+  track: {
+    flex: 1,
+    height: 10,
+    borderRadius: 999,
+    backgroundColor: visual.line,
+    overflow: 'hidden',
+    marginRight: -6,
+  },
+  trackFill: { height: '100%', borderRadius: 999, backgroundColor: visual.lime },
+  finish: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 2,
+    borderColor: visual.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  finishOn: { backgroundColor: visual.lime, borderColor: visual.lime },
+  progressFoot: { flexDirection: 'row', justifyContent: 'space-between' },
+  actions: { flexDirection: 'row', gap: 8, marginTop: 4 },
+  action: {
+    flex: 1,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  actionText: { fontSize: 13, fontWeight: '600', color: visual.ink },
   rewardsTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   section: {
     textTransform: 'uppercase',

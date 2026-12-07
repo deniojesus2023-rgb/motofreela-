@@ -431,8 +431,15 @@ test('Perfil do cliente: abas Geral e Conta', async ({ context, page }) => {
   await expect(page.getByRole('radio', { name: 'Geral' })).toBeVisible();
   await expect(page.getByText('Nível Prata')).toBeVisible();
   await expect(page.getByText('Meus benefícios')).toBeVisible();
+  // Cartão do Rewards: próximo prêmio, barra com meta e atalhos.
+  await expect(page.getByText('Próximo prêmio:')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Resgatar', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Extrato', exact: true })).toBeVisible();
   await page.waitForTimeout(2600);
   await page.screenshot({ path: 'test-results/visual/cliente-perfil-geral.png', fullPage: true });
+  await page.getByRole('button', { name: 'Extrato', exact: true }).click();
+  await expect(page).toHaveURL(/\/rewards\/extrato$/);
+  await page.goBack();
   await page.getByRole('radio', { name: 'Conta' }).click();
   await expect(page.getByText('Sons e vibração')).toBeVisible();
   await expect(page.getByText('Excluir conta')).toBeVisible();
