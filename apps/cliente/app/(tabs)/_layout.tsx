@@ -14,12 +14,13 @@ export default function TabsLayout() {
   );
   return (
     <Tabs
-      screenOptions={{ headerShown: false }}
+      screenOptions={{ headerShown: false, animation: 'shift' }}
       tabBar={({ state, navigation }) => (
         <PartnerTabBar<ClienteTab>
           items={items}
           center="index"
           labels
+          animated
           active={state.routes[state.index]?.name as ClienteTab}
           onChange={(key) => navigation.navigate(key)}
         />

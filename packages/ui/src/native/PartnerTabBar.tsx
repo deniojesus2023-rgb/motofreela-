@@ -1,4 +1,5 @@
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { palette } from '../tokens';
 import { Icon } from './Icon';
@@ -27,6 +28,31 @@ const BAR = {
   },
 };
 
+const NATIVE = Platform.OS !== 'web';
+
+/** Ícone que dá um pulinho com mola quando a aba fica ativa. */
+function Bounce({ on, enabled, children }: { on: boolean; enabled: boolean; children: ReactNode }) {
+  const scale = useRef(new Animated.Value(1)).current;
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (!enabled || !on) return;
+    scale.setValue(0.82);
+    Animated.spring(scale, {
+      toValue: 1,
+      friction: 3.2,
+      tension: 180,
+      useNativeDriver: NATIVE,
+    }).start();
+  }, [on, enabled, scale]);
+  return <Animated.View style={{ transform: [{ scale }] }}>{children}</Animated.View>;
+}
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 const PILL_H = 64;
 const PILL_BOTTOM = 26;
 /** Espaço a reservar no fim das telas (pílula, botão central e folga). */
@@ -46,6 +72,7 @@ export function PartnerTabBar<K extends string>({
   active,
   onChange,
   labels = false,
+  animated = false,
 }: {
   items: TabItem<K>[];
   center: K;
@@ -53,6 +80,8 @@ export function PartnerTabBar<K extends string>({
   onChange: (key: K) => void;
   /** Mostra o nome da aba sob o ícone (pílula de 66, cantos totalmente redondos). */
   labels?: boolean;
+  /** Microanimações: ícone com mola ao trocar de aba e botão central que afunda e volta. */
+  animated?: boolean;
 }) {
   const { scheme } = useTheme();
   const t = BAR[scheme === 'dark' ? 'dark' : 'light'];
@@ -60,6 +89,9 @@ export function PartnerTabBar<K extends string>({
   const mid = items.find((i) => i.key === center);
   const sides = items.filter((i) => i.key !== center);
   const half = Math.ceil(sides.length / 2);
+  const press = useRef(new Animated.Value(1)).current;
+  const springTo = (toValue: number, friction: number) =>
+    Animated.spring(press, { toValue, friction, tension: 220, useNativeDriver: NATIVE }).start();
 
   const side = (it: TabItem<K>) => {
     const on = it.key === active;
@@ -73,10 +105,10 @@ export function PartnerTabBar<K extends string>({
         onPress={() => onChange(it.key)}
         style={[styles.item, labels && { gap: 2 }]}
       >
-        <View>
+        <Bounce on={on} enabled={animated}>
           <Icon name={it.icon} size={21} color={on ? t.text : t.weak} strokeWidth={on ? 2 : 1.7} />
           {it.badge && !on ? <View style={[styles.badge, { borderColor: t.surface }]} /> : null}
-        </View>
+        </Bounce>
         {labels ? (
           <Text
             style={[styles.label, { color: on ? t.text : t.weak, fontWeight: on ? '600' : '500' }]}
@@ -110,20 +142,23 @@ export function PartnerTabBar<K extends string>({
       {sides.slice(0, half).map(side)}
       {mid ? (
         <View style={styles.centerSlot}>
-          <Pressable
+          <AnimatedPressable
             accessibilityRole="tab"
             accessibilityLabel={mid.label}
             accessibilityState={{ selected: active === mid.key }}
             onPress={() => onChange(mid.key)}
+            onPressIn={animated ? () => springTo(0.88, 6) : undefined}
+            onPressOut={animated ? () => springTo(1, 3) : undefined}
             style={[
               styles.center,
+              animated && { transform: [{ scale: press }] },
               Platform.OS === 'web'
                 ? ({ boxShadow: '0 8px 22px rgba(203,250,56,0.5)' } as object)
                 : styles.centerShadow,
             ]}
           >
             <LogoSymbol size={28} on="limao" />
-          </Pressable>
+          </AnimatedPressable>
         </View>
       ) : null}
       {sides.slice(half).map(side)}
