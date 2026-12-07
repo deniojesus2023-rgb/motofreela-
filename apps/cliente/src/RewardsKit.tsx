@@ -1,9 +1,11 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import {
+  Image,
   Platform,
   Pressable,
   StyleSheet,
   View,
+  type ImageSourcePropType,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -55,27 +57,53 @@ export function RPill({ label }: { label: string }) {
 /** Símbolo da marca em grafite para o centro verde-limão dos anéis. */
 export const RingSymbol = ({ size }: { size: number }) => <LogoSymbol size={size} on="limao" />;
 
-/** Resumo do topo das subtelas: anel à esquerda, rótulo, título e linha de apoio. */
+/** Largura mínima que o texto do resumo precisa ao lado da ilustração. */
+const SUMMARY_TEXT_MIN = 130;
+const SUMMARY_ART_MAX = 124;
+const SUMMARY_ART_MIN = 56;
+/** Abaixo desta largura do card o resumo fica compacto: espaços e título um pouco menores. */
+const SUMMARY_COMPACT_W = 330;
+
+/**
+ * Resumo do topo das subtelas: anel, rótulo, título e linha de apoio na mesma linha, centralizados.
+ * Com `art`, a ilustração fica à direita usando a sobra depois do anel e do texto; em tela estreita
+ * ela encolhe e o resumo fica compacto, sempre lado a lado, sem cobrir nem cortar o texto.
+ */
 export function RSummary({
   ring,
+  ringSize = 76,
   label,
   title,
   line,
+  art,
 }: {
   ring: ReactNode;
+  ringSize?: number;
   label: string;
   title: string;
   line?: ReactNode;
+  /** Ilustração opcional à direita; `ratio` = largura / altura da arte. */
+  art?: { source: ImageSourcePropType; ratio: number };
 }) {
+  const [w, setW] = useState(0);
+  const compact = !!art && w > 0 && w < SUMMARY_COMPACT_W;
+  const gap = compact ? 10 : 12;
+  const artW = Math.max(
+    SUMMARY_ART_MIN,
+    Math.min(SUMMARY_ART_MAX, w - 32 - ringSize - gap * 2 - SUMMARY_TEXT_MIN),
+  );
   return (
     <RCard>
-      <View style={styles.summary}>
+      <View
+        style={[styles.summary, art ? { gap } : null]}
+        onLayout={(e) => setW(e.nativeEvent.layout.width)}
+      >
         {ring}
         <View style={styles.summaryText}>
           <Text style={styles.label} color={RW.muted}>
             {label}
           </Text>
-          <Text style={styles.summaryTitle} color={RW.ink}>
+          <Text style={[styles.summaryTitle, compact && styles.summaryTitleSmall]} color={RW.ink}>
             {title}
           </Text>
           {line ? (
@@ -84,6 +112,15 @@ export function RSummary({
             </Text>
           ) : null}
         </View>
+        {art && w > 0 ? (
+          <Image
+            testID="resumo-arte"
+            source={art.source}
+            resizeMode="contain"
+            style={{ width: artW, height: Math.round(artW / art.ratio) }}
+            accessibilityIgnoresInvertColors
+          />
+        ) : null}
       </View>
     </RCard>
   );
@@ -243,7 +280,7 @@ const styles = StyleSheet.create({
   },
   pillText: { fontSize: 11, fontWeight: '600' },
   summary: { flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16 },
-  summaryText: { flex: 1, gap: 3 },
+  summaryText: { flex: 1, minWidth: 0, gap: 3 },
   summaryTitle: {
     fontFamily: fontFamily.display,
     fontSize: 20,
@@ -251,6 +288,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
     lineHeight: 23,
   },
+  summaryTitleSmall: { fontSize: 17, lineHeight: 20 },
   toast: {
     position: 'absolute',
     alignSelf: 'center',

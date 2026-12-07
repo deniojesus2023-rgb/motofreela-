@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { rpcMessage } from '@motofreela/db';
@@ -19,6 +19,7 @@ import {
 import { goBack } from '../../src/nav';
 import { pts } from '../../src/rewards';
 import { RCard, RLabel, RSummary, RW } from '../../src/RewardsKit';
+import degraus from '../../assets/images/missoes-degraus.png';
 
 interface Mission {
   id: string;
@@ -94,6 +95,8 @@ function howTo(m: Mission): { text: string; cta: string; go: string } {
 
 /** 27b · Missões: resumo com anel, cada missão com seu anel; a concluída vira "Receber". */
 export default function Missoes() {
+  // Em tela estreita o anel encolhe um pouco para o resumo e a ilustração caberem lado a lado.
+  const ring = useWindowDimensions().width < 360 ? 64 : 76;
   const { client } = useAuth();
   const [list, setList] = useState<Mission[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -144,9 +147,10 @@ export default function Missoes() {
         </RCard>
       ) : list ? (
         <RSummary
+          ringSize={ring}
           ring={
             <ProgressRing
-              size={76}
+              size={ring}
               stroke={6}
               inset={12}
               progress={list.length ? done / list.length : 0}
@@ -159,6 +163,7 @@ export default function Missoes() {
           label={`Concluídas em ${MONTHS[month]}`}
           title={`${pts(left)} pts ainda disponíveis`}
           line={`Renova em 1º de ${MONTHS[(month + 1) % 12]}`}
+          art={{ source: degraus, ratio: 329 / 360 }}
         />
       ) : null}
 
