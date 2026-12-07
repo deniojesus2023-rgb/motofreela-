@@ -150,27 +150,27 @@ export default function Precos() {
           />
         ) : null}
       </Card>
-      <Card tone="ink">
-        <Text variant="label" color={palette.lime}>
+      <Card tone="limeSoft">
+        <Text variant="label" color={palette.green}>
           Como o cliente vê
         </Text>
         <ListGroup style={styles.preview}>
           <View style={styles.line}>
-            <Text color="#BEC2BE">Turno de 5h</Text>
-            <Text variant="bodyStrong" color="#FFFFFF">
+            <Text color="#687269">Turno de 5h</Text>
+            <Text variant="bodyStrong" color="#3B463C">
               {formatBRL(clientSeesPrice(toCents(turno)))}
             </Text>
           </View>
           <View style={styles.line}>
-            <Text color="#BEC2BE">Hora adicional</Text>
-            <Text variant="bodyStrong" color="#FFFFFF">
+            <Text color="#687269">Hora adicional</Text>
+            <Text variant="bodyStrong" color="#3B463C">
               {formatBRL(clientSeesPrice(toCents(hora)))}
             </Text>
           </View>
           {fuel === 'parte' ? (
             <View style={styles.line}>
-              <Text color="#BEC2BE">Ajuda de combustível</Text>
-              <Text variant="bodyStrong" color="#FFFFFF">
+              <Text color="#687269">Ajuda de combustível</Text>
+              <Text variant="bodyStrong" color="#3B463C">
                 {brl(fuelV)}
               </Text>
             </View>

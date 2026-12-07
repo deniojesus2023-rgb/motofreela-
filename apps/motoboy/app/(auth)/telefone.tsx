@@ -12,7 +12,7 @@ export default function Telefone() {
   return (
     <>
       <PhoneStep
-        variant="dark"
+        variant="light"
         showSteps={modo === 'cadastro'}
         text="Enviamos um código por SMS. É por ele que chegam suas oportunidades."
         onBack={() => goBack('/(auth)')}

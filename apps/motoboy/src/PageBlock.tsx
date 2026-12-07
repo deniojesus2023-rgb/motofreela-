@@ -93,10 +93,10 @@ export function PageBlock({
 
   return (
     <View style={styles.gap}>
-      <Card tone="ink" padding={18}>
+      <Card tone="limeSoft" padding={18}>
         <View style={styles.gap12}>
           <View style={styles.rowBetween}>
-            <Text variant="title3" color="#FFFFFF">
+            <Text variant="title3" color="#3B463C">
               Minha página profissional
             </Text>
             {page === undefined ? null : page ? (
@@ -121,16 +121,16 @@ export function PageBlock({
                   <Text variant="caption" color="#9AA09A" numberOfLines={1}>
                     {PUBLIC_HOST}
                   </Text>
-                  <Text variant="small" color="#FFFFFF" numberOfLines={1} style={styles.bold}>
+                  <Text variant="small" color="#3B463C" numberOfLines={1} style={styles.bold}>
                     /p/{page.slug}
                   </Text>
                 </View>
                 {copied ? (
-                  <Text variant="caption" color={palette.lime}>
+                  <Text variant="caption" color={palette.green}>
                     Copiado
                   </Text>
                 ) : (
-                  <Icon name="Copy" size={18} color="#FFFFFF" />
+                  <Icon name="Copy" size={18} color="#3B463C" />
                 )}
               </Pressable>
               <View style={styles.row}>
@@ -146,7 +146,7 @@ export function PageBlock({
                   onPress={() => router.push('/pagina/previa')}
                   style={styles.iconBtn}
                 >
-                  <Icon name="Eye" size={20} color="#FFFFFF" />
+                  <Icon name="Eye" size={20} color="#3B463C" />
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
@@ -157,13 +157,13 @@ export function PageBlock({
                   }
                   style={[styles.iconBtn, !published && styles.disabled]}
                 >
-                  <Icon name="QrCode" size={20} color="#FFFFFF" />
+                  <Icon name="QrCode" size={20} color="#3B463C" />
                 </Pressable>
               </View>
             </>
           ) : (
             <>
-              <Text variant="small" color="#BEC2BE">
+              <Text variant="small" color="#687269">
                 Uma página sua para mandar aos clientes, com nota, serviços e preços. Leva menos de
                 1 minuto.
               </Text>
@@ -175,10 +175,10 @@ export function PageBlock({
             </>
           )}
           <View style={styles.divider} />
-          <Text variant="bodyStrong" color={palette.lime}>
+          <Text variant="bodyStrong" color={palette.green}>
             Seus clientes continuam sendo seus.
           </Text>
-          <Text variant="small" color="#BEC2BE">
+          <Text variant="small" color="#687269">
             0% de comissão de intermediação nos serviços contratados pelo seu perfil. Taxa de
             processamento do pagamento à parte.
           </Text>
@@ -305,19 +305,19 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 14,
     borderRadius: 14,
-    backgroundColor: '#1C211C',
+    backgroundColor: '#FFFFFF',
   },
   bold: { fontWeight: '700' },
   iconBtn: {
     width: 48,
     height: 48,
     borderRadius: 16,
-    backgroundColor: '#1C211C',
+    backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   disabled: { opacity: 0.4 },
-  divider: { height: 1, backgroundColor: '#2C312C' },
+  divider: { height: 1, backgroundColor: '#EBEEE8' },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   metric: { width: '48%', flexGrow: 1, gap: 6 },
   metricRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },

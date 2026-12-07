@@ -4,7 +4,7 @@
  */
 import { Fragment, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
-import { fontFamilyCss, palette } from '@motofreela/ui';
+import { fontFamily, fontFamilyCss, palette } from '@motofreela/ui';
 import { Avatar, Icon, Text, useCardShadow, useTheme, type IconName } from '@motofreela/ui/native';
 import { brl } from './work';
 
@@ -70,8 +70,7 @@ export function ExecHeader({
               style={[
                 styles.seg,
                 {
-                  backgroundColor:
-                    n < step ? colors.text : n === step ? palette.lime : colors.border,
+                  backgroundColor: n <= step ? palette.lime : colors.border,
                 },
               ]}
             />
@@ -101,34 +100,22 @@ type Stop = {
 
 function Marker({ kind, state }: Pick<Stop, 'kind' | 'state'>) {
   const { colors } = useTheme();
-  const round = kind === 'retirada' ? 9 : 5;
-  if (state === 'atual')
-    return (
-      <View style={[styles.marker, styles.halo, { borderRadius: round + 4 }]}>
-        <View style={[styles.markerIn, { borderRadius: round, backgroundColor: palette.lime }]} />
-      </View>
-    );
+  const ring = kind === 'retirada';
+  const color = state === 'depois' ? colors.border : palette.green;
   if (state === 'feito')
     return (
       <View style={styles.marker}>
-        <View
-          style={[
-            styles.markerIn,
-            styles.center,
-            { borderRadius: round, backgroundColor: colors.text },
-          ]}
-        >
-          <Icon name="Check" size={11} strokeWidth={3} color={colors.surface} />
+        <View style={[styles.done, { borderRadius: ring ? 9 : 5 }]}>
+          <Icon name="Check" size={11} strokeWidth={3} color="#FFFFFF" />
         </View>
       </View>
     );
   return (
     <View style={styles.marker}>
       <View
-        style={[
-          styles.markerIn,
-          { borderRadius: round, borderWidth: 1.5, borderColor: colors.textSecondary },
-        ]}
+        style={
+          ring ? [styles.ringMk, { borderColor: color }] : [styles.sqMk, { backgroundColor: color }]
+        }
       />
     </View>
   );
@@ -142,13 +129,10 @@ export function RouteTimeline({
   stops: Stop[];
   actions: { icon: IconName; label: string; onPress: () => void; primary?: boolean }[];
 }) {
-  const { colors, scheme } = useTheme();
-  const shadow = useCardShadow();
+  const { colors } = useTheme();
   const soft = useSoftBg();
   return (
-    <View
-      style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, shadow]}
-    >
+    <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
       {stops.map((s, i) => (
         <Fragment key={s.kind}>
           <View style={styles.stop}>
@@ -186,7 +170,7 @@ export function RouteTimeline({
       {actions.length ? (
         <View style={styles.actions}>
           {actions.map((a) => {
-            const fg = a.primary ? (scheme === 'dark' ? palette.graphite : '#FFFFFF') : colors.text;
+            const fg = colors.text;
             return (
               <Pressable
                 key={a.label}
@@ -197,11 +181,7 @@ export function RouteTimeline({
                   styles.action,
                   a.primary ? styles.actionPrimary : null,
                   {
-                    backgroundColor: a.primary
-                      ? scheme === 'dark'
-                        ? '#FFFFFF'
-                        : palette.graphite
-                      : soft,
+                    backgroundColor: soft,
                     opacity: pressed ? 0.85 : 1,
                   },
                 ]}
@@ -228,7 +208,7 @@ export function CodeBoxes({
   state: 'normal' | 'erro' | 'ok';
 }) {
   const { colors, scheme } = useTheme();
-  const bg = scheme === 'dark' ? colors.surface : '#FFFFFF';
+  const bg = colors.fill;
   return (
     <View
       style={styles.boxes}
@@ -247,8 +227,8 @@ export function CodeBoxes({
               : cur
                 ? scheme === 'dark'
                   ? palette.lime
-                  : colors.text
-                : colors.border;
+                  : palette.green
+                : bg;
         return (
           <View
             key={i}
@@ -257,7 +237,7 @@ export function CodeBoxes({
               {
                 backgroundColor: bg,
                 borderColor: border,
-                borderWidth: cur || state !== 'normal' ? 2 : 1,
+                borderWidth: cur || state !== 'normal' ? 1.5 : 1,
               },
             ]}
           >
@@ -281,8 +261,8 @@ export function ExecKeypad({
   onKey: (k: string) => void;
   disabled?: boolean;
 }) {
-  const { colors, scheme } = useTheme();
-  const bg = scheme === 'dark' ? colors.surface : '#FFFFFF';
+  const { colors } = useTheme();
+  const bg = colors.fill;
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'];
   return (
     <View style={styles.pad}>
@@ -329,7 +309,7 @@ export function SheetTitle({
     <View style={styles.titleRow}>
       <View style={styles.flex}>
         <Text style={[styles.kicker, { color: colors.textSecondary }]} numberOfLines={1}>
-          {kicker.toUpperCase()}
+          {kicker}
         </Text>
         <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
           {title}
@@ -344,8 +324,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center' },
   head: {
-    height: 62,
-    borderRadius: 22,
+    height: 64,
+    borderRadius: 24,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -355,13 +335,13 @@ const styles = StyleSheet.create({
   headBtn: {
     width: 44,
     height: 44,
-    borderRadius: 15,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },
   sos: { backgroundColor: '#FEE2E2' },
   headRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
-  headValue: { fontSize: 17, fontWeight: '700', letterSpacing: -0.5 },
+  headValue: { fontFamily: fontFamily.display, fontSize: 18, letterSpacing: -0.5 },
   headCode: { fontSize: 11, flexShrink: 1 },
   progress: { flexDirection: 'row', gap: 4, marginTop: 7 },
   seg: { flex: 1, height: 4, borderRadius: 2 },
@@ -370,14 +350,21 @@ const styles = StyleSheet.create({
   stopGap: { paddingBottom: 16 },
   rail: { width: 22, alignItems: 'center', alignSelf: 'stretch' },
   marker: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
-  halo: { backgroundColor: 'rgba(203,250,56,.28)' },
-  markerIn: { width: 14, height: 14 },
+  ringMk: { width: 14, height: 14, borderRadius: 7, borderWidth: 3.5 },
+  sqMk: { width: 13, height: 13, borderRadius: 3 },
+  done: {
+    width: 16,
+    height: 16,
+    backgroundColor: palette.green,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   line: { width: 2, flex: 1, marginTop: 4, borderRadius: 1 },
   address: { fontSize: 15, marginTop: 1 },
   actions: { flexDirection: 'row', gap: 8, marginTop: 16 },
   action: {
-    height: 46,
-    borderRadius: 15,
+    height: 52,
+    borderRadius: 16,
     paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
@@ -387,20 +374,26 @@ const styles = StyleSheet.create({
   actionPrimary: { flex: 1 },
   actionText: { fontSize: 14, fontWeight: '700' },
   boxes: { flexDirection: 'row', gap: 10 },
-  box: { flex: 1, height: 66, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  boxText: { fontSize: 26, fontWeight: '700' },
+  box: { flex: 1, height: 60, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  boxText: { fontFamily: fontFamily.display, fontSize: 26 },
   caret: { width: 2, height: 26, borderRadius: 1 },
   pad: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   key: {
     width: '31.5%',
     flexGrow: 1,
-    height: 50,
-    borderRadius: 14,
+    height: 52,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
   keyText: { fontSize: 22, fontWeight: '600' },
   titleRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
-  kicker: { fontSize: 12, fontWeight: '700', letterSpacing: 0.7 },
-  title: { fontSize: 22, fontWeight: '700', letterSpacing: -0.7, marginTop: 2 },
+  kicker: { fontSize: 13 },
+  title: {
+    fontFamily: fontFamily.display,
+    fontSize: 24,
+    lineHeight: 30,
+    letterSpacing: -0.8,
+    marginTop: 2,
+  },
 });

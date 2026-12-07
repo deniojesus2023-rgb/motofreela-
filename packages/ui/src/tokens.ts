@@ -110,7 +110,7 @@ export const partnerLight: ColorScheme = {
   text: '#3B463C',
   textSecondary: '#687269',
   onPrimary: '#3B463C',
-  primarySoft: '#F1FCCB',
+  primarySoft: '#F5F7F3',
   onPrimarySoft: '#3B463C',
   tabBar: '#FFFFFF',
   error: '#B91C1C',

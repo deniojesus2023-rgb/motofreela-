@@ -81,7 +81,7 @@ export default function Indicacoes() {
             <View style={styles.gap}>
               <View style={styles.row}>
                 <View style={styles.letter}>
-                  <Text variant="bodyStrong" color={palette.lime}>
+                  <Text variant="bodyStrong" color={palette.ink}>
                     {r.company.trim()[0]?.toUpperCase()}
                   </Text>
                 </View>
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 14,
-    backgroundColor: palette.graphite,
+    backgroundColor: '#F5F7F3',
     alignItems: 'center',
     justifyContent: 'center',
   },

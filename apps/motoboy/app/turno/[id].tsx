@@ -114,14 +114,14 @@ export default function TurnoParceiro() {
         ) : null
       }
     >
-      <Card tone="ink">
-        <Text variant="caption" color="#BEC2BE">
+      <Card tone="limeSoft">
+        <Text variant="caption" color="#687269">
           Você recebe
         </Text>
-        <Text variant="display" color={palette.lime}>
+        <Text variant="display" color={palette.green}>
           {brl(amount)}
         </Text>
-        <Text variant="small" color="#BEC2BE">
+        <Text variant="small" color="#687269">
           {dayLabel(s.date, { weekday: 'long', day: 'numeric', month: 'long' })} ·{' '}
           {formatHourRange(s.start_time, s.end_time)}
         </Text>

@@ -12,7 +12,7 @@ import {
   type OrderRow,
   channelName,
 } from '@motofreela/db';
-import { palette } from '@motofreela/ui';
+import { fontFamily, palette } from '@motofreela/ui';
 import {
   Button,
   EmptyState,
@@ -315,17 +315,19 @@ export default function Entrega() {
       <SafeAreaView edges={['top', 'bottom']} style={[styles.flex, bg]}>
         <ScrollView contentContainerStyle={styles.doneContent}>
           <View style={styles.doneIcon}>
-            <Icon name="Check" size={36} strokeWidth={2.6} color={palette.graphite} />
+            <Icon name="Check" size={28} strokeWidth={2.4} color={palette.ink} />
           </View>
-          <Text style={[styles.kicker, { color: colors.textSecondary }]}>ENTREGA CONCLUÍDA</Text>
+          <Text style={[styles.doneTitle, { color: colors.text }]} accessibilityRole="header">
+            Entrega concluída
+          </Text>
           <Money
             value={order.courier_amount}
             sign="+"
-            size={46}
+            size={40}
             color={dark ? palette.lime : colors.text}
             testID="ganho-entrega"
           />
-          <Text variant="small" tone="secondary" align="center">
+          <Text variant="small" tone="secondary">
             {order.code} · {String(order.distance_km).replace('.', ',')} km · {minutes} min
           </Text>
           {dash ? (
@@ -350,7 +352,7 @@ export default function Entrega() {
               Pagamento em dinheiro: {brl(cashAmount)} recebidos do cliente.
             </Text>
           ) : null}
-          <Text variant="small" tone="secondary" align="center">
+          <Text variant="small" tone="secondary">
             Problema com o cliente?{' '}
             <Text
               variant="small"
@@ -491,7 +493,7 @@ export default function Entrega() {
                 <Icon
                   name={waitingKitchen ? 'ChefHat' : 'PackageCheck'}
                   size={20}
-                  color={palette.graphite}
+                  color={palette.ink}
                 />
               </View>
               <View style={styles.flex}>
@@ -624,14 +626,14 @@ const styles = StyleSheet.create({
   mapTop: { position: 'absolute', top: 10, left: 12, right: 12 },
   sheet: {
     flex: 1,
-    marginTop: -26,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    marginTop: -28,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
     overflow: 'hidden',
   },
-  handle: { width: 38, height: 4, borderRadius: 2, alignSelf: 'center', marginTop: 8 },
-  content: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 16, gap: 14 },
-  card: { borderRadius: 24, borderWidth: 1, padding: 16, gap: 10 },
+  handle: { width: 40, height: 4, borderRadius: 2, alignSelf: 'center', marginTop: 10 },
+  content: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 16, gap: 16 },
+  card: { borderRadius: 22, borderWidth: 1, padding: 16, gap: 10, boxShadow: 'none' },
   cardTitle: { fontSize: 15, fontWeight: '700' },
   check: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   checkIcon: {
@@ -667,35 +669,40 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   photoText: { fontSize: 14, fontWeight: '600' },
-  footer: { paddingHorizontal: 14, paddingTop: 6, paddingBottom: 14 },
+  footer: { paddingHorizontal: 20, paddingTop: 6, paddingBottom: 14 },
   primary: {
-    height: 58,
-    borderRadius: 19,
+    height: 60,
+    borderRadius: 18,
     backgroundColor: palette.lime,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primaryText: { fontSize: 16, fontWeight: '700', color: palette.graphite },
+  primaryText: {
+    fontFamily: fontFamily.display,
+    fontSize: 17,
+    letterSpacing: -0.3,
+    color: palette.ink,
+  },
   doneContent: {
     flexGrow: 1,
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'center',
-    gap: 10,
+    gap: 8,
     padding: 20,
   },
   doneIcon: {
-    width: 84,
-    height: 84,
-    borderRadius: 42,
+    width: 64,
+    height: 64,
+    borderRadius: 22,
     backgroundColor: palette.lime,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 34,
-    boxShadow: '0 0 0 14px rgba(203,250,56,.25), 0 0 0 30px rgba(203,250,56,.12)',
+    marginBottom: 12,
   },
+  doneTitle: { fontFamily: fontFamily.display, fontSize: 28, lineHeight: 34, letterSpacing: -1 },
   kicker: { fontSize: 12, fontWeight: '700', letterSpacing: 0.7 },
   stats: { flexDirection: 'row', alignSelf: 'stretch', gap: 14, marginTop: 10 },
   statDivider: { width: 1, alignSelf: 'stretch' },
-  statValue: { fontSize: 17, fontWeight: '700', letterSpacing: -0.4, marginTop: 2 },
+  statValue: { fontSize: 15, fontWeight: '600', marginTop: 2 },
   link: { fontWeight: '700', textDecorationLine: 'underline' },
 });

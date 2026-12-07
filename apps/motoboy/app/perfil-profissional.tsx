@@ -3,7 +3,6 @@ import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useAuth, useCity } from '@motofreela/auth';
 import { rpcMessage } from '@motofreela/db';
-import { palette } from '@motofreela/ui';
 import {
   AuthLayout,
   Avatar,
@@ -222,7 +221,7 @@ const styles = StyleSheet.create({
     width: 84,
     height: 84,
     borderRadius: 42,
-    backgroundColor: palette.graphite,
+    backgroundColor: '#F5F7F3',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 6,

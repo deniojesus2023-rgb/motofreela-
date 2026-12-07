@@ -288,10 +288,10 @@ export default function Ganhos() {
                 ? 'Últimos 7 dias'
                 : dayLabel(isoDay(0), { month: 'long' }).replace(/^./, (c) => c.toUpperCase())}
           </Text>
-          <Icon name={hide ? 'EyeOff' : 'Eye'} size={15} color="#BEC2BE" />
+          <Icon name={hide ? 'EyeOff' : 'Eye'} size={15} color="#687269" />
         </Pressable>
         <View style={[styles.row, styles.total]}>
-          {entries ? money(stats.total, 40, '#FFFFFF') : <Skeleton height={40} width={170} />}
+          {entries ? money(stats.total, 40, '#3B463C') : <Skeleton height={40} width={170} />}
           {stats.delta != null && !hide ? (
             <View style={[styles.delta, stats.delta < 0 && styles.deltaDown]}>
               <Text style={[styles.deltaText, stats.delta < 0 && { color: '#FCA5A5' }]}>
@@ -302,13 +302,13 @@ export default function Ganhos() {
           ) : null}
         </View>
         <View style={styles.row}>
-          <Icon name="Zap" size={14} color="#BEC2BE" />
+          <Icon name="Zap" size={14} color="#687269" />
           <Text style={styles.inkStat}>
             <Text style={styles.inkStatStrong}>{stats.entregas}</Text>{' '}
             {stats.entregas === 1 ? 'entrega' : 'entregas'}
           </Text>
           <View style={{ width: 8 }} />
-          <Icon name="Clock" size={14} color="#BEC2BE" />
+          <Icon name="Clock" size={14} color="#687269" />
           <Text style={styles.inkStat}>
             <Text style={styles.inkStatStrong}>{stats.turnos}</Text>{' '}
             {stats.turnos === 1 ? 'turno' : 'turnos'}
@@ -326,11 +326,11 @@ export default function Ganhos() {
                     styles.bar,
                     {
                       height: 14 + (b.v / max) * 58,
-                      backgroundColor: b.today ? palette.lime : dark ? '#2A302B' : '#2E342E',
+                      backgroundColor: b.today ? palette.lime : 'rgba(141,182,0,0.25)',
                     },
                   ]}
                 />
-                <Text style={[styles.barLabel, b.today && { color: '#FFFFFF', fontWeight: '700' }]}>
+                <Text style={[styles.barLabel, b.today && { color: '#3B463C', fontWeight: '700' }]}>
                   {b.label}
                 </Text>
               </View>
@@ -605,7 +605,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   title: { fontSize: 26, fontWeight: '700', letterSpacing: -0.9 },
-  inkLabel: { fontSize: 13, color: '#BEC2BE' },
+  inkLabel: { fontSize: 13, color: '#687269' },
   total: { gap: 10, marginTop: 6, marginBottom: 10 },
   delta: {
     backgroundColor: 'rgba(203,250,56,.16)',
@@ -615,13 +615,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   deltaDown: { backgroundColor: 'rgba(239,68,68,.18)' },
-  deltaText: { color: palette.lime, fontSize: 12, fontWeight: '700' },
-  inkStat: { color: '#BEC2BE', fontSize: 13 },
-  inkStatStrong: { color: '#FFFFFF', fontWeight: '700' },
+  deltaText: { color: palette.green, fontSize: 12, fontWeight: '700' },
+  inkStat: { color: '#687269', fontSize: 13 },
+  inkStatStrong: { color: '#3B463C', fontWeight: '700' },
   bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, marginTop: 18, height: 106 },
   barCol: { flex: 1, alignItems: 'center', gap: 6, justifyContent: 'flex-end' },
   bar: { width: '100%', maxWidth: 26, borderRadius: 8 },
-  barValue: { color: palette.lime, fontSize: 11, fontWeight: '700' },
+  barValue: { color: palette.green, fontSize: 11, fontWeight: '700' },
   barLabel: { color: '#8C928C', fontSize: 11 },
   gap: { gap: 14 },
   pix: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, padding: 12 },

@@ -11,8 +11,10 @@ import { pctLabel } from './indica';
 import { campaignImage, tierReward, tiersOf, type Campaign } from './campaigns';
 
 const HIDE_KEY = 'mf.parceiro.ocultar';
+const PROMO_HIDE_KEY = 'mf.parceiro.promo.oculta';
 const INK = '#3B463C';
-const INK_SUB = '#C9D0C6';
+const INK_SUB = '#687269';
+const SOFT = '#F5F7F3';
 
 function usePartnerTheme() {
   const { scheme } = useTheme();
@@ -25,11 +27,13 @@ function BlockTitle({
   extra,
   onMore,
   moreLabel,
+  right,
 }: {
   title: string;
   extra?: React.ReactNode;
   onMore?: () => void;
   moreLabel?: string;
+  right?: React.ReactNode;
 }) {
   const t = usePartnerTheme();
   return (
@@ -51,6 +55,7 @@ function BlockTitle({
           <Text style={[styles.moreText, { color: t.secondary }]}>Ver mais</Text>
         </Pressable>
       ) : null}
+      {right}
     </View>
   );
 }
@@ -109,15 +114,51 @@ export function endsText(iso: string | null): string {
 
 /** Promoção valendo: cartão grafite com selo limão, condições e término (Início). */
 export function PromoBlock({ c, region }: { c: Campaign; region: string }) {
+  const t = usePartnerTheme();
   const img = campaignImage(c.banner_image);
   const rows = promoRows(c);
   const open = () => router.push({ pathname: '/campanhas/[id]', params: { id: c.id } });
+  // Quem ocultou a promoção vê só a linha do título (fica salvo por promoção).
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    AsyncStorage.getItem(PROMO_HIDE_KEY)
+      .then((v) => setHidden(v === c.id))
+      .catch(() => undefined);
+  }, [c.id]);
+  const flip = () => {
+    const next = !hidden;
+    setHidden(next);
+    AsyncStorage.setItem(PROMO_HIDE_KEY, next ? c.id : '').catch(() => undefined);
+  };
+  const hideBtn = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={hidden ? 'Mostrar promoção' : 'Ocultar promoção'}
+      onPress={flip}
+      hitSlop={10}
+      testID="promocao-ocultar"
+      style={[styles.hideBtn, { backgroundColor: t.fill }]}
+    >
+      <Icon name={hidden ? 'ChevronDown' : 'ChevronUp'} size={16} color={t.secondary} />
+    </Pressable>
+  );
+  if (hidden)
+    return (
+      <View style={styles.block}>
+        <BlockTitle
+          title="Promoção"
+          extra={<Text style={[styles.moreText, { color: t.secondary }]}>oculta</Text>}
+          right={hideBtn}
+        />
+      </View>
+    );
   return (
     <View style={styles.block}>
       <BlockTitle
         title="Promoção"
         onMore={() => router.push('/campanhas')}
         moreLabel="Ver todas as promoções"
+        right={hideBtn}
       />
       <Pressable
         accessibilityRole="button"
@@ -142,7 +183,7 @@ export function PromoBlock({ c, region }: { c: Campaign; region: string }) {
                 {c.banner_title}
               </Text>
             </View>
-            <Icon name="ChevronRight" size={18} color={palette.lime} />
+            <Icon name="ChevronRight" size={18} color={INK} />
           </View>
           {rows.map(([l, v]) => (
             <View key={l} style={styles.pair}>
@@ -292,19 +333,16 @@ export function NewsBlock() {
             accessibilityRole="button"
             accessibilityLabel={`${s.kicker}. ${s.title.replace('\n', ' ')}${s.accent ?? ''}. ${s.text}`}
             onPress={s.go}
-            style={[
-              styles.news,
-              { width: cardW, backgroundColor: t.bg === '#FFFFFF' ? INK : '#151915' },
-            ]}
+            style={[styles.news, { width: cardW, backgroundColor: SOFT }]}
           >
             <View style={styles.watermark} pointerEvents="none">
-              <LogoSymbol size={170} color="rgba(255,255,255,0.07)" />
+              <LogoSymbol size={170} color="rgba(59,70,60,0.04)" />
             </View>
             <Text style={styles.newsKicker}>{s.kicker}</Text>
             <Text style={styles.newsTitle}>
               {s.title}
               {s.accent ? (
-                <Text style={[styles.newsTitle, { color: palette.lime }]}>{s.accent}</Text>
+                <Text style={[styles.newsTitle, { color: palette.green }]}>{s.accent}</Text>
               ) : null}
             </Text>
             <Text style={styles.newsText}>{s.text}</Text>
@@ -331,23 +369,31 @@ export function NewsBlock() {
 const styles = StyleSheet.create({
   block: { gap: 12 },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  titleLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  titleLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
   blockTitle: {
     fontFamily: fontFamily.display,
     fontSize: 17,
     letterSpacing: -0.5,
   },
   more: { minHeight: 32, justifyContent: 'center' },
+  hideBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 10,
+  },
   moreText: { fontSize: 13, fontWeight: '600' },
   eye: { padding: 2 },
   flex1: { flex: 1, minWidth: 0 },
-  inkCard: { borderRadius: 24, overflow: 'hidden', backgroundColor: INK },
-  kicker: { color: palette.lime, fontSize: 11, fontWeight: '700', letterSpacing: 0.9 },
+  inkCard: { borderRadius: 24, overflow: 'hidden', backgroundColor: SOFT },
+  kicker: { color: palette.green, fontSize: 11, fontWeight: '700', letterSpacing: 0.9 },
   banner: { width: '100%', aspectRatio: 2.5 },
   promoBody: { padding: 16, gap: 8 },
   promoHead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 2 },
   promoTitle: {
-    color: '#FFFFFF',
+    color: INK,
     fontFamily: fontFamily.display,
     fontSize: 18,
     lineHeight: 23,
@@ -356,14 +402,14 @@ const styles = StyleSheet.create({
   },
   pair: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   pairLabel: { fontSize: 13, flexShrink: 1, color: INK_SUB },
-  pairValue: { fontSize: 13, fontWeight: '600', color: '#FFFFFF' },
+  pairValue: { fontSize: 13, fontWeight: '600', color: INK },
   promoFoot: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 12,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.12)',
+    borderTopColor: 'rgba(59,70,60,0.12)',
     paddingTop: 10,
     marginTop: 2,
   },
@@ -380,9 +426,9 @@ const styles = StyleSheet.create({
   slides: { gap: 10 },
   news: { borderRadius: 24, padding: 16, overflow: 'hidden', gap: 6, minHeight: 122 },
   watermark: { position: 'absolute', right: -34, top: -20 },
-  newsKicker: { color: palette.lime, fontSize: 11, fontWeight: '700', letterSpacing: 0.9 },
+  newsKicker: { color: palette.green, fontSize: 11, fontWeight: '700', letterSpacing: 0.9 },
   newsTitle: {
-    color: '#FFFFFF',
+    color: INK,
     fontFamily: fontFamily.display,
     fontSize: 20,
     letterSpacing: -0.6,

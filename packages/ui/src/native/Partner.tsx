@@ -200,7 +200,7 @@ export function SwipeAction({
   const [w, setW] = useState(0);
   const x = useRef(new Animated.Value(0)).current;
   const state = useRef({ end: 0, off: false, confirm: onConfirm });
-  state.current.end = Math.max(0, w - 56 - 10);
+  state.current.end = Math.max(0, w - 48 - 12);
   state.current.off = Boolean(disabled || busy);
   state.current.confirm = onConfirm;
   const back = () =>
@@ -240,7 +240,7 @@ export function SwipeAction({
       style={[styles.swipe, { backgroundColor: off ? colors.fill : palette.lime }]}
     >
       <Text
-        style={[styles.swipeLabel, { color: off ? colors.textSecondary : palette.graphite }]}
+        style={[styles.swipeLabel, { color: off ? colors.textSecondary : palette.ink }]}
         numberOfLines={1}
       >
         {busy ? 'Aguarde…' : label}
@@ -251,7 +251,7 @@ export function SwipeAction({
         style={[
           styles.swipeKnob,
           {
-            backgroundColor: off ? colors.textSecondary : palette.graphite,
+            backgroundColor: off ? colors.surface : '#FFFFFF',
             transform: [{ translateX: x }],
           },
           Platform.OS === 'web'
@@ -262,7 +262,7 @@ export function SwipeAction({
         <Icon
           name="ArrowRight"
           size={22}
-          color={off ? colors.fill : palette.lime}
+          color={off ? colors.textSecondary : palette.ink}
           strokeWidth={2.2}
         />
       </Animated.View>
@@ -335,23 +335,24 @@ const styles = StyleSheet.create({
   timerNum: { fontFamily: fontFamily.display, lineHeight: 24 },
   timerUnit: { fontSize: 9, marginTop: -2 },
   swipe: {
-    height: 66,
-    borderRadius: 999,
+    height: 60,
+    borderRadius: 18,
     justifyContent: 'center',
-    paddingHorizontal: 5,
+    paddingHorizontal: 6,
   },
   swipeLabel: {
     position: 'absolute',
     left: 66,
     right: 20,
     textAlign: 'center',
-    fontFamily: fontFamily.bodyBold,
-    fontSize: 16,
+    fontFamily: fontFamily.display,
+    fontSize: 17,
+    letterSpacing: -0.3,
   },
   swipeKnob: {
-    width: 56,
-    height: 56,
-    borderRadius: 999,
+    width: 48,
+    height: 48,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
