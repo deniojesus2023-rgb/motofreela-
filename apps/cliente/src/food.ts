@@ -86,6 +86,9 @@ export interface FoodListing extends Pick<
   | 'is_demo'
 > {
   open_now: boolean;
+  /** Horário de hoje (só nas versões novas de `food_restaurants`). */
+  opening_hours?: FoodStore['opening_hours'];
+  is_open?: boolean;
   free_above: number | null;
   delivery: { distance_km: number | null; fee: number | null; eta_min: number };
 }

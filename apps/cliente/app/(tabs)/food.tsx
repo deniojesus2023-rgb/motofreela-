@@ -21,12 +21,14 @@ import {
   basePrice,
   brl,
   etaLabel,
+  hoursLabel,
+  ratingLabel,
   useBag,
   type BagLine,
   type FoodListing,
 } from '../../src/food';
 import { BagBar, FoodPhoto } from '../../src/FoodUI';
-import { screenTitle } from '../../src/visual';
+import { screenTitle, visual } from '../../src/visual';
 
 interface Dish {
   id: string;
@@ -62,13 +64,41 @@ interface LastOrder {
 }
 
 type Aba = 'pratos' | 'restaurantes';
+type Ordem = 'relevancia' | 'perto' | 'rapido' | 'avaliado';
+
+const ORDENS: {
+  k: Exclude<Ordem, 'relevancia'>;
+  label: string;
+  icon: 'MapPin' | 'Clock' | 'Star';
+}[] = [
+  { k: 'perto', label: 'Mais perto', icon: 'MapPin' },
+  { k: 'rapido', label: 'Mais rápido', icon: 'Clock' },
+  { k: 'avaliado', label: 'Melhor avaliado', icon: 'Star' },
+];
+
+const temGratis = (s: FoodListing) => s.delivery.fee === 0 || s.free_above != null;
+
+/** Situação da loja agora: "Aberto até 23h", "Abre às 18h"… */
+const situacao = (s: FoodListing) =>
+  s.opening_hours
+    ? hoursLabel({ opening_hours: s.opening_hours, is_open: s.is_open ?? true }, s.open_now)
+    : s.open_now
+      ? 'Aberto agora'
+      : 'Fechado agora';
+
+/** Taxa de entrega no cartão da loja. */
+const taxaLabel = (s: FoodListing) =>
+  s.delivery.fee === 0 ? 'Entrega grátis' : s.delivery.fee != null ? brl(s.delivery.fee) : null;
 
 /** 22d · Food: busca, Pedir de novo, Pratos e Restaurantes. */
 export default function Food() {
   const { client, profile } = useAuth();
   const { colors } = useTheme();
   const bag = useBag();
-  const [aba, setAba] = useState<Aba>('pratos');
+  const [aba, setAba] = useState<Aba>('restaurantes');
+  const [ordem, setOrdem] = useState<Ordem>('relevancia');
+  const [gratis, setGratis] = useState(false);
+  const [filtros, setFiltros] = useState(false);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<string | null>(null);
   const [stores, setStores] = useState<FoodListing[] | null>(null);
@@ -135,17 +165,55 @@ export default function Food() {
   const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const term = norm(q.trim());
 
-  const shownStores = (stores ?? []).filter(
+  const sortedStores = useMemo(() => {
+    const list = (stores ?? []).filter((s) => !gratis || temGratis(s));
+    const key = (s: FoodListing) =>
+      ordem === 'perto'
+        ? (s.delivery.distance_km ?? 9999)
+        : ordem === 'rapido'
+          ? s.delivery.eta_min
+          : ordem === 'avaliado'
+            ? -Number(s.rating_avg)
+            : 0;
+    // Abertas sempre primeiro; dentro de cada grupo, a ordem escolhida (a do servidor é a padrão).
+    return list
+      .map((s, i) => ({ s, i }))
+      .sort(
+        (a, b) => Number(b.s.open_now) - Number(a.s.open_now) || key(a.s) - key(b.s) || a.i - b.i,
+      )
+      .map((x) => x.s);
+  }, [stores, gratis, ordem]);
+  const rank = useMemo(() => new Map(sortedStores.map((s, i) => [s.id, i])), [sortedStores]);
+
+  const shownStores = sortedStores.filter(
     (s) =>
       (!cat || s.category === cat) &&
       (!term || norm(`${s.name} ${s.category} ${s.description ?? ''}`).includes(term)),
   );
-  const shownDishes = (dishes ?? []).filter((d) => {
-    const s = storeById.get(d.restaurant.id);
-    if (!s) return false;
-    if (cat && s.category !== cat) return false;
-    return !term || norm(`${d.name} ${d.restaurant.name} ${s.category}`).includes(term);
-  });
+  const openStores = shownStores.filter((s) => s.open_now);
+  const closedStores = shownStores.filter((s) => !s.open_now);
+  const shownDishes = (dishes ?? [])
+    .filter((d) => {
+      const s = storeById.get(d.restaurant.id);
+      if (!s || !rank.has(s.id)) return false;
+      if (cat && s.category !== cat) return false;
+      return !term || norm(`${d.name} ${d.restaurant.name} ${s.category}`).includes(term);
+    })
+    .map((d, i) => ({ d, i }))
+    .sort(
+      (a, b) =>
+        (rank.get(a.d.restaurant.id) ?? 0) - (rank.get(b.d.restaurant.id) ?? 0) || a.i - b.i,
+    )
+    .map((x) => x.d);
+  const destaques = (dishes ?? [])
+    .filter((d) => d.is_featured && openIds.has(d.restaurant.id))
+    .slice(0, 8);
+  /** Foto que representa cada categoria: o logo (ou a capa) da primeira loja dela. */
+  const catPhoto = (c: string) => {
+    const s = (stores ?? []).find((x) => x.category === c && (x.logo_path || x.cover_path));
+    return s ? (s.logo_path ?? s.cover_path) : null;
+  };
+  const filtrando = ordem !== 'relevancia' || gratis;
 
   const reorder = (o: LastOrder) => {
     const s = storeById.get(o.restaurant_id);
@@ -175,6 +243,67 @@ export default function Food() {
     router.push('/food/sacola');
   };
 
+  const storeCard = (s: FoodListing) => {
+    const taxa = taxaLabel(s);
+    return (
+      <Pressable
+        key={s.id}
+        accessibilityRole="button"
+        accessibilityLabel={`${s.name}, ${s.category}, ${situacao(s)}`}
+        onPress={() => router.push(`/food/${s.slug}`)}
+        style={[styles.store, !s.open_now && styles.closed]}
+      >
+        <View>
+          <FoodPhoto path={s.cover_path} style={styles.cover} radius={0} icon="Store" />
+          <View style={styles.logo}>
+            <FoodPhoto path={s.logo_path} style={styles.logoImg} radius={22} icon="Store" />
+          </View>
+          <View style={styles.status}>
+            <View
+              style={[styles.dot, { backgroundColor: s.open_now ? palette.green : '#B4BDB2' }]}
+            />
+            <Text style={styles.statusText} numberOfLines={1}>
+              {s.open_now && s.free_above ? `Grátis acima de ${brl(s.free_above)}` : situacao(s)}
+            </Text>
+          </View>
+        </View>
+        <View style={styles.storeBody}>
+          <View style={styles.inline}>
+            <Text style={styles.storeName} numberOfLines={1}>
+              {s.name}
+            </Text>
+            {s.is_demo ? <Badge label="Demonstração" tone="neutral" /> : null}
+          </View>
+          <Text variant="caption" tone="secondary" numberOfLines={1}>
+            {s.category}
+            {s.description ? ` · ${s.description}` : ''}
+          </Text>
+          <View style={styles.metaRow}>
+            <View style={styles.meta}>
+              <Icon name="Star" size={13} color={visual.ink} />
+              <Text style={styles.metaText}>
+                {String(s.rating_avg).replace('.', ',')}
+                {s.rating_count ? ` (${ratingLabel(s.rating_count)})` : ''}
+              </Text>
+            </View>
+            {s.open_now ? (
+              <View style={styles.meta}>
+                <Icon name="Clock" size={13} color={visual.ink} />
+                <Text style={styles.metaText}>{etaLabel(s.delivery.eta_min)}</Text>
+              </View>
+            ) : null}
+            {taxa ? (
+              <View style={styles.meta}>
+                <Icon name="Bike" size={13} color={visual.ink} />
+                <Text style={styles.metaText}>{taxa}</Text>
+              </View>
+            ) : null}
+          </View>
+        </View>
+      </Pressable>
+    );
+  };
+
   return (
     <View style={styles.flex}>
       <Screen bottomInset={TAB_BAR_CLEARANCE + (bag.lines.length ? 76 : 0)}>
@@ -202,27 +331,156 @@ export default function Food() {
           </Pressable>
         </View>
 
-        <View style={[styles.search, { backgroundColor: colors.surface }]}>
-          <Icon name="Search" size={18} color={colors.textSecondary} />
-          <TextInput
-            value={q}
-            onChangeText={setQ}
-            placeholder="Buscar “pizza”, “açaí”, “marmita”…"
-            placeholderTextColor={colors.placeholder}
-            accessibilityLabel="Buscar no Food"
-            style={[styles.searchInput, { color: colors.text }]}
-          />
-          {q ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Limpar busca"
-              onPress={() => setQ('')}
-              hitSlop={8}
-            >
-              <Icon name="X" size={16} color={colors.textSecondary} />
-            </Pressable>
-          ) : null}
+        <View style={styles.searchRow}>
+          <View style={[styles.search, { backgroundColor: visual.fill }]}>
+            <Icon name="Search" size={18} color={colors.textSecondary} />
+            <TextInput
+              value={q}
+              onChangeText={setQ}
+              placeholder="Buscar “pizza”, “açaí”, “marmita”…"
+              placeholderTextColor={colors.placeholder}
+              accessibilityLabel="Buscar no Food"
+              style={[styles.searchInput, { color: colors.text }]}
+            />
+            {q ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Limpar busca"
+                onPress={() => setQ('')}
+                hitSlop={8}
+              >
+                <Icon name="X" size={16} color={colors.textSecondary} />
+              </Pressable>
+            ) : null}
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Ordenar e filtrar"
+            accessibilityState={{ expanded: filtros }}
+            onPress={() => setFiltros(!filtros)}
+            style={[styles.filterBtn, { backgroundColor: filtros ? visual.lime : visual.fill }]}
+          >
+            <Icon name="SlidersHorizontal" size={18} color={visual.ink} />
+            {filtrando && !filtros ? <View style={styles.filterDot} /> : null}
+          </Pressable>
         </View>
+
+        {filtros ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.bleed}
+            contentContainerStyle={styles.row8}
+          >
+            {ORDENS.map((o) => (
+              <Chip
+                key={o.k}
+                size="sm"
+                icon={o.icon}
+                label={o.label}
+                selected={ordem === o.k}
+                onPress={() => setOrdem(ordem === o.k ? 'relevancia' : o.k)}
+              />
+            ))}
+            <Chip
+              size="sm"
+              icon="Bike"
+              label="Entrega grátis"
+              selected={gratis}
+              onPress={() => setGratis(!gratis)}
+            />
+          </ScrollView>
+        ) : null}
+
+        {categories.length > 1 ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.bleed}
+            contentContainerStyle={styles.cats}
+          >
+            {[null, ...categories].map((c) => {
+              const on = cat === c;
+              return (
+                <Pressable
+                  key={c ?? 'tudo'}
+                  accessibilityRole="button"
+                  accessibilityLabel={c ?? 'Todas as categorias'}
+                  accessibilityState={{ selected: on }}
+                  onPress={() => setCat(on ? null : c)}
+                  style={styles.cat}
+                >
+                  <View style={[styles.catRing, on && styles.catRingOn]}>
+                    {c ? (
+                      <FoodPhoto
+                        path={catPhoto(c)}
+                        style={styles.catImg}
+                        radius={28}
+                        icon="Store"
+                      />
+                    ) : (
+                      <View style={[styles.catImg, styles.catAll]}>
+                        <Icon name="LayoutGrid" size={22} color={visual.ink} />
+                      </View>
+                    )}
+                  </View>
+                  <Text style={[styles.catText, on && styles.catTextOn]} numberOfLines={1}>
+                    {c ?? 'Tudo'}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        ) : null}
+
+        {destaques.length && !term && !cat ? (
+          <>
+            <Text variant="title3">Destaques perto de você</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.bleed}
+              contentContainerStyle={styles.row12}
+            >
+              {destaques.map((d) => {
+                const s = storeById.get(d.restaurant.id);
+                return (
+                  <Pressable
+                    key={d.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Destaque: ${d.name}, ${d.restaurant.name}, ${brl(basePrice(d))}`}
+                    onPress={() => router.push(`/food/${d.restaurant.slug}/${d.id}`)}
+                    style={styles.hl}
+                  >
+                    <View>
+                      <FoodPhoto path={d.photo_path} style={styles.hlPhoto} radius={18} />
+                      <View style={styles.tag}>
+                        <Text variant="caption" color={visual.ink} style={styles.bold}>
+                          Mais pedido
+                        </Text>
+                      </View>
+                    </View>
+                    <Text variant="bodyStrong" numberOfLines={1}>
+                      {d.name}
+                    </Text>
+                    <View style={styles.hlFoot}>
+                      <Text
+                        variant="caption"
+                        tone="secondary"
+                        numberOfLines={1}
+                        style={styles.flex}
+                      >
+                        {d.restaurant.name}
+                        {s ? ` · ${s.delivery.eta_min} min` : ''}
+                      </Text>
+                      <Text variant="bodyStrong">{brl(basePrice(d))}</Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </>
+        ) : null}
 
         {last.length && !term ? (
           <>
@@ -230,10 +488,11 @@ export default function Food() {
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
+              style={styles.bleed}
               contentContainerStyle={styles.row10}
             >
               {last.map((o) => (
-                <View key={o.id} style={[styles.again, { backgroundColor: colors.surface }]}>
+                <View key={o.id} style={[styles.again, { backgroundColor: visual.fill }]}>
                   <FoodPhoto
                     path={o.items[0]?.photo_path ?? o.logo_path}
                     style={styles.againPhoto}
@@ -263,38 +522,20 @@ export default function Food() {
         ) : null}
 
         <Segmented<Aba>
-          accessibilityLabel="Ver pratos ou restaurantes"
+          accessibilityLabel="Ver restaurantes ou pratos"
           size="sm"
           value={aba}
           onChange={setAba}
           options={[
-            { value: 'pratos', label: 'Pratos' },
             { value: 'restaurantes', label: 'Restaurantes' },
+            { value: 'pratos', label: 'Pratos' },
           ]}
         />
-        {categories.length > 1 ? (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.row8}
-          >
-            <Chip size="sm" label="Tudo" selected={!cat} onPress={() => setCat(null)} />
-            {categories.map((c) => (
-              <Chip
-                key={c}
-                size="sm"
-                label={c}
-                selected={cat === c}
-                onPress={() => setCat(cat === c ? null : c)}
-              />
-            ))}
-          </ScrollView>
-        ) : null}
 
         {stores === null || dishes === null ? (
-          <View style={styles.grid}>
-            {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} height={210} rounded={18} style={styles.cell} />
+          <View style={styles.gap12}>
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} height={200} rounded={20} />
             ))}
           </View>
         ) : aba === 'pratos' ? (
@@ -316,26 +557,28 @@ export default function Food() {
                       <FoodPhoto path={d.photo_path} style={styles.dishPhoto} radius={16} />
                       {d.is_featured ? (
                         <View style={styles.tag}>
-                          <Text variant="caption" color="#3B463C" style={styles.bold}>
+                          <Text variant="caption" color={visual.ink} style={styles.bold}>
                             Mais pedido
                           </Text>
                         </View>
                       ) : freeAbove ? (
                         <View style={styles.tag}>
-                          <Text variant="caption" color="#3B463C" style={styles.bold}>
+                          <Text variant="caption" color={visual.ink} style={styles.bold}>
                             Entrega grátis
                           </Text>
                         </View>
                       ) : null}
-                      <View style={styles.add}>
-                        <Icon name="Plus" size={18} color={palette.graphite} />
-                      </View>
+                      {open ? (
+                        <View style={styles.add}>
+                          <Icon name="Plus" size={18} color={palette.graphite} />
+                        </View>
+                      ) : null}
                     </View>
                     <Text variant="bodyStrong" numberOfLines={1}>
                       {d.name}
                     </Text>
                     <Text variant="caption" tone="secondary" numberOfLines={1}>
-                      {d.restaurant.name} · {open ? `${s.delivery.eta_min} min` : 'fechado'}
+                      {d.restaurant.name} · {open ? `${s.delivery.eta_min} min` : situacao(s)}
                     </Text>
                     <Text variant="bodyStrong">{brl(basePrice(d))}</Text>
                   </Pressable>
@@ -346,52 +589,21 @@ export default function Food() {
             <EmptyState
               icon="Search"
               title="Nada encontrado"
-              description="Tente outro nome de prato ou loja."
+              description="Tente outro nome de prato, loja ou filtro."
             />
           )
         ) : shownStores.length ? (
           <View style={styles.gap12}>
-            {shownStores.map((s) => (
-              <Pressable
-                key={s.id}
-                accessibilityRole="button"
-                accessibilityLabel={`${s.name}, ${s.category}, ${s.open_now ? 'aberto' : 'fechado'}`}
-                onPress={() => router.push(`/food/${s.slug}`)}
-                style={[styles.store, !s.open_now && styles.closed]}
-              >
-                <FoodPhoto path={s.cover_path} style={styles.cover} radius={0} icon="Store" />
-                <View style={styles.storeBody}>
-                  <View style={styles.flex}>
-                    <View style={styles.inline}>
-                      <Text style={styles.storeName} numberOfLines={1}>
-                        {s.name}
-                      </Text>
-                      {s.is_demo ? <Badge label="Demonstração" tone="neutral" /> : null}
-                    </View>
-                    <Text variant="caption" tone="secondary" numberOfLines={2}>
-                      {s.category} · ★ {String(s.rating_avg).replace('.', ',')} ·{' '}
-                      {s.open_now ? etaLabel(s.delivery.eta_min) : 'Fechado agora'}
-                    </Text>
-                  </View>
-                  <View
-                    style={[
-                      styles.storeTag,
-                      { backgroundColor: s.open_now ? '#F1FCCB' : colors.fill },
-                    ]}
-                  >
-                    <Text style={styles.storeTagText}>
-                      {!s.open_now
-                        ? 'Fechado'
-                        : s.free_above
-                          ? `Grátis acima de ${brl(s.free_above)}`
-                          : s.delivery.fee === 0
-                            ? 'Entrega grátis'
-                            : 'Aberto'}
-                    </Text>
-                  </View>
-                </View>
-              </Pressable>
-            ))}
+            {openStores.map(storeCard)}
+            {closedStores.length ? (
+              <View style={styles.closedHead}>
+                <Text variant="title3">Fechados agora</Text>
+                <Text variant="caption" tone="secondary">
+                  Veja o cardápio e volte no horário de abertura.
+                </Text>
+              </View>
+            ) : null}
+            {closedStores.map(storeCard)}
           </View>
         ) : (
           <EmptyState
@@ -399,7 +611,7 @@ export default function Food() {
             title={stores.length ? 'Nada encontrado' : 'Nenhuma loja por aqui ainda'}
             description={
               stores.length
-                ? 'Tente outro nome ou categoria.'
+                ? 'Tente outro nome, categoria ou filtro.'
                 : 'Os restaurantes da cidade entram em breve.'
             }
           />
@@ -423,7 +635,9 @@ const styles = StyleSheet.create({
   },
   addr: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '62%', minHeight: 44 },
   addrText: { flexShrink: 1 },
+  searchRow: { flexDirection: 'row', gap: 8 },
   search: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
@@ -432,9 +646,43 @@ const styles = StyleSheet.create({
     borderRadius: 14,
   },
   searchInput: { flex: 1, fontSize: 15, height: '100%' },
-  row10: { gap: 10, paddingRight: 20 },
-  row8: { gap: 8, paddingRight: 20 },
+  filterBtn: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  filterDot: {
+    position: 'absolute',
+    top: 11,
+    right: 11,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: visual.green,
+  },
+  bleed: { marginHorizontal: -20, flexGrow: 0 },
+  row8: { gap: 8, paddingHorizontal: 20 },
+  row10: { gap: 10, paddingHorizontal: 20 },
+  row12: { gap: 12, paddingHorizontal: 20 },
   gap12: { gap: 12 },
+  cats: { gap: 14, paddingHorizontal: 20 },
+  cat: { width: 64, alignItems: 'center', gap: 6 },
+  catRing: { padding: 2, borderRadius: 32, borderWidth: 2, borderColor: 'transparent' },
+  catRingOn: { borderColor: visual.lime },
+  catImg: { width: 56, height: 56 },
+  catAll: {
+    borderRadius: 28,
+    backgroundColor: visual.fill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  catText: { fontSize: 12, lineHeight: 16, color: visual.sub, fontWeight: '500' },
+  catTextOn: { color: visual.ink, fontWeight: '700' },
+  hl: { width: 232, gap: 2 },
+  hlPhoto: { width: 232, height: 140, marginBottom: 6 },
+  hlFoot: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   again: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -454,7 +702,7 @@ const styles = StyleSheet.create({
   },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   cell: { width: '47.5%', flexGrow: 1, gap: 2 },
-  closed: { opacity: 0.55 },
+  closed: { opacity: 0.6 },
   dishPhoto: { width: '100%', aspectRatio: 1.25, marginBottom: 6 },
   tag: {
     position: 'absolute',
@@ -480,13 +728,52 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#EBEEE8',
+    borderColor: visual.line,
     backgroundColor: '#FFFFFF',
   },
-  cover: { height: 104, width: '100%' },
-  storeBody: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14 },
-  storeName: { fontFamily: fontFamily.bodySemibold, fontSize: 16, color: '#3B463C', flexShrink: 1 },
-  storeTag: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, maxWidth: '50%' },
-  storeTagText: { fontSize: 12, fontWeight: '600', color: '#3B463C' },
+  cover: { height: 120, width: '100%' },
+  logo: {
+    position: 'absolute',
+    left: 14,
+    bottom: -22,
+    padding: 3,
+    borderRadius: 25,
+    backgroundColor: '#FFFFFF',
+  },
+  logoImg: { width: 44, height: 44 },
+  status: {
+    position: 'absolute',
+    right: 10,
+    top: 10,
+    maxWidth: '70%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  dot: { width: 7, height: 7, borderRadius: 4 },
+  statusText: { fontSize: 12, fontWeight: '600', color: visual.ink, flexShrink: 1 },
+  storeBody: { gap: 4, paddingHorizontal: 14, paddingTop: 28, paddingBottom: 14 },
+  storeName: {
+    fontFamily: fontFamily.bodySemibold,
+    fontSize: 16,
+    color: visual.ink,
+    flexShrink: 1,
+  },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  metaRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
+  meta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: visual.fill,
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  metaText: { fontSize: 12, fontWeight: '600', color: visual.ink },
+  closedHead: { gap: 2, marginTop: 8 },
 });
