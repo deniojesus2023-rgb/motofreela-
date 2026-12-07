@@ -443,7 +443,7 @@ test('Perfil do cliente: abas Geral e Conta', async ({ context, page }) => {
   await expect(page.getByText('Nível Prata')).toBeVisible();
   await expect(page.getByText('Meus benefícios')).toBeVisible();
   // Cartão do Rewards: próximo prêmio, barra com meta e atalhos.
-  await expect(page.getByText('Próximo prêmio:')).toBeVisible();
+  await expect(page.getByTestId('vale-premio').getByText('Pizza grande Calabresa')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Resgatar', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Extrato', exact: true })).toBeVisible();
   await page.waitForTimeout(2600);
@@ -710,3 +710,69 @@ test('Banner de retirada abre a escolha do endereço de coleta', async ({ contex
     .click();
   await expect(page).toHaveURL(/\/pedido\/endereco\?alvo=pickup/);
 });
+
+for (const width of [390, 320]) {
+  for (const comPremio of [true, false]) {
+    test(`Perfil (${width}px): carteira de pontos ${comPremio ? 'com' : 'sem'} prêmio disponível`, async ({
+      context,
+      page,
+    }) => {
+      await setup(context);
+      // Sem prêmio: o saldo não cobre nem o prêmio mais barato (400 pts).
+      const saldo = comPremio ? 2480 : 300;
+      if (!comPremio)
+        await context.route('**/rest/v1/rpc/my_rewards*', (r) =>
+          r.fulfill({ json: rewards(saldo) }),
+        );
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/');
+      await page.getByRole('tab', { name: 'Perfil' }).click();
+      const carteira = page.getByTestId('carteira-pontos');
+      await expect(carteira.getByText('Meus pontos')).toBeVisible();
+      await expect(carteira.getByText(comPremio ? '2.480' : '300', { exact: true })).toBeVisible();
+      const vale = page.getByTestId('vale-premio');
+      await expect(vale.getByText('Pizza grande Calabresa')).toBeVisible();
+      await expect(vale.getByText('Meta: 2.600 pts')).toBeVisible();
+      await expect(vale).toContainText(comPremio ? 'Faltam 120 pontos' : 'Faltam 2.300 pontos');
+      await page.waitForTimeout(2600);
+
+      // Saldo e personagem lado a lado, sem sobrepor; vale dentro do card; sem rolagem lateral.
+      const [bCard, bSaldo, bArte, bVale] = await Promise.all([
+        carteira.boundingBox(),
+        carteira.getByText('pontos', { exact: true }).boundingBox(),
+        page.getByTestId('carteira-personagem').boundingBox(),
+        vale.boundingBox(),
+      ]);
+      expect(bArte!.x).toBeGreaterThanOrEqual(bSaldo!.x + bSaldo!.width);
+      expect(bArte!.y + bArte!.height).toBeLessThanOrEqual(bVale!.y + 1);
+      expect(bVale!.x + bVale!.width).toBeLessThanOrEqual(bCard!.x + bCard!.width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      );
+
+      // Destaque: Resgatar quando há prêmio disponível; Indicar quando não há.
+      await expect(page.getByTestId('acao-destaque')).toHaveCount(1);
+      await expect(page.getByTestId('acao-destaque')).toHaveAttribute(
+        'aria-label',
+        comPremio ? 'Resgatar' : 'Indicar',
+      );
+      await carteira.scrollIntoViewIfNeeded();
+      await page.screenshot({
+        path: `test-results/visual/perfil-carteira-${comPremio ? 'com' : 'sem'}-${width}.png`,
+      });
+
+      // Os quatro atalhos.
+      for (const [nome, url] of [
+        ['Ver benefícios', /\/rewards$/],
+        ['Resgatar', /\/rewards\/catalogo$/],
+        ['Extrato', /\/rewards\/extrato$/],
+        ['Indicar', /\/rewards\/indique$/],
+      ] as const) {
+        await page.getByRole('button', { name: nome, exact: true }).click();
+        await expect(page).toHaveURL(url);
+        await page.goBack();
+        await expect(carteira).toBeVisible();
+      }
+    });
+  }
+}
