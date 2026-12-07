@@ -510,3 +510,130 @@ test('Campanhas: banner com enquadramento, otimizado para o app Parceiro', async
     )
     .toMatch(/^campanhas\/.+\.jpg$/);
 });
+
+test('Banners do app: dois carrosséis, novo banner com PNG transparente, ordem e liga/desliga', async ({
+  context,
+  page,
+}) => {
+  const banners = [
+    {
+      id: 'b1',
+      section: 'envios',
+      title: 'Precisa mandar algo agora?',
+      body: 'Um motoboy parceiro coleta em minutos.',
+      cta: 'Enviar agora',
+      action: 'enviar',
+      action_value: null,
+      image: null,
+      bg: 'cinza',
+      city_id: null,
+      sort: 10,
+      active: true,
+      starts_at: null,
+      ends_at: null,
+    },
+    {
+      id: 'b2',
+      section: 'envios',
+      title: 'Esqueceu algo? A gente busca.',
+      body: null,
+      cta: 'Pedir retirada',
+      action: 'retirar',
+      action_value: null,
+      image: null,
+      bg: 'pessego',
+      city_id: null,
+      sort: 20,
+      active: false,
+      starts_at: null,
+      ends_at: null,
+    },
+    {
+      id: 'b3',
+      section: 'food',
+      title: 'Fome de quê hoje?',
+      body: null,
+      cta: 'Ver restaurantes',
+      action: 'food',
+      action_value: null,
+      image: null,
+      bg: 'pessego',
+      city_id: null,
+      sort: 10,
+      active: true,
+      starts_at: null,
+      ends_at: null,
+    },
+  ];
+  const calls = await mockSupabase(context, { uid: ADMIN, mfa: true }, (path) => {
+    if (path === 'profiles') return profile;
+    if (path === 'cities') return [{ id: 'c1', name: 'Mateus Leme' }];
+    if (path === 'home_banners') return banners;
+    return undefined;
+  });
+  let uploadedType = '';
+  await context.route('**/storage/v1/object/**', async (r) => {
+    if (r.request().method() === 'POST') {
+      const raw = r.request().postDataBuffer() ?? Buffer.alloc(0);
+      uploadedType = raw.toString('latin1').match(/Content-Type: (image\/[a-z]+)/i)?.[1] ?? '';
+      return r.fulfill({ json: { Key: 'food/banners/x.png' } });
+    }
+    return r.fulfill({ status: 404, body: '' });
+  });
+
+  await page.goto('/banners/');
+  const envios = page.getByTestId('secao-envios');
+  await expect(envios.getByText('Precisa mandar algo agora?')).toBeVisible();
+  await expect(envios.getByText('Desligado')).toBeVisible();
+  await expect(page.getByTestId('secao-food').getByText('Fome de quê hoje?')).toBeVisible();
+
+  // Liga o banner desligado.
+  await envios.getByRole('button', { name: 'Ligar', exact: true }).click();
+  await expect.poll(() => calls.some((c) => c.body?.active === true)).toBe(true);
+
+  // Desce o primeiro: a seção é renumerada (b2 = 10, b1 = 20).
+  await envios.getByRole('button', { name: 'Descer' }).first().click();
+  await expect.poll(() => calls.filter((c) => typeof c.body?.sort === 'number').length).toBe(2);
+
+  // Novo banner no Food, abrindo a categoria Açaí.
+  await page.getByTestId('secao-food').getByRole('button', { name: 'Novo banner' }).click();
+  await page.getByLabel(/^Título/).fill('Aquele açaí no fim da tarde');
+  await page.getByLabel(/^Texto/).fill('Açaí gelado chegando rapidinho.');
+  await page.getByLabel(/^Botão/).fill('Pedir açaí');
+  await page.getByLabel(/^Categoria/).fill('Açaí');
+  await page.getByRole('radio', { name: 'Lavanda' }).click();
+  const png = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 1400;
+    c.height = 1400;
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#8DB600';
+    g.beginPath();
+    g.arc(700, 700, 500, 0, Math.PI * 2);
+    g.fill();
+    return c.toDataURL('image/png').split(',')[1]!;
+  });
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'acai.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(png, 'base64'),
+  });
+  await expect(page.getByText('Trocar imagem')).toBeVisible();
+  expect(uploadedType).toBe('image/png');
+  await expect(page.getByText('Aquele açaí no fim da tarde').first()).toBeVisible();
+  await page.screenshot({ path: 'test-results/visual/admin-banners-editor.png', fullPage: true });
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect
+    .poll(() => calls.find((c) => c.body?.title === 'Aquele açaí no fim da tarde')?.body)
+    .toMatchObject({
+      section: 'food',
+      action: 'food',
+      action_value: 'Açaí',
+      bg: 'lavanda',
+      cta: 'Pedir açaí',
+      sort: 20,
+      active: true,
+    });
+  const saved = calls.find((c) => c.body?.title === 'Aquele açaí no fim da tarde')!.body!;
+  expect(String(saved.image)).toMatch(/^banners\/.+\.png$/);
+});

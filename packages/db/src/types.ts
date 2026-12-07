@@ -1259,6 +1259,72 @@ export type Database = {
           },
         ];
       };
+      home_banners: {
+        Row: {
+          action: string;
+          action_value: string | null;
+          active: boolean;
+          bg: string;
+          body: string | null;
+          city_id: string | null;
+          created_at: string;
+          cta: string;
+          ends_at: string | null;
+          id: string;
+          image: string | null;
+          section: string;
+          sort: number;
+          starts_at: string | null;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          action_value?: string | null;
+          active?: boolean;
+          bg?: string;
+          body?: string | null;
+          city_id?: string | null;
+          created_at?: string;
+          cta?: string;
+          ends_at?: string | null;
+          id?: string;
+          image?: string | null;
+          section: string;
+          sort?: number;
+          starts_at?: string | null;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          action?: string;
+          action_value?: string | null;
+          active?: boolean;
+          bg?: string;
+          body?: string | null;
+          city_id?: string | null;
+          created_at?: string;
+          cta?: string;
+          ends_at?: string | null;
+          id?: string;
+          image?: string | null;
+          section?: string;
+          sort?: number;
+          starts_at?: string | null;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'home_banners_city_id_fkey';
+            columns: ['city_id'];
+            isOneToOne: false;
+            referencedRelation: 'cities';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       legal_acceptances: {
         Row: {
           accepted_at: string;

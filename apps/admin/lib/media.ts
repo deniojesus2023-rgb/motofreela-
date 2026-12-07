@@ -194,3 +194,34 @@ export async function uploadCampaignBanner(client: MotoFreelaClient, blob: Blob)
   if (error) throw new Error('Não foi possível enviar a imagem. Tente de novo.');
   return path;
 }
+
+/**
+ * Ilustração de banner do Início do app Cliente: mantém a transparência (PNG), reduz para no
+ * máximo 720 px no lado maior e envia em food/banners/{aleatório}.png.
+ */
+export async function uploadHomeBannerArt(client: MotoFreelaClient, file: File): Promise<string> {
+  const img = await loadImage(file);
+  const max = 720;
+  const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(img.naturalWidth * s);
+  canvas.height = Math.round(img.naturalHeight * s);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Seu navegador não conseguiu preparar a imagem.');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob(
+      (b) => (b ? resolve(b) : reject(new Error('Falha ao preparar a imagem.'))),
+      'image/png',
+    ),
+  );
+  const path = `banners/${crypto.randomUUID()}.png`;
+  const { error } = await client.storage.from(BUCKET).upload(path, blob, {
+    contentType: 'image/png',
+    cacheControl: '31536000',
+    upsert: false,
+  });
+  if (error) throw new Error('Não foi possível enviar a imagem. Tente de novo.');
+  return path;
+}
