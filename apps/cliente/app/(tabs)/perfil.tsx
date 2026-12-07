@@ -202,6 +202,14 @@ export default function Perfil() {
             />
             <ListItem
               compact
+              icon="MapPin"
+              title="Endereços"
+              subtitle="Casa, Trabalho e outros lugares"
+              chevron
+              onPress={() => router.push('/enderecos')}
+            />
+            <ListItem
+              compact
               icon="Ticket"
               title="Meus benefícios"
               subtitle="Cupons e prêmios resgatados"

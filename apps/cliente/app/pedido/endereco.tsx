@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useAuth, useCity } from '@motofreela/auth';
+import { rpcMessage } from '@motofreela/db';
 import {
   AuthLayout,
   Button,
   EmptyState,
+  FormError,
   Input,
   ListGroup,
   ListItem,
@@ -23,7 +25,7 @@ interface Result extends Point {
 /** Busca de endereço (MapsProvider mock: endereços salvos + lugares da cidade). */
 export default function Endereco() {
   const { alvo, destino } = useLocalSearchParams<{
-    alvo: 'pickup' | 'dropoff';
+    alvo: 'pickup' | 'dropoff' | 'salvar';
     destino?: string;
   }>();
   const { client, profile } = useAuth();
@@ -31,6 +33,10 @@ export default function Endereco() {
   const [results, setResults] = useState<Result[]>([]);
   const [picked, setPicked] = useState<Result | null>(null);
   const [number, setNumber] = useState('');
+  const [label, setLabel] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const salvar = alvo === 'salvar';
   const draft = useDraft();
 
   useEffect(() => {
@@ -52,7 +58,29 @@ export default function Endereco() {
     return () => clearTimeout(t);
   }, [client, q]);
 
+  // Endereços do Perfil: grava como salvo (favorito) do cliente.
+  const save = async (p: Point) => {
+    if (!profile) return;
+    setBusy(true);
+    setError(null);
+    const { error: e } = await client.from('addresses').insert({
+      owner_profile_id: profile.id,
+      city_id: profile.city_id ?? '',
+      label: label.trim() || null,
+      street: p.street,
+      number: p.number || 's/n',
+      district: p.district,
+      lat: p.lat,
+      lng: p.lng,
+      is_favorite: true,
+    });
+    setBusy(false);
+    if (e) return setError(rpcMessage(e));
+    goBack('/enderecos');
+  };
+
   const use = (p: Point) => {
+    if (salvar) return void save(p);
     // Food: o endereço de entrega fica na sacola, sem mexer no pedido Express em rascunho.
     if (destino === 'food') bagStore.set({ dropoff: p });
     else draftStore.set(alvo === 'pickup' ? { pickup: p } : { dropoff: p });
@@ -66,14 +94,19 @@ export default function Endereco() {
   return (
     <AuthLayout
       onBack={() => goBack()}
-      headerTitle={alvo === 'pickup' ? 'Onde retirar?' : 'Para onde vai?'}
+      headerTitle={
+        salvar ? 'Novo endereço' : alvo === 'pickup' ? 'Onde retirar?' : 'Para onde vai?'
+      }
       footer={
         picked ? (
-          <Button
-            label="Usar este endereço"
-            disabled={!number.trim()}
-            onPress={() => use({ ...picked, number: number.trim() })}
-          />
+          <>
+            <FormError message={error} />
+            <Button
+              label={salvar ? 'Salvar endereço' : 'Usar este endereço'}
+              disabled={!number.trim() || busy}
+              onPress={() => use({ ...picked, number: number.trim() })}
+            />
+          </>
         ) : undefined
       }
     >
@@ -99,11 +132,22 @@ export default function Endereco() {
             autoFocus
             placeholder="88 ou s/n"
           />
+          {salvar ? (
+            <Input
+              label="Nome (ex.: Casa, Trabalho)"
+              value={label}
+              onChangeText={setLabel}
+              autoCapitalize="words"
+              maxLength={40}
+            />
+          ) : null}
         </View>
       ) : (
         <>
           <View style={styles.gap}>
-            {alvo === 'pickup' ? (
+            {salvar ? (
+              <PointSearch kind="to" label="Endereço" value={q} onChangeText={setQ} />
+            ) : alvo === 'pickup' ? (
               <>
                 <PointSearch kind="from" label="Retirada" value={q} onChangeText={setQ} />
                 <PointBox
@@ -127,7 +171,7 @@ export default function Endereco() {
           </View>
           <View>
             {[
-              ...saved.map((r) => ({ r, saved: true })),
+              ...(salvar ? [] : saved).map((r) => ({ r, saved: true })),
               ...city.map((r) => ({ r, saved: false })),
             ].map(({ r, saved: isSaved }, i, all) => (
               <PlaceRow

@@ -327,7 +327,7 @@ test('Rewards: cartão do Início, Central, resgate com código e uso no checkou
   const card = page.getByRole('button', { name: /MotoFreela Rewards, nível Prata, 2\.480 pontos/ });
   await expect(card).toBeVisible();
   await card.click();
-  await expect(page.getByText('Seu saldo · Prata')).toBeVisible();
+  await expect(page.getByText('Nível Prata')).toBeVisible();
   await page.waitForTimeout(2600);
   await page.screenshot({ path: 'test-results/visual/rewards-27a.png', fullPage: true });
 
@@ -418,7 +418,7 @@ test('Voltar sem histórico (aberto por link ou depois de recarregar) leva para 
   await expect(page.getByText('Extrato de pontos')).toBeVisible();
   await page.getByRole('button', { name: 'Voltar' }).click();
   await expect(page).toHaveURL(/\/rewards$/);
-  await expect(page.getByText('Seu saldo')).toBeVisible();
+  await expect(page.getByText(/^Nível /)).toBeVisible();
   await page.getByRole('button', { name: 'Voltar' }).click();
   await expect(page).toHaveURL(/localhost:\d+\/$/);
 });

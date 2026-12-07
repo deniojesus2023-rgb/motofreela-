@@ -193,9 +193,11 @@ export default function Atividade() {
         </ListGroup>
       ) : (
         <EmptyState
-          icon="ClipboardList"
-          title="Nada por aqui"
-          description="Quando você fizer uma entrega, ela aparece nesta lista."
+          icon="ReceiptText"
+          title="Nenhuma entrega ainda"
+          description="Quando você enviar um objeto ou pedir comida, o histórico aparece aqui."
+          actionLabel="Enviar objeto"
+          onAction={() => router.push('/pedido/novo')}
         />
       )}
     </Screen>

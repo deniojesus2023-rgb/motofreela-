@@ -15,13 +15,13 @@ import { couponTicket, type RewardCoupon } from './rewards';
 /** Cores do Rewards v2 (estilo 26c). */
 export const RW = {
   card: '#FFFFFF',
-  line: '#F0F2EE',
-  muted: '#747974',
-  fill: '#F3F4F1',
+  line: '#EBEEE8',
+  muted: '#687269',
+  fill: '#F5F7F3',
   lime: palette.lime,
-  limeSoft: '#EDF8D2',
-  limeInk: '#3F5200',
-  ink: palette.graphite,
+  limeSoft: '#F1FCCB',
+  limeInk: '#3B463C',
+  ink: '#3B463C',
 };
 
 /** Cartão branco do Rewards v2: raio 22, sem borda. */
@@ -220,7 +220,13 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   gap2: { gap: 2 },
   strong: { fontWeight: '600' },
-  card: { borderRadius: 22, backgroundColor: RW.card, overflow: 'hidden' },
+  card: {
+    borderRadius: 20,
+    backgroundColor: RW.card,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: RW.line,
+  },
   labelRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

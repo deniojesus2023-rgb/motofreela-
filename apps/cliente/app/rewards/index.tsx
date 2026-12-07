@@ -7,16 +7,7 @@ import { AuthLayout, Button, Icon, Skeleton, Text, type IconName } from '@motofr
 import { goBack } from '../../src/nav';
 import { nextPrizeProgress, pts, ptsMoney, useLedger, useMyRewards } from '../../src/rewards';
 import { LedgerItem } from '../../src/RewardsUI';
-import {
-  CouponTicket,
-  RCard,
-  RLabel,
-  RPill,
-  RW,
-  Strong,
-  SymbolRing,
-  useToast,
-} from '../../src/RewardsKit';
+import { CouponTicket, RCard, RLabel, RPill, RW, Strong, useToast } from '../../src/RewardsKit';
 
 interface MissionLite {
   completed_at: string | null;
@@ -94,62 +85,39 @@ export default function Central() {
   const first = data?.coupons[0];
 
   return (
-    <AuthLayout onBack={() => goBack()} headerTitle="MotoFreela Rewards">
+    <AuthLayout onBack={() => goBack()} headerTitle="Rewards">
       {!data || !next ? (
-        <RCard style={styles.hero}>
-          <Skeleton width={132} height={132} rounded={66} />
+        <View style={styles.level}>
           <Skeleton width={140} height={14} />
-          <Skeleton width={110} height={30} />
-        </RCard>
+          <Skeleton width={160} height={36} />
+          <Skeleton height={8} />
+        </View>
       ) : (
-        <RCard>
-          <View style={styles.hero}>
-            <SymbolRing
-              size={132}
-              stroke={7}
-              inset={18}
-              progress={data.balance > 0 ? next.ring : 0}
-            />
-            <View style={styles.heroText}>
-              <Text style={styles.caps} color={RW.muted}>
-                Seu saldo · {data.tier.name}
-              </Text>
-              <Text style={styles.big} color={RW.ink}>
-                {pts(data.balance)}{' '}
-                <Text style={styles.bigUnit} color={RW.muted}>
-                  pts
-                </Text>
-              </Text>
-              <Text style={styles.meta} color={RW.muted}>
-                {next.can || !next.name ? (
-                  next.text
-                ) : (
-                  <>
-                    Faltam <Strong>{pts(next.missing)} pts</Strong> para {next.name}
-                  </>
-                )}
-              </Text>
-            </View>
+        <View style={styles.level}>
+          <View style={styles.levelHead}>
+            <Text style={styles.levelCaps}>Nível {data.tier.name}</Text>
+            <Text style={styles.levelRight}>{pts(data.pending)} pts pendentes</Text>
           </View>
-          <View style={styles.foot}>
-            {(
-              [
-                ['Pendentes', `${pts(data.pending)} pts`],
-                ['Valem', ptsMoney(data.balance, Number(data.rule.cents_per_point))],
-                ['Nível', data.tier.name],
-              ] as const
-            ).map(([k, v], i) => (
-              <View key={k} style={[styles.footCol, i > 0 && styles.footDivider]}>
-                <Text style={styles.footLabel} color={RW.muted}>
-                  {k}
-                </Text>
-                <Text style={styles.footValue} color={RW.ink}>
-                  {v}
-                </Text>
-              </View>
-            ))}
+          <Text style={styles.big} color={RW.ink}>
+            {pts(data.balance)}{' '}
+            <Text style={styles.bigUnit} color={RW.muted}>
+              pontos
+            </Text>
+          </Text>
+          <View style={styles.track}>
+            <View style={[styles.fillBar, { width: `${Math.round(next.ring * 100)}%` }]} />
           </View>
-        </RCard>
+          <Text style={styles.meta} color={RW.muted}>
+            {next.can || !next.name ? (
+              next.text
+            ) : (
+              <>
+                Faltam <Strong>{pts(next.missing)} pts</Strong> para {next.name}
+              </>
+            )}
+            {` · valem ${ptsMoney(data.balance, Number(data.rule.cents_per_point))}`}
+          </Text>
+        </View>
       )}
 
       <View style={styles.grid}>
@@ -230,9 +198,24 @@ export default function Central() {
 const styles = StyleSheet.create({
   semi: { fontWeight: '600' },
   errorCard: { padding: 18, gap: 12, alignItems: 'flex-start' },
-  hero: { alignItems: 'center', gap: 14, paddingTop: 22, paddingHorizontal: 18, paddingBottom: 18 },
-  heroText: { alignItems: 'center', gap: 4 },
-  caps: { fontSize: 11, fontWeight: '600', letterSpacing: 0.66, textTransform: 'uppercase' },
+  level: { backgroundColor: RW.fill, borderRadius: 20, padding: 18, gap: 10 },
+  levelHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  levelCaps: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
+    color: '#8DB600',
+  },
+  levelRight: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    letterSpacing: 0.7,
+    textTransform: 'uppercase',
+    color: RW.muted,
+  },
+  track: { height: 6, borderRadius: 99, backgroundColor: RW.line, overflow: 'hidden' },
+  fillBar: { height: 6, borderRadius: 99, backgroundColor: '#CBFA38' },
   big: {
     fontFamily: fontFamily.display,
     fontSize: 34,
@@ -241,19 +224,14 @@ const styles = StyleSheet.create({
     lineHeight: 38,
   },
   bigUnit: { fontSize: 16, fontWeight: '600', letterSpacing: 0 },
-  meta: { fontSize: 13, textAlign: 'center' },
-  foot: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: RW.line },
-  footCol: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: 12 },
-  footDivider: { borderLeftWidth: 1, borderLeftColor: RW.line },
-  footLabel: { fontSize: 11 },
-  footValue: { fontSize: 14, fontWeight: '600' },
+  meta: { fontSize: 13 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   shortcut: {
     flexBasis: '31%',
     flexGrow: 1,
     height: 80,
     borderRadius: 18,
-    backgroundColor: RW.card,
+    backgroundColor: RW.fill,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,

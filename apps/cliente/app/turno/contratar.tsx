@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { rpcMessage, type CatalogCourier, type ShiftQuoteResult } from '@motofreela/db';
-import { palette } from '@motofreela/ui';
+import { fontFamily } from '@motofreela/ui';
 import {
   AuthLayout,
   Button,
@@ -23,7 +23,13 @@ import { formatPoint, type Point } from '../../src/orders';
 import { brl, dayLabel, hh, initials, isoDay } from '../../src/shifts';
 import { useCompanyMode } from '../../src/company';
 import { goBack } from '../../src/nav';
+import { LimeButton } from '../../src/PointFields';
 
+const PRESETS = [
+  { label: 'Manhã', start: 9, hours: 4 },
+  { label: 'Tarde', start: 13, hours: 4 },
+  { label: 'Dia todo', start: 9, hours: 8 },
+];
 const HOURS = Array.from({ length: 16 }, (_, i) => i + 6); // 6h às 21h
 
 /** 09 · Contratação por turno. */
@@ -150,21 +156,21 @@ export default function Contratar() {
   return (
     <AuthLayout
       onBack={() => goBack('/turno/catalogo')}
-      headerTitle="Contratar turno"
+      headerTitle="Motoboy por turno"
       footer={
-        <Button
-          label="Enviar proposta"
-          trailing={quote ? brl(quote.total) : undefined}
-          loading={busy}
-          disabled={!quote || !place || !hourOk(start)}
+        <LimeButton
+          label="Solicitar motoboy"
+          right={<Text style={styles.limeRight}>{busy ? '…' : quote ? brl(quote.total) : ''}</Text>}
+          disabled={!quote || !place || !hourOk(start) || busy}
           onPress={() => void submit()}
         />
       }
     >
+      <Text style={styles.intro}>Um profissional fixo para suas entregas durante o período.</Text>
       <Card>
         <View style={styles.row}>
           <View style={styles.avatar}>
-            <Text variant="title3" color={palette.lime}>
+            <Text variant="title3" color="#3B463C">
               {initials(c?.full_name)}
             </Text>
           </View>
@@ -201,7 +207,33 @@ export default function Contratar() {
         ))}
       </ScrollView>
 
-      <SectionLabel>Início</SectionLabel>
+      <SectionLabel>Turno</SectionLabel>
+      <View>
+        {PRESETS.filter((p) => hourOk(p.start)).map((p) => {
+          const on = start === p.start && hours === p.hours;
+          return (
+            <Pressable
+              key={p.label}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={`${p.label}, ${hh(p.start)} às ${hh(p.start + p.hours)}`}
+              onPress={() => {
+                setStart(p.start);
+                setHours(p.hours);
+              }}
+              style={[styles.preset, on && styles.presetOn]}
+            >
+              <Text style={styles.presetName}>{p.label}</Text>
+              <Text style={styles.presetTime}>
+                {hh(p.start)} – {hh(p.start + p.hours)}
+              </Text>
+              <Text style={styles.presetPrice}>{on && quote ? brl(quote.total) : ''}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <SectionLabel>Ou escolha o início</SectionLabel>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -343,11 +375,25 @@ export default function Contratar() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  intro: { fontSize: 15, lineHeight: 21, color: '#687269' },
+  limeRight: { fontFamily: fontFamily.bodySemibold, fontSize: 17, color: '#3B463C' },
+  preset: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 60,
+    paddingHorizontal: 14,
+    borderRadius: 18,
+  },
+  presetOn: { backgroundColor: '#F1FCCB' },
+  presetName: { fontFamily: fontFamily.bodySemibold, fontSize: 16, color: '#3B463C', minWidth: 74 },
+  presetTime: { flex: 1, fontSize: 14, color: '#687269' },
+  presetPrice: { fontFamily: fontFamily.bodySemibold, fontSize: 16, color: '#3B463C' },
   avatar: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: palette.graphite,
+    backgroundColor: '#F5F7F3',
     alignItems: 'center',
     justifyContent: 'center',
   },

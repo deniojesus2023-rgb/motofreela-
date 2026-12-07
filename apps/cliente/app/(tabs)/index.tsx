@@ -28,6 +28,7 @@ import { enableWebPush } from '../../src/push';
 import { useMyRewards } from '../../src/rewards';
 import { RewardsHomeCard } from '../../src/RewardsUI';
 import { CityRow, Composer, InicioTitle, MoreServices, PlaceChip } from '../../src/InicioUI';
+import { OfflineBanner, OfflineRetry, useOnline } from '../../src/Offline';
 import { visual } from '../../src/visual';
 import { giftStore, useGift } from '../../src/customerRef';
 import { bagStore, brl } from '../../src/food';
@@ -43,6 +44,7 @@ interface Fav extends Point {
 /** 01 · Início */
 export default function Inicio() {
   const { client, profile } = useAuth();
+  const online = useOnline();
   const [couriers, setCouriers] = useState<LatLng[]>([]);
   const [favs, setFavs] = useState<Fav[]>([]);
   const [recent, setRecent] = useState<OrderRow[]>([]);
@@ -158,6 +160,7 @@ export default function Inicio() {
           onEnable={() => enableWebPush(client, profile.id)}
         />
       ) : null}
+      {!online ? <OfflineBanner /> : null}
       {company ? (
         <CompanyHome company={company} />
       ) : (
@@ -191,6 +194,13 @@ export default function Inicio() {
             </Card>
           ) : null}
 
+          {!online ? (
+            <OfflineRetry
+              onRetry={() => {
+                if (typeof window !== 'undefined' && window.navigator?.onLine) void load();
+              }}
+            />
+          ) : null}
           <Composer
             pickup={favs[0] ? streetLine(favs[0]) : null}
             onDestino={() => startOrder(favs[0] ? { pickup: favs[0] } : {})}

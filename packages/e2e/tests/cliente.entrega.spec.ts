@@ -105,6 +105,8 @@ const order = (status: string) => ({
 for (const [status, file] of [
   ['em_transito', 'entrega-acompanhar'],
   ['entregue', 'entrega-avaliar'],
+  ['entregue', 'entrega-detalhe'],
+  ['sem_profissionais', 'entrega-sem-motoboy'],
 ] as const) {
   test(`Visual novo: ${file}`, async ({ context, page }) => {
     await mockSupabase(context, {}, (path) => {
@@ -116,7 +118,7 @@ for (const [status, file] of [
       if (path === 'rpc/get_security_code') return '4821';
       return undefined;
     });
-    await page.goto(status === 'entregue' ? '/pedido/comprovante?id=o1' : '/pedido/o1');
+    await page.goto(file === 'entrega-avaliar' ? '/pedido/comprovante?id=o1' : '/pedido/o1');
     await page.waitForTimeout(3600);
     await page.screenshot({ path: `test-results/visual/${file}.png` });
   });

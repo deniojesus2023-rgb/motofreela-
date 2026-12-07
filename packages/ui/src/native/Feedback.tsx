@@ -1,13 +1,14 @@
 import { useEffect, useRef } from 'react';
 import {
   Animated,
+  Pressable,
   StyleSheet,
   View,
   type DimensionValue,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import { radius } from '../tokens';
+import { fontFamily, palette as brand, radius } from '../tokens';
 import { Button } from './Button';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -73,7 +74,34 @@ export interface EmptyStateProps {
 }
 
 export function EmptyState({ icon, title, description, actionLabel, onAction }: EmptyStateProps) {
-  const { colors } = useTheme();
+  const { colors, palette } = useTheme();
+  if (palette === 'cliente') {
+    // Visual do Cliente: alinhado à esquerda, ícone redondo e ação principal lima.
+    return (
+      <View style={styles.cEmpty}>
+        <View style={[styles.cEmptyIcon, { backgroundColor: colors.fill }]}>
+          <Icon name={icon} size={22} color={colors.text} />
+        </View>
+        <Text style={[styles.cTitle, { color: colors.text }]} accessibilityRole="header">
+          {title}
+        </Text>
+        {description ? (
+          <Text style={[styles.cDesc, { color: colors.textSecondary }]}>{description}</Text>
+        ) : null}
+        {actionLabel && onAction ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={actionLabel}
+            onPress={onAction}
+            style={styles.cBtn}
+          >
+            <Text style={[styles.cBtnText, { color: colors.text }]}>{actionLabel}</Text>
+            <Icon name="ArrowRight" size={20} color={colors.text} />
+          </Pressable>
+        ) : null}
+      </View>
+    );
+  }
   return (
     <View style={styles.empty}>
       <View style={[styles.emptyIcon, { backgroundColor: colors.fill }]}>
@@ -121,4 +149,26 @@ const styles = StyleSheet.create({
   },
   emptyDesc: { maxWidth: 300 },
   emptyBtn: { marginTop: 8, paddingHorizontal: 20 },
+  cEmpty: { gap: 10, paddingVertical: 40 },
+  cEmptyIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 6,
+  },
+  cTitle: { fontFamily: fontFamily.display, fontSize: 22, lineHeight: 28 },
+  cDesc: { fontSize: 15, lineHeight: 21, maxWidth: 320 },
+  cBtn: {
+    marginTop: 12,
+    height: 56,
+    borderRadius: 18,
+    backgroundColor: brand.lime,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+  },
+  cBtnText: { fontFamily: fontFamily.bodySemibold, fontSize: 17 },
 });
