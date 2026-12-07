@@ -149,8 +149,10 @@ const styles = StyleSheet.create({
     minHeight: 64,
     paddingHorizontal: 14,
     borderRadius: 18,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
   },
-  sizeOn: { backgroundColor: visual.soft },
+  sizeOn: { backgroundColor: visual.fill, borderWidth: 1.5, borderColor: visual.green },
   sizeLetter: {
     width: 28,
     textAlign: 'center',

@@ -316,13 +316,13 @@ export default function Food() {
                       <FoodPhoto path={d.photo_path} style={styles.dishPhoto} radius={16} />
                       {d.is_featured ? (
                         <View style={styles.tag}>
-                          <Text variant="caption" color="#FFFFFF" style={styles.bold}>
+                          <Text variant="caption" color="#3B463C" style={styles.bold}>
                             Mais pedido
                           </Text>
                         </View>
                       ) : freeAbove ? (
                         <View style={styles.tag}>
-                          <Text variant="caption" color="#FFFFFF" style={styles.bold}>
+                          <Text variant="caption" color="#3B463C" style={styles.bold}>
                             Entrega grátis
                           </Text>
                         </View>
@@ -460,7 +460,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 8,
     top: 8,
-    backgroundColor: palette.graphite,
+    backgroundColor: palette.lime,
     borderRadius: 8,
     paddingHorizontal: 8,
     paddingVertical: 3,

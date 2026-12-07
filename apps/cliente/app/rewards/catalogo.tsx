@@ -42,7 +42,7 @@ export default function Catalogo() {
       headerTitle="Catálogo de prêmios"
       headerRight={
         <View style={styles.balance}>
-          <Text variant="small" color={palette.lime} style={styles.semi}>
+          <Text variant="small" color="#3B463C" style={styles.semi}>
             {data ? `${pts(balance)} pts` : '…'}
           </Text>
         </View>
@@ -62,9 +62,9 @@ export default function Catalogo() {
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
               onPress={() => setCat(c.k)}
-              style={[styles.chip, { backgroundColor: on ? palette.graphite : colors.surface }]}
+              style={[styles.chip, { backgroundColor: on ? palette.lime : colors.fill }]}
             >
-              <Text variant="small" style={styles.semi} color={on ? '#FFFFFF' : colors.text}>
+              <Text variant="small" style={styles.semi} color={on ? palette.graphite : colors.text}>
                 {c.label}
               </Text>
             </Pressable>
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     height: 32,
     paddingHorizontal: 10,
     borderRadius: 10,
-    backgroundColor: palette.graphite,
+    backgroundColor: '#F5F7F3',
     justifyContent: 'center',
   },
   bleed: { marginHorizontal: -20, flexGrow: 0 },

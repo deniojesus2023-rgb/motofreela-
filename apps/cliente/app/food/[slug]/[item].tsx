@@ -150,7 +150,7 @@ export default function Produto() {
                 </Text>
                 {g.required ? (
                   <View style={styles.req}>
-                    <Text variant="caption" color="#FFFFFF" style={styles.bold}>
+                    <Text variant="caption" color="#3B463C" style={styles.bold}>
                       Obrigatório
                     </Text>
                   </View>
@@ -201,11 +201,11 @@ export default function Produto() {
                           style={[
                             styles.check,
                             on
-                              ? { backgroundColor: palette.graphite, borderColor: palette.graphite }
+                              ? { backgroundColor: palette.lime, borderColor: palette.lime }
                               : { borderColor: colors.inputBorder },
                           ]}
                         >
-                          {on ? <Icon name="Check" size={14} color={palette.lime} /> : null}
+                          {on ? <Icon name="Check" size={14} color={palette.graphite} /> : null}
                         </View>
                       )}
                     </Pressable>
@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
   inline: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   groupHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   req: {
-    backgroundColor: palette.graphite,
+    backgroundColor: '#F5F7F3',
     borderRadius: 8,
     paddingHorizontal: 8,
     paddingVertical: 2,

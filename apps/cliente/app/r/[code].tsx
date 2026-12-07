@@ -124,7 +124,7 @@ export default function Convite() {
         ].map((t, i) => (
           <View key={t} style={styles.step}>
             <View style={styles.num}>
-              <Text variant="small" color={palette.lime} style={styles.bold}>
+              <Text variant="small" color="#3B463C" style={styles.bold}>
                 {i + 1}
               </Text>
             </View>
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
     width: 30,
     height: 30,
     borderRadius: 10,
-    backgroundColor: palette.graphite,
+    backgroundColor: '#F5F7F3',
     alignItems: 'center',
     justifyContent: 'center',
   },

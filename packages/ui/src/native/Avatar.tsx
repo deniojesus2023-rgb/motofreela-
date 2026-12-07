@@ -39,7 +39,7 @@ export function Avatar({
       style={[
         styles.box,
         { width: size, height: size, borderRadius: r },
-        tone === 'soft' && !url && { backgroundColor: '#F1FCCB' },
+        tone === 'soft' && !url && { backgroundColor: '#F5F7F3' },
         tone === 'ring' && {
           backgroundColor: '#F5F7F3',
           borderWidth: 2,
