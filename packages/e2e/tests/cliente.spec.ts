@@ -469,3 +469,18 @@ test('Checkout: toque duplo no botão de pagar envia o pedido só uma vez', asyn
     expect.any(String),
   );
 });
+
+test('Abas Food e Atividade no visual novo (claro)', async ({ context, page }) => {
+  await setup(context);
+  await page.goto('/');
+  await page.getByRole('tab', { name: 'Food' }).click();
+  await expect(page.getByRole('button', { name: 'Trocar endereço de entrega' })).toBeVisible();
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: 'test-results/visual/cliente-food.png' });
+  await page.getByRole('tab', { name: 'Atividade' }).click();
+  await expect(
+    page.getByRole('radio', { name: 'Todas' }).or(page.getByText('Todas')),
+  ).toBeVisible();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: 'test-results/visual/cliente-atividade.png' });
+});
