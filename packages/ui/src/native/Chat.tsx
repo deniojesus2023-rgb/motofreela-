@@ -130,7 +130,7 @@ export function ChatScreen({
                 styles.bubble,
                 item.mine
                   ? { alignSelf: 'flex-end', backgroundColor: palette.lime }
-                  : { alignSelf: 'flex-start', backgroundColor: colors.surface },
+                  : { alignSelf: 'flex-start', backgroundColor: colors.fill },
               ]}
             >
               {item.image ?? (
@@ -212,7 +212,7 @@ export function ChatScreen({
               onPress={() => void send(text)}
               style={styles.sendBtn}
             >
-              <Icon name="SendHorizontal" size={20} color={palette.lime} />
+              <Icon name="SendHorizontal" size={20} color={palette.graphite} />
             </Pressable>
           </View>
         )}
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 14,
-    backgroundColor: palette.graphite,
+    backgroundColor: palette.lime,
     alignItems: 'center',
     justifyContent: 'center',
   },

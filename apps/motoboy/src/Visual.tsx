@@ -1,6 +1,13 @@
 /** Peças visuais 42a usadas em Ganhos, Indica e Promoções. */
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { router } from 'expo-router';
 import { palette } from '@motofreela/ui';
 import {
@@ -30,7 +37,7 @@ export function PillSegment<T extends string>({
     <View
       accessibilityRole="tablist"
       accessibilityLabel={label}
-      style={[styles.seg, { backgroundColor: dark ? colors.surface : '#ECEEEA' }]}
+      style={[styles.seg, { backgroundColor: dark ? colors.surface : colors.fill }]}
     >
       {options.map((o) => {
         const on = o.value === value;
@@ -42,14 +49,17 @@ export function PillSegment<T extends string>({
             onPress={() => onChange(o.value)}
             style={[
               styles.segItem,
-              on && { backgroundColor: dark ? palette.lime : palette.graphite },
+              on && { backgroundColor: dark ? palette.lime : '#FFFFFF' },
+              on && !dark && Platform.OS === 'web'
+                ? ({ boxShadow: '0 1px 3px rgba(59,70,60,.12)' } as object)
+                : null,
             ]}
           >
             <Text
               style={[
                 styles.segText,
                 {
-                  color: on ? (dark ? palette.graphite : '#FFFFFF') : colors.textSecondary,
+                  color: on ? (dark ? palette.graphite : colors.text) : colors.textSecondary,
                   fontWeight: on ? '700' : '500',
                 },
               ]}

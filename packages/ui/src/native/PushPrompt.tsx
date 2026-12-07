@@ -35,16 +35,16 @@ export function PushPromptCard({
     }
   };
   return (
-    <Card tone="ink" padding={14}>
+    <Card tone="limeSoft" padding={14}>
       <View style={styles.row}>
         <View style={styles.icon}>
           <Icon name="BellRing" size={20} color={palette.graphite} />
         </View>
         <View style={styles.flex}>
-          <Text variant="bodyStrong" color="#FFFFFF">
+          <Text variant="bodyStrong">
             {needsInstall ? 'Instale para receber avisos' : 'Ative as notificações'}
           </Text>
-          <Text variant="small" color="#BEC2BE">
+          <Text variant="small" tone="secondary">
             {needsInstall
               ? `No iPhone, as notificações chegam pelo app na tela inicial. ${reason}`
               : reason}

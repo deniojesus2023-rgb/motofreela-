@@ -64,16 +64,16 @@ export function SupportHome({
       footer={<Button label="Falar com o suporte · 24h" iconLeft="MessageCircle" onPress={onNew} />}
     >
       {emergency ? (
-        <Card tone="ink">
+        <View style={styles.emergency}>
           <View style={styles.row}>
             <View style={styles.siren}>
               <Icon name="Siren" size={20} color="#FFFFFF" />
             </View>
             <View style={styles.flex}>
-              <Text variant="title3" color="#FFFFFF">
+              <Text variant="title3" color={colors.text}>
                 Emergência na rua?
               </Text>
-              <Text variant="small" color="#BEC2BE">
+              <Text variant="small" tone="secondary">
                 Acidente, assalto ou risco
               </Text>
             </View>
@@ -84,7 +84,7 @@ export function SupportHome({
               onPress={() => void Linking.openURL('tel:190')}
             />
           </View>
-        </Card>
+        </View>
       ) : null}
       <Input
         label="Como podemos ajudar?"
@@ -323,6 +323,7 @@ export function ReportForm({ onBack, who, reasons, onSubmit }: ReportFormProps) 
 }
 
 const styles = StyleSheet.create({
+  emergency: { backgroundColor: '#FEF2F2', borderRadius: 24, padding: 16 },
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   siren: {

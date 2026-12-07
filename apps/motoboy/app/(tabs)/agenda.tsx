@@ -157,12 +157,12 @@ export default function Agenda() {
   }, []);
   const color = (s: string) =>
     s === 'reservado'
-      ? palette.graphite
+      ? palette.green
       : s === 'bloqueado'
-        ? colors.fill
+        ? colors.border
         : s === 'parcial'
           ? palette.warningBg
-          : palette.limeSoft;
+          : colors.surface;
   const dayShifts = shifts.filter((s) => s.date === day);
   const st = PERIODOS.map((p) => statusOf(day, p));
 
@@ -191,22 +191,31 @@ export default function Agenda() {
                 onPress={() => setDay(d)}
                 accessibilityRole="button"
                 accessibilityLabel={dayLabel(d, { weekday: 'long', day: 'numeric' })}
-                style={[
-                  styles.wday,
-                  {
-                    borderColor: sel ? colors.text : 'transparent',
-                    backgroundColor: colors.surface,
-                  },
-                ]}
+                style={[styles.wday, { backgroundColor: sel ? palette.ink : colors.fill }]}
               >
-                <Text variant="caption" tone="secondary">
-                  {dayLabel(d, { weekday: 'short' })}
+                <Text
+                  variant="caption"
+                  color={sel ? 'rgba(255,255,255,0.75)' : colors.textSecondary}
+                  style={styles.wdayName}
+                >
+                  {dayLabel(d, { weekday: 'short' }).replace('.', '')}
                 </Text>
-                <Text variant="title3">{dayLabel(d, { day: 'numeric' })}</Text>
+                <Text variant="title3" color={sel ? '#FFFFFF' : colors.text}>
+                  {dayLabel(d, { day: 'numeric' })}
+                </Text>
                 <View
                   style={[
                     styles.dot,
-                    { backgroundColor: s === 'reservado' ? palette.lime : color(s) },
+                    {
+                      backgroundColor:
+                        s === 'reservado'
+                          ? palette.lime
+                          : s === 'bloqueado'
+                            ? sel
+                              ? 'rgba(255,255,255,0.3)'
+                              : colors.border
+                            : 'transparent',
+                    },
                   ]}
                 />
               </Pressable>
@@ -240,7 +249,7 @@ export default function Agenda() {
                     styles.mcell,
                     {
                       backgroundColor: d < isoDay(0) ? 'transparent' : color(dayStatus(d)),
-                      borderColor: d === day ? colors.text : 'transparent',
+                      borderColor: d === day ? palette.ink : 'transparent',
                     },
                   ]}
                 >
@@ -248,7 +257,7 @@ export default function Agenda() {
                     variant="small"
                     color={
                       dayStatus(d) === 'reservado' && d >= isoDay(0)
-                        ? palette.lime
+                        ? '#FFFFFF'
                         : d < isoDay(0)
                           ? colors.textTertiary
                           : colors.text
@@ -267,12 +276,12 @@ export default function Agenda() {
 
       <View style={styles.legend}>
         {[
-          ['Reservado', palette.graphite],
-          ['Disponível', palette.limeSoft],
-          ['Bloqueado', colors.fill],
+          ['Reservado', palette.green],
+          ['Disponível', colors.surface],
+          ['Bloqueado', colors.border],
         ].map(([t, c]) => (
           <View key={t} style={styles.inline}>
-            <View style={[styles.sw, { backgroundColor: c }]} />
+            <View style={[styles.sw, { backgroundColor: c, borderColor: colors.border }]} />
             <Text variant="caption" tone="secondary">
               {t}
             </Text>
@@ -309,7 +318,6 @@ export default function Agenda() {
             key={p.key}
             padding={14}
             onPress={day >= isoDay(0) && s !== 'reservado' ? () => void toggle(p) : undefined}
-            tone={s === 'reservado' ? 'ink' : 'surface'}
             accessibilityLabel={`${p.t}: ${s}`}
           >
             <View style={styles.inline}>
@@ -320,20 +328,15 @@ export default function Agenda() {
                 size={18}
                 color={
                   s === 'reservado'
-                    ? palette.lime
+                    ? palette.green
                     : s === 'bloqueado'
                       ? colors.textSecondary
-                      : palette.success
+                      : palette.green
                 }
               />
               <View style={styles.flex}>
-                <Text variant="bodyStrong" color={s === 'reservado' ? '#FFFFFF' : colors.text}>
-                  {p.t}
-                </Text>
-                <Text
-                  variant="caption"
-                  color={s === 'reservado' ? '#BEC2BE' : colors.textSecondary}
-                >
+                <Text variant="bodyStrong">{p.t}</Text>
+                <Text variant="caption" tone="secondary">
                   {formatHourRange(p.start, p.end)}
                 </Text>
               </View>
@@ -397,13 +400,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 2,
     paddingVertical: 10,
-    borderRadius: 14,
-    borderWidth: 1.5,
+    borderRadius: 16,
   },
-  dot: { width: 8, height: 8, borderRadius: 4, marginTop: 2 },
+  wdayName: { textTransform: 'capitalize' },
+  dot: { width: 6, height: 6, borderRadius: 3, marginTop: 3 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 8 },
   cell: { width: `${100 / 7}%`, aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
-  mcell: { borderRadius: 10, borderWidth: 1.5 },
+  mcell: { borderRadius: 10, borderWidth: 1.5, borderColor: 'transparent' },
   legend: { flexDirection: 'row', gap: 14, justifyContent: 'center' },
-  sw: { width: 12, height: 12, borderRadius: 4 },
+  sw: { width: 12, height: 12, borderRadius: 4, borderWidth: 1 },
 });

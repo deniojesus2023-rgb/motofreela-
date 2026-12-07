@@ -146,7 +146,7 @@ export const clienteLight: ColorScheme = {
   textSecondary: '#687269',
   textTertiary: '#3B463C',
   onPrimary: '#3B463C',
-  primarySoft: '#F1FCCB',
+  primarySoft: '#F5F7F3',
   onPrimarySoft: '#3B463C',
   tabBar: '#FFFFFF',
   shadow: '0 1px 2px rgba(92,112,70,.05), 0 14px 32px -18px rgba(92,112,70,.22)',

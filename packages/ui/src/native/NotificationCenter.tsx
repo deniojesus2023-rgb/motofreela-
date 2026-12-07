@@ -65,19 +65,19 @@ interface Colors {
 }
 
 const LIGHT: Colors = {
-  bg: '#F7F7F5',
-  card: '#FFFFFF',
-  fill: '#F3F4F1',
-  seg: '#ECEEEA',
-  line: '#F0F2EE',
-  ink: palette.graphite,
-  muted: '#747974',
-  soft: '#9CA09C',
-  primaryBg: palette.graphite,
-  primaryFg: '#FFFFFF',
-  dot: palette.graphite,
-  avatarBg: palette.graphite,
-  avatarFg: palette.lime,
+  bg: '#FFFFFF',
+  card: '#F5F7F3',
+  fill: '#FFFFFF',
+  seg: '#F5F7F3',
+  line: '#EBEEE8',
+  ink: '#3B463C',
+  muted: '#687269',
+  soft: '#9AA19B',
+  primaryBg: palette.lime,
+  primaryFg: '#3B463C',
+  dot: palette.green,
+  avatarBg: '#FFFFFF',
+  avatarFg: '#3B463C',
 };
 const DARK: Colors = {
   bg: '#0E110E',
@@ -186,7 +186,10 @@ export function NotificationCenter<T extends NotificationCenterItem>({
                 accessibilityRole="tab"
                 accessibilityState={{ selected: on }}
                 onPress={() => onFilter(f.key)}
-                style={[styles.segItem, on && { backgroundColor: c.card }]}
+                style={[
+                  styles.segItem,
+                  on && { backgroundColor: c === LIGHT ? '#FFFFFF' : c.card },
+                ]}
               >
                 <Text style={styles.segText} color={on ? c.ink : c.muted} numberOfLines={1}>
                   {f.label}
@@ -684,8 +687,8 @@ export function NotificationPrefsScreen({
                       backgroundColor: on
                         ? scheme === 'dark'
                           ? palette.lime
-                          : palette.graphite
-                        : c.seg,
+                          : palette.green
+                        : c.line,
                     },
                   ]}
                 >

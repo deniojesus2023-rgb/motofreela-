@@ -15,7 +15,6 @@ import {
   Skeleton,
   Stepper,
   Text,
-  PaletteScope,
 } from '@motofreela/ui/native';
 import { supabase } from '../src/supabase';
 import { initials } from '../src/work';
@@ -233,8 +232,8 @@ const styles = StyleSheet.create({
 /** Perfil e telas ligadas a ele ficam com a paleta de antes (fora do estilo 42a). */
 export default function PerfilProfissional() {
   return (
-    <PaletteScope palette="padrao">
+    <>
       <PerfilProfissionalScreen />
-    </PaletteScope>
+    </>
   );
 }
