@@ -56,7 +56,7 @@ test('Fluxo de entrega no visual novo: destino, pedido e revisão', async ({ con
   });
   await page.goto('/');
   await page.waitForTimeout(3200);
-  await page.getByRole('button', { name: 'Informar destino' }).click();
+  await page.getByRole('button', { name: 'Enviar. Daqui para lá' }).click();
   await expect(page.getByRole('button', { name: 'Escolher destino' })).toBeVisible();
   await page.waitForTimeout(600);
   await page.screenshot({ path: 'test-results/visual/entrega-pedido-vazio.png' });

@@ -314,14 +314,15 @@ test('Rewards: cartão do Início, Central, resgate com código e uso no checkou
 }) => {
   const calls = await setup(context);
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Para onde vai' })).toBeVisible();
-  await expect(page.getByText('a entrega?')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Informar destino' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Enviar. Daqui para lá' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Buscar pra mim. De lá para cá' })).toBeVisible();
+  await expect(page.getByLabel('Rastrear código')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Agendar' })).toBeVisible();
   await expect(page.getByText('Rua das Flores, 120').first()).toBeVisible();
   await expect(page.getByRole('button', { name: /^Pedir comida/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Retirar compra' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Motoboy por turno' })).toBeVisible();
-  await expect(page.getByText('Juatuba, MG')).toBeVisible();
+  await expect(page.getByText('Juatuba', { exact: true })).toBeVisible();
   await page.waitForTimeout(2600);
   await page.screenshot({ path: 'test-results/visual/cliente-inicio.png' });
   const card = page.getByRole('button', { name: /MotoFreela Rewards, nível Prata, 2\.480 pontos/ });
