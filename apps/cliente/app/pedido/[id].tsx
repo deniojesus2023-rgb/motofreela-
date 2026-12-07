@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { arrivalLabel, useAuth, useRoute } from '@motofreela/auth';
 import { formatBRL, formatTime, toCents, type OrderStatus } from '@motofreela/core';
 import { rpcMessage, channelName } from '@motofreela/db';
-import { palette, radius } from '@motofreela/ui';
+import { fontFamily, palette, radius } from '@motofreela/ui';
 import {
   BottomSheet,
   Button,
@@ -37,6 +37,8 @@ import {
   type CourierInfo,
   type OrderRow,
 } from '../../src/orders';
+import { EntregaDetalhe } from '../../src/EntregaDetalhe';
+import { LimeButton } from '../../src/PointFields';
 
 const SIMULATION = process.env.EXPO_PUBLIC_SIMULATION === 'true';
 const STEP: Partial<Record<OrderStatus, number>> = {
@@ -81,6 +83,7 @@ export default function Acompanhamento() {
   const [other, setOther] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [bonus, setBonus] = useState(4);
   const [soon, setSoon] = useState<string | null>(null);
   const courierId = useRef<string | null>(null);
 
@@ -290,11 +293,20 @@ export default function Acompanhamento() {
           };
         return {
           title: 'Ninguém disponível agora',
-          sub: 'Horário de pico na região. Escolha como continuar:',
-          right: <StatusIcon name="TriangleAlert" bg={palette.warningBg} fg={palette.warning} />,
+          sub: 'Nada foi cobrado. Como quer continuar?',
         };
     }
   })();
+
+  if (s === 'entregue')
+    return (
+      <EntregaDetalhe
+        order={order}
+        courier={courier}
+        onBack={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/atividade'))}
+        onAgain={() => orderAgain()}
+      />
+    );
 
   const showCourier =
     courier && ['aceita', 'a_caminho_retirada', 'coletado', 'em_transito', 'entregue'].includes(s);
@@ -313,9 +325,7 @@ export default function Acompanhamento() {
           pickup={order.pickup}
           dropoff={order.dropoff}
           courier={
-            showCourier && s !== 'entregue' && courier?.lat != null
-              ? { lat: courier.lat, lng: courier.lng ?? 0 }
-              : null
+            showCourier && courier?.lat != null ? { lat: courier.lat, lng: courier.lng ?? 0 } : null
           }
           route={s === 'cancelada' || s === 'sem_profissionais' ? 'dashed' : 'solid'}
           path={route?.path}
@@ -353,13 +363,7 @@ export default function Acompanhamento() {
         </View>
         <TrackProgress
           done={STEP[s] ?? 0}
-          tone={
-            s === 'entregue'
-              ? 'success'
-              : s === 'cancelada' || s === 'sem_profissionais'
-                ? 'muted'
-                : 'dark'
-          }
+          tone={s === 'cancelada' || s === 'sem_profissionais' ? 'muted' : 'dark'}
         />
 
         {s === 'buscando' || s === 'pendente' ? (
@@ -398,15 +402,6 @@ export default function Acompanhamento() {
 
         {(s === 'coletado' || s === 'em_transito') && code ? (
           <SecurityCodeCard code={code} />
-        ) : null}
-
-        {s === 'entregue' ? (
-          <Button
-            label="Ver comprovante e avaliar"
-            onPress={() =>
-              router.push({ pathname: '/pedido/comprovante', params: { id: order.id } })
-            }
-          />
         ) : null}
 
         {s === 'cancelada' ? (
@@ -453,44 +448,29 @@ export default function Acompanhamento() {
         ) : null}
         {s === 'sem_profissionais' && !isDirect ? (
           <>
-            <View
-              style={[
-                styles.option,
-                { backgroundColor: colors.primarySoft, borderColor: colors.text },
-              ]}
-            >
-              <View style={styles.optionIcon}>
-                <Icon name="TrendingUp" size={18} color={palette.graphite} />
-              </View>
-              <View style={styles.flex}>
-                <Text variant="bodyStrong" color={palette.graphite}>
-                  Aumentar o valor
-                </Text>
-                <Text variant="small" tone="secondary">
-                  Pedidos com bônus são aceitos mais rápido
-                </Text>
-              </View>
-            </View>
+            <Text style={styles.bonusLabel}>Oferecer um bônus ao motoboy</Text>
             <View style={styles.bonus}>
               {[2, 4, 6].map((v) => (
-                <Button
+                <Chip
                   key={v}
-                  label={`+ R$ ${v},00`}
-                  variant="secondary"
-                  size="sm"
-                  fullWidth={false}
-                  style={styles.flex}
-                  disabled={busy}
-                  onPress={() =>
-                    run(() => client.rpc('add_order_bonus', { p_order_id: order.id, p_amount: v }))
-                  }
+                  label={`+ R$ ${v}`}
+                  selected={bonus === v}
+                  onPress={() => setBonus(v)}
                 />
               ))}
             </View>
-            <Button
-              label="Agendar para mais tarde"
-              variant="secondary"
-              iconLeft="CalendarClock"
+            <LimeButton
+              label="Chamar com bônus"
+              disabled={busy}
+              right={<Text style={styles.limeRight}>+ R$ {bonus},00</Text>}
+              onPress={() =>
+                run(() => client.rpc('add_order_bonus', { p_order_id: order.id, p_amount: bonus }))
+              }
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Agendar para mais tarde"
+              style={styles.fillRow}
               onPress={() =>
                 void client
                   .rpc('transition_order', {
@@ -500,10 +480,13 @@ export default function Acompanhamento() {
                   })
                   .then(() => orderAgain('agendar'))
               }
-            />
+            >
+              <Text style={styles.fillRowText}>Agendar para mais tarde</Text>
+              <Icon name="ArrowRight" size={18} color={colors.text} />
+            </Pressable>
             <Button
               label="Tentar de novo"
-              variant="secondary"
+              variant="ghost"
               iconLeft="RefreshCw"
               disabled={busy}
               onPress={() =>
@@ -516,12 +499,14 @@ export default function Acompanhamento() {
         ) : null}
 
         {canCancel ? (
-          <Button
-            label="Cancelar pedido"
-            variant="danger"
-            size="sm"
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Cancelar pedido"
             onPress={() => setCancelOpen(true)}
-          />
+            style={styles.cancelLink}
+          >
+            <Text style={styles.cancelText}>Cancelar pedido</Text>
+          </Pressable>
         ) : null}
         <FormError message={error} />
 
@@ -698,6 +683,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   bonus: { flexDirection: 'row', gap: 8 },
+  cancelLink: { alignItems: 'center', paddingVertical: 8 },
+  cancelText: { fontFamily: fontFamily.bodySemibold, fontSize: 15, color: '#D93025' },
+  bonusLabel: { fontFamily: fontFamily.bodySemibold, fontSize: 15, color: '#3B463C' },
+  limeRight: { fontFamily: fontFamily.bodySemibold, fontSize: 17, color: '#3B463C' },
+  fillRow: {
+    minHeight: 52,
+    borderRadius: 18,
+    backgroundColor: '#F5F7F3',
+    paddingHorizontal: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  fillRowText: { fontFamily: fontFamily.bodySemibold, fontSize: 15, color: '#3B463C' },
   divider: { height: 1 },
   reasons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
-import { palette } from '@motofreela/ui';
+import { fontFamily, palette } from '@motofreela/ui';
 import {
   Badge,
   Chip,
@@ -21,7 +21,6 @@ import {
   basePrice,
   brl,
   etaLabel,
-  ratingLabel,
   useBag,
   type BagLine,
   type FoodListing,
@@ -358,28 +357,36 @@ export default function Food() {
                 accessibilityRole="button"
                 accessibilityLabel={`${s.name}, ${s.category}, ${s.open_now ? 'aberto' : 'fechado'}`}
                 onPress={() => router.push(`/food/${s.slug}`)}
-                style={[
-                  styles.store,
-                  { backgroundColor: colors.surface },
-                  !s.open_now && styles.closed,
-                ]}
+                style={[styles.store, !s.open_now && styles.closed]}
               >
                 <FoodPhoto path={s.cover_path} style={styles.cover} radius={0} icon="Store" />
                 <View style={styles.storeBody}>
-                  <FoodPhoto path={s.logo_path} style={styles.logo} radius={15} icon="Store" />
                   <View style={styles.flex}>
                     <View style={styles.inline}>
-                      <Text variant="bodyStrong" numberOfLines={1}>
+                      <Text style={styles.storeName} numberOfLines={1}>
                         {s.name}
                       </Text>
                       {s.is_demo ? <Badge label="Demonstração" tone="neutral" /> : null}
                     </View>
-                    <Text variant="caption" tone="secondary" numberOfLines={1}>
-                      ★ {String(s.rating_avg).replace('.', ',')} ({ratingLabel(s.rating_count)}) ·{' '}
-                      {s.category} · {s.open_now ? etaLabel(s.delivery.eta_min) : 'Fechado agora'}
-                      {s.delivery.fee != null
-                        ? ` · ${s.delivery.fee === 0 ? 'entrega grátis' : brl(s.delivery.fee)}`
-                        : ''}
+                    <Text variant="caption" tone="secondary" numberOfLines={2}>
+                      {s.category} · ★ {String(s.rating_avg).replace('.', ',')} ·{' '}
+                      {s.open_now ? etaLabel(s.delivery.eta_min) : 'Fechado agora'}
+                    </Text>
+                  </View>
+                  <View
+                    style={[
+                      styles.storeTag,
+                      { backgroundColor: s.open_now ? '#F1FCCB' : colors.fill },
+                    ]}
+                  >
+                    <Text style={styles.storeTagText}>
+                      {!s.open_now
+                        ? 'Fechado'
+                        : s.free_above
+                          ? `Grátis acima de ${brl(s.free_above)}`
+                          : s.delivery.fee === 0
+                            ? 'Entrega grátis'
+                            : 'Aberto'}
                     </Text>
                   </View>
                 </View>
@@ -469,9 +476,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  store: { borderRadius: 20, overflow: 'hidden' },
-  cover: { height: 110, width: '100%' },
-  storeBody: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
-  logo: { width: 48, height: 48, marginTop: -30, borderWidth: 3, borderColor: '#FFFFFF' },
+  store: {
+    borderRadius: 20,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#EBEEE8',
+    backgroundColor: '#FFFFFF',
+  },
+  cover: { height: 104, width: '100%' },
+  storeBody: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14 },
+  storeName: { fontFamily: fontFamily.bodySemibold, fontSize: 16, color: '#3B463C', flexShrink: 1 },
+  storeTag: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, maxWidth: '50%' },
+  storeTagText: { fontSize: 12, fontWeight: '600', color: '#3B463C' },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });
