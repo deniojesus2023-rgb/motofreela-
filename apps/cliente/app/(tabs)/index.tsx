@@ -3,13 +3,12 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useAuth, useCity, useInboxContext } from '@motofreela/auth';
 import { formatBRL, formatRelativeDay, toCents } from '@motofreela/core';
-import { fontFamily, palette, radius } from '@motofreela/ui';
+import { fontFamily, palette } from '@motofreela/ui';
 import {
   Badge,
   Card,
   Chip,
   Icon,
-  IconButton,
   ListGroup,
   ListItem,
   Logo,
@@ -20,31 +19,26 @@ import {
   Screen,
   TAB_BAR_CLEARANCE,
   Text,
-  type IconName,
   type LatLng,
 } from '@motofreela/ui/native';
 import { ACTIVE, STATUS_CHIP } from '../../src/status';
 import { useCompanyMode } from '../../src/company';
 import { CompanyHome } from '../../src/CompanyHome';
 import { enableWebPush } from '../../src/push';
-import { multLabel, useMyRewards } from '../../src/rewards';
+import { useMyRewards } from '../../src/rewards';
 import { RewardsHomeCard } from '../../src/RewardsUI';
+import { Composer, InicioTitle, MoreServices, PlaceChip } from '../../src/InicioUI';
+import { visual } from '../../src/visual';
 import { giftStore, useGift } from '../../src/customerRef';
 import { bagStore, brl } from '../../src/food';
-import {
-  draftStore,
-  formatPoint,
-  greeting,
-  ORDER_SELECT,
-  type OrderRow,
-  type Point,
-} from '../../src/orders';
+import { draftStore, formatPoint, ORDER_SELECT, type OrderRow, type Point } from '../../src/orders';
+
+/** Rua e número, sem o bairro (cabe nos atalhos). */
+const streetLine = (p: Point) => (p.number ? `${p.street}, ${p.number}` : p.street);
 
 interface Fav extends Point {
   id: string;
 }
-
-const FAV_ICON: Record<string, IconName> = { casa: 'House', trabalho: 'Briefcase' };
 
 /** 01 · Início */
 export default function Inicio() {
@@ -63,6 +57,7 @@ export default function Inicio() {
         .select('id, label, street, number, district, lat, lng')
         .eq('owner_profile_id', profile.id)
         .eq('is_favorite', true)
+        .order('created_at')
         .limit(6),
       client
         .from('orders')
@@ -87,7 +82,6 @@ export default function Inicio() {
     router.push('/pedido/novo');
   };
 
-  const first = profile?.full_name.split(' ')[0] ?? '';
   const initials = (profile?.full_name ?? '')
     .split(' ')
     .filter(Boolean)
@@ -109,26 +103,26 @@ export default function Inicio() {
   const giftValue = rewards.data?.coupons.find((c) => c.code === gift?.code)?.value;
 
   return (
-    <Screen bottomInset={TAB_BAR_CLEARANCE}>
+    <Screen bottomInset={TAB_BAR_CLEARANCE} background={visual.bg}>
       <View style={styles.header}>
         <Logo size={20} />
         <View style={styles.row}>
-          <IconButton
-            icon="Bell"
-            variant="plain"
+          <Pressable
+            accessibilityRole="button"
             accessibilityLabel={unread ? `Notificações, ${unread} novas` : 'Notificações'}
-            badge={unread > 0}
             onPress={() => router.push('/notificacoes')}
-          />
+            style={styles.round}
+          >
+            <Icon name="Bell" size={20} color={visual.ink} />
+            {unread > 0 ? <View style={styles.bellDot} /> : null}
+          </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Perfil"
             onPress={() => router.push('/(tabs)/perfil')}
-            style={styles.avatar}
+            style={[styles.round, { backgroundColor: visual.soft }]}
           >
-            <Text variant="bodyStrong" color={palette.lime}>
-              {initials}
-            </Text>
+            <Text style={styles.initials}>{initials}</Text>
           </Pressable>
         </View>
       </View>
@@ -168,19 +162,16 @@ export default function Inicio() {
         <CompanyHome company={company} />
       ) : (
         <>
-          <View style={styles.greet}>
+          <View>
+            <InicioTitle />
             {city ? (
               <View style={styles.city}>
-                <Icon name="MapPin" size={15} color="#747974" />
-                <Text style={styles.cityText} color="#747974">
+                <Icon name="MapPin" size={14} color={visual.sub} />
+                <Text style={styles.cityText} color={visual.sub}>
                   {city.name}, {city.uf}
                 </Text>
               </View>
             ) : null}
-            <Text style={styles.hello}>
-              {greeting()}
-              {first ? `, ${first}` : ''}.
-            </Text>
           </View>
 
           {active ? (
@@ -203,83 +194,34 @@ export default function Inicio() {
             </Card>
           ) : null}
 
-          <View style={styles.services}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Enviar objeto"
-              onPress={() => startOrder()}
-              style={styles.service}
-            >
-              <View style={[styles.serviceIcon, { backgroundColor: palette.lime }]}>
-                <Icon name="Package" size={22} color={palette.graphite} />
-              </View>
-              <View style={styles.flex}>
-                <Text style={styles.serviceTitle}>Enviar objeto</Text>
-                <Text style={styles.serviceSub} color="#747974">
-                  Coleta em cerca de 6 min
-                </Text>
-              </View>
-              <View style={[styles.serviceGo, { backgroundColor: palette.graphite }]}>
-                <Icon name="ArrowUpRight" size={18} color="#FFFFFF" />
-              </View>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Pedir comida no Food"
-              onPress={() => router.push('/(tabs)/food')}
-              style={[styles.service, styles.serviceLine]}
-            >
-              <View style={[styles.serviceIcon, { backgroundColor: '#F3F4F1' }]}>
-                <Icon name="UtensilsCrossed" size={22} color={palette.graphite} />
-              </View>
-              <View style={styles.flex}>
-                <Text style={styles.serviceTitle}>Pedir comida</Text>
-                <Text style={styles.serviceSub} color="#747974">
-                  {rewards.data
-                    ? `Ganhe ${multLabel(rewards.data.tier.multiplier)} pontos no Food`
-                    : 'Restaurantes da cidade no Food'}
-                </Text>
-              </View>
-              <View style={[styles.serviceGo, { backgroundColor: '#F3F4F1' }]}>
-                <Icon name="ArrowUpRight" size={18} color={palette.graphite} />
-              </View>
-            </Pressable>
-          </View>
+          <Composer
+            pickup={favs[0] ? streetLine(favs[0]) : null}
+            onDestino={() => startOrder(favs[0] ? { pickup: favs[0] } : {})}
+            onAgendar={() =>
+              startOrder({ when: 'agendar', ...(favs[0] ? { pickup: favs[0] } : {}) })
+            }
+          />
 
-          <View style={styles.pills}>
-            {(
-              [
-                [
-                  'ShoppingBag',
-                  'Retirar',
-                  'Retirar compra',
-                  () => startOrder({ category: 'compras' }),
-                ],
-                [
-                  'CalendarDays',
-                  'Agendar',
-                  'Agendar entrega',
-                  () => startOrder({ when: 'agendar' }),
-                ],
-                [
-                  'UserRoundPlus',
-                  'Motoboy',
-                  'Contratar motoboy por turno',
-                  () => router.push('/turno/catalogo'),
-                ],
-              ] as const
-            ).map(([icon, label, a11y, onPress]) => (
-              <Pressable
-                key={label}
-                accessibilityRole="button"
-                accessibilityLabel={a11y}
-                onPress={onPress}
-                style={styles.pill}
-              >
-                <Icon name={icon} size={16} color={palette.graphite} />
-                <Text style={styles.pillText}>{label}</Text>
-              </Pressable>
-            ))}
+          {favs.length ? (
+            <View style={styles.places}>
+              {favs.slice(0, 2).map((f) => (
+                <PlaceChip
+                  key={f.id}
+                  label={f.label ?? f.street}
+                  address={streetLine(f)}
+                  onPress={() => startOrder({ dropoff: f })}
+                />
+              ))}
+            </View>
+          ) : null}
+
+          <View style={styles.more}>
+            <Text style={styles.sectionTitle}>Mais serviços</Text>
+            <MoreServices
+              onFood={() => router.push('/(tabs)/food')}
+              onPickup={() => startOrder({ category: 'compras' })}
+              onShift={() => router.push('/turno/catalogo')}
+            />
           </View>
 
           {!rewards.error ? <RewardsHomeCard data={rewards.data} /> : null}
@@ -309,24 +251,6 @@ export default function Inicio() {
               />
             }
           />
-
-          {favs.length ? (
-            <>
-              <View style={styles.sectionHead}>
-                <Text variant="title3">Endereços favoritos</Text>
-              </View>
-              <View style={styles.chips}>
-                {favs.map((f) => (
-                  <Chip
-                    key={f.id}
-                    label={f.label ?? f.street}
-                    icon={FAV_ICON[(f.label ?? '').toLowerCase()] ?? 'Store'}
-                    onPress={() => startOrder({ dropoff: f })}
-                  />
-                ))}
-              </View>
-            </>
-          ) : null}
 
           <View style={styles.sectionHead}>
             <Text variant="title3">Entregas recentes</Text>
@@ -386,54 +310,8 @@ export default function Inicio() {
 }
 
 const styles = StyleSheet.create({
-  greet: { gap: 6 },
   cityText: { fontSize: 13 },
-  hello: {
-    fontFamily: fontFamily.display,
-    fontSize: 26,
-    fontWeight: '700',
-    letterSpacing: -0.8,
-    lineHeight: 29,
-  },
   caps: { fontSize: 12, fontWeight: '600', letterSpacing: 0.72, textTransform: 'uppercase' },
-  services: { borderRadius: 24, backgroundColor: '#FFFFFF', overflow: 'hidden' },
-  service: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 },
-  serviceLine: { borderTopWidth: 1, borderTopColor: '#F0F2EE' },
-  serviceIcon: {
-    width: 46,
-    height: 46,
-    borderRadius: 15,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  serviceTitle: {
-    fontFamily: fontFamily.display,
-    fontSize: 17,
-    fontWeight: '700',
-    letterSpacing: -0.35,
-  },
-  serviceSub: { fontSize: 13 },
-  serviceGo: {
-    width: 40,
-    height: 40,
-    borderRadius: 13,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pills: { flexDirection: 'row', gap: 6 },
-  pill: {
-    flex: 1,
-    minWidth: 0,
-    height: 42,
-    paddingHorizontal: 10,
-    borderRadius: 14,
-    backgroundColor: '#FFFFFF',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  pillText: { fontSize: 13, fontWeight: '600' },
   flex: { flex: 1 },
   modes: { gap: 8, paddingRight: 20 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -442,22 +320,43 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 8,
+    marginTop: 2,
   },
-  avatar: {
+  round: {
     width: 44,
     height: 44,
-    borderRadius: radius.smPlus,
-    backgroundColor: palette.graphite,
+    borderRadius: 22,
+    backgroundColor: visual.fill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  city: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
+  bellDot: {
+    position: 'absolute',
+    top: 11,
+    right: 12,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: palette.error,
+    borderWidth: 1.5,
+    borderColor: visual.bg,
+  },
+  initials: { fontFamily: fontFamily.display, fontSize: 14, fontWeight: '700', color: visual.ink },
+  city: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
+  places: { flexDirection: 'row', gap: 8 },
+  more: { gap: 12, marginTop: 8 },
+  sectionTitle: {
+    fontFamily: fontFamily.display,
+    fontSize: 18,
+    lineHeight: 24,
+    fontWeight: '700',
+    letterSpacing: -0.36,
+    color: visual.ink,
+  },
   sectionHead: {
     flexDirection: 'row',
     alignItems: 'baseline',
     justifyContent: 'space-between',
     marginTop: 8,
   },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });
