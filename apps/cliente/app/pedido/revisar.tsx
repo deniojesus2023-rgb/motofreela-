@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import {
@@ -11,31 +11,28 @@ import {
   toE164BR,
 } from '@motofreela/core';
 import { rpcMessage } from '@motofreela/db';
+import { fontFamily } from '@motofreela/ui';
 import {
   AuthLayout,
   Avatar,
   Badge,
   BottomSheet,
-  Button,
   Card,
   Chip,
   FormError,
+  Icon,
   Input,
   ListGroup,
   ListItem,
-  RouteSummary,
   Skeleton,
   playSound,
   Segmented,
-  StepProgress,
   Switch,
   Text,
-  useTheme,
 } from '@motofreela/ui/native';
 import {
   CATEGORY_LABEL,
   draftStore,
-  formatPoint,
   PAYMENT_LABEL,
   scheduledIso,
   SIZE_LABEL,
@@ -45,11 +42,12 @@ import {
 } from '../../src/orders';
 import { dayLabel, isoDay } from '../../src/shifts';
 import { goBack } from '../../src/nav';
+import { LimeButton, PointBox, streetLine } from '../../src/PointFields';
+import { visual } from '../../src/visual';
 
 /** 02 · Etapa 2 de 2 — Revisar e pagar */
 export default function Revisar() {
   const { client, profile } = useAuth();
-  const { colors } = useTheme();
   const d = useDraft();
   const q = useQuote();
   const [sheet, setSheet] = useState(false);
@@ -163,13 +161,44 @@ export default function Revisar() {
   return (
     <AuthLayout
       onBack={() => goBack()}
-      step="2/2"
       headerTitle={direct ? 'Revisar entrega' : 'Revisar e pagar'}
-      top={<StepProgress total={2} current={2} done={1} />}
       footer={
-        <>
+        <View style={styles.footerWrap}>
           <FormError message={error} />
-          <Button
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Pagamento · ${PAYMENT_LABEL[d.payment]}`}
+            onPress={() => setSheet(true)}
+            style={styles.pay}
+          >
+            <View style={styles.payIcon}>
+              <Icon
+                name={
+                  d.payment === 'pix'
+                    ? 'QrCode'
+                    : d.payment === 'cartao'
+                      ? 'CreditCard'
+                      : d.payment === 'faturado'
+                        ? 'Building2'
+                        : 'Banknote'
+                }
+                size={18}
+                color={visual.ink}
+              />
+            </View>
+            <View style={styles.flex}>
+              <Text style={styles.payTitle}>{PAYMENT_LABEL[d.payment]}</Text>
+              <Text style={styles.paySub}>
+                {d.payment === 'dinheiro'
+                  ? 'Pague ao motoboy na entrega'
+                  : d.payment === 'faturado'
+                    ? `${d.companyName ?? 'Empresa'} · entra na fatura do mês`
+                    : 'Cobrado só depois do aceite'}
+              </Text>
+            </View>
+            <Icon name="ChevronRight" size={18} color={visual.sub} />
+          </Pressable>
+          <LimeButton
             label={
               direct
                 ? `Confirmar com ${direct.name.split(' ')[0]}`
@@ -179,14 +208,25 @@ export default function Revisar() {
                     ? 'Agendar entrega'
                     : 'Criar repetição'
             }
-            trailing={direct ? (dq ? brlNum(dq.total) : '…') : formatBRL(q.total)}
+            right={
+              <Text style={styles.btnTotal}>
+                {busy ? '…' : direct ? (dq ? brlNum(dq.total) : '…') : formatBRL(q.total)}
+              </Text>
+            }
             onPress={submit}
-            disabled={!ok || (!!direct && !dq)}
-            loading={busy}
+            disabled={!ok || busy || (!!direct && !dq)}
           />
-        </>
+        </View>
       }
     >
+      <View style={styles.gap}>
+        <PointBox kind="from" label="Retirada" value={streetLine(d.pickup)} />
+        <PointBox kind="to" label="Destino" value={streetLine(d.dropoff)} />
+      </View>
+      <Text style={styles.meta}>
+        {CATEGORY_LABEL[d.category]} · {SIZE_LABEL[d.size]} · {formatKm(km)}
+      </Text>
+
       {direct ? (
         <Card padding={14} style={styles.pro}>
           <Avatar url={direct.photo} name={direct.name} size={48} radius={16} />
@@ -200,7 +240,7 @@ export default function Revisar() {
           <Badge label="Direto" tone="lime" />
         </Card>
       ) : null}
-      <Text variant="title3">Quem vai receber?</Text>
+      <Text style={styles.section}>Quem recebe</Text>
       <Card padding={14} style={styles.row}>
         <Text variant="bodyMedium" style={styles.flex}>
           Eu vou receber
@@ -233,7 +273,6 @@ export default function Revisar() {
         error={!phoneOk ? 'Confira o número com DDD.' : undefined}
       />
 
-      <Text variant="title3">Quando?</Text>
       <Segmented
         accessibilityLabel="Quando"
         value={d.when}
@@ -306,13 +345,6 @@ export default function Revisar() {
         </>
       ) : null}
 
-      <RouteSummary pickup={formatPoint(d.pickup)} dropoff={formatPoint(d.dropoff)} />
-      <View style={styles.chips}>
-        <Chip size="sm" label={CATEGORY_LABEL[d.category]} />
-        <Chip size="sm" label={SIZE_LABEL[d.size]} />
-        <Chip size="sm" label={formatKm(km)} />
-      </View>
-
       {direct ? (
         <>
           <Text variant="title3">Valores</Text>
@@ -331,7 +363,7 @@ export default function Revisar() {
                   <Text variant="bodyStrong">{v}</Text>
                 </View>
               ))}
-              <View style={[styles.dash, { borderColor: colors.inputBorder }]} />
+              <View style={[styles.dash, { borderColor: visual.line }]} />
               <View style={styles.line}>
                 <Text variant="bodyStrong">Total</Text>
                 <Text variant="title1">
@@ -348,7 +380,6 @@ export default function Revisar() {
           </Text>
         </>
       ) : null}
-      {direct ? null : <Text variant="title3">Preço</Text>}
       <View style={[styles.lines, direct ? styles.hidden : null]}>
         {q.lines.map((l) => (
           <View key={l.label} style={styles.line}>
@@ -356,36 +387,7 @@ export default function Revisar() {
             <Text variant="bodyStrong">{formatBRL(l.amount)}</Text>
           </View>
         ))}
-        <View style={[styles.dash, { borderColor: colors.inputBorder }]} />
-        <View style={styles.line}>
-          <Text variant="bodyStrong">Total</Text>
-          <Text variant="title1">{formatBRL(q.total)}</Text>
-        </View>
       </View>
-
-      <ListGroup>
-        <ListItem
-          icon={
-            d.payment === 'pix'
-              ? 'QrCode'
-              : d.payment === 'cartao'
-                ? 'CreditCard'
-                : d.payment === 'faturado'
-                  ? 'Building2'
-                  : 'Banknote'
-          }
-          title={`Pagamento · ${PAYMENT_LABEL[d.payment]}`}
-          subtitle={
-            d.payment === 'dinheiro'
-              ? 'Pague ao motoboy na entrega'
-              : d.payment === 'faturado'
-                ? `${d.companyName ?? 'Empresa'} · entra na fatura do mês`
-                : 'Cobrado só depois que um motoboy aceitar'
-          }
-          chevron
-          onPress={() => setSheet(true)}
-        />
-      </ListGroup>
 
       <BottomSheet visible={sheet} onClose={() => setSheet(false)} title="Forma de pagamento">
         <ListGroup>
@@ -422,6 +424,22 @@ export default function Revisar() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  gap: { gap: 12 },
+  footerWrap: { gap: 10 },
+  meta: { fontSize: 13, color: visual.sub, marginTop: -4 },
+  section: { fontFamily: fontFamily.display, fontSize: 18, color: visual.ink, marginTop: 4 },
+  pay: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 },
+  payIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: visual.fill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  payTitle: { fontFamily: fontFamily.bodySemibold, fontSize: 16, color: visual.ink },
+  paySub: { fontSize: 13, color: visual.sub },
+  btnTotal: { fontFamily: fontFamily.bodySemibold, fontSize: 17, color: visual.ink },
   row: { flexDirection: 'row', alignItems: 'center' },
   chips: { flexDirection: 'row', gap: 8, paddingRight: 20 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

@@ -12,6 +12,8 @@ import { useTheme } from './theme';
 
 export interface AuthLayoutProps {
   onBack?: () => void;
+  /** Ícone do botão do cabeçalho (X para telas fechadas por cima). */
+  backIcon?: 'ArrowLeft' | 'X';
   /** "1 de 3", "Etapa 3 de 5"… */
   step?: string;
   /** Título curto ao lado do voltar (ex.: "Enviar objeto"). */
@@ -31,6 +33,7 @@ export interface AuthLayoutProps {
 
 export function AuthLayout({
   onBack,
+  backIcon = 'ArrowLeft',
   step,
   headerTitle,
   title,
@@ -59,7 +62,11 @@ export function AuthLayout({
           {onBack || step || headerTitle ? (
             <View style={styles.header}>
               {onBack ? (
-                <IconButton icon="ArrowLeft" accessibilityLabel="Voltar" onPress={onBack} />
+                <IconButton
+                  icon={backIcon}
+                  accessibilityLabel={backIcon === 'X' ? 'Fechar' : 'Voltar'}
+                  onPress={onBack}
+                />
               ) : (
                 <View />
               )}

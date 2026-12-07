@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { useAuth, useRoute } from '@motofreela/auth';
+import { useAuth } from '@motofreela/auth';
 import {
   DELIVERY_CATEGORIES,
   formatBRL,
@@ -9,29 +9,17 @@ import {
   SIZE_LABELS,
   type PackageSize,
 } from '@motofreela/core';
-import { palette, radius } from '@motofreela/ui';
-import {
-  AuthLayout,
-  Button,
-  Chip,
-  Icon,
-  IconButton,
-  Input,
-  MiniMap,
-  StepProgress,
-  Text,
-  useTheme,
-  type IconName,
-} from '@motofreela/ui/native';
-import { draftStore, formatPoint, useDraft, useQuote } from '../../src/orders';
+import { fontFamily } from '@motofreela/ui';
+import { AuthLayout, Chip, Icon, Input, Text } from '@motofreela/ui/native';
+import { draftStore, useDraft, useQuote } from '../../src/orders';
 import { goBack } from '../../src/nav';
+import { LimeButton, PointBox, streetLine } from '../../src/PointFields';
+import { visual } from '../../src/visual';
 
 /** 02 · Etapa 1 de 2 — O quê e para onde */
 export default function NovoPedido() {
   const { client, profile } = useAuth();
-  const { colors } = useTheme();
   const d = useDraft();
-  const route = useRoute(client, d.pickup, d.dropoff);
   const q = useQuote();
 
   // Retirada padrão: endereço "Casa" do cliente.
@@ -59,92 +47,50 @@ export default function NovoPedido() {
   return (
     <AuthLayout
       onBack={() => goBack()}
-      step="1/2"
       headerTitle="Enviar objeto"
-      top={<StepProgress total={2} current={1} done={0} />}
       footer={
-        <View style={styles.footer}>
-          <View>
-            <Text variant="caption" tone="secondary">
-              Total estimado
-            </Text>
-            <Text variant="number">{q ? formatBRL(q.total) : '—'}</Text>
+        <View style={styles.footerWrap}>
+          <View style={styles.total}>
+            <Text style={styles.totalLabel}>Total estimado</Text>
+            <Text style={styles.totalValue}>{q ? formatBRL(q.total) : '—'}</Text>
           </View>
-          <Button
+          <LimeButton
             label="Continuar"
-            iconRight="ArrowRight"
-            fullWidth={false}
+            right={<Icon name="ArrowRight" size={20} color={visual.ink} />}
             disabled={!d.pickup || !d.dropoff}
             onPress={() => router.push('/pedido/revisar')}
-            style={styles.cta}
           />
         </View>
       }
     >
-      <View
-        style={[styles.points, { backgroundColor: colors.surface, borderColor: colors.border }]}
-      >
-        <View style={styles.flex}>
-          {(['pickup', 'dropoff'] as const).map((k, i) => (
-            <Pressable
-              key={k}
-              accessibilityRole="button"
-              accessibilityLabel={k === 'pickup' ? 'Escolher retirada' : 'Escolher destino'}
-              onPress={() => router.push({ pathname: '/pedido/endereco', params: { alvo: k } })}
-              style={[
-                styles.point,
-                i === 0 ? { borderBottomWidth: 1, borderBottomColor: colors.border } : null,
-              ]}
-            >
-              {k === 'pickup' ? (
-                <View style={[styles.ring, { borderColor: colors.text }]} />
-              ) : (
-                <View style={styles.square} />
-              )}
-              <View style={styles.flex}>
-                <Text variant="caption" tone="secondary">
-                  {k === 'pickup' ? 'Retirada' : 'Destino'}
-                </Text>
-                <Text variant="bodyMedium" tone={d[k] ? 'primary' : 'secondary'} numberOfLines={1}>
-                  {d[k] ? formatPoint(d[k]) : k === 'pickup' ? 'De onde sai?' : 'Para onde vai?'}
-                </Text>
-              </View>
-            </Pressable>
-          ))}
-        </View>
-        <IconButton
-          icon="ArrowUpDown"
-          accessibilityLabel="Inverter retirada e destino"
-          onPress={() => draftStore.set({ pickup: d.dropoff, dropoff: d.pickup })}
-        />
+      <View style={styles.gap}>
+        {(['pickup', 'dropoff'] as const).map((k) => (
+          <PointBox
+            key={k}
+            kind={k === 'pickup' ? 'from' : 'to'}
+            label={k === 'pickup' ? 'Retirada' : 'Destino'}
+            value={d[k] ? streetLine(d[k]) : null}
+            placeholder={k === 'pickup' ? 'De onde sai?' : 'Para onde vai?'}
+            accessibilityLabel={k === 'pickup' ? 'Escolher retirada' : 'Escolher destino'}
+            onPress={() => router.push({ pathname: '/pedido/endereco', params: { alvo: k } })}
+          />
+        ))}
       </View>
 
-      <MiniMap
-        pickup={d.pickup}
-        dropoff={d.dropoff}
-        route={d.pickup && d.dropoff ? 'solid' : 'none'}
-        path={route?.path}
-        interactive={false}
-        padding={{ top: 24, bottom: 24, left: 24, right: 24 }}
-        height={110}
-        rounded={radius.lg}
-      />
-
-      <Text variant="title3">O que vai ser entregue?</Text>
+      <Text style={styles.section}>O que vai?</Text>
       <View style={styles.chips}>
         {DELIVERY_CATEGORIES.map((c) => (
           <Chip
             key={c.id}
             label={c.label}
-            icon={c.icon as IconName}
             selected={d.category === c.id}
             onPress={() => draftStore.set({ category: c.id })}
           />
         ))}
       </View>
 
-      <Text variant="title3">Tamanho e peso</Text>
-      <View style={styles.sizes}>
+      <Text style={styles.section}>Tamanho</Text>
+      <View>
         {(['P', 'M', 'G'] as const).map((s) => {
           const on = d.size === s;
           return (
@@ -154,34 +100,21 @@ export default function NovoPedido() {
               accessibilityState={{ selected: on }}
               accessibilityLabel={`${SIZE_LABELS[s].name}, ${SIZE_LABELS[s].weight}`}
               onPress={() => draftStore.set({ size: s })}
-              style={[
-                styles.size,
-                {
-                  backgroundColor: on ? colors.primarySoft : colors.surface,
-                  borderColor: on ? colors.text : colors.border,
-                  borderWidth: on ? 1.5 : 1,
-                },
-              ]}
+              style={[styles.size, on && styles.sizeOn]}
             >
-              <Text variant="title2" color={on ? palette.graphite : undefined}>
-                {s}
-              </Text>
-              <Text variant="small" style={styles.bold} color={on ? palette.graphite : undefined}>
-                {SIZE_LABELS[s].name} · {SIZE_LABELS[s].weight}
-              </Text>
-              <Text variant="caption" tone="secondary">
-                {sizeFee(s)}
-              </Text>
+              <Text style={[styles.sizeLetter, on && styles.sizeLetterOn]}>{s}</Text>
+              <View style={styles.flex}>
+                <Text style={styles.sizeName}>{SIZE_LABELS[s].name}</Text>
+                <Text style={styles.sizeWeight}>{SIZE_LABELS[s].weight}</Text>
+              </View>
+              <Text style={styles.sizeFee}>{sizeFee(s)}</Text>
             </Pressable>
           );
         })}
       </View>
 
-      <Text variant="title3">
-        Observações{' '}
-        <Text variant="small" tone="secondary">
-          opcional
-        </Text>
+      <Text style={styles.section}>
+        Observações <Text style={styles.opt}>opcional</Text>
       </Text>
       <Input
         label="Para o motoboy"
@@ -191,42 +124,43 @@ export default function NovoPedido() {
         placeholder="Ex.: envelope lacrado, entregar na recepção."
         maxLength={500}
       />
-      <View style={styles.hint}>
-        <Icon name="Info" size={14} color={colors.textSecondary} />
-        <Text variant="caption" tone="secondary">
-          Até {SIZE_LABELS.G.maxKg} kg. Não transportamos passageiros, comida pronta para entrega
-          nem itens proibidos.
-        </Text>
-      </View>
+      <Text style={styles.hint}>
+        Até {SIZE_LABELS.G.maxKg} kg. Não transportamos passageiros, comida pronta para entrega nem
+        itens proibidos.
+      </Text>
     </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  bold: { fontWeight: '600' },
-  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  cta: { paddingHorizontal: 0, minWidth: 170 },
-  points: {
+  gap: { gap: 12 },
+  footerWrap: { gap: 12 },
+  total: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  totalLabel: { fontSize: 16, color: visual.sub },
+  totalValue: { fontFamily: fontFamily.display, fontSize: 22, color: visual.ink },
+  section: { fontFamily: fontFamily.display, fontSize: 17, color: visual.ink, marginTop: 6 },
+  opt: { fontSize: 13, color: visual.sub },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  size: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    padding: 12,
-    borderRadius: radius.lg,
-    borderWidth: 1,
+    gap: 14,
+    minHeight: 64,
+    paddingHorizontal: 14,
+    borderRadius: 18,
   },
-  point: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, minHeight: 52 },
-  ring: { width: 14, height: 14, borderRadius: 999, borderWidth: 4 },
-  square: {
-    width: 14,
-    height: 14,
-    borderRadius: 4,
-    backgroundColor: palette.lime,
-    borderWidth: 2.5,
-    borderColor: palette.graphite,
+  sizeOn: { backgroundColor: visual.soft },
+  sizeLetter: {
+    width: 28,
+    textAlign: 'center',
+    fontFamily: fontFamily.display,
+    fontSize: 22,
+    color: visual.sub,
   },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  sizes: { flexDirection: 'row', gap: 8 },
-  size: { flex: 1, padding: 12, borderRadius: radius.lg, gap: 4, minHeight: 110 },
-  hint: { flexDirection: 'row', gap: 6, alignItems: 'flex-start' },
+  sizeLetterOn: { color: visual.ink },
+  sizeName: { fontFamily: fontFamily.bodySemibold, fontSize: 16, color: visual.ink },
+  sizeWeight: { fontSize: 13, color: visual.sub },
+  sizeFee: { fontSize: 14, color: visual.sub },
+  hint: { fontSize: 12.5, lineHeight: 18, color: visual.sub },
 });

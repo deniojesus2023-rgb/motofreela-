@@ -114,8 +114,8 @@ export default function Produto() {
   return (
     <SafeAreaView edges={['top']} style={[styles.flex, { backgroundColor: colors.bg }]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <View>
-          <FoodPhoto path={it.photo_path} style={styles.photo} radius={24} />
+        <View style={styles.bleed}>
+          <FoodPhoto path={it.photo_path} style={styles.photo} radius={0} />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Fechar"
@@ -304,8 +304,14 @@ const styles = StyleSheet.create({
   strike: { textDecorationLine: 'line-through' },
   caps: { textTransform: 'uppercase', letterSpacing: 0.7, fontWeight: '600' },
   pad: { padding: 20, gap: 16 },
-  content: { padding: 16, paddingBottom: 120, gap: 18 },
-  photo: { width: '100%', aspectRatio: 1.2 },
+  content: { padding: 20, paddingTop: 16, paddingBottom: 120, gap: 18 },
+  bleed: { marginHorizontal: -20, marginTop: -16 },
+  photo: {
+    width: '100%',
+    aspectRatio: 1.2,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+  },
   closeBtn: {
     position: 'absolute',
     top: 12,
@@ -327,7 +333,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
-  card: { borderRadius: 18, overflow: 'hidden' },
+  card: { borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: '#EBEEE8' },
   opt: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -162,8 +162,8 @@ export default function Cardapio() {
     <SafeAreaView edges={['top']} style={[styles.flex, { backgroundColor: colors.bg }]}>
       <ScrollView ref={scroll} contentContainerStyle={styles.content} stickyHeaderIndices={[1]}>
         <View style={styles.gap12}>
-          <View>
-            <FoodPhoto path={store.cover_path} style={styles.cover} radius={24} icon="Image" />
+          <View style={styles.bleed}>
+            <FoodPhoto path={store.cover_path} style={styles.cover} radius={0} icon="Image" />
             <View style={styles.topBtns}>
               <Pressable
                 accessibilityRole="button"
@@ -347,10 +347,11 @@ const styles = StyleSheet.create({
   bold: { fontWeight: '700' },
   strike: { textDecorationLine: 'line-through' },
   pad: { padding: 20, gap: 16 },
-  content: { padding: 16, paddingBottom: 120, gap: 14 },
+  content: { padding: 20, paddingTop: 16, paddingBottom: 120, gap: 14 },
+  bleed: { marginHorizontal: -20, marginTop: -16 },
   gap12: { gap: 12 },
   gap10: { gap: 10 },
-  cover: { height: 170, width: '100%' },
+  cover: { height: 170, width: '100%', borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
   topBtns: {
     position: 'absolute',
     top: 12,
