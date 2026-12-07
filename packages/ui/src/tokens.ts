@@ -127,6 +127,25 @@ export const partnerDark: ColorScheme = {
   shadow: '0 10px 30px rgba(0,0,0,.45)',
 };
 
+/** Cliente · visual refinado (branco, verde e cinza claro; só claro). */
+export const clienteLight: ColorScheme = {
+  ...light,
+  bg: '#FFFFFF',
+  surface: '#FFFFFF',
+  ink: '#3B463C',
+  fill: '#F5F7F3',
+  border: '#EBEEE8',
+  inputBorder: '#EBEEE8',
+  text: '#3B463C',
+  textSecondary: '#687269',
+  textTertiary: '#3B463C',
+  onPrimary: '#3B463C',
+  primarySoft: '#F1FCCB',
+  onPrimarySoft: '#3B463C',
+  tabBar: '#FFFFFF',
+  shadow: '0 1px 2px rgba(92,112,70,.05), 0 14px 32px -18px rgba(92,112,70,.22)',
+};
+
 /** Chips de status: o texto continua grafite/escuro nos dois modos. */
 export const statusTone = {
   success: { bg: palette.successBg, fg: palette.successFg },

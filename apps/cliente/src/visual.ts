@@ -3,6 +3,7 @@ import trabalho from '../assets/images/trabalho-3d.png';
 import hamburguer from '../assets/images/hamburguer.png';
 import sacola from '../assets/images/retirar-compra-sacola.png';
 import motoboy from '../assets/images/motoboy-turno.png';
+import presente from '../assets/images/presente-3d.png';
 
 /**
  * Visual "refinado" do app Cliente: branco, verde e cinza claro, sem superfície escura.
@@ -30,4 +31,14 @@ export const visual = {
   shadowCss: '0 1px 2px rgba(92,112,70,.05), 0 14px 32px -18px rgba(92,112,70,.22)',
 } as const;
 
-export const images = { casa, trabalho, hamburguer, sacola, motoboy } as const;
+/** Título de tela (abas): Plus Jakarta Sans 700, 32/36, tracking apertado. */
+export const screenTitle = {
+  fontFamily: 'PlusJakartaSans_700Bold',
+  fontSize: 32,
+  lineHeight: 36,
+  fontWeight: '700',
+  letterSpacing: -1.4,
+  color: '#3B463C',
+} as const;
+
+export const images = { casa, trabalho, hamburguer, sacola, motoboy, presente } as const;

@@ -8,6 +8,7 @@ import { fontFamily } from '@motofreela/ui';
 import { Button, FormError, Icon, Skeleton, Text } from '@motofreela/ui/native';
 import { CH, ChatAvatar, SquareButton, StageRing, listTime, orderStage } from '../../src/ChatKit';
 import { foodPhoto } from '../../src/food';
+import { screenTitle } from '../../src/visual';
 
 export interface Conversation {
   thread_id: string;
@@ -334,7 +335,7 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 14,
   },
-  title: { fontFamily: fontFamily.display, fontSize: 26, fontWeight: '700', letterSpacing: -0.8 },
+  title: screenTitle,
   content: { gap: 16, paddingHorizontal: 20, paddingBottom: 120 },
   search: {
     flexDirection: 'row',
@@ -353,7 +354,7 @@ const styles = StyleSheet.create({
     color: CH.ink,
     outlineWidth: 0,
   },
-  segment: { flexDirection: 'row', gap: 3, padding: 3, borderRadius: 13, backgroundColor: CH.pill },
+  segment: { flexDirection: 'row', gap: 2, padding: 3, borderRadius: 13, backgroundColor: CH.pill },
   segItem: {
     flex: 1,
     height: 34,
@@ -364,7 +365,13 @@ const styles = StyleSheet.create({
   segOn: { backgroundColor: CH.card },
   segText: { fontSize: 13, fontWeight: '600' },
   label: { fontSize: 12, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.72 },
-  card: { borderRadius: 22, backgroundColor: CH.card, overflow: 'hidden' },
+  card: {
+    borderRadius: 22,
+    backgroundColor: CH.card,
+    borderWidth: 1,
+    borderColor: CH.line,
+    overflow: 'hidden',
+  },
   errorBox: { padding: 16, gap: 10, alignItems: 'flex-start' },
   row: {
     flexDirection: 'row',

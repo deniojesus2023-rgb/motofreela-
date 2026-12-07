@@ -71,7 +71,7 @@ export function PartnerTabBar<K extends string>({
         accessibilityState={{ selected: on }}
         hitSlop={10}
         onPress={() => onChange(it.key)}
-        style={styles.item}
+        style={[styles.item, labels && { gap: 2 }]}
       >
         <View>
           <Icon name={it.icon} size={21} color={on ? t.text : t.weak} strokeWidth={on ? 2 : 1.7} />

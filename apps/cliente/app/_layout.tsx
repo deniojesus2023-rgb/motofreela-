@@ -141,7 +141,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       {/* O app do cliente é só claro por enquanto. */}
-      <ThemeProvider preference="claro">
+      <ThemeProvider preference="claro" palette="cliente">
         <AuthProvider client={supabase}>
           <AppShell>
             <Navigator />

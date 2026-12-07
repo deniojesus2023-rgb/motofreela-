@@ -196,7 +196,7 @@ export function MoreServices({
         <Text style={s.small}>Restaurantes da cidade</Text>
       </Pressable>
       <View style={s.col}>
-        <Tile label="Retirar compra" art={images.sacola} artW={75} artH={83} onPress={onPickup} />
+        <Tile label="Retirar compra" art={images.sacola} artW={66} artH={73} onPress={onPickup} />
         <Tile
           label="Motoboy por turno"
           art={images.motoboy}
@@ -311,7 +311,7 @@ const s = StyleSheet.create({
     backgroundColor: visual.fill,
   },
   placeSlot: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  placeArt: { width: 44, height: 44 },
+  placeArt: { width: 40, height: 40 },
   address: { fontSize: 11.5, lineHeight: 16, color: visual.sub },
   placeIcon: {
     borderRadius: 14,
@@ -334,7 +334,7 @@ const s = StyleSheet.create({
     alignItems: 'flex-start',
     justifyContent: 'flex-end',
   },
-  burger: { position: 'absolute', top: 6, alignSelf: 'center', width: 144, height: 118 },
+  burger: { position: 'absolute', top: 6, alignSelf: 'center', width: 128, height: 105 },
   foodTitle: {
     fontFamily: fontFamily.display,
     fontSize: 18,
@@ -354,7 +354,7 @@ const s = StyleSheet.create({
     paddingLeft: 6,
     paddingRight: 10,
   },
-  tileArt: { width: 76, height: 75, alignItems: 'center', justifyContent: 'center' },
+  tileArt: { width: 70, height: 75, alignItems: 'center', justifyContent: 'center' },
   tileLabel: {
     flex: 1,
     fontFamily: fontFamily.display,

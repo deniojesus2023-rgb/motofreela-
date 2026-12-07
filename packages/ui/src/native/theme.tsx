@@ -1,11 +1,11 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { Platform, useColorScheme } from 'react-native';
-import { dark, light, partnerDark, partnerLight, type ColorScheme } from '../tokens';
+import { clienteLight, dark, light, partnerDark, partnerLight, type ColorScheme } from '../tokens';
 
 export type ThemePreference = 'claro' | 'escuro' | 'sistema';
 export type ResolvedScheme = 'light' | 'dark';
 /** "parceiro": paleta 42a do app Parceiro. "padrao": a de sempre (cliente, Perfil do parceiro). */
-export type ThemePalette = 'padrao' | 'parceiro';
+export type ThemePalette = 'padrao' | 'parceiro' | 'cliente';
 
 interface ThemeValue {
   colors: ColorScheme;
@@ -24,6 +24,7 @@ const ThemeContext = createContext<ThemeValue>({
 const SCHEMES = {
   padrao: { light, dark },
   parceiro: { light: partnerLight, dark: partnerDark },
+  cliente: { light: clienteLight, dark: clienteLight },
 } as const;
 
 export function ThemeProvider({
