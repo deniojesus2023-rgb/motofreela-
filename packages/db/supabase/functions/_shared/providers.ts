@@ -204,7 +204,7 @@ export async function sendPush(
   title: string,
   body: string,
   data: Record<string, unknown> = {},
-  opts: { sound?: string; channelId?: string } = {},
+  opts: { sound?: string; channelId?: string; ttl?: number } = {},
 ): Promise<number> {
   const valid = tokens.filter(
     (t) => t.startsWith('ExponentPushToken[') || t.startsWith('ExpoPushToken['),
@@ -226,6 +226,7 @@ export async function sendPush(
         data,
         sound: opts.sound ?? 'default',
         priority: 'high',
+        ...(opts.ttl ? { ttl: opts.ttl } : {}),
         ...(opts.channelId ? { channelId: opts.channelId } : {}),
       })),
     ),
@@ -234,10 +235,20 @@ export async function sendPush(
 }
 
 /** Nova entrega/turno usam o alerta chamativo (arquivo no app do parceiro + canal "ofertas" no Android). */
-export const pushSound = (template: string): { sound?: string; channelId?: string } =>
+export const pushSound = (
+  template: string,
+): { sound?: string; channelId?: string; ttl?: number } =>
   template === 'nova_entrega' || template === 'nova_oportunidade_turno'
-    ? { sound: 'oferta.wav', channelId: 'ofertas' }
+    ? { sound: 'oferta.wav', channelId: 'ofertas', ttl: pushTtl(template) }
     : {};
+
+/**
+ * Validade do push em segundos: se o celular não receber nesse tempo, o aviso é descartado.
+ * A oferta de entrega vence em 30 s, então não adianta chegar depois de 1 minuto;
+ * a de turno fica aberta mais tempo. Os demais avisos valem 30 minutos.
+ */
+export const pushTtl = (template: string): number =>
+  template === 'nova_entrega' ? 60 : template === 'nova_oportunidade_turno' ? 10 * 60 : 30 * 60;
 
 // ─── Textos das notificações ────────────────────────────────────────────────
 const brl = (v: unknown) =>
@@ -315,6 +326,7 @@ export async function sendWebPush(
   admin: any,
   subs: { id: string; token: string }[],
   payload: { title: string; body: string; url?: string; tag?: string; urgent?: boolean },
+  ttl = 30 * 60,
 ): Promise<number> {
   if (!FLAGS.push || !subs.length) return 0;
   if (!webpushLib) {
@@ -331,7 +343,7 @@ export async function sendWebPush(
   for (const s of subs) {
     try {
       await webpushLib.sendNotification(JSON.parse(s.token), JSON.stringify(payload), {
-        TTL: 60 * 30,
+        TTL: ttl,
         urgency: payload.urgent ? 'high' : 'normal',
       });
       sent++;

@@ -8,6 +8,7 @@ import {
   FLAGS,
   json,
   pushSound,
+  pushTtl,
   renderNotification,
   sendPush,
   sendWebPush,
@@ -59,6 +60,7 @@ Deno.serve(async (req) => {
       tag: n.template === 'mensagem' ? `msg-${msg.url}` : n.id,
       urgent: n.template === 'nova_entrega' || n.template === 'nova_oportunidade_turno',
     },
+    pushTtl(n.template),
   );
   const pushed = native + web;
 
