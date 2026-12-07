@@ -281,6 +281,27 @@ async function setup(
         return { points: 250, balance };
       }
       if (path === 'rpc/customer_referral_preview') return { name: 'Juliana', coupon_value: 10 };
+      if (path === 'addresses')
+        return [
+          {
+            id: 'a1',
+            label: 'Casa',
+            street: 'Rua das Flores',
+            number: '120',
+            district: 'Centro',
+            lat: -19.95,
+            lng: -44.34,
+          },
+          {
+            id: 'a2',
+            label: 'Trabalho',
+            street: 'Av. Brasil',
+            number: '85',
+            district: 'Centro',
+            lat: -19.96,
+            lng: -44.35,
+          },
+        ];
       return undefined;
     },
   );
@@ -293,12 +314,13 @@ test('Rewards: cartão do Início, Central, resgate com código e uso no checkou
 }) => {
   const calls = await setup(context);
   await page.goto('/');
-  await expect(
-    page
-      .getByText('Bom dia, Juliana.', { exact: false })
-      .or(page.getByText(/Boa (tarde|noite), Juliana\./)),
-  ).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Pedir comida no Food' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Para onde vai' })).toBeVisible();
+  await expect(page.getByText('a entrega?')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Informar destino' })).toBeVisible();
+  await expect(page.getByText('Rua das Flores, 120').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Pedir comida/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Retirar compra' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Motoboy por turno' })).toBeVisible();
   await expect(page.getByText('Juatuba, MG')).toBeVisible();
   await page.waitForTimeout(2600);
   await page.screenshot({ path: 'test-results/visual/cliente-inicio.png' });

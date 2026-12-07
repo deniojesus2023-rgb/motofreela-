@@ -12,13 +12,24 @@ export interface ScreenProps {
   /** Espaço extra no fim (ex.: para a barra inferior flutuante). */
   bottomInset?: number;
   footer?: ReactNode;
+  /** Fundo da tela no lugar do `bg` do tema (ex.: branco no Início do cliente). */
+  background?: string;
 }
 
 /** Contêiner de tela: fundo do tema, área segura, padding lateral de 20. */
-export function Screen({ children, scroll = true, bottomInset = 24, footer }: ScreenProps) {
+export function Screen({
+  children,
+  scroll = true,
+  bottomInset = 24,
+  footer,
+  background,
+}: ScreenProps) {
   const { colors, scheme } = useTheme();
   return (
-    <SafeAreaView edges={['top']} style={[styles.flex, { backgroundColor: colors.bg }]}>
+    <SafeAreaView
+      edges={['top']}
+      style={[styles.flex, { backgroundColor: background ?? colors.bg }]}
+    >
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       {scroll ? (
         <ScrollView
