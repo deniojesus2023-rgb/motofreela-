@@ -1,4 +1,4 @@
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { fontFamily } from '@motofreela/ui';
@@ -16,6 +16,9 @@ export function Onboarding({
   onEnter: () => void;
   onPartner: () => void;
 }) {
+  const { width, height } = useWindowDimensions();
+  // Altura calculada (não depende de aspectRatio do navegador), limitada para os botões sempre caberem.
+  const heroH = Math.round(Math.min(width * (1063 / 1480), height * 0.42));
   return (
     <SafeAreaView edges={['top', 'bottom']} style={s.root}>
       <StatusBar style="dark" />
@@ -23,7 +26,7 @@ export function Onboarding({
         <Image
           source={hero}
           resizeMode="contain"
-          style={s.hero}
+          style={[s.hero, { height: heroH }]}
           accessibilityIgnoresInvertColors
           accessibilityLabel="Motoboy entregando um pedido na porta de casa"
         />
@@ -69,7 +72,7 @@ export function Onboarding({
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#F7F7F5' },
   content: { flexGrow: 1 },
-  hero: { width: '100%', aspectRatio: 1480 / 1063 },
+  hero: { width: '100%', flexGrow: 0, flexShrink: 0 },
   body: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24, gap: 12 },
   title: {
     fontFamily: fontFamily.display,
