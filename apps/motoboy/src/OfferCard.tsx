@@ -39,7 +39,7 @@ export function OfferCard({
   /** Primeira oferta da lista: borda verde-limão. */
   highlight?: boolean;
 }) {
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   const shadow = useCardShadow();
   const left = useSecondsLeft(offer.expires_at);
   const [busy, setBusy] = useState<'sim' | 'nao' | null>(null);
@@ -155,7 +155,7 @@ export function OfferCard({
           accessibilityLabel="Recusar"
           disabled={busy !== null}
           onPress={() => void act(false)}
-          style={[styles.refuse, { backgroundColor: scheme === 'dark' ? colors.fill : '#F3F4F1' }]}
+          style={[styles.refuse, { backgroundColor: colors.fill }]}
         >
           {busy === 'nao' ? (
             <ActivityIndicator color={colors.text} />

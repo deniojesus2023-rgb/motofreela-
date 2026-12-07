@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 10 },
   rules: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
   link: { fontSize: 14, fontWeight: '700' },
-  hero: { fontSize: 26, fontWeight: '800', letterSpacing: -0.9, color: '#FFFFFF', lineHeight: 30 },
+  hero: { fontSize: 26, fontWeight: '700', letterSpacing: -0.9, color: '#FFFFFF', lineHeight: 30 },
   heroText: { color: '#BEC2BE', fontSize: 13, lineHeight: 19, marginTop: 10 },
   divider: { height: 1, backgroundColor: 'rgba(255,255,255,0.1)', marginVertical: 14 },
   inkLabel: { color: '#BEC2BE', fontSize: 12, marginBottom: 2 },
@@ -246,5 +246,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 6,
   },
-  countText: { fontSize: 12, fontWeight: '800', color: palette.graphite },
+  countText: { fontSize: 12, fontWeight: '700', color: palette.graphite },
 });

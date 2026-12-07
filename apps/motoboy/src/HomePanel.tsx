@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   titleLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   blockTitle: {
-    fontFamily: fontFamily.displayExtrabold,
+    fontFamily: fontFamily.display,
     fontSize: 17,
     letterSpacing: -0.5,
   },
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
   },
   promoTitle: {
     flex: 1,
-    fontFamily: fontFamily.displayExtrabold,
+    fontFamily: fontFamily.display,
     fontSize: 17,
     letterSpacing: -0.5,
   },
@@ -385,17 +385,17 @@ const styles = StyleSheet.create({
   stat: { flex: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, gap: 2 },
   statLabel: { fontSize: 12 },
   statValue: {
-    fontFamily: fontFamily.displayExtrabold,
+    fontFamily: fontFamily.display,
     fontSize: 20,
     letterSpacing: -0.6,
   },
   slides: { gap: 10 },
   news: { borderRadius: 20, padding: 16, overflow: 'hidden', gap: 6, minHeight: 122 },
   watermark: { position: 'absolute', right: -34, top: -20 },
-  newsKicker: { color: palette.lime, fontSize: 11, fontWeight: '800', letterSpacing: 0.9 },
+  newsKicker: { color: palette.lime, fontSize: 11, fontWeight: '700', letterSpacing: 0.9 },
   newsTitle: {
     color: '#FFFFFF',
-    fontFamily: fontFamily.displayExtrabold,
+    fontFamily: fontFamily.display,
     fontSize: 20,
     letterSpacing: -0.6,
     lineHeight: 24,

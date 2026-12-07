@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
   },
-  toggleText: { fontSize: 15, fontWeight: '800', letterSpacing: -0.2 },
+  toggleText: { fontSize: 15, fontWeight: '700', letterSpacing: -0.2 },
   bell: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
   unread: {
     position: 'absolute',

@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   kicker: { fontSize: 11, fontWeight: '700', letterSpacing: 0.6 },
-  title: { fontSize: 16, fontWeight: '800', letterSpacing: -0.3, marginTop: 1 },
+  title: { fontSize: 16, fontWeight: '700', letterSpacing: -0.3, marginTop: 1 },
   text: { fontSize: 13, lineHeight: 19 },
   progress: { gap: 8 },
   progressText: { fontSize: 12, fontWeight: '700' },

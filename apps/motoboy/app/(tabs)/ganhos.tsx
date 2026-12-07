@@ -251,7 +251,7 @@ export default function Ganhos() {
 
   const money = (v: number, size: number, color?: string) =>
     hide ? (
-      <Text style={{ fontSize: size * 0.8, fontWeight: '800', color }}>R$ ••••</Text>
+      <Text style={{ fontSize: size * 0.8, fontWeight: '700', color }}>R$ ••••</Text>
     ) : (
       <Money value={v} size={size} color={color} />
     );
@@ -353,7 +353,7 @@ export default function Ganhos() {
           accessibilityRole="button"
           accessibilityLabel={pix ? 'Editar chave Pix' : 'Cadastrar chave Pix'}
           onPress={() => router.push('/(onboarding)/pix')}
-          style={[styles.pix, { backgroundColor: dark ? colors.fill : '#F3F4F1' }]}
+          style={[styles.pix, { backgroundColor: colors.fill }]}
         >
           <Icon name="KeyRound" size={18} color={colors.text} />
           <View style={styles.flex}>
@@ -604,7 +604,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
     gap: 10,
   },
-  title: { fontSize: 26, fontWeight: '800', letterSpacing: -0.9 },
+  title: { fontSize: 26, fontWeight: '700', letterSpacing: -0.9 },
   inkLabel: { fontSize: 13, color: '#BEC2BE' },
   total: { gap: 10, marginTop: 6, marginBottom: 10 },
   delta: {

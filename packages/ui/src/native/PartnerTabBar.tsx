@@ -12,11 +12,11 @@ import { useTheme } from './theme';
 const BAR = {
   light: {
     surface: 'rgba(255,255,255,0.97)',
-    line: 'rgba(19,23,19,0.07)',
-    text: '#131713',
-    weak: '#6A706B',
-    shadow: '0 10px 30px rgba(19,23,19,0.14)',
-    nativeShadow: 'rgba(19,23,19,0.14)',
+    line: '#EBEEE8',
+    text: '#3B463C',
+    weak: '#687269',
+    shadow: '0 1px 2px rgba(92,112,70,.05), 0 14px 32px -18px rgba(92,112,70,.32)',
+    nativeShadow: 'rgba(92,112,70,0.25)',
   },
   dark: {
     surface: 'rgba(21,25,21,0.96)',
