@@ -1,8 +1,9 @@
 import { Image, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { router } from 'expo-router';
-import { palette } from '@motofreela/ui';
+import { fontFamily, palette } from '@motofreela/ui';
 import { Icon, Text, useTheme } from '@motofreela/ui/native';
 import { useGift } from './customerRef';
+import { visual } from './visual';
 import { bagCount, bagSubtotal, brl, foodPhoto, useBag, type FoodQuote } from './food';
 
 /** Foto do produto/loja; sem foto, um bloco neutro com o ícone de prato. */
@@ -170,22 +171,18 @@ export function BagBar({ bottom = 20 }: { bottom?: number }) {
       onPress={() => router.push('/food/sacola')}
       style={[styles.bar, { bottom }]}
     >
-      <View style={styles.barCount}>
-        <Text variant="bodyStrong" color={palette.lime}>
-          {n}
-        </Text>
-      </View>
       <View style={styles.flex}>
-        <Text variant="bodyStrong" color={palette.graphite}>
-          Ver sacola
+        <Text style={styles.barTitle}>
+          {n} {n === 1 ? 'item' : 'itens'} · {brl(bagSubtotal(bag))}
         </Text>
-        <Text variant="caption" color={palette.graphite} numberOfLines={1}>
+        <Text style={styles.barSub} numberOfLines={1}>
           {bag.restaurant?.name}
         </Text>
       </View>
-      <Text variant="title3" color={palette.graphite}>
-        {brl(bagSubtotal(bag))}
-      </Text>
+      <View style={styles.barGo}>
+        <Text style={styles.barGoText}>Ver sacola</Text>
+        <Icon name="ChevronRight" size={16} color={visual.ink} />
+      </View>
     </Pressable>
   );
 }
@@ -223,26 +220,30 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 16,
     right: 16,
-    minHeight: 60,
-    borderRadius: 20,
-    backgroundColor: palette.lime,
+    height: 56,
+    borderRadius: 18,
+    backgroundColor: visual.ink,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingHorizontal: 12,
-    paddingRight: 16,
-    shadowColor: '#131713',
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    shadowOffset: { width: 0, height: 6 },
+    paddingLeft: 16,
+    paddingRight: 6,
+    shadowColor: '#3B463C',
+    shadowOpacity: 0.35,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 8 },
     elevation: 6,
   },
-  barCount: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    backgroundColor: palette.graphite,
+  barTitle: { fontFamily: fontFamily.bodyBold, fontSize: 14, lineHeight: 18, color: '#FFFFFF' },
+  barSub: { fontSize: 12, lineHeight: 16, color: 'rgba(255,255,255,0.7)' },
+  barGo: {
+    height: 44,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    backgroundColor: visual.lime,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 6,
   },
+  barGoText: { fontFamily: fontFamily.bodyBold, fontSize: 14, color: visual.ink },
 });

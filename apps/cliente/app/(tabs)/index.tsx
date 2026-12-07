@@ -199,18 +199,23 @@ export default function Inicio() {
             }
           />
 
-          {favs.length ? (
-            <View style={styles.places}>
-              {favs.slice(0, 2).map((f) => (
+          <View style={styles.places}>
+            {(['Casa', 'Trabalho'] as const).map((label) => {
+              const f = favs.find((x) => (x.label ?? '').toLowerCase() === label.toLowerCase());
+              return (
                 <PlaceChip
-                  key={f.id}
-                  label={f.label ?? f.street}
-                  address={streetLine(f)}
-                  onPress={() => startOrder({ dropoff: f })}
+                  key={label}
+                  label={label}
+                  address={f ? streetLine(f) : 'Adicionar endereço'}
+                  onPress={() => {
+                    if (f) return startOrder({ dropoff: f });
+                    startOrder();
+                    router.push({ pathname: '/pedido/endereco', params: { alvo: 'dropoff' } });
+                  }}
                 />
-              ))}
-            </View>
-          ) : null}
+              );
+            })}
+          </View>
 
           <View style={styles.more}>
             <Text style={styles.sectionTitle}>Mais serviços</Text>

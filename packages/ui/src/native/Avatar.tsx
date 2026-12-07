@@ -20,6 +20,7 @@ export function Avatar({
   onPress,
   busy,
   ringColor = '#FFFFFF',
+  tone = 'dark',
 }: {
   url?: string | null;
   name?: string | null;
@@ -29,10 +30,18 @@ export function Avatar({
   busy?: boolean;
   /** Cor da borda do selo da câmera (use a cor do fundo da tela). */
   ringColor?: string;
+  /** `soft`: iniciais grafite sobre verde-limão suave (visual novo do Cliente). */
+  tone?: 'dark' | 'soft';
 }) {
   const r = radius ?? Math.round(size * 0.33);
   const body = (
-    <View style={[styles.box, { width: size, height: size, borderRadius: r }]}>
+    <View
+      style={[
+        styles.box,
+        { width: size, height: size, borderRadius: r },
+        tone === 'soft' && !url && { backgroundColor: '#F1FCCB' },
+      ]}
+    >
       {url ? (
         <Image
           source={{ uri: url }}
@@ -42,7 +51,7 @@ export function Avatar({
       ) : (
         <Text
           variant={size >= 80 ? 'title1' : 'title3'}
-          color={palette.lime}
+          color={tone === 'soft' ? '#3B463C' : palette.lime}
           style={{ fontSize: Math.round(size * 0.34) }}
         >
           {initialsOf(name)}

@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '@motofreela/auth';
 import { formatPhone } from '@motofreela/core';
 import { deleteAccount, signOut } from '@motofreela/db';
-import { palette } from '@motofreela/ui';
+import { fontFamily } from '@motofreela/ui';
 import {
   Avatar,
   Badge,
@@ -21,9 +21,9 @@ import {
   TAB_BAR_CLEARANCE,
   Text,
   useInstallState,
-  useTheme,
 } from '@motofreela/ui/native';
 import { useSoundPreference } from '../../src/sounds';
+import { images, visual } from '../../src/visual';
 import { pickAndUploadAvatar } from '../../src/avatar';
 import { useCompanyMode } from '../../src/company';
 import { nextPrizeProgress, pts, useMyRewards, useRedemptions } from '../../src/rewards';
@@ -35,7 +35,6 @@ const ABA_KEY = 'mf.cliente.perfil.aba';
 /** Perfil do cliente com abas Geral (Rewards, pedidos, benefícios) e Conta (dados e preferências). */
 export default function Perfil() {
   const { client, profile, refreshProfile } = useAuth();
-  const { colors } = useTheme();
   const params = useLocalSearchParams<{ aba?: string }>();
   const [aba, setAbaState] = useState<Aba>(params.aba === 'conta' ? 'conta' : 'geral');
   const sound = useSoundPreference();
@@ -101,15 +100,16 @@ export default function Perfil() {
   const isCompany = (companies?.length ?? 0) > 0;
 
   return (
-    <Screen bottomInset={TAB_BAR_CLEARANCE}>
+    <Screen bottomInset={TAB_BAR_CLEARANCE} background={visual.bg}>
       <View style={styles.head}>
         <Avatar
           url={profile.avatar_url}
           name={profile.full_name}
-          size={56}
-          radius={18}
+          size={72}
+          radius={22}
           busy={photoBusy}
-          ringColor={colors.bg}
+          ringColor={visual.bg}
+          tone="soft"
           onPress={() => void changePhoto()}
         />
         <View style={styles.headText}>
@@ -150,31 +150,40 @@ export default function Perfil() {
                 : 'MotoFreela Rewards'
             }
             onPress={() => router.push('/rewards')}
-            style={[styles.rewards, { backgroundColor: colors.ink }]}
+            style={styles.rewards}
           >
             <View style={styles.rewardsTop}>
-              <Text variant="caption" color={palette.lime} style={styles.caps}>
+              <Text style={styles.caps} color={visual.green}>
                 MotoFreela Rewards
               </Text>
               <View style={styles.inline}>
-                <Text variant="caption" color="#FFFFFF" style={styles.bold}>
-                  Ver
+                <Text style={styles.small} color={visual.ink}>
+                  Ver benefícios
                 </Text>
-                <Icon name="ChevronRight" size={15} color="#FFFFFF" />
+                <Icon name="ChevronRight" size={15} color={visual.ink} />
               </View>
             </View>
-            <View style={styles.baseline}>
-              <Text variant="title1" color="#FFFFFF">
-                {r ? pts(r.balance) : '…'}
-              </Text>
-              <Text variant="small" color="#BEC2BE">
-                pontos{r && r.pending ? ` · ${pts(r.pending)} pendentes` : ''}
-              </Text>
+            <View style={styles.rewardsMid}>
+              <View style={styles.flex}>
+                <View style={styles.baseline}>
+                  <Text style={styles.pts}>{r ? pts(r.balance) : '…'}</Text>
+                  <Text style={styles.sub}>pontos</Text>
+                </View>
+                {r && r.pending ? (
+                  <Text style={styles.sub}>{pts(r.pending)} pontos pendentes</Text>
+                ) : null}
+              </View>
+              <Image
+                source={images.presente}
+                resizeMode="contain"
+                style={styles.gift}
+                accessibilityIgnoresInvertColors
+              />
             </View>
             {next ? (
               <>
-                <ProgressBar pct={next.pct} />
-                <Text variant="caption" color="#BEC2BE">
+                <ProgressBar pct={next.pct} track={visual.line} />
+                <Text style={styles.small} color={visual.sub}>
                   {next.text}
                 </Text>
               </>
@@ -212,7 +221,7 @@ export default function Perfil() {
               compact
               icon="Users"
               title="Indique e ganhe"
-              subtitle="Seu amigo ganha desconto, você ganha pontos"
+              subtitle="Seu amigo ganha desconto"
               right={<Badge label="+500" tone="limeSoft" />}
               chevron
               onPress={() => router.push('/rewards/indique')}
@@ -361,12 +370,36 @@ function Section({ children }: { children: string }) {
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 16 },
   headText: { flex: 1, gap: 6, alignItems: 'flex-start' },
-  name: { fontSize: 20, fontWeight: '700' },
+  name: {
+    fontFamily: fontFamily.display,
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: '700',
+    color: visual.ink,
+  },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   baseline: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   bold: { fontWeight: '700' },
-  caps: { textTransform: 'uppercase', letterSpacing: 0.6, fontWeight: '700', fontSize: 12 },
-  rewards: { borderRadius: 22, padding: 16, gap: 10 },
+  caps: { textTransform: 'uppercase', letterSpacing: 0.66, fontWeight: '600', fontSize: 11 },
+  flex: { flex: 1 },
+  small: { fontSize: 12, lineHeight: 16 },
+  sub: { fontSize: 13, lineHeight: 18, color: visual.sub },
+  rewards: { borderRadius: 22, padding: 16, gap: 10, backgroundColor: visual.fill },
+  rewardsMid: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  pts: {
+    fontFamily: fontFamily.display,
+    fontSize: 28,
+    lineHeight: 32,
+    fontWeight: '700',
+    letterSpacing: -0.84,
+    color: visual.ink,
+  },
+  gift: { width: 84, height: 92, marginVertical: -8 },
   rewardsTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   section: {
     textTransform: 'uppercase',

@@ -17,6 +17,7 @@ import {
 import { formatHourRange, SHIFT_SELECT, type ShiftRow } from '@motofreela/db';
 import { CATEGORY_LABEL, formatPoint, ORDER_SELECT, type OrderRow } from '../../src/orders';
 import { ACTIVE, STATUS_CHIP } from '../../src/status';
+import { screenTitle } from '../../src/visual';
 import { FOOD_STATUS } from '../../src/food';
 
 type Filtro = 'todas' | 'andamento' | 'concluidas' | 'canceladas' | 'food' | 'turnos';
@@ -104,9 +105,7 @@ export default function Atividade() {
 
   return (
     <Screen bottomInset={TAB_BAR_CLEARANCE}>
-      <Text variant="title1" style={styles.title}>
-        Atividade
-      </Text>
+      <Text style={styles.title}>Atividade</Text>
       <View style={styles.chips}>
         {(
           [
@@ -204,6 +203,6 @@ export default function Atividade() {
 }
 
 const styles = StyleSheet.create({
-  title: { marginTop: 16 },
+  title: { ...screenTitle, marginTop: 16 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

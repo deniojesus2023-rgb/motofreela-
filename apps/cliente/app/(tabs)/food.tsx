@@ -27,6 +27,7 @@ import {
   type FoodListing,
 } from '../../src/food';
 import { BagBar, FoodPhoto } from '../../src/FoodUI';
+import { screenTitle } from '../../src/visual';
 
 interface Dish {
   id: string;
@@ -179,7 +180,7 @@ export default function Food() {
     <View style={styles.flex}>
       <Screen bottomInset={TAB_BAR_CLEARANCE + (bag.lines.length ? 76 : 0)}>
         <View style={styles.head}>
-          <Text variant="title1">Food</Text>
+          <Text style={screenTitle}>Food</Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Trocar endereço de entrega"
