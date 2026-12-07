@@ -4,12 +4,11 @@ import { router, useFocusEffect } from 'expo-router';
 import { formatDateTime } from '@motofreela/core';
 import { CATEGORY_LABEL, SIZE_LABEL } from '@motofreela/db';
 import { supabase } from '../../src/supabase';
-import { palette } from '@motofreela/ui';
+import { fontFamily, palette } from '@motofreela/ui';
 import {
   Badge,
   Button,
   Card,
-  Chip,
   EmptyState,
   FormError,
   Icon,
@@ -18,7 +17,6 @@ import {
   SkeletonCard,
   PARTNER_TAB_BAR_CLEARANCE,
   Text,
-  useCardShadow,
   useTheme,
 } from '@motofreela/ui/native';
 import { OfferCard } from '../../src/OfferCard';
@@ -41,9 +39,7 @@ export default function Oportunidades() {
   const { online, toggle, busy } = useOnline();
   const { offers, respond } = useOffers();
   const { colors } = useTheme();
-  const shadow = useCardShadow();
   const [aba, setAba] = useState<Aba>('todas');
-  const [showChips, setShowChips] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [last, setLast] = useState<string | null>(null);
 
@@ -62,58 +58,59 @@ export default function Oportunidades() {
 
   return (
     <Screen bottomInset={PARTNER_TAB_BAR_CLEARANCE}>
-      <View
-        style={[
-          styles.head,
-          { backgroundColor: colors.surface, borderColor: colors.border },
-          shadow,
-        ]}
-      >
-        <View style={styles.flex}>
-          <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
-            Ofertas
+      <View style={styles.head}>
+        <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
+          Ofertas
+        </Text>
+        <View
+          style={[styles.badge, { backgroundColor: online ? colors.primarySoft : colors.fill }]}
+        >
+          <View style={[styles.dot, !online && { backgroundColor: colors.textSecondary }]} />
+          <Text style={[styles.badgeText, { color: colors.text }]}>
+            {online ? 'Online' : 'Offline'}
           </Text>
-          <View style={styles.near}>
-            <View style={[styles.dot, !online && { backgroundColor: colors.textSecondary }]} />
-            <Text variant="caption" tone="secondary">
-              {online ? `${near} perto de você` : 'Você está offline'}
-            </Text>
-          </View>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={showChips ? 'Esconder filtros' : 'Mostrar filtros'}
-          onPress={() => setShowChips((v) => !v)}
-          style={[styles.filter, { backgroundColor: colors.fill }]}
-        >
-          <Icon name="SlidersHorizontal" size={19} color={colors.text} />
-        </Pressable>
       </View>
-      {showChips ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chips}
-          accessibilityRole="tablist"
-          accessibilityLabel="Tipo de oferta"
-        >
-          {(
-            [
-              { value: 'todas', label: 'Todas' },
-              { value: 'avulsas', label: `Avulsas${avulsas.length ? ` · ${avulsas.length}` : ''}` },
-              { value: 'turnos', label: `Turnos${turnos.length ? ` · ${turnos.length}` : ''}` },
-              { value: 'agendados', label: 'Agendadas' },
-            ] as { value: Aba; label: string }[]
-          ).map((c) => (
-            <Chip
+      <Text variant="small" tone="secondary" style={styles.sub}>
+        {online ? `${near} perto de você` : 'Você está offline'}
+      </Text>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.chips}
+        accessibilityRole="tablist"
+        accessibilityLabel="Tipo de oferta"
+      >
+        {(
+          [
+            { value: 'todas', label: `Todas${near ? ` · ${near}` : ''}` },
+            { value: 'avulsas', label: `Avulsas${avulsas.length ? ` · ${avulsas.length}` : ''}` },
+            { value: 'turnos', label: `Turnos${turnos.length ? ` · ${turnos.length}` : ''}` },
+            { value: 'agendados', label: 'Agendadas' },
+          ] as { value: Aba; label: string }[]
+        ).map((c) => {
+          const on = aba === c.value;
+          return (
+            <Pressable
               key={c.value}
-              label={c.label}
-              selected={aba === c.value}
+              accessibilityRole="button"
+              accessibilityLabel={c.value === 'todas' ? 'Todas' : c.label}
+              accessibilityState={{ selected: on }}
               onPress={() => setAba(c.value)}
-            />
-          ))}
-        </ScrollView>
-      ) : null}
+              style={[styles.chip, { backgroundColor: on ? colors.text : colors.fill }]}
+            >
+              <Text
+                style={[
+                  styles.chipText,
+                  { color: on ? colors.bg : colors.text, fontWeight: on ? '600' : '500' },
+                ]}
+              >
+                {c.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
       {last ? (
         <Card tone="limeSoft" padding={12}>
           <Text variant="small">{last}</Text>
@@ -230,29 +227,23 @@ const styles = StyleSheet.create({
   head: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: 12,
-    height: 64,
-    borderRadius: 24,
-    borderWidth: 1,
-    paddingLeft: 18,
-    paddingRight: 10,
-    marginTop: 6,
+    marginTop: 8,
   },
-  title: { fontSize: 20, fontWeight: '700', letterSpacing: -0.6 },
-  near: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 1 },
-  dot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: palette.lime,
-    boxShadow: '0 0 0 3px rgba(203,250,56,.25)',
-  },
-  filter: {
-    width: 44,
-    height: 44,
-    borderRadius: 15,
+  title: { fontFamily: fontFamily.display, fontSize: 28, lineHeight: 34, letterSpacing: -1 },
+  sub: { marginTop: -10 },
+  badge: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 6,
+    height: 28,
+    paddingHorizontal: 10,
+    borderRadius: 99,
   },
+  badgeText: { fontSize: 12, fontWeight: '600' },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: palette.green },
+  chip: { height: 36, paddingHorizontal: 14, borderRadius: 99, justifyContent: 'center' },
+  chipText: { fontSize: 14 },
   chips: { gap: 8, paddingRight: 4 },
 });

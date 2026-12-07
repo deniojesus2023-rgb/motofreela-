@@ -121,7 +121,7 @@ for (const theme of ['claro', 'escuro'] as const) {
 
     const toggle = page.getByRole('switch', { name: 'Disponível' });
     await expect(toggle).toBeVisible();
-    await expect(page.getByTestId('inicio-aviso')).toHaveText(/Procurando ofertas perto de você/);
+    await expect(page.getByRole('heading', { name: 'Procurando ofertas' })).toBeVisible();
     await expect(page.getByTestId('mapa-parceiro')).toBeVisible();
     await expect(page.getByText('Promoção', { exact: true })).toBeVisible();
     await expect(page.getByText('Ganhe R$ 40')).toBeVisible();
@@ -155,7 +155,7 @@ for (const theme of ['claro', 'escuro'] as const) {
     // Um toque troca o estado e a faixa de aviso.
     await toggle.click();
     await expect(page.getByRole('switch', { name: 'Indisponível' })).toBeVisible();
-    await expect(page.getByTestId('inicio-aviso')).toHaveText(/Você não está recebendo ofertas/);
+    await expect(page.getByRole('heading', { name: 'Você está offline' })).toBeVisible();
     expect(calls.some((c) => c.path === 'couriers' && c.body?.online === false)).toBe(true);
     await page.getByRole('switch', { name: 'Indisponível' }).click();
     await expect(page.getByRole('switch', { name: 'Disponível' })).toBeVisible();

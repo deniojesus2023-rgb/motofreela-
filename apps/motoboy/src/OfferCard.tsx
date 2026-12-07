@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { formatHourRange, formatPoint } from '@motofreela/db';
 import { estimateMinutes } from '@motofreela/core';
 import { palette } from '@motofreela/ui';
-import { Icon, Money, Text, useCardShadow, useTheme } from '@motofreela/ui/native';
+import { Icon, Money, Text, useTheme } from '@motofreela/ui/native';
 import { brl, dayLabel, type OfferRow } from './work';
 import { foodStore, isFood } from './food';
 import { useOrderCustomer } from './customer';
@@ -40,7 +40,6 @@ export function OfferCard({
   highlight?: boolean;
 }) {
   const { colors } = useTheme();
-  const shadow = useCardShadow();
   const left = useSecondsLeft(offer.expires_at);
   const [busy, setBusy] = useState<'sim' | 'nao' | null>(null);
   const o = offer.order;
@@ -100,7 +99,6 @@ export function OfferCard({
           borderWidth: highlight ? 1.5 : 1,
           opacity: pressed ? 0.94 : 1,
         },
-        shadow,
       ]}
     >
       <View style={styles.row}>
@@ -112,7 +110,9 @@ export function OfferCard({
           <Money value={offer.amount} size={28} />
         </View>
         <View style={styles.right}>
-          <View style={[styles.chip, { backgroundColor: colors.primarySoft }]}>
+          <View
+            style={[styles.chip, { backgroundColor: highlight ? colors.primarySoft : colors.fill }]}
+          >
             <Text style={[styles.chipText, { color: colors.onPrimarySoft ?? colors.text }]}>
               {chip}
             </Text>
@@ -138,7 +138,13 @@ export function OfferCard({
         <View style={styles.lines}>
           {lines.map((l) => (
             <View key={l.icon + l.text} style={styles.line}>
-              <Icon name={l.icon} size={16} color={colors.textSecondary} />
+              {l.icon === 'MapPin' && !shift ? (
+                <View style={styles.ring} />
+              ) : l.icon === 'Flag' ? (
+                <View style={styles.sq} />
+              ) : (
+                <Icon name={l.icon} size={16} color={colors.textSecondary} />
+              )}
               <Text style={[styles.lineText, { color: colors.text }]} numberOfLines={1}>
                 {l.text}
               </Text>
@@ -169,12 +175,16 @@ export function OfferCard({
           accessibilityState={{ disabled: busy !== null || left === 0 }}
           disabled={busy !== null || left === 0}
           onPress={() => void act(true)}
-          style={[styles.accept, { opacity: left === 0 ? 0.45 : 1 }]}
+          style={[
+            styles.accept,
+            { opacity: left === 0 ? 0.45 : 1 },
+            !highlight && { backgroundColor: colors.fill },
+          ]}
         >
           {busy === 'sim' ? (
-            <ActivityIndicator color={palette.graphite} />
+            <ActivityIndicator color={palette.ink} />
           ) : (
-            <Text style={styles.acceptText}>Aceitar</Text>
+            <Text style={[styles.acceptText, !highlight && { color: colors.text }]}>Aceitar</Text>
           )}
         </Pressable>
       </View>
@@ -184,31 +194,46 @@ export function OfferCard({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  card: { borderRadius: 26, padding: 16, gap: 14 },
+  card: { borderRadius: 24, padding: 16, gap: 12 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   right: { alignItems: 'flex-end', gap: 6 },
-  chip: { height: 26, borderRadius: 999, paddingHorizontal: 10, justifyContent: 'center' },
-  chipText: { fontSize: 11, fontWeight: '700' },
+  chip: { height: 24, borderRadius: 7, paddingHorizontal: 8, justifyContent: 'center' },
+  chipText: { fontSize: 12, fontWeight: '600' },
   timer: { fontVariant: ['tabular-nums'], fontWeight: '600' },
   bold: { fontWeight: '700' },
   lines: { gap: 8 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  lineText: { fontSize: 13, flex: 1 },
+  lineText: { fontSize: 14, flex: 1 },
+  ring: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    borderWidth: 3.5,
+    borderColor: palette.green,
+    marginHorizontal: 2,
+  },
+  sq: {
+    width: 12,
+    height: 12,
+    borderRadius: 3,
+    backgroundColor: palette.green,
+    marginHorizontal: 2,
+  },
   footer: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   refuse: {
-    width: 50,
-    height: 50,
-    borderRadius: 17,
+    width: 48,
+    height: 48,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
   accept: {
-    height: 50,
+    height: 48,
     paddingHorizontal: 22,
-    borderRadius: 17,
+    borderRadius: 16,
     backgroundColor: palette.lime,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  acceptText: { fontSize: 15, fontWeight: '700', color: palette.graphite },
+  acceptText: { fontSize: 15, fontWeight: '700', color: palette.ink },
 });

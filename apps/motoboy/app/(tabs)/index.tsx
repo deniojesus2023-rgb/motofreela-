@@ -4,7 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth, useInboxContext } from '@motofreela/auth';
-import { palette } from '@motofreela/ui';
+import { fontFamily, palette } from '@motofreela/ui';
 import { PARTNER_THEME } from '@motofreela/ui/maps';
 import {
   FormError,
@@ -18,9 +18,17 @@ import {
   type IconName,
 } from '@motofreela/ui/native';
 import { supabase } from '../../src/supabase';
-import { EarningsBlock, NewsBlock, PromoBlock } from '../../src/HomePanel';
+import { EarningsBlock, NewsBlock, PromoBlock, useHidden } from '../../src/HomePanel';
+import { earningsFontSize, onlineTime } from '../../src/HomeHeader';
 import { useCampaigns } from '../../src/campaigns';
-import { CITY_CENTER, useActiveOrder, useDashboard, useOffers, useOnline } from '../../src/work';
+import {
+  brl,
+  CITY_CENTER,
+  useActiveOrder,
+  useDashboard,
+  useOffers,
+  useOnline,
+} from '../../src/work';
 
 const MAP_H = 330;
 
@@ -90,7 +98,16 @@ export default function Inicio() {
 
   const docsPending = Boolean(profile?.couriers?.docs_pending);
   const courierStatus = profile?.couriers?.status;
-  const panelTop = insets.top + (online ? 352 : 300);
+  const panelTop = insets.top + 300;
+  const [hide, toggleHide] = useHidden();
+  const initials = (profile?.full_name ?? '')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join('');
+  const earnings = hide ? 'R$ ••••' : brl(Number(data?.hoje ?? 0));
+  const openOffers = offers?.length ?? 0;
 
   // Faixa de aviso: o que está acontecendo agora ou a pendência real da conta.
   const notice: {
@@ -165,16 +182,89 @@ export default function Inicio() {
             styles.panel,
             {
               backgroundColor: t.bg,
-              borderColor: t.border,
               paddingBottom: PARTNER_TAB_BAR_CLEARANCE,
             },
+            Platform.OS === 'web' ? ({ boxShadow: t.barShadow } as object) : null,
           ]}
         >
-          {promo ? <PromoBlock c={promo} region={region} /> : <NewsBlock />}
+          <View style={[styles.grab, { backgroundColor: t.border }]} />
+          <View style={styles.statusRow}>
+            <View style={styles.flex}>
+              <Text style={[styles.statusTitle, { color: t.text }]} accessibilityRole="header">
+                {busy ? 'Atualizando…' : online ? 'Procurando ofertas' : 'Você está offline'}
+              </Text>
+              <Text style={[styles.statusSub, { color: t.secondary }]} numberOfLines={2}>
+                {online
+                  ? `${region} · ${openOffers} ${openOffers === 1 ? 'oferta' : 'ofertas'} na região`
+                  : 'Fique online para receber ofertas perto de você.'}
+              </Text>
+            </View>
+            {online ? (
+              <Pressable
+                accessibilityRole="switch"
+                accessibilityLabel="Disponível"
+                accessibilityHint="Toque para ficar indisponível"
+                accessibilityState={{ checked: true, busy }}
+                aria-checked
+                disabled={busy}
+                onPress={() => void toggle()}
+                testID="disponibilidade"
+                hitSlop={8}
+                style={[
+                  styles.switch,
+                  { backgroundColor: palette.green },
+                  busy && { opacity: 0.7 },
+                ]}
+              >
+                <View style={[styles.knob, { left: 25 }]} />
+              </Pressable>
+            ) : null}
+          </View>
+          {notice.tone !== 'neutral' && !(online && !order) ? (
+            <Pressable
+              accessibilityRole={notice.go ? 'button' : 'text'}
+              disabled={!notice.go}
+              onPress={notice.go}
+              testID="inicio-aviso"
+              style={[styles.notice, { backgroundColor: noticeBg }]}
+            >
+              {notice.tone === 'soft' ? (
+                <View style={styles.greenDot} />
+              ) : (
+                <Icon name={notice.icon} size={15} strokeWidth={2} color={noticeFg} />
+              )}
+              <Text style={[styles.noticeText, { color: noticeFg }]} numberOfLines={1}>
+                {notice.text}
+              </Text>
+              {notice.go ? <Icon name="ChevronRight" size={15} color={noticeFg} /> : null}
+            </Pressable>
+          ) : null}
+          {!online ? (
+            <Pressable
+              accessibilityRole="switch"
+              accessibilityLabel="Indisponível"
+              accessibilityHint="Toque para ficar disponível"
+              accessibilityState={{ checked: false, busy }}
+              aria-checked={false}
+              disabled={busy}
+              onPress={() => void toggle()}
+              testID="disponibilidade"
+              style={({ pressed }) => [
+                styles.goOnline,
+                { opacity: busy ? 0.7 : pressed ? 0.88 : 1 },
+              ]}
+            >
+              <Text style={styles.goOnlineText}>{busy ? 'Atualizando…' : 'Ficar online'}</Text>
+              <Icon name="Power" size={20} strokeWidth={2} color={palette.ink} />
+            </Pressable>
+          ) : null}
+          <FormError message={error} />
           <EarningsBlock
-            today={Number(data?.hoje ?? 0)}
             accepted={Number(data?.aceitas_hoje ?? 0)}
+            onlineMin={onlineTime(Number(data?.online_min ?? 0))}
+            hide={hide}
           />
+          {promo ? <PromoBlock c={promo} region={region} /> : <NewsBlock />}
         </View>
       </Animated.ScrollView>
 
@@ -211,73 +301,59 @@ export default function Inicio() {
           shadow,
         ]}
       >
-        <View style={styles.row}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Abrir perfil"
-            onPress={() => router.push('/(tabs)/perfil')}
-            style={[styles.avatar, { backgroundColor: t.fill }]}
-          >
-            <LogoSymbol size={22} color={variant === 'dark' ? palette.lime : palette.graphite} />
-          </Pressable>
-          <Pressable
-            accessibilityRole="switch"
-            accessibilityLabel={online ? 'Disponível' : 'Indisponível'}
-            accessibilityHint={
-              online ? 'Toque para ficar indisponível' : 'Toque para ficar disponível'
-            }
-            accessibilityState={{ checked: online, busy }}
-            aria-checked={online}
-            disabled={busy}
-            onPress={() => void toggle()}
-            testID="disponibilidade"
-            style={[
-              styles.toggle,
-              online
-                ? { backgroundColor: palette.lime, borderColor: palette.lime }
-                : { backgroundColor: t.fill, borderColor: t.border },
-              busy && { opacity: 0.7 },
-            ]}
-          >
-            <Icon
-              name="Power"
-              size={17}
-              strokeWidth={2.3}
-              color={online ? palette.graphite : t.text}
-            />
-            <Text
-              style={[styles.toggleText, { color: online ? palette.graphite : t.text }]}
-              numberOfLines={1}
-            >
-              {busy ? 'Atualizando…' : online ? 'Disponível' : 'Indisponível'}
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={unread ? 'Notificações, há novidades' : 'Notificações'}
-            onPress={() => router.push('/notificacoes')}
-            style={styles.bell}
-          >
-            <Icon name="Bell" size={21} strokeWidth={1.8} color={t.text} />
-            {unread ? <View style={[styles.unread, { borderColor: t.card }]} /> : null}
-          </Pressable>
-        </View>
         <Pressable
-          accessibilityRole={notice.go ? 'button' : 'text'}
-          disabled={!notice.go}
-          onPress={notice.go}
-          testID="inicio-aviso"
-          style={[styles.notice, { backgroundColor: noticeBg }]}
+          accessibilityRole="button"
+          accessibilityLabel="Abrir perfil"
+          onPress={() => router.push('/(tabs)/perfil')}
+          style={[styles.avatar, { backgroundColor: t.avatar }]}
         >
-          <Icon name={notice.icon} size={15} strokeWidth={2} color={noticeFg} />
-          <Text style={[styles.noticeText, { color: noticeFg }]} numberOfLines={1}>
-            {notice.text}
-          </Text>
-          {notice.go ? <Icon name="ChevronRight" size={15} color={noticeFg} /> : null}
+          {initials ? (
+            <Text style={[styles.initials, { color: t.text }]}>{initials}</Text>
+          ) : (
+            <LogoSymbol size={20} color={variant === 'dark' ? palette.lime : palette.ink} />
+          )}
         </Pressable>
-        <FormError message={error} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={hide ? 'Mostrar valores' : 'Esconder valores'}
+          onPress={toggleHide}
+          style={styles.earn}
+        >
+          <View style={styles.earnLabel}>
+            <Text style={[styles.small, { color: t.secondary }]} numberOfLines={1}>
+              Ganhos de hoje
+            </Text>
+            <Icon name={hide ? 'EyeOff' : 'Eye'} size={13} color={t.secondary} />
+          </View>
+          <Text
+            testID="inicio-ganhos"
+            numberOfLines={1}
+            style={[styles.earnValue, { color: t.text, fontSize: earningsFontSize(earnings) }]}
+          >
+            {earnings}
+          </Text>
+        </Pressable>
+        {online ? (
+          <View style={styles.today}>
+            <Text style={[styles.todayText, { color: t.text }]} numberOfLines={1}>
+              {Number(data?.entregas_hoje ?? 0)}{' '}
+              {Number(data?.entregas_hoje ?? 0) === 1 ? 'entrega' : 'entregas'}
+            </Text>
+            <Text style={[styles.todaySub, { color: t.secondary }]} numberOfLines={1}>
+              {onlineTime(Number(data?.online_min ?? 0))}
+            </Text>
+          </View>
+        ) : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={unread ? 'Notificações, há novidades' : 'Notificações'}
+          onPress={() => router.push('/notificacoes')}
+          style={[styles.bell, { backgroundColor: t.bell }]}
+        >
+          <Icon name="Bell" size={19} strokeWidth={1.7} color={t.text} />
+          {unread ? <View style={[styles.unread, { borderColor: t.bell }]} /> : null}
+        </Pressable>
       </View>
-
       <Modal
         visible={sos}
         onClose={() => setSos(false)}
@@ -297,66 +373,84 @@ export default function Inicio() {
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
+  flex: { flex: 1, minWidth: 0 },
   map: { position: 'absolute', left: 0, right: 0, top: 0, overflow: 'hidden' },
   panel: {
     minHeight: 900,
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
-    borderTopWidth: 1,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
     paddingHorizontal: 20,
-    paddingTop: 22,
-    gap: 22,
+    paddingTop: 12,
+    gap: 16,
+  },
+  grab: { width: 40, height: 4, borderRadius: 99, alignSelf: 'center', marginBottom: 4 },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  statusTitle: {
+    fontFamily: fontFamily.display,
+    fontSize: 24,
+    lineHeight: 30,
+    letterSpacing: -0.8,
+  },
+  statusSub: { fontSize: 14, lineHeight: 20, marginTop: 2 },
+  switch: { width: 52, height: 30, borderRadius: 99 },
+  knob: {
+    position: 'absolute',
+    top: 3,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
   },
   side: { position: 'absolute', right: 12, gap: 10 },
   round: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   card: {
     position: 'absolute',
-    left: 12,
-    right: 12,
+    left: 16,
+    right: 16,
+    height: 68,
     borderRadius: 24,
     borderWidth: 1,
-    padding: 10,
+    paddingHorizontal: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 10,
   },
   nativeShadow: {
-    shadowColor: '#000',
-    shadowOpacity: 0.12,
+    shadowColor: '#5C7046',
+    shadowOpacity: 0.18,
     shadowRadius: 16,
-    shadowOffset: { width: 0, height: 8 },
+    shadowOffset: { width: 0, height: 10 },
     elevation: 8,
   },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   avatar: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 2,
+    borderColor: palette.lime,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  toggle: {
-    flex: 1,
-    height: 42,
-    borderRadius: 999,
-    borderWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  toggleText: { fontSize: 15, fontWeight: '700', letterSpacing: -0.2 },
-  bell: { width: 42, height: 42, alignItems: 'center', justifyContent: 'center' },
+  initials: { fontFamily: fontFamily.display, fontSize: 15 },
+  earn: { flex: 1, minWidth: 0, gap: 1 },
+  earnLabel: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  small: { fontSize: 12 },
+  earnValue: { fontFamily: fontFamily.display, letterSpacing: -0.6, lineHeight: 26 },
+  today: { alignItems: 'flex-end', gap: 2, marginRight: 4 },
+  todayText: { fontSize: 12, fontWeight: '600' },
+  todaySub: { fontSize: 12 },
+  bell: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   unread: {
     position: 'absolute',
-    top: 9,
-    right: 9,
+    top: 10,
+    right: 11,
     width: 9,
     height: 9,
     borderRadius: 5,
@@ -364,6 +458,8 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
   },
   notice: {
+    alignSelf: 'flex-start',
+    maxWidth: '100%',
     height: 36,
     borderRadius: 999,
     flexDirection: 'row',
@@ -371,5 +467,21 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingHorizontal: 14,
   },
-  noticeText: { flex: 1, fontSize: 13, fontWeight: '700' },
+  greenDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: palette.green },
+  noticeText: { flexShrink: 1, fontSize: 14, fontWeight: '500' },
+  goOnline: {
+    height: 60,
+    borderRadius: 18,
+    backgroundColor: palette.lime,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+  },
+  goOnlineText: {
+    fontFamily: fontFamily.display,
+    fontSize: 17,
+    letterSpacing: -0.3,
+    color: palette.ink,
+  },
 });

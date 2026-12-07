@@ -11,6 +11,8 @@ import { pctLabel } from './indica';
 import { campaignImage, tierReward, tiersOf, type Campaign } from './campaigns';
 
 const HIDE_KEY = 'mf.parceiro.ocultar';
+const INK = '#3B463C';
+const INK_SUB = '#C9D0C6';
 
 function usePartnerTheme() {
   const { scheme } = useTheme();
@@ -105,9 +107,8 @@ export function endsText(iso: string | null): string {
   return `Termina em ${new Intl.DateTimeFormat('pt-BR', { timeZone: tz, day: '2-digit', month: '2-digit' }).format(end)}`;
 }
 
-/** Bloco Promoção (50a/50c): banner opcional, título, condições e rodapé com região e término. */
+/** Promoção valendo: cartão grafite com selo limão, condições e término (Início). */
 export function PromoBlock({ c, region }: { c: Campaign; region: string }) {
-  const t = usePartnerTheme();
   const img = campaignImage(c.banner_image);
   const rows = promoRows(c);
   const open = () => router.push({ pathname: '/campanhas/[id]', params: { id: c.id } });
@@ -123,7 +124,7 @@ export function PromoBlock({ c, region }: { c: Campaign; region: string }) {
         accessibilityLabel={`${c.banner_title}. Ver regulamento e detalhes`}
         onPress={open}
         testID="inicio-promocao"
-        style={[styles.fillCard, { backgroundColor: t.fill }]}
+        style={({ pressed }) => [styles.inkCard, { opacity: pressed ? 0.92 : 1 }]}
       >
         {img ? (
           <Image
@@ -135,31 +136,32 @@ export function PromoBlock({ c, region }: { c: Campaign; region: string }) {
         ) : null}
         <View style={styles.promoBody}>
           <View style={styles.promoHead}>
-            <View style={styles.gift}>
-              <Icon name="Gift" size={18} color={palette.graphite} strokeWidth={2} />
+            <View style={styles.flex1}>
+              <Text style={styles.kicker}>PROMOÇÃO</Text>
+              <Text style={styles.promoTitle} numberOfLines={2}>
+                {c.banner_title}
+              </Text>
             </View>
-            <Text style={[styles.promoTitle, { color: t.text }]} numberOfLines={2}>
-              {c.banner_title}
-            </Text>
+            <Icon name="ChevronRight" size={18} color={palette.lime} />
           </View>
           {rows.map(([l, v]) => (
             <View key={l} style={styles.pair}>
-              <Text style={[styles.pairLabel, { color: t.secondary }]} numberOfLines={1}>
+              <Text style={styles.pairLabel} numberOfLines={1}>
                 {l}
               </Text>
-              <Text style={[styles.pairValue, { color: t.text }]} numberOfLines={1}>
+              <Text style={styles.pairValue} numberOfLines={1}>
                 {v}
               </Text>
             </View>
           ))}
-          <View style={[styles.promoFoot, { borderTopColor: t.border }]}>
+          <View style={styles.promoFoot}>
             <View style={styles.footLeft}>
-              <Icon name="MapPin" size={14} color={t.secondary} />
-              <Text style={[styles.footText, { color: t.secondary }]} numberOfLines={1}>
+              <Icon name="MapPin" size={14} color={INK_SUB} />
+              <Text style={styles.footText} numberOfLines={1}>
                 {region}
               </Text>
             </View>
-            <Text style={[styles.footText, { color: t.secondary }]} numberOfLines={1}>
+            <Text style={styles.footText} numberOfLines={1}>
               {endsText(c.ends_at)}
             </Text>
           </View>
@@ -170,7 +172,7 @@ export function PromoBlock({ c, region }: { c: Campaign; region: string }) {
 }
 
 /** Esconder valores fica salvo no aparelho (vale para o Início). */
-function useHidden() {
+export function useHidden() {
   const [hide, setHide] = useState(false);
   useEffect(() => {
     AsyncStorage.getItem(HIDE_KEY)
@@ -186,51 +188,40 @@ function useHidden() {
   return [hide, toggle] as const;
 }
 
-/** Bloco Seus ganhos: ganhos do dia e ofertas aceitas, com o olho para esconder. */
-export function EarningsBlock({ today, accepted }: { today: number; accepted: number }) {
+/** Resumo do dia em dois blocos: ofertas aceitas e tempo online (o valor fica no cabeçalho). */
+export function EarningsBlock({
+  accepted,
+  onlineMin,
+  hide,
+}: {
+  accepted: number;
+  onlineMin: string;
+  hide: boolean;
+}) {
   const t = usePartnerTheme();
-  const [hide, toggle] = useHidden();
   return (
-    <View style={styles.block}>
-      <BlockTitle
-        title="Seus ganhos"
-        extra={
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={hide ? 'Mostrar valores' : 'Esconder valores'}
-            onPress={toggle}
-            hitSlop={12}
-            style={styles.eye}
-          >
-            <Icon name={hide ? 'EyeOff' : 'Eye'} size={17} color={t.secondary} />
-          </Pressable>
-        }
-        onMore={() => router.push('/(tabs)/ganhos')}
-        moreLabel="Ver mais ganhos"
-      />
-      <View style={styles.pairs}>
-        <View style={[styles.stat, { backgroundColor: t.fill }]}>
-          <Text style={[styles.statLabel, { color: t.secondary }]}>Ganhos do dia</Text>
-          <Text
-            style={[styles.statValue, { color: t.text }]}
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            testID="inicio-ganhos"
-          >
-            {hide ? 'R$ ••••' : brl(today)}
-          </Text>
-        </View>
-        <View style={[styles.stat, { backgroundColor: t.fill }]}>
-          <Text style={[styles.statLabel, { color: t.secondary }]}>Aceitas</Text>
-          <Text
-            style={[styles.statValue, { color: t.text }]}
-            numberOfLines={1}
-            testID="inicio-aceitas"
-          >
-            {hide ? '••' : String(accepted)}
-          </Text>
-        </View>
+    <View style={styles.pairs}>
+      <View style={[styles.stat, { backgroundColor: t.fill }]}>
+        <Text style={[styles.statLabel, { color: t.secondary }]}>Aceitas hoje</Text>
+        <Text
+          style={[styles.statValue, { color: t.text }]}
+          numberOfLines={1}
+          testID="inicio-aceitas"
+        >
+          {hide ? '••' : String(accepted)}
+        </Text>
       </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Ver mais ganhos"
+        onPress={() => router.push('/(tabs)/ganhos')}
+        style={[styles.stat, { backgroundColor: t.fill }]}
+      >
+        <Text style={[styles.statLabel, { color: t.secondary }]}>Tempo online</Text>
+        <Text style={[styles.statValue, { color: t.text }]} numberOfLines={1}>
+          {onlineMin}
+        </Text>
+      </Pressable>
     </View>
   );
 }
@@ -303,7 +294,7 @@ export function NewsBlock() {
             onPress={s.go}
             style={[
               styles.news,
-              { width: cardW, backgroundColor: t.bg === '#FFFFFF' ? '#131713' : '#151915' },
+              { width: cardW, backgroundColor: t.bg === '#FFFFFF' ? INK : '#151915' },
             ]}
           >
             <View style={styles.watermark} pointerEvents="none">
@@ -349,38 +340,35 @@ const styles = StyleSheet.create({
   more: { minHeight: 32, justifyContent: 'center' },
   moreText: { fontSize: 13, fontWeight: '600' },
   eye: { padding: 2 },
-  fillCard: { borderRadius: 20, overflow: 'hidden' },
+  flex1: { flex: 1, minWidth: 0 },
+  inkCard: { borderRadius: 24, overflow: 'hidden', backgroundColor: INK },
+  kicker: { color: palette.lime, fontSize: 11, fontWeight: '700', letterSpacing: 0.9 },
   banner: { width: '100%', aspectRatio: 2.5 },
-  promoBody: { padding: 14, gap: 10 },
+  promoBody: { padding: 16, gap: 8 },
   promoHead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 2 },
-  gift: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
-    backgroundColor: palette.lime,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   promoTitle: {
-    flex: 1,
+    color: '#FFFFFF',
     fontFamily: fontFamily.display,
-    fontSize: 17,
+    fontSize: 18,
+    lineHeight: 23,
     letterSpacing: -0.5,
+    marginTop: 4,
   },
   pair: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
-  pairLabel: { fontSize: 14, flexShrink: 1 },
-  pairValue: { fontSize: 14, fontWeight: '700' },
+  pairLabel: { fontSize: 13, flexShrink: 1, color: INK_SUB },
+  pairValue: { fontSize: 13, fontWeight: '600', color: '#FFFFFF' },
   promoFoot: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 12,
     borderTopWidth: 1,
-    paddingTop: 12,
+    borderTopColor: 'rgba(255,255,255,0.12)',
+    paddingTop: 10,
     marginTop: 2,
   },
   footLeft: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
-  footText: { fontSize: 12 },
+  footText: { fontSize: 12, color: INK_SUB },
   pairs: { flexDirection: 'row', gap: 8 },
   stat: { flex: 1, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, gap: 2 },
   statLabel: { fontSize: 12 },
@@ -390,7 +378,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.6,
   },
   slides: { gap: 10 },
-  news: { borderRadius: 20, padding: 16, overflow: 'hidden', gap: 6, minHeight: 122 },
+  news: { borderRadius: 24, padding: 16, overflow: 'hidden', gap: 6, minHeight: 122 },
   watermark: { position: 'absolute', right: -34, top: -20 },
   newsKicker: { color: palette.lime, fontSize: 11, fontWeight: '700', letterSpacing: 0.9 },
   newsTitle: {
@@ -400,7 +388,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.6,
     lineHeight: 24,
   },
-  newsText: { color: '#BEC2BE', fontSize: 12 },
+  newsText: { color: INK_SUB, fontSize: 12 },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 4 },
   dot: { width: 4, height: 4, borderRadius: 2 },
 });

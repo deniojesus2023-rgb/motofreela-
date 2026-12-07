@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { router, useLocalSearchParams } from 'expo-router';
 import { estimateMinutes } from '@motofreela/core';
@@ -12,7 +12,7 @@ import {
   rpcMessage,
   SIZE_LABEL,
 } from '@motofreela/db';
-import { palette } from '@motofreela/ui';
+import { fontFamily, palette } from '@motofreela/ui';
 import {
   EmptyState,
   FormError,
@@ -21,7 +21,6 @@ import {
   Money,
   playSound,
   startLoop,
-  StatRow,
   stopLoop,
   Text,
   TimerRing,
@@ -34,6 +33,7 @@ import { supabase } from '../../src/supabase';
 import { brl, dayLabel, fetchOffer, type OfferRow } from '../../src/work';
 
 const TOTAL = 30;
+const MAP_H = 330;
 const km = (v: number | null | undefined) => `${String(v ?? 0).replace('.', ',')} km`;
 
 type Result = 'aceita' | 'recusada' | 'expirada' | 'indisponivel' | null;
@@ -53,6 +53,7 @@ export default function Oferta() {
   const [busy, setBusy] = useState<'sim' | 'nao' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const left = useSecondsLeft(offer?.expires_at);
+  const insets = useSafeAreaInsets();
 
   useEffect(() => {
     if (!id) return;
@@ -184,7 +185,7 @@ export default function Oferta() {
                 name={conf.icon as 'Info'}
                 size={40}
                 strokeWidth={2.4}
-                color={accepted ? palette.graphite : colors.text}
+                color={accepted ? palette.ink : colors.text}
               />
             </View>
           )}
@@ -253,7 +254,7 @@ export default function Oferta() {
             style={[styles.primary, styles.flex]}
           >
             <Text style={styles.primaryText}>{conf.btn}</Text>
-            {accepted ? <Icon name="ArrowRight" size={20} color={palette.graphite} /> : null}
+            {accepted ? <Icon name="ArrowRight" size={20} color={palette.ink} /> : null}
           </Pressable>
         </View>
       </SafeAreaView>
@@ -269,122 +270,89 @@ export default function Oferta() {
   const minutes = o ? (o.duration_min ?? estimateMinutes(Number(o.distance_km)) + 10) : null;
   const total = offer?.shift ? 600 : TOTAL;
 
+  const points = offer?.shift
+    ? [{ kind: 'ring', label: 'Local do turno', text: formatPoint(offer.shift.address) }]
+    : o
+      ? [
+          {
+            kind: 'ring',
+            label:
+              offer?.distance_km != null ? `Coleta · ${km(offer.distance_km)} de você` : 'Coleta',
+            text: formatPoint(o.pickup),
+          },
+          { kind: 'sq', label: 'Entrega', text: formatPoint(o.dropoff) },
+        ]
+      : [];
+  const metrics: [string, string][] = offer?.shift
+    ? [
+        [dayLabel(offer.shift.date), ''],
+        [formatHourRange(offer.shift.start_time, offer.shift.end_time), ''],
+        [offer.shift.fuel_included ? 'Combustível incluso' : 'Com ajuda de combustível', ''],
+      ]
+    : [
+        [km(offer?.distance_km), 'até a retirada'],
+        [km(o?.distance_km), 'no total'],
+        [minutes != null ? `~${minutes} min` : '–', ''],
+      ];
+
   return (
-    <SafeAreaView edges={['top', 'bottom']} style={[styles.flex, bg]}>
+    <View style={[styles.flex, bg]}>
       {bar}
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.top}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Fechar"
-            onPress={back}
-            style={[styles.close, { backgroundColor: colors.surface, borderColor: colors.border }]}
-          >
-            <Icon name="X" size={20} color={colors.text} />
-          </Pressable>
-          <View style={styles.flex}>
-            <Text variant="caption" tone="secondary">
-              {kind}
-            </Text>
-            <Text style={[styles.who, { color: colors.text }]} numberOfLines={1}>
-              {who}
-            </Text>
-          </View>
-          <TimerRing left={offer ? left : total} total={total} />
+      <ScrollView contentContainerStyle={styles.scroll} bounces={false}>
+        <View style={{ height: insets.top + MAP_H }}>
+          {o ? (
+            <MiniMap
+              pickup={o.pickup}
+              dropoff={o.dropoff}
+              path={route?.path}
+              variant={variant}
+              interactive={false}
+              padding={{ top: insets.top + 60, bottom: 60, left: 48, right: 48 }}
+              height={insets.top + MAP_H}
+              rounded={0}
+            />
+          ) : offer?.shift ? (
+            <MiniMap
+              pickup={offer.shift.address}
+              variant={variant}
+              interactive={false}
+              height={insets.top + MAP_H}
+              rounded={0}
+              route="none"
+            />
+          ) : (
+            <View style={[styles.flex, { backgroundColor: colors.fill }]} />
+          )}
         </View>
-
-        <View style={styles.price}>
-          <Text variant="caption" tone="secondary">
-            Você recebe
-          </Text>
-          <Money
-            value={offer?.amount}
-            size={52}
-            color={dark ? palette.lime : colors.text}
-            testID="oferta-valor"
-          />
-          {bonus > 0 ? (
-            <View style={[styles.bonus, { backgroundColor: colors.primarySoft }]}>
-              <Icon name="Sparkles" size={14} color={colors.onPrimarySoft ?? colors.text} />
-              <Text style={[styles.bonusText, { color: colors.onPrimarySoft ?? colors.text }]}>
-                + {brl(bonus)} de bônus da campanha
+        <View style={[styles.sheet, { backgroundColor: colors.bg }]}>
+          <View style={[styles.grab, { backgroundColor: colors.border }]} />
+          <View style={styles.top}>
+            <View style={styles.flex}>
+              <Text variant="small" tone="secondary" numberOfLines={1}>
+                {kind} · {who}
               </Text>
+              <Money
+                value={offer?.amount}
+                size={36}
+                color={dark ? palette.lime : colors.text}
+                testID="oferta-valor"
+              />
+              {bonus > 0 ? (
+                <View style={[styles.bonus, { backgroundColor: colors.primarySoft }]}>
+                  <Text style={[styles.bonusText, { color: colors.onPrimarySoft ?? colors.text }]}>
+                    + {brl(bonus)} de bônus da campanha
+                  </Text>
+                </View>
+              ) : null}
             </View>
-          ) : null}
-        </View>
+            <TimerRing left={offer ? left : total} total={total} size={60} stroke={5} />
+          </View>
 
-        <StatRow
-          items={
-            offer?.shift
-              ? [
-                  { label: 'Data', value: dayLabel(offer.shift.date) },
-                  {
-                    label: 'Horário',
-                    value: formatHourRange(offer.shift.start_time, offer.shift.end_time),
-                  },
-                  {
-                    label: 'Combustível',
-                    value: offer.shift.fuel_included ? 'Incluso' : 'Com ajuda',
-                  },
-                ]
-              : [
-                  { label: 'Até a retirada', value: km(offer?.distance_km) },
-                  { label: 'Rota total', value: km(o?.distance_km) },
-                  { label: 'Duração', value: minutes != null ? `~${minutes} min` : '–' },
-                ]
-          }
-        />
-
-        {o ? (
-          <MiniMap
-            pickup={o.pickup}
-            dropoff={o.dropoff}
-            path={route?.path}
-            variant={variant}
-            interactive={false}
-            padding={{ top: 28, bottom: 28, left: 28, right: 28 }}
-            height={150}
-            rounded={22}
-          />
-        ) : null}
-        {offer?.shift ? (
-          <MiniMap
-            pickup={offer.shift.address}
-            variant={variant}
-            interactive={false}
-            height={150}
-            rounded={22}
-            route="none"
-          />
-        ) : null}
-
-        {o || offer?.shift ? (
-          <View style={card}>
-            {(offer?.shift
-              ? [
-                  {
-                    icon: 'MapPin',
-                    label: 'Local do turno',
-                    text: formatPoint(offer.shift.address),
-                  },
-                ]
-              : o
-                ? [
-                    { icon: 'Store', label: 'Retirada', text: formatPoint(o.pickup) },
-                    { icon: 'Flag', label: 'Entrega', text: formatPoint(o.dropoff) },
-                  ]
-                : []
-            ).map((p, i) => (
-              <View key={p.label}>
-                {i > 0 ? <View style={[styles.sep, { backgroundColor: colors.border }]} /> : null}
-                <View style={styles.point}>
-                  <View style={[styles.pin, { backgroundColor: i === 0 ? palette.lime : softBg }]}>
-                    <Icon
-                      name={p.icon as 'MapPin'}
-                      size={16}
-                      color={i === 0 ? palette.graphite : colors.text}
-                    />
-                  </View>
+          {points.length ? (
+            <View style={[styles.route, { borderColor: colors.border }]}>
+              {points.map((p) => (
+                <View key={p.label} style={styles.point}>
+                  <View style={p.kind === 'ring' ? styles.ring : styles.sq} />
                   <View style={styles.flex}>
                     <Text variant="caption" tone="secondary">
                       {p.label}
@@ -394,45 +362,57 @@ export default function Oferta() {
                     </Text>
                   </View>
                 </View>
-              </View>
-            ))}
-          </View>
-        ) : null}
+              ))}
+            </View>
+          ) : null}
 
-        {o ? (
-          <View style={styles.tags}>
-            {[
-              { i: 'Package', t: `${CATEGORY_LABEL[o.category]} · ${SIZE_LABEL[o.size]}` },
-              {
-                i: 'Wallet',
-                t:
-                  o.payment_method === 'dinheiro'
-                    ? 'Receber em dinheiro'
-                    : `Pago no app · ${PAYMENT_LABEL[o.payment_method]}`,
-              },
-              { i: 'Fuel', t: 'Combustível seu' },
-            ].map((x) => (
-              <View
-                key={x.t}
-                style={[
-                  styles.tag,
-                  { backgroundColor: colors.surface, borderColor: colors.border },
-                ]}
-              >
-                <Icon name={x.i as 'Package'} size={14} color={colors.textSecondary} />
-                <Text style={[styles.tagText, { color: colors.text }]}>{x.t}</Text>
-              </View>
+          <View style={styles.metrics}>
+            {metrics.map(([v, l]) => (
+              <Text key={v + l} style={[styles.metric, { color: colors.text }]}>
+                {v}
+                {l ? (
+                  <Text style={[styles.metricLabel, { color: colors.textSecondary }]}> {l}</Text>
+                ) : null}
+              </Text>
             ))}
           </View>
-        ) : null}
-        {o?.notes || offer?.shift?.notes ? (
-          <Text variant="small" tone="secondary">
-            Observação: {o?.notes ?? offer?.shift?.notes}
-          </Text>
-        ) : null}
-        <FormError message={error} />
+
+          {o ? (
+            <View style={styles.tags}>
+              {[
+                { i: 'Package', t: `${CATEGORY_LABEL[o.category]} · ${SIZE_LABEL[o.size]}` },
+                {
+                  i: 'Wallet',
+                  t:
+                    o.payment_method === 'dinheiro'
+                      ? 'Receber em dinheiro'
+                      : `Pago no app · ${PAYMENT_LABEL[o.payment_method]}`,
+                },
+              ].map((x) => (
+                <View key={x.t} style={[styles.tag, { backgroundColor: colors.fill }]}>
+                  <Icon name={x.i as 'Package'} size={14} color={colors.textSecondary} />
+                  <Text style={[styles.tagText, { color: colors.text }]}>{x.t}</Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
+          {o?.notes || offer?.shift?.notes ? (
+            <Text variant="small" tone="secondary">
+              Observação: {o?.notes ?? offer?.shift?.notes}
+            </Text>
+          ) : null}
+          <FormError message={error} />
+        </View>
       </ScrollView>
-      <View style={styles.footer}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Fechar"
+        onPress={back}
+        style={[styles.close, { top: insets.top + 12, backgroundColor: colors.surface }]}
+      >
+        <Icon name="ArrowLeft" size={20} color={colors.text} />
+      </Pressable>
+      <View style={[styles.footer, { paddingBottom: Math.max(16, insets.bottom + 8) }]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Recusar"
@@ -444,7 +424,7 @@ export default function Oferta() {
           {busy === 'nao' ? (
             <ActivityIndicator color={colors.text} />
           ) : (
-            <Text style={[styles.refuseText, { color: colors.text }]}>Recusar</Text>
+            <Icon name="X" size={22} color={colors.text} />
           )}
         </Pressable>
         <Pressable
@@ -456,16 +436,13 @@ export default function Oferta() {
           style={[styles.primary, styles.flex, { opacity: !offer || left === 0 ? 0.45 : 1 }]}
         >
           {busy === 'sim' ? (
-            <ActivityIndicator color={palette.graphite} />
+            <ActivityIndicator color={palette.ink} />
           ) : (
-            <>
-              <Icon name="Check" size={20} strokeWidth={2.4} color={palette.graphite} />
-              <Text style={styles.primaryText}>Aceitar</Text>
-            </>
+            <Text style={styles.primaryText}>Aceitar</Text>
           )}
         </Pressable>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -473,35 +450,53 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   full: { alignSelf: 'stretch' },
   alignEnd: { alignItems: 'flex-end' },
-  content: { padding: 16, gap: 14 },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  scroll: { flexGrow: 1 },
+  sheet: {
+    flexGrow: 1,
+    marginTop: -28,
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    padding: 20,
+    paddingTop: 12,
+    gap: 16,
+    boxShadow: '0 -14px 32px -22px rgba(92,112,70,.3)',
+  },
+  grab: { width: 40, height: 4, borderRadius: 99, alignSelf: 'center' },
+  top: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   close: {
+    position: 'absolute',
+    left: 16,
     width: 44,
     height: 44,
-    borderRadius: 15,
-    borderWidth: 1,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
+    boxShadow: '0 1px 2px rgba(92,112,70,.05), 0 14px 32px -18px rgba(92,112,70,.22)',
   },
   who: { fontSize: 18, fontWeight: '700', letterSpacing: -0.5 },
   price: { gap: 4, alignItems: 'flex-start', paddingVertical: 4 },
   bonus: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    height: 30,
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    marginTop: 4,
+    alignSelf: 'flex-start',
+    height: 26,
+    borderRadius: 7,
+    paddingHorizontal: 8,
+    justifyContent: 'center',
+    marginTop: 6,
   },
-  bonusText: { fontSize: 12, fontWeight: '700' },
+  bonusText: { fontSize: 12, fontWeight: '600' },
+  route: { borderWidth: 1, borderRadius: 22, padding: 16, gap: 16 },
+  ring: { width: 12, height: 12, borderRadius: 6, borderWidth: 3.5, borderColor: palette.green },
+  sq: { width: 12, height: 12, borderRadius: 3, backgroundColor: palette.green },
+  metrics: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 6 },
+  metric: { fontSize: 14, fontWeight: '600' },
+  metricLabel: { fontSize: 14, fontWeight: '400' },
   card: { borderRadius: 24, borderWidth: 1, padding: 16, gap: 12 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   code: { fontSize: 18, fontWeight: '700', letterSpacing: -0.4 },
   sep: { height: 1, marginVertical: 2 },
   point: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   pin: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  pointText: { fontSize: 14, fontWeight: '600' },
+  pointText: { fontSize: 15, fontWeight: '600', marginTop: 1 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tag: {
     flexDirection: 'row',
@@ -509,35 +504,39 @@ const styles = StyleSheet.create({
     gap: 6,
     height: 32,
     borderRadius: 999,
-    borderWidth: 1,
     paddingHorizontal: 12,
   },
   tagText: { fontSize: 12, fontWeight: '600' },
   footer: {
     flexDirection: 'row',
     gap: 10,
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
     paddingTop: 8,
     paddingBottom: 16,
   },
   refuse: {
-    width: 96,
-    height: 58,
-    borderRadius: 19,
+    width: 60,
+    height: 60,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
   refuseText: { fontSize: 15, fontWeight: '700' },
   primary: {
-    height: 58,
-    borderRadius: 19,
+    height: 60,
+    borderRadius: 18,
     backgroundColor: palette.lime,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
-  primaryText: { fontSize: 16, fontWeight: '700', color: palette.graphite },
+  primaryText: {
+    fontFamily: fontFamily.display,
+    fontSize: 17,
+    letterSpacing: -0.3,
+    color: palette.ink,
+  },
   resultContent: {
     flexGrow: 1,
     alignItems: 'center',

@@ -22,6 +22,8 @@ export default function TabsLayout() {
         <PartnerTabBar<MotoboyTab>
           items={MOTOBOY_TABS}
           center="index"
+          labels
+          animated
           active={state.routes[state.index]?.name as MotoboyTab}
           onChange={(key) => navigation.navigate(key)}
         />
