@@ -203,7 +203,7 @@ export function RewardsCheckout({ quote }: { quote: FoodQuote }) {
           onPress={() => bagStore.set({ tierDelivery: !bag.tierDelivery })}
           style={[styles.ckRow, !canTier && styles.dim]}
         >
-          <View style={[styles.ckIcon, { backgroundColor: '#EDF8D2' }]}>
+          <View style={[styles.ckIcon, { backgroundColor: '#F5F7F3' }]}>
             <Icon name="Ticket" size={17} color={palette.graphite} />
           </View>
           <View style={styles.flex}>

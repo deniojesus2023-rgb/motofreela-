@@ -109,7 +109,7 @@ export default function Perfil() {
           radius={22}
           busy={photoBusy}
           ringColor={visual.bg}
-          tone="soft"
+          tone="ring"
           onPress={() => void changePhoto()}
         />
         <View style={styles.headText}>

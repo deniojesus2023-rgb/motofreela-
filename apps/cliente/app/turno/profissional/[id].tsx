@@ -98,7 +98,7 @@ export default function Profissional() {
         <>
           <View style={styles.head}>
             <View style={styles.avatar}>
-              <Text variant="title1" color={palette.lime}>
+              <Text variant="title1" color="#3B463C">
                 {initials(c.full_name)}
               </Text>
             </View>
@@ -238,7 +238,9 @@ const styles = StyleSheet.create({
     width: 84,
     height: 84,
     borderRadius: 42,
-    backgroundColor: palette.graphite,
+    borderWidth: 2,
+    borderColor: palette.lime,
+    backgroundColor: '#F5F7F3',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 6,

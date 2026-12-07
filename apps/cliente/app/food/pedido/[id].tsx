@@ -401,7 +401,7 @@ const styles = StyleSheet.create({
     minWidth: 56,
     paddingVertical: 8,
     borderRadius: 16,
-    backgroundColor: '#F1FCCB',
+    backgroundColor: '#F5F7F3',
     alignItems: 'center',
   },
   etaNum: { fontFamily: fontFamily.display, fontSize: 22, color: '#3B463C' },

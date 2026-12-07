@@ -105,7 +105,7 @@ export default function Catalogo() {
           >
             <View style={styles.row}>
               <View style={styles.avatar}>
-                <Text variant="title3" color={palette.lime}>
+                <Text variant="title3" color="#3B463C">
                   {initials(c.full_name)}
                 </Text>
                 {c.online ? <View style={styles.onlineDot} /> : null}
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: palette.graphite,
+    backgroundColor: '#F5F7F3',
     alignItems: 'center',
     justifyContent: 'center',
   },

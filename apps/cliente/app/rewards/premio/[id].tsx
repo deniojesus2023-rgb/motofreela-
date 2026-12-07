@@ -213,7 +213,7 @@ export default function PremioDetalhe() {
         }}
       >
         <View style={styles.code}>
-          <Text style={styles.codeText} color={palette.lime}>
+          <Text style={styles.codeText} color="#3B463C">
             {done?.code}
           </Text>
         </View>
@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 14,
     borderRadius: 14,
-    backgroundColor: palette.graphite,
+    backgroundColor: '#F5F7F3',
   },
   codeText: { fontFamily: fontFamily.display, fontSize: 24, fontWeight: '700', letterSpacing: 2 },
 });

@@ -18,7 +18,7 @@ export const visual = {
   ink: '#3B463C',
   sub: '#687269',
   green: '#8DB600',
-  soft: '#F1FCCB',
+  soft: '#F5F7F3',
   lime: '#CBFA38',
   connector: '#DCE2D6',
   /** Sombra suave e esverdeada (nativo). */

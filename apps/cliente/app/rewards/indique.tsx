@@ -107,8 +107,8 @@ export default function Indique() {
         </Text>
         <View style={styles.linkBox}>
           {d ? (
-            <Text variant="small" color="#FFFFFF" numberOfLines={1} style={styles.flex}>
-              <Text variant="small" color="#A9ADA9">
+            <Text variant="small" color="#3B463C" numberOfLines={1} style={styles.flex}>
+              <Text variant="small" color="#687269">
                 {link.replace(/^https?:\/\//, '').replace(d.code, '')}
               </Text>
               {d.code.toLowerCase()}
@@ -121,7 +121,7 @@ export default function Indique() {
             accessibilityLabel="Copiar link de indicação"
             disabled={!d}
             onPress={() => void copy()}
-            style={[styles.copy, { backgroundColor: copied ? '#FFFFFF' : palette.lime }]}
+            style={[styles.copy, { backgroundColor: copied ? '#EBEEE8' : palette.lime }]}
           >
             <Icon name={copied ? 'Check' : 'Copy'} size={16} color={palette.graphite} />
             <Text variant="small" color={palette.graphite} style={styles.semi}>
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   semi: { fontWeight: '600' },
   caps: { textTransform: 'uppercase', letterSpacing: 0.7, fontWeight: '600', marginBottom: -4 },
-  hero: { gap: 14, padding: 20, borderRadius: 26, backgroundColor: palette.lime },
+  hero: { gap: 14, padding: 20, borderRadius: 26, backgroundColor: '#F5F7F3' },
   heroTitle: {
     fontFamily: fontFamily.display,
     fontSize: 26,
@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
     paddingLeft: 14,
     paddingRight: 6,
     borderRadius: 15,
-    backgroundColor: palette.graphite,
+    backgroundColor: '#FFFFFF',
   },
   copy: {
     flexDirection: 'row',

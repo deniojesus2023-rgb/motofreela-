@@ -17,10 +17,10 @@ export function Chip({ label, icon, selected, onPress, size = 'md' }: ChipProps)
   const { colors, scheme, palette: pal } = useTheme();
   // Estilo 42a (Parceiro): selecionado sempre verde-limão com texto grafite.
   const lime = scheme === 'dark' || pal === 'parceiro';
-  // Visual refinado (Cliente): selecionado em verde suave, os demais em cinza claro, sem borda.
+  // Visual refinado (Cliente): selecionado em limão, os demais em cinza claro, sem borda.
   const soft = pal === 'cliente';
-  const activeBg = soft ? colors.primarySoft : lime ? palette.lime : palette.graphite;
-  const activeFg = soft ? colors.text : lime ? palette.graphite : '#FFFFFF';
+  const activeBg = soft || lime ? palette.lime : palette.graphite;
+  const activeFg = soft || lime ? palette.graphite : '#FFFFFF';
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : 'text'}
