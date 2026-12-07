@@ -11,7 +11,8 @@ import { fontFamily } from '@motofreela/ui';
 import { Icon, Text } from '@motofreela/ui/native';
 import { images, visual } from './visual';
 
-const HAND_RATIO = 344 / 540;
+/** Proporção (altura/largura) das ilustrações dos dois cartões, já recortadas. */
+const ART_RATIO = { enviar: 480 / 600, buscar: 460 / 600 } as const;
 
 /** Pílulas do topo: cidade, tempo de coleta e (quando há empresa) o modo da conta. */
 export function TopPills({
@@ -57,6 +58,7 @@ function Tile({
   title,
   sub,
   art,
+  ratio,
   side,
   primary,
   onPress,
@@ -64,12 +66,13 @@ function Tile({
   title: string;
   sub: string;
   art: ImageSourcePropType;
+  ratio: number;
   side: 'left' | 'right';
   primary?: boolean;
   onPress: () => void;
 }) {
   const [w, setW] = useState(0);
-  const artW = Math.round(w * 1.02);
+  const artW = Math.round(w * 1.1);
   return (
     <Pressable
       accessibilityRole="button"
@@ -88,13 +91,13 @@ function Tile({
           accessibilityIgnoresInvertColors
           style={[
             s.art,
-            { width: artW, height: Math.round(artW * HAND_RATIO) },
-            side === 'left' ? { left: -Math.round(w * 0.04) } : { right: -Math.round(w * 0.04) },
+            { width: artW, height: Math.round(artW * ratio) },
+            side === 'left' ? { left: -Math.round(w * 0.1) } : { right: -Math.round(w * 0.1) },
           ]}
         />
       ) : null}
       <View style={s.tileText}>
-        <Text style={s.tileTitle} numberOfLines={1}>
+        <Text style={[s.tileTitle, w && w < 168 ? s.tileTitleSm : null]} numberOfLines={1}>
           {title}
         </Text>
         <Text style={s.tileSub} numberOfLines={1}>
@@ -113,6 +116,7 @@ export function SendTiles({ onSend, onFetch }: { onSend: () => void; onFetch: ()
         title="Enviar"
         sub="Daqui para lá"
         art={images.enviar}
+        ratio={ART_RATIO.enviar}
         side="left"
         primary
         onPress={onSend}
@@ -121,6 +125,7 @@ export function SendTiles({ onSend, onFetch }: { onSend: () => void; onFetch: ()
         title="Buscar pra mim"
         sub="De lá para cá"
         art={images.buscar}
+        ratio={ART_RATIO.buscar}
         side="right"
         onPress={onFetch}
       />
@@ -182,21 +187,23 @@ const s = StyleSheet.create({
   tiles: { flexDirection: 'row', gap: 8 },
   tile: {
     flex: 1,
-    height: 168,
+    height: 200,
     borderRadius: 24,
     overflow: 'hidden',
     justifyContent: 'flex-end',
     padding: 14,
   },
-  art: { position: 'absolute', top: 2 },
+  art: { position: 'absolute', top: -4 },
   tileText: { gap: 2 },
   tileTitle: {
     fontFamily: fontFamily.display,
-    fontSize: 21,
-    lineHeight: 26,
+    fontSize: 19,
+    lineHeight: 24,
     letterSpacing: -0.5,
     color: visual.ink,
   },
+  // Celular estreito (≈360 px): o título cabe inteiro.
+  tileTitleSm: { fontSize: 17, lineHeight: 22, letterSpacing: -0.6 },
   tileSub: { fontSize: 13.5, lineHeight: 18, color: visual.ink },
   trackRow: { flexDirection: 'row', gap: 8 },
   track: {
