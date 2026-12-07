@@ -601,3 +601,112 @@ for (const width of [390, 320]) {
     await page.screenshot({ path: `test-results/visual/missoes-${width}.png` });
   });
 }
+
+const banner = (o: Record<string, unknown>) => ({
+  body: null,
+  action_value: null,
+  image: null,
+  bg: 'cinza',
+  city_id: null,
+  ...o,
+});
+const HOME_BANNERS = [
+  banner({
+    id: 'e1',
+    section: 'envios',
+    title: 'Precisa mandar algo agora?',
+    body: 'Um motoboy coleta em minutos e leva pela cidade.',
+    cta: 'Enviar agora',
+    action: 'enviar',
+  }),
+  banner({
+    id: 'e2',
+    section: 'envios',
+    title: 'Esqueceu algo? A gente busca.',
+    body: 'Chave ou encomenda: o motoboy busca e traz pra você.',
+    cta: 'Pedir retirada',
+    action: 'retirar',
+    bg: 'pessego',
+  }),
+  banner({
+    id: 'f1',
+    section: 'food',
+    title: 'Aquele açaí no fim da tarde',
+    body: 'Açaí e sorvete gelado chegando rapidinho.',
+    cta: 'Pedir açaí',
+    action: 'food',
+    action_value: 'Açaí',
+    bg: 'lavanda',
+  }),
+  banner({
+    id: 'f2',
+    section: 'food',
+    title: 'Pediu no Food, ganhou pontos',
+    body: 'Cada pedido vira pontos para trocar por desconto.',
+    cta: 'Ver meus pontos',
+    action: 'rewards',
+    bg: 'areia',
+  }),
+  // Banner de outra cidade não aparece.
+  banner({
+    id: 'x1',
+    section: 'food',
+    title: 'Só em outra cidade',
+    cta: 'Ver',
+    action: 'food',
+    city_id: 'outra',
+  }),
+];
+
+for (const width of [390, 320]) {
+  test(`Início (${width}px): carrosséis de banners no lugar de Entregas recentes`, async ({
+    context,
+    page,
+  }) => {
+    await setup(context);
+    await context.route('**/rest/v1/home_banners*', (r) => r.fulfill({ json: HOME_BANNERS }));
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const envios = page.getByTestId('banners-envios');
+    const food = page.getByTestId('banners-food');
+    await expect(envios.getByText('Precisa mandar algo agora?')).toBeVisible();
+    await expect(page.getByText('Entregas recentes')).toHaveCount(0);
+    await expect(food.getByText('Só em outra cidade')).toHaveCount(0);
+    await page.waitForTimeout(2600);
+
+    // Texto e ilustração lado a lado, sem sobrepor e sem rolagem lateral da página.
+    const card = envios.getByRole('button', { name: /Precisa mandar algo agora/ });
+    const [bCard, bTitle, bImg] = await Promise.all([
+      card.boundingBox(),
+      card.getByText('Precisa mandar algo agora?').boundingBox(),
+      card.locator('img').boundingBox(),
+    ]);
+    expect(bImg!.x).toBeGreaterThanOrEqual(bTitle!.x + bTitle!.width);
+    expect(bImg!.x + bImg!.width).toBeLessThanOrEqual(bCard!.x + bCard!.width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+    await food.scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: `test-results/visual/inicio-banners-${width}.png`,
+      fullPage: true,
+    });
+
+    // O banner do Food abre a aba Food já na categoria do banner.
+    await food.getByRole('button', { name: /Aquele açaí/ }).click();
+    await expect(page).toHaveURL(/\/food\?cat=A%C3%A7a%C3%AD|\/food\?cat=Açaí/);
+    // Sem loja de açaí no teste: o Food mostra o aviso da categoria escolhida.
+    await expect(page.getByText('Ainda não temos açaí por aqui')).toBeVisible();
+  });
+}
+
+test('Banner de retirada abre a escolha do endereço de coleta', async ({ context, page }) => {
+  await setup(context);
+  await context.route('**/rest/v1/home_banners*', (r) => r.fulfill({ json: HOME_BANNERS }));
+  await page.goto('/');
+  await page
+    .getByTestId('banners-envios')
+    .getByRole('button', { name: /Esqueceu algo/ })
+    .click();
+  await expect(page).toHaveURL(/\/pedido\/endereco\?alvo=pickup/);
+});

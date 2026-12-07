@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { fontFamily, palette } from '@motofreela/ui';
 import {
@@ -102,6 +102,14 @@ export default function Food() {
   const [filtros, setFiltros] = useState(false);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<string | null>(null);
+  // Banner do Início pode abrir o Food já numa categoria (ex.: "Açaí").
+  const { cat: catParam } = useLocalSearchParams<{ cat?: string }>();
+  useEffect(() => {
+    if (catParam) {
+      setAba('restaurantes');
+      setCat(catParam);
+    }
+  }, [catParam]);
   const [stores, setStores] = useState<FoodListing[] | null>(null);
   const [dishes, setDishes] = useState<Dish[] | null>(null);
   const [last, setLast] = useState<LastOrder[]>([]);

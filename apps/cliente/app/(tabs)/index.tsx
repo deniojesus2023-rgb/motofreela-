@@ -2,15 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useAuth, useCity, useInboxContext } from '@motofreela/auth';
-import { formatBRL, formatRelativeDay, toCents } from '@motofreela/core';
 import { fontFamily, palette } from '@motofreela/ui';
 import {
   Badge,
   Card,
   Chip,
   Icon,
-  ListGroup,
-  ListItem,
   Logo,
   MapChips,
   MiniMap,
@@ -29,6 +26,7 @@ import { useMyRewards } from '../../src/rewards';
 import { RewardsHomeCard } from '../../src/RewardsUI';
 import { MoreServices, PlaceChip } from '../../src/InicioUI';
 import { SendTiles, TopPills, TrackRow } from '../../src/InicioTop';
+import { BannerCarousel, useHomeBanners, type HomeBanner } from '../../src/HomeBanners';
 import { OfflineBanner, OfflineRetry, useOnline } from '../../src/Offline';
 import { visual } from '../../src/visual';
 import { giftStore, useGift } from '../../src/customerRef';
@@ -96,6 +94,12 @@ export default function Inicio() {
     else setTrackMsg(`Não achamos a entrega ${code} na sua conta.`);
   };
 
+  const fetchFor = () => {
+    draftStore.reset(favs[0] ? { dropoff: favs[0] } : {});
+    router.push('/pedido/novo');
+    router.push('/pedido/endereco?alvo=pickup');
+  };
+
   const startOrder = (patch: Parameters<typeof draftStore.reset>[0] = {}) => {
     draftStore.reset(patch);
     router.push('/pedido/novo');
@@ -119,6 +123,39 @@ export default function Inicio() {
     const t = setTimeout(() => setAfterIntro(true), 2600);
     return () => clearTimeout(t);
   }, []);
+  const banners = useHomeBanners(client, profile?.city_id);
+  const pickupFav = favs[0] ? { pickup: favs[0] } : {};
+  // Cada banner dispara uma ação fixa do app (o painel não aceita link livre).
+  const onBanner = (b: HomeBanner) => {
+    switch (b.action) {
+      case 'enviar':
+        return startOrder(pickupFav);
+      case 'retirar':
+        return fetchFor();
+      case 'agendar':
+        return startOrder({ when: 'agendar', ...pickupFav });
+      case 'documentos':
+        return startOrder({ category: 'documentos', ...pickupFav });
+      case 'compras':
+        return startOrder({ category: 'compras' });
+      case 'turno':
+        return router.push('/turno/catalogo');
+      case 'food':
+        return router.push(
+          b.action_value
+            ? { pathname: '/(tabs)/food', params: { cat: b.action_value } }
+            : '/(tabs)/food',
+        );
+      case 'restaurante':
+        return b.action_value ? router.push(`/food/${b.action_value}`) : undefined;
+      case 'rewards':
+        return router.push('/rewards');
+      case 'indique':
+        return router.push('/rewards/indique');
+      case 'missoes':
+        return router.push('/rewards/missoes');
+    }
+  };
   const giftValue = rewards.data?.coupons.find((c) => c.code === gift?.code)?.value;
 
   return (
@@ -190,11 +227,7 @@ export default function Inicio() {
           />
           <SendTiles
             onSend={() => startOrder(favs[0] ? { pickup: favs[0] } : {})}
-            onFetch={() => {
-              draftStore.reset(favs[0] ? { dropoff: favs[0] } : {});
-              router.push('/pedido/novo');
-              router.push('/pedido/endereco?alvo=pickup');
-            }}
+            onFetch={fetchFor}
           />
           <View>
             <TrackRow
@@ -294,34 +327,18 @@ export default function Inicio() {
             }
           />
 
-          <View style={styles.sectionHead}>
-            <Text variant="title3">Entregas recentes</Text>
-            <Text
-              variant="small"
-              style={styles.bold}
-              onPress={() => router.push('/(tabs)/atividade')}
-            >
-              Ver tudo
-            </Text>
-          </View>
-          {recent.length ? (
-            <ListGroup>
-              {recent.slice(0, 3).map((o) => (
-                <ListItem
-                  key={o.id}
-                  icon="Package"
-                  title={formatPoint(o.dropoff)}
-                  subtitle={`${formatRelativeDay(new Date(o.created_at))} · ${formatBRL(toCents(Number(o.price_total)))}`}
-                  right={
-                    <Badge label={STATUS_CHIP[o.status].label} tone={STATUS_CHIP[o.status].tone} />
-                  }
-                  onPress={() => router.push(`/pedido/${o.id}`)}
-                />
-              ))}
-            </ListGroup>
-          ) : (
-            <Text tone="secondary">Suas entregas aparecem aqui.</Text>
-          )}
+          <BannerCarousel
+            title="Envios e retiradas"
+            testID="banners-envios"
+            banners={banners.envios}
+            onPress={onBanner}
+          />
+          <BannerCarousel
+            title="No Food"
+            testID="banners-food"
+            banners={banners.food}
+            onPress={onBanner}
+          />
         </>
       )}
 
