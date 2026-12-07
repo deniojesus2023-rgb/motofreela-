@@ -13,7 +13,7 @@ export default function Codigo() {
   }>();
   return (
     <CodeStep
-      variant="dark"
+      variant="light"
       showSteps={modo === 'cadastro'}
       onBack={() => goBack('/(auth)')}
       onChangePhone={() => goBack('/(auth)')}

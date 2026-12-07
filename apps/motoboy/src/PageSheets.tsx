@@ -106,7 +106,7 @@ export function PublishSheet({
         </View>
         <View style={styles.nameRow}>
           <View style={styles.avatar}>
-            <Text variant="bodyStrong" color={palette.lime}>
+            <Text variant="bodyStrong" color={palette.ink}>
               {initials}
             </Text>
           </View>
@@ -284,7 +284,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 16,
-    backgroundColor: palette.graphite,
+    backgroundColor: '#F1FCCB',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 2,

@@ -68,7 +68,7 @@ function PreviaScreen() {
         <SafeAreaView edges={['top']} style={styles.cover}>
           <View style={styles.rowBetween}>
             <IconButton icon="ArrowLeft" accessibilityLabel="Voltar" onPress={() => goBack()} />
-            <Logo size={18} on="escuro" />
+            <Logo size={18} />
             <View style={styles.badge}>
               <Text variant="caption" color={palette.graphite}>
                 Prévia
@@ -98,12 +98,12 @@ function PreviaScreen() {
                     </View>
                   ) : null}
                   <View style={styles.nameRow}>
-                    <Text variant="title2" color="#FFFFFF">
+                    <Text variant="title2" color="#3B463C">
                       {data.name}
                     </Text>
-                    <Icon name="BadgeCheck" size={18} color={palette.lime} />
+                    <Icon name="BadgeCheck" size={18} color={palette.green} />
                   </View>
-                  <Text variant="small" color="#BEC2BE">
+                  <Text variant="small" color="#687269">
                     Centro e bairros vizinhos · {data.radius_km} km
                   </Text>
                 </View>
@@ -118,10 +118,10 @@ function PreviaScreen() {
                   [`${data.show_rate}%`, 'comparece'],
                 ].map(([v, l]) => (
                   <View key={l} style={styles.stat}>
-                    <Text variant="title3" color="#FFFFFF">
+                    <Text variant="title3" color="#3B463C">
                       {v}
                     </Text>
-                    <Text variant="caption" color="#BEC2BE">
+                    <Text variant="caption" color="#687269">
                       {l}
                     </Text>
                   </View>
@@ -129,7 +129,7 @@ function PreviaScreen() {
               </View>
             </>
           ) : (
-            <Text color="#FFFFFF">Não foi possível carregar a prévia.</Text>
+            <Text color="#3B463C">Não foi possível carregar a prévia.</Text>
           )}
         </SafeAreaView>
         {data ? (
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: { paddingBottom: 32 },
   cover: {
-    backgroundColor: palette.graphite,
+    backgroundColor: '#F1FCCB',
     padding: 20,
     gap: 18,
     borderBottomLeftRadius: 28,
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
   },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   stats: { flexDirection: 'row', gap: 8 },
-  stat: { flex: 1, backgroundColor: '#1C211C', borderRadius: 16, padding: 12, gap: 2 },
+  stat: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 16, padding: 12, gap: 2 },
   body: { padding: 20, gap: 12 },
   service: {
     flexDirection: 'row',

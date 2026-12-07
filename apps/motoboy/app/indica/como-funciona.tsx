@@ -43,7 +43,7 @@ export default function ComoFunciona() {
         {steps.map(([t, d], i) => (
           <View key={t} style={styles.step}>
             <View style={styles.num}>
-              <Text variant="bodyStrong" color={palette.lime}>
+              <Text variant="bodyStrong" color={palette.ink}>
                 {String(i + 1).padStart(2, '0')}
               </Text>
             </View>
@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 14,
-    backgroundColor: palette.graphite,
+    backgroundColor: '#F1FCCB',
     alignItems: 'center',
     justifyContent: 'center',
   },

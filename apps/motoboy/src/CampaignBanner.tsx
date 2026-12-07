@@ -21,7 +21,7 @@ export function CampaignBanner({ c, wide }: { c: Campaign; wide?: boolean }) {
             {KIND_LABEL[c.kind]}
           </Text>
         </View>
-        <Text style={styles.title} color="#FFFFFF" numberOfLines={2}>
+        <Text style={styles.title} color="#3B463C" numberOfLines={2}>
           {c.banner_title}
         </Text>
         {c.banner_text ? (
@@ -30,10 +30,10 @@ export function CampaignBanner({ c, wide }: { c: Campaign; wide?: boolean }) {
           </Text>
         ) : null}
         <View style={styles.more}>
-          <Text style={styles.moreText} color={palette.lime} numberOfLines={2}>
+          <Text style={styles.moreText} color={palette.green} numberOfLines={2}>
             {progressText(c)}
           </Text>
-          <Icon name="ArrowRight" size={16} color={palette.lime} />
+          <Icon name="ArrowRight" size={16} color={palette.green} />
         </View>
       </View>
     </Pressable>
@@ -62,7 +62,7 @@ export function CampaignBanners({ list }: { list: Campaign[] | null }) {
 
 const styles = StyleSheet.create({
   row: { gap: 10 },
-  card: { borderRadius: 20, backgroundColor: palette.graphite, overflow: 'hidden' },
+  card: { borderRadius: 24, backgroundColor: '#F1FCCB', overflow: 'hidden' },
   wide: { width: '100%' },
   slide: { width: 290 },
   img: { ...StyleSheet.absoluteFillObject, opacity: 0.4 },

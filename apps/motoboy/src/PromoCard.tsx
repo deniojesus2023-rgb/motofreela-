@@ -66,7 +66,7 @@ export function PromoCard({ c }: { c: Campaign }) {
             <Icon
               name={c.bonus_now === 'chuva' ? 'CloudRain' : 'Zap'}
               size={18}
-              color={palette.lime}
+              color={palette.ink}
             />
           </View>
         ) : (
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 13,
-    backgroundColor: palette.graphite,
+    backgroundColor: '#F1FCCB',
     alignItems: 'center',
     justifyContent: 'center',
   },

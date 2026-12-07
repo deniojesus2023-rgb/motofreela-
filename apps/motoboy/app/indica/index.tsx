@@ -38,7 +38,7 @@ export default function Indica() {
   const [sum, setSum] = useState<Summary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   const { list: campaigns } = useCampaigns();
 
   useFocusEffect(
@@ -90,7 +90,7 @@ export default function Indica() {
           <InkCard>
             <Text style={styles.hero} accessibilityRole="header">
               Ganhe indicando{'\n'}
-              <Text style={[styles.hero, { color: palette.lime }]}>empresas.</Text>
+              <Text style={[styles.hero, { color: palette.green }]}>empresas.</Text>
             </Text>
             <Text style={styles.heroText}>
               Receba {pctLabel(sum.rule.pct)} da receita elegível gerada pelas empresas que você
@@ -100,20 +100,14 @@ export default function Indica() {
             <Text style={styles.inkLabel}>
               Ganhos com indicações em {monthName(sum.month).toLowerCase()}
             </Text>
-            <Money value={sum.month_amount} size={34} color="#FFFFFF" testID="indica-mes" />
+            <Money value={sum.month_amount} size={34} color="#3B463C" testID="indica-mes" />
             <View style={styles.stats}>
               {[
                 ['Acumulado', brl(sum.accumulated)],
                 ['Pendente', brl(sum.pending)],
                 ['Ativas', `${sum.active} de ${sum.total}`],
               ].map(([l, v]) => (
-                <View
-                  key={l}
-                  style={[
-                    styles.stat,
-                    { backgroundColor: scheme === 'dark' ? '#232923' : '#1F241F' },
-                  ]}
-                >
+                <View key={l} style={[styles.stat, { backgroundColor: 'rgba(255,255,255,0.7)' }]}>
                   <Text style={styles.statLabel}>{l}</Text>
                   <Text style={styles.statValue} numberOfLines={1}>
                     {v}
@@ -226,14 +220,14 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 10 },
   rules: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 4 },
   link: { fontSize: 14, fontWeight: '700' },
-  hero: { fontSize: 26, fontWeight: '700', letterSpacing: -0.9, color: '#FFFFFF', lineHeight: 30 },
-  heroText: { color: '#BEC2BE', fontSize: 13, lineHeight: 19, marginTop: 10 },
-  divider: { height: 1, backgroundColor: 'rgba(255,255,255,0.1)', marginVertical: 14 },
-  inkLabel: { color: '#BEC2BE', fontSize: 12, marginBottom: 2 },
+  hero: { fontSize: 26, fontWeight: '700', letterSpacing: -0.9, color: '#3B463C', lineHeight: 30 },
+  heroText: { color: '#687269', fontSize: 13, lineHeight: 19, marginTop: 10 },
+  divider: { height: 1, backgroundColor: 'rgba(59,70,60,0.12)', marginVertical: 14 },
+  inkLabel: { color: '#687269', fontSize: 12, marginBottom: 2 },
   stats: { flexDirection: 'row', gap: 8, marginTop: 14 },
   stat: { flex: 1, borderRadius: 14, padding: 10, gap: 2 },
   statLabel: { color: '#9AA09A', fontSize: 11 },
-  statValue: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
+  statValue: { color: '#3B463C', fontSize: 14, fontWeight: '700' },
   codeCard: { gap: 14 },
   codeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   code: { fontSize: 18, fontWeight: '700', letterSpacing: 2, marginTop: 2 },

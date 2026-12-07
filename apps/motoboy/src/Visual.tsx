@@ -71,18 +71,17 @@ export function InkCard({
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
 }) {
-  const { colors, scheme } = useTheme();
-  const dark = scheme === 'dark';
+  const { colors } = useTheme();
   return (
     <View
       style={[
         styles.ink,
-        { backgroundColor: dark ? colors.surface : palette.graphite, borderColor: colors.border },
+        { backgroundColor: colors.primarySoft, borderColor: colors.primarySoft },
         style,
       ]}
     >
       <View style={styles.mark} pointerEvents="none">
-        <LogoSymbol size={190} on="escuro" dot={false} />
+        <LogoSymbol size={190} color="rgba(141,182,0,0.10)" dot={false} />
       </View>
       {children}
     </View>

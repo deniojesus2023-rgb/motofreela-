@@ -24,7 +24,6 @@ import {
   useTheme,
   PaletteScope,
 } from '@motofreela/ui/native';
-import { useAppearance } from '../../src/themePreference';
 import { useSoundPreference } from '../../src/sounds';
 import { pickAndUploadAvatar } from '../../src/avatar';
 import { openPublicPage } from '../../src/PageBlock';
@@ -79,7 +78,6 @@ function PerfilScreen() {
   const { colors } = useTheme();
   const params = useLocalSearchParams<{ aba?: string }>();
   const [aba, setAbaState] = useState<Aba>(params.aba === 'conta' ? 'conta' : 'profissional');
-  const { preference, setPreference } = useAppearance();
   const sound = useSoundPreference();
   const install = useInstallState();
   const { page } = useMyPage(profile?.id);
@@ -177,15 +175,15 @@ function PerfilScreen() {
                 ? openPublicPage(page.slug)
                 : router.push({ pathname: '/perfil-profissional', params: { publicar: '1' } })
             }
-            style={[styles.preview, { backgroundColor: colors.ink }]}
+            style={[styles.preview, { backgroundColor: colors.primarySoft }]}
           >
             <View style={styles.previewTop}>
-              <Text variant="caption" color={palette.lime} style={styles.caps}>
+              <Text variant="caption" color={palette.ink} style={styles.caps}>
                 Como os clientes te veem
               </Text>
               <View style={styles.inline}>
-                <Icon name={published ? 'Eye' : 'Globe'} size={15} color="#FFFFFF" />
-                <Text variant="caption" color="#FFFFFF" style={styles.bold}>
+                <Icon name={published ? 'Eye' : 'Globe'} size={15} color={palette.ink} />
+                <Text variant="caption" color={palette.ink} style={styles.bold}>
                   {published ? 'Ver' : 'Publicar'}
                 </Text>
               </View>
@@ -202,16 +200,16 @@ function PerfilScreen() {
               </View>
               <View style={styles.flex}>
                 <View style={styles.inline}>
-                  <Text variant="bodyStrong" color="#FFFFFF" numberOfLines={1}>
+                  <Text variant="bodyStrong" color={palette.ink} numberOfLines={1}>
                     {page?.display_name ?? profile.full_name}
                   </Text>
                   {verified ? (
                     <View accessibilityLabel="Parceiro verificado">
-                      <Icon name="BadgeCheck" size={15} color={palette.lime} />
+                      <Icon name="BadgeCheck" size={15} color={palette.green} />
                     </View>
                   ) : null}
                 </View>
-                <Text variant="caption" color="#BEC2BE">
+                <Text variant="caption" color="#687269">
                   Foto, apresentação, preços e avaliações
                 </Text>
               </View>
@@ -302,22 +300,6 @@ function PerfilScreen() {
           </ListGroup>
 
           <Section>Preferências</Section>
-          <View style={[styles.card, { backgroundColor: colors.surface }]}>
-            <ListItem compact icon="Moon" title="Aparência" subtitle="Fica salvo neste aparelho" />
-            <View style={styles.segPad}>
-              <Segmented
-                accessibilityLabel="Aparência"
-                size="sm"
-                value={preference}
-                onChange={setPreference}
-                options={[
-                  { value: 'claro', label: 'Claro' },
-                  { value: 'escuro', label: 'Escuro' },
-                  { value: 'sistema', label: 'Sistema' },
-                ]}
-              />
-            </View>
-          </View>
           <ListGroup compact>
             <ListItem
               compact

@@ -12,7 +12,8 @@ import { campaignImage, tierReward, tiersOf, type Campaign } from './campaigns';
 
 const HIDE_KEY = 'mf.parceiro.ocultar';
 const INK = '#3B463C';
-const INK_SUB = '#C9D0C6';
+const INK_SUB = '#687269';
+const SOFT = '#F1FCCB';
 
 function usePartnerTheme() {
   const { scheme } = useTheme();
@@ -142,7 +143,7 @@ export function PromoBlock({ c, region }: { c: Campaign; region: string }) {
                 {c.banner_title}
               </Text>
             </View>
-            <Icon name="ChevronRight" size={18} color={palette.lime} />
+            <Icon name="ChevronRight" size={18} color={INK} />
           </View>
           {rows.map(([l, v]) => (
             <View key={l} style={styles.pair}>
@@ -292,19 +293,16 @@ export function NewsBlock() {
             accessibilityRole="button"
             accessibilityLabel={`${s.kicker}. ${s.title.replace('\n', ' ')}${s.accent ?? ''}. ${s.text}`}
             onPress={s.go}
-            style={[
-              styles.news,
-              { width: cardW, backgroundColor: t.bg === '#FFFFFF' ? INK : '#151915' },
-            ]}
+            style={[styles.news, { width: cardW, backgroundColor: SOFT }]}
           >
             <View style={styles.watermark} pointerEvents="none">
-              <LogoSymbol size={170} color="rgba(255,255,255,0.07)" />
+              <LogoSymbol size={170} color="rgba(141,182,0,0.10)" />
             </View>
             <Text style={styles.newsKicker}>{s.kicker}</Text>
             <Text style={styles.newsTitle}>
               {s.title}
               {s.accent ? (
-                <Text style={[styles.newsTitle, { color: palette.lime }]}>{s.accent}</Text>
+                <Text style={[styles.newsTitle, { color: palette.green }]}>{s.accent}</Text>
               ) : null}
             </Text>
             <Text style={styles.newsText}>{s.text}</Text>
@@ -341,13 +339,13 @@ const styles = StyleSheet.create({
   moreText: { fontSize: 13, fontWeight: '600' },
   eye: { padding: 2 },
   flex1: { flex: 1, minWidth: 0 },
-  inkCard: { borderRadius: 24, overflow: 'hidden', backgroundColor: INK },
-  kicker: { color: palette.lime, fontSize: 11, fontWeight: '700', letterSpacing: 0.9 },
+  inkCard: { borderRadius: 24, overflow: 'hidden', backgroundColor: SOFT },
+  kicker: { color: palette.green, fontSize: 11, fontWeight: '700', letterSpacing: 0.9 },
   banner: { width: '100%', aspectRatio: 2.5 },
   promoBody: { padding: 16, gap: 8 },
   promoHead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 2 },
   promoTitle: {
-    color: '#FFFFFF',
+    color: INK,
     fontFamily: fontFamily.display,
     fontSize: 18,
     lineHeight: 23,
@@ -356,14 +354,14 @@ const styles = StyleSheet.create({
   },
   pair: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   pairLabel: { fontSize: 13, flexShrink: 1, color: INK_SUB },
-  pairValue: { fontSize: 13, fontWeight: '600', color: '#FFFFFF' },
+  pairValue: { fontSize: 13, fontWeight: '600', color: INK },
   promoFoot: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 12,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.12)',
+    borderTopColor: 'rgba(59,70,60,0.12)',
     paddingTop: 10,
     marginTop: 2,
   },
@@ -380,9 +378,9 @@ const styles = StyleSheet.create({
   slides: { gap: 10 },
   news: { borderRadius: 24, padding: 16, overflow: 'hidden', gap: 6, minHeight: 122 },
   watermark: { position: 'absolute', right: -34, top: -20 },
-  newsKicker: { color: palette.lime, fontSize: 11, fontWeight: '700', letterSpacing: 0.9 },
+  newsKicker: { color: palette.green, fontSize: 11, fontWeight: '700', letterSpacing: 0.9 },
   newsTitle: {
-    color: '#FFFFFF',
+    color: INK,
     fontFamily: fontFamily.display,
     fontSize: 20,
     letterSpacing: -0.6,

@@ -57,7 +57,7 @@ export default function IndicacaoDetalhe() {
         <>
           <View style={styles.row}>
             <View style={styles.letter}>
-              <Text variant="title3" color={palette.lime}>
+              <Text variant="title3" color={palette.ink}>
                 {d.company.trim()[0]?.toUpperCase()}
               </Text>
             </View>
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 16,
-    backgroundColor: palette.graphite,
+    backgroundColor: '#F1FCCB',
     alignItems: 'center',
     justifyContent: 'center',
   },

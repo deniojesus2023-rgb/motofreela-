@@ -31,8 +31,8 @@ function Step({
   const { colors } = useTheme();
   return (
     <View style={styles.step}>
-      <View style={[styles.stepN, { backgroundColor: palette.graphite }]}>
-        <Text variant="small" color={palette.lime}>
+      <View style={[styles.stepN, { backgroundColor: palette.limeSoft }]}>
+        <Text variant="small" color={palette.ink}>
           {n}
         </Text>
       </View>
@@ -202,7 +202,9 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 10,
     paddingHorizontal: 14,
-    backgroundColor: palette.graphite,
+    backgroundColor: palette.limeSoft,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E2EDB8',
   },
   bannerBtn: {
     backgroundColor: palette.lime,
@@ -262,8 +264,8 @@ export function InstallBanner({ appName }: { appName: string }) {
   if (!web || standalone || device !== 'android' || !visible) return null;
   return (
     <View style={styles.banner} accessibilityRole="alert">
-      <Icon name="Download" size={20} color={palette.lime} />
-      <Text variant="small" color={palette.white} style={styles.flex}>
+      <Icon name="Download" size={20} color={palette.ink} />
+      <Text variant="small" color={palette.ink} style={styles.flex}>
         Para usar melhor o {appName}, instale o app no celular.
       </Text>
       <Pressable
@@ -271,7 +273,7 @@ export function InstallBanner({ appName }: { appName: string }) {
         onPress={() => (canPrompt ? void installGuide.install() : installGuide.open())}
         style={styles.bannerBtn}
       >
-        <Text variant="small" color={palette.graphite} style={styles.bannerBtnText}>
+        <Text variant="small" color={palette.ink} style={styles.bannerBtnText}>
           Instalar
         </Text>
       </Pressable>
@@ -281,7 +283,7 @@ export function InstallBanner({ appName }: { appName: string }) {
         hitSlop={10}
         onPress={() => setVisible(false)}
       >
-        <Icon name="X" size={18} color={palette.white} />
+        <Icon name="X" size={18} color={palette.ink} />
       </Pressable>
     </View>
   );
