@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { rpcMessage } from '@motofreela/db';
-import { palette } from '@motofreela/ui';
+import { fontFamily, palette } from '@motofreela/ui';
 import {
   AuthLayout,
   EmptyState,
@@ -117,7 +117,7 @@ export default function Sacola() {
       headerTitle="Sacola"
       headerRight={
         <Pressable accessibilityRole="button" onPress={() => setClear(true)} hitSlop={8}>
-          <Text variant="small" color={colors.error} style={styles.bold}>
+          <Text variant="small" style={styles.bold}>
             Limpar
           </Text>
         </Pressable>
@@ -141,7 +141,10 @@ export default function Sacola() {
       <View style={styles.storeRow}>
         <FoodPhoto path={r.logo_path} style={styles.storeLogo} radius={20} icon="Store" />
         <View style={styles.flex}>
-          <Text variant="bodyStrong">{r.name}</Text>
+          <Text variant="caption" tone="secondary">
+            Pedido em
+          </Text>
+          <Text style={styles.storeName}>{r.name}</Text>
           <Text variant="caption" tone="secondary">
             Entrega em {etaLabel(quote?.eta_min ?? r.prep_time_min + 15)}
           </Text>
@@ -182,7 +185,7 @@ export default function Sacola() {
         ))}
       </View>
 
-      <View style={[styles.field, { backgroundColor: colors.surface }]}>
+      <View style={[styles.field, { backgroundColor: colors.fill }]}>
         <Icon name="NotebookPen" size={18} color={colors.textSecondary} />
         <TextInput
           value={bag.notes}
@@ -198,7 +201,7 @@ export default function Sacola() {
       <Pressable
         accessibilityRole="button"
         onPress={() => setCouponOpen(true)}
-        style={[styles.field, { backgroundColor: colors.surface }]}
+        style={[styles.field, { backgroundColor: colors.fill }]}
       >
         <Icon name="TicketPercent" size={18} color={colors.textSecondary} />
         <Text style={styles.flex}>{bag.redemption ? 'Prêmio do Rewards' : 'Cupom'}</Text>
@@ -356,7 +359,8 @@ const styles = StyleSheet.create({
   dim: { opacity: 0.5 },
   storeRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   storeLogo: { width: 40, height: 40 },
-  card: { borderRadius: 18, overflow: 'hidden' },
+  card: { borderRadius: 20, overflow: 'hidden', borderWidth: 1, borderColor: '#EBEEE8' },
+  storeName: { fontFamily: fontFamily.display, fontSize: 22, color: '#3B463C' },
   line: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
   linePhoto: { width: 54, height: 54 },
   field: {
@@ -365,7 +369,7 @@ const styles = StyleSheet.create({
     gap: 10,
     minHeight: 52,
     paddingHorizontal: 14,
-    borderRadius: 16,
+    borderRadius: 18,
   },
   input: { flex: 1, fontSize: 15, height: 52 },
   sum: { padding: 14, gap: 8 },
@@ -378,7 +382,7 @@ const styles = StyleSheet.create({
   divider: { height: 1, marginVertical: 4 },
   cta: {
     height: 56,
-    borderRadius: 16,
+    borderRadius: 18,
     backgroundColor: palette.lime,
     flexDirection: 'row',
     alignItems: 'center',

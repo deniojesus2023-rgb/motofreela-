@@ -77,9 +77,9 @@ export function QtyPill({
         style={styles.pillBtn}
         hitSlop={6}
       >
-        <Icon name="Minus" size={16} color="#FFFFFF" />
+        <Icon name="Minus" size={16} color={visual.ink} />
       </Pressable>
-      <Text variant="bodyStrong" color="#FFFFFF" style={styles.qty}>
+      <Text variant="bodyStrong" color={visual.ink} style={styles.qty}>
         {qty}
       </Text>
       <Pressable
@@ -89,7 +89,7 @@ export function QtyPill({
         style={styles.pillBtn}
         hitSlop={6}
       >
-        <Icon name="Plus" size={16} color={palette.lime} />
+        <Icon name="Plus" size={16} color={visual.ink} />
       </Pressable>
     </View>
   );
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: palette.graphite,
+    backgroundColor: palette.lime,
     borderRadius: 12,
     height: 36,
     paddingHorizontal: 4,

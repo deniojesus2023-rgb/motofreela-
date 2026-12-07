@@ -339,9 +339,14 @@ test('Rewards: cartão do Início, Central, resgate com código e uso no checkou
   await page.getByRole('button', { name: 'Ver em Meus benefícios' }).click();
   await page.getByRole('button', { name: 'Usar Brasa Clássico' }).click();
 
+  await page.goto('/food/sacola');
+  await page.waitForTimeout(3200);
+  await page.screenshot({ path: 'test-results/visual/food-sacola.png' });
   await page.goto('/food/finalizar');
   await expect(page.getByText('Entrega grátis', { exact: true })).toBeVisible();
   await expect(page.getByText(/Você vai ganhar/)).toBeVisible();
+  await page.waitForTimeout(3200);
+  await page.screenshot({ path: 'test-results/visual/food-finalizar.png' });
   await page.getByRole('switch', { name: /Usar/ }).click();
   await expect
     .poll(() => calls.filter((c) => c.path === 'rpc/food_quote').at(-1)?.body)
