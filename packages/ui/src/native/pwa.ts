@@ -78,6 +78,16 @@ export function shouldAutoShowInstallGuide(): boolean {
   return true;
 }
 
+/** A pessoa disse "Já instalei" (ou o navegador avisou que instalou)? */
+export function installMarkedDone(): boolean {
+  if (!isWeb) return false;
+  try {
+    return localStorage.getItem(KEY) === 'instalado';
+  } catch {
+    return false;
+  }
+}
+
 export const installGuide = {
   open() {
     guideOpen = true;
