@@ -2,17 +2,15 @@ import { useEffect, useState } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
-import { formatBRL, formatDateTime, formatTime, toCents } from '@motofreela/core';
+import { formatBRL, formatTime, toCents } from '@motofreela/core';
 import { rpcMessage } from '@motofreela/db';
-import { palette, radius } from '@motofreela/ui';
+import { fontFamily } from '@motofreela/ui';
 import {
   AuthLayout,
   Button,
   Chip,
   FormError,
-  HeroIcon,
   Icon,
-  IconButton,
   StarRating,
   Text,
   useTheme,
@@ -25,6 +23,8 @@ import {
   type OrderRow,
 } from '../../src/orders';
 import { goBack } from '../../src/nav';
+import { LimeButton } from '../../src/PointFields';
+import { visual } from '../../src/visual';
 
 const TAGS = ['Pontual', 'Cuidadoso', 'Educado', 'Boa comunicação', 'Rápido'];
 
@@ -82,28 +82,19 @@ export default function Comprovante() {
   const rows: [string, React.ReactNode][] = [
     [
       'Pedido',
-      <Text key="p" variant="bodyStrong">
+      <Text key="p" style={styles.v}>
         #{order.code}
       </Text>,
     ],
     [
       'Código de entrega',
       <View key="c" style={styles.inline}>
-        <Icon name="CircleCheck" size={15} color={palette.success} />
-        <Text variant="bodyStrong" tone="success">
-          {code} confirmado
-        </Text>
+        <Text style={[styles.v, { color: '#2E7D32' }]}>{code} confirmado</Text>
       </View>,
     ],
     [
-      'Data e hora',
-      <Text key="d" variant="bodyStrong">
-        {delivered ? formatDateTime(delivered) : '—'}
-      </Text>,
-    ],
-    [
       `Pago com ${PAYMENT_LABEL[order.payment_method]}`,
-      <Text key="v" variant="bodyStrong">
+      <Text key="v" style={styles.v}>
         {formatBRL(toCents(Number(order.price_total)))}
       </Text>,
     ],
@@ -111,32 +102,13 @@ export default function Comprovante() {
 
   return (
     <AuthLayout
-      top={
-        <View style={styles.bar}>
-          <Button
-            label="Compartilhar"
-            variant="secondary"
-            size="sm"
-            iconLeft="Share2"
-            fullWidth={false}
-            style={styles.share}
-            onPress={() =>
-              void Share.share({
-                message: `Entrega #${order.code} concluída às ${delivered ? formatTime(delivered) : ''} · MotoFreela`,
-              })
-            }
-          />
-          <IconButton icon="X" accessibilityLabel="Fechar" onPress={() => goBack()} />
-        </View>
-      }
+      onBack={() => goBack()}
+      backIcon="X"
+      headerTitle="Entrega concluída"
       footer={
         sent ? (
           <>
-            <Button
-              label="Voltar ao início"
-              variant="secondary"
-              onPress={() => router.replace('/(tabs)')}
-            />
+            <LimeButton label="Voltar ao início" onPress={() => router.replace('/(tabs)')} />
             <Button
               label="Algo deu errado? Denunciar"
               variant="ghost"
@@ -147,58 +119,44 @@ export default function Comprovante() {
         ) : (
           <>
             <FormError message={error} />
-            <Button label="Enviar avaliação" disabled={!stars} loading={busy} onPress={rate} />
+            <LimeButton
+              label="Enviar avaliação"
+              right={<Icon name="ArrowRight" size={20} color={visual.ink} />}
+              disabled={!stars || busy}
+              onPress={rate}
+            />
+            <Button
+              label="Compartilhar comprovante"
+              variant="ghost"
+              size="sm"
+              onPress={() =>
+                void Share.share({
+                  message: `Entrega #${order.code} concluída às ${delivered ? formatTime(delivered) : ''} · MotoFreela`,
+                })
+              }
+            />
           </>
         )
       }
     >
-      <HeroIcon name="Check" tone="success" />
-      <Text variant="title1">Entrega concluída</Text>
-      <Text tone="secondary">
-        Entregue para {order.recipient_name}
-        {delivered ? ` às ${formatTime(delivered)}` : ''}.
-      </Text>
-
-      <View>
-        {rows.map(([k, v], i) => (
-          <View
-            key={k}
-            style={[
-              styles.kv,
-              i < rows.length - 1
-                ? { borderBottomWidth: 1, borderBottomColor: colors.border }
-                : null,
-            ]}
-          >
-            <Text tone="tertiary">{k}</Text>
-            {v}
-          </View>
-        ))}
-      </View>
-
-      <View style={[styles.photo, { borderColor: colors.inputBorder }]}>
-        <Icon name="Camera" size={20} color={colors.textSecondary} />
-        <Text variant="caption" tone="secondary">
-          foto da entrega · enviada pelo motoboy
-        </Text>
-      </View>
-
       {sent ? (
         <View style={[styles.thanks, { backgroundColor: colors.primarySoft }]}>
-          <Icon name="Heart" size={18} color={palette.graphite} />
-          <Text variant="bodyStrong" color={palette.graphite}>
-            Obrigado! Sua avaliação ajuda outros clientes.
-          </Text>
+          <Icon name="Heart" size={18} color={visual.ink} />
+          <Text style={styles.thanksText}>Obrigado! Sua avaliação ajuda outros clientes.</Text>
         </View>
       ) : (
         <>
-          <Text variant="title3">Como foi com {first}?</Text>
+          <View>
+            <Text style={styles.title}>Como foi com {first}?</Text>
+            <Text style={styles.sub}>
+              Entregue{delivered ? ` às ${formatTime(delivered)}` : ''} para {order.recipient_name}.
+            </Text>
+          </View>
           <StarRating value={stars} onChange={setStars} />
           <View style={styles.tags}>
             {TAGS.map((t) => (
               <Chip
                 key={t}
-                size="sm"
                 label={t}
                 selected={tags.includes(t)}
                 onPress={() =>
@@ -209,40 +167,44 @@ export default function Comprovante() {
           </View>
         </>
       )}
+
+      <Text style={styles.section}>Comprovante</Text>
+      <View>
+        {rows.map(([k, v]) => (
+          <View key={k} style={styles.kv}>
+            <Text style={styles.k}>{k}</Text>
+            {v}
+          </View>
+        ))}
+        <View style={styles.kv}>
+          <Text style={styles.k}>Foto da entrega</Text>
+          <Text style={styles.v}>Ver foto</Text>
+        </View>
+      </View>
     </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  share: { paddingHorizontal: 14 },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  title: { fontFamily: fontFamily.display, fontSize: 28, lineHeight: 34, color: visual.ink },
+  sub: { fontSize: 15, color: visual.sub, marginTop: 4 },
+  section: { fontFamily: fontFamily.display, fontSize: 18, color: visual.ink, marginTop: 4 },
   kv: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 12,
+    paddingVertical: 13,
   },
-  photo: {
-    height: 96,
-    borderRadius: radius.lg,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
+  k: { fontSize: 16, color: visual.sub },
+  v: { fontFamily: fontFamily.bodySemibold, fontSize: 16, color: visual.ink },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   thanks: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     padding: 14,
-    borderRadius: radius.lg,
+    borderRadius: 18,
   },
+  thanksText: { fontFamily: fontFamily.bodySemibold, fontSize: 15, color: visual.ink },
 });

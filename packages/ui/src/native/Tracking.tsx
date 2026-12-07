@@ -265,8 +265,9 @@ export function TrackProgress({
   done: number;
   tone?: 'dark' | 'success' | 'muted';
 }) {
-  const { colors } = useTheme();
-  const on = tone === 'success' ? palette.success : colors.text;
+  const { colors, palette: pal } = useTheme();
+  const cliente = pal === 'cliente';
+  const on = tone === 'success' ? palette.success : cliente ? '#8DB600' : colors.text;
   return (
     <View style={styles.progress} accessibilityLabel={`${done} de 5 etapas`}>
       {[0, 1, 2, 3, 4].map((i) => (
@@ -311,13 +312,55 @@ export function CourierCard({
   onChat,
   onCall,
 }: CourierCardProps) {
-  const { colors } = useTheme();
+  const { colors, palette: pal } = useTheme();
   const initials = name
     .split(' ')
     .filter(Boolean)
     .slice(0, 2)
     .map((p) => p[0]?.toUpperCase())
     .join('');
+  if (pal === 'cliente') {
+    const sub = [
+      `${rating.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}`,
+      vehicle?.split(' ')[0],
+      plate,
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    return (
+      <View style={styles.courier}>
+        <View style={[styles.cAvatar, { backgroundColor: colors.fill }]}>
+          <Text style={[styles.cAvatarText, { color: colors.text }]}>{initials}</Text>
+        </View>
+        <View style={styles.flex}>
+          <Text style={[styles.cName, { color: colors.text }]}>{name}</Text>
+          <Text style={[styles.cSub, { color: colors.textSecondary }]} numberOfLines={1}>
+            {sub}
+          </Text>
+        </View>
+        {onChat ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Mensagem"
+            onPress={onChat}
+            style={[styles.cRound, { backgroundColor: colors.fill }]}
+          >
+            <Icon name="MessageCircle" size={19} color={colors.text} />
+          </Pressable>
+        ) : null}
+        {onCall ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Ligar"
+            onPress={onCall}
+            style={[styles.cRound, { backgroundColor: colors.fill }]}
+          >
+            <Icon name="Phone" size={19} color={colors.text} />
+          </Pressable>
+        ) : null}
+      </View>
+    );
+  }
   return (
     <View style={styles.courier}>
       <View style={styles.avatar}>
@@ -376,6 +419,22 @@ export function CourierCard({
 
 /** Código de entrega para o cliente mostrar ao motoboy. */
 export function SecurityCodeCard({ code }: { code: string }) {
+  const { colors, palette: pal } = useTheme();
+  if (pal === 'cliente') {
+    return (
+      <View
+        style={[styles.cCode, { backgroundColor: colors.primarySoft }]}
+        accessibilityLabel={`Código de entrega ${code.split('').join(' ')}`}
+      >
+        <Text style={[styles.cCodeText, { color: colors.textSecondary }]}>
+          Quem recebe informa este código ao motoboy
+        </Text>
+        <View style={styles.cCodePill}>
+          <Text style={[styles.cCodeDigits, { color: colors.text }]}>{code}</Text>
+        </View>
+      </View>
+    );
+  }
   return (
     <View style={styles.codeCard}>
       <View style={styles.codeHead}>
@@ -402,7 +461,8 @@ export function SecurityCodeCard({ code }: { code: string }) {
 
 /** Estrelas de 1 a 5. */
 export function StarRating({ value, onChange }: { value: number; onChange: (v: number) => void }) {
-  const { colors } = useTheme();
+  const { colors, palette: pal } = useTheme();
+  const cliente = pal === 'cliente';
   return (
     <View
       style={styles.stars}
@@ -419,9 +479,25 @@ export function StarRating({ value, onChange }: { value: number; onChange: (v: n
         >
           <Icon
             name="Star"
-            size={34}
-            color={n <= value ? palette.warning : colors.inputBorder}
-            fill={n <= value ? palette.warning : colors.inputBorder}
+            size={cliente ? 38 : 34}
+            color={
+              cliente
+                ? n <= value
+                  ? '#8DB600'
+                  : colors.text
+                : n <= value
+                  ? palette.warning
+                  : colors.inputBorder
+            }
+            fill={
+              cliente
+                ? n <= value
+                  ? '#CBFA38'
+                  : 'none'
+                : n <= value
+                  ? palette.warning
+                  : colors.inputBorder
+            }
           />
         </Pressable>
       ))}
@@ -430,6 +506,37 @@ export function StarRating({ value, onChange }: { value: number; onChange: (v: n
 }
 
 const styles = StyleSheet.create({
+  cAvatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cAvatarText: { fontFamily: fontFamily.display, fontSize: 15 },
+  cName: { fontFamily: fontFamily.display, fontSize: 17 },
+  cSub: { fontSize: 13, marginTop: 1 },
+  cRound: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cCode: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18 },
+  cCodeText: { flex: 1, fontSize: 14, lineHeight: 20 },
+  cCodePill: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  cCodeDigits: {
+    fontFamily: 'Georgia, "Times New Roman", serif',
+    fontWeight: '700',
+    fontSize: 28,
+    letterSpacing: 4,
+  },
   chips: { position: 'absolute', left: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   chip: {
     flexDirection: 'row',

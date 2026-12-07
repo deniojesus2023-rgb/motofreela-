@@ -18,16 +18,32 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
   { label, helper, error, iconLeft, multiline, onFocus, onBlur, ...rest },
   ref,
 ) {
-  const { colors } = useTheme();
+  const { colors, palette: pal } = useTheme();
   const [focused, setFocused] = useState(false);
-  const borderColor = error ? colors.error : focused ? colors.text : colors.inputBorder;
+  // Visual do Cliente: campo preenchido, sem borda; foco com contorno verde.
+  const filled = pal === 'cliente';
+  const borderColor = error
+    ? colors.error
+    : filled
+      ? focused
+        ? '#8DB600'
+        : 'transparent'
+      : focused
+        ? colors.text
+        : colors.inputBorder;
 
   return (
     <View style={styles.wrap}>
       <View
         style={[
           styles.box,
-          { backgroundColor: colors.surface, borderColor, minHeight: multiline ? 96 : sizes.input },
+          {
+            backgroundColor: filled && !focused ? colors.fill : colors.surface,
+            borderColor,
+            borderWidth: filled ? 2 : 1,
+            borderRadius: filled ? 18 : radius.md,
+            minHeight: multiline ? 96 : sizes.input,
+          },
         ]}
       >
         {iconLeft ? <Icon name={iconLeft} size={18} color={colors.textSecondary} /> : null}

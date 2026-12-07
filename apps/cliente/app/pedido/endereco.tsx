@@ -9,10 +9,10 @@ import {
   Input,
   ListGroup,
   ListItem,
-  SectionLabel,
   Text,
 } from '@motofreela/ui/native';
-import { draftStore, formatPoint, type Point } from '../../src/orders';
+import { draftStore, formatPoint, useDraft, type Point } from '../../src/orders';
+import { PlaceRow, PointBox, PointSearch } from '../../src/PointFields';
 import { bagStore } from '../../src/food';
 import { goBack } from '../../src/nav';
 
@@ -31,6 +31,7 @@ export default function Endereco() {
   const [results, setResults] = useState<Result[]>([]);
   const [picked, setPicked] = useState<Result | null>(null);
   const [number, setNumber] = useState('');
+  const draft = useDraft();
 
   useEffect(() => {
     const t = setTimeout(async () => {
@@ -65,7 +66,7 @@ export default function Endereco() {
   return (
     <AuthLayout
       onBack={() => goBack()}
-      title={alvo === 'pickup' ? 'Onde retirar?' : 'Para onde vai?'}
+      headerTitle={alvo === 'pickup' ? 'Onde retirar?' : 'Para onde vai?'}
       footer={
         picked ? (
           <Button
@@ -101,45 +102,53 @@ export default function Endereco() {
         </View>
       ) : (
         <>
-          <Input
-            label="Buscar rua, bairro ou comércio"
-            value={q}
-            onChangeText={setQ}
-            autoFocus
-            iconLeft="Search"
-          />
-          {saved.length ? (
-            <>
-              <SectionLabel>Seus endereços</SectionLabel>
-              <ListGroup>
-                {saved.map((r) => (
-                  <ListItem
-                    key={r.address_id ?? r.street}
-                    icon={r.label?.toLowerCase() === 'casa' ? 'House' : 'Bookmark'}
-                    title={r.label ?? r.street}
-                    subtitle={formatPoint(r)}
-                    onPress={() => use(r)}
-                  />
-                ))}
-              </ListGroup>
-            </>
-          ) : null}
-          {city.length ? (
-            <>
-              <SectionLabel>{cityInfo ? `Em ${cityInfo.name}` : 'Na sua cidade'}</SectionLabel>
-              <ListGroup>
-                {city.map((r) => (
-                  <ListItem
-                    key={`${r.street}-${r.lat}`}
-                    icon="MapPin"
-                    title={r.street}
-                    subtitle={r.district}
-                    onPress={() => setPicked(r)}
-                  />
-                ))}
-              </ListGroup>
-            </>
-          ) : q.length > 2 && !saved.length ? (
+          <View style={styles.gap}>
+            {alvo === 'pickup' ? (
+              <>
+                <PointSearch kind="from" label="Retirada" value={q} onChangeText={setQ} />
+                <PointBox
+                  kind="to"
+                  label="Destino"
+                  value={draft.dropoff ? formatPoint(draft.dropoff) : null}
+                  placeholder="Para onde vai?"
+                />
+              </>
+            ) : (
+              <>
+                <PointBox
+                  kind="from"
+                  label="Retirada"
+                  value={draft.pickup ? formatPoint(draft.pickup) : null}
+                  placeholder="De onde sai?"
+                />
+                <PointSearch kind="to" label="Destino" value={q} onChangeText={setQ} />
+              </>
+            )}
+          </View>
+          <View>
+            {[
+              ...saved.map((r) => ({ r, saved: true })),
+              ...city.map((r) => ({ r, saved: false })),
+            ].map(({ r, saved: isSaved }, i, all) => (
+              <PlaceRow
+                key={`${r.address_id ?? r.street}-${r.lat}-${i}`}
+                icon={
+                  isSaved ? (r.label?.toLowerCase() === 'casa' ? 'House' : 'Bookmark') : 'MapPin'
+                }
+                title={isSaved ? (r.label ?? r.street) : r.street}
+                subtitle={
+                  isSaved
+                    ? formatPoint(r)
+                    : cityInfo
+                      ? `${r.district} · ${cityInfo.name}`
+                      : r.district
+                }
+                last={i === all.length - 1}
+                onPress={() => (isSaved ? use(r) : setPicked(r))}
+              />
+            ))}
+          </View>
+          {!city.length && q.length > 2 && !saved.length ? (
             <EmptyState
               icon="MapPinOff"
               title="Nada encontrado"
