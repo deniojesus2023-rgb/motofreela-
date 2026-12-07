@@ -7,6 +7,10 @@ export const palette = {
   lime: '#CBFA38',
   limeSoft: '#EDF8D2',
   graphite: '#131713',
+  /** Tinta do visual refinado (texto sobre limão e títulos). */
+  ink: '#3B463C',
+  /** Verde de traço, rota e estado ativo. */
+  green: '#8DB600',
   white: '#FFFFFF',
   success: '#16A34A',
   successBg: '#DCFCE7',
