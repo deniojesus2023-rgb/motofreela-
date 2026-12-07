@@ -27,7 +27,7 @@ import { CompanyHome } from '../../src/CompanyHome';
 import { enableWebPush } from '../../src/push';
 import { useMyRewards } from '../../src/rewards';
 import { RewardsHomeCard } from '../../src/RewardsUI';
-import { Composer, InicioTitle, MoreServices, PlaceChip } from '../../src/InicioUI';
+import { CityRow, Composer, InicioTitle, MoreServices, PlaceChip } from '../../src/InicioUI';
 import { visual } from '../../src/visual';
 import { giftStore, useGift } from '../../src/customerRef';
 import { bagStore, brl } from '../../src/food';
@@ -127,7 +127,7 @@ export default function Inicio() {
         </View>
       </View>
 
-      {companies.length ? (
+      {companies.length && company ? (
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -164,14 +164,11 @@ export default function Inicio() {
         <>
           <View>
             <InicioTitle />
-            {city ? (
-              <View style={styles.city}>
-                <Icon name="MapPin" size={14} color={visual.sub} />
-                <Text style={styles.cityText} color={visual.sub}>
-                  {city.name}, {city.uf}
-                </Text>
-              </View>
-            ) : null}
+            <CityRow
+              city={city ? `${city.name}, ${city.uf}` : null}
+              mode="Pessoal"
+              onMode={companies[0] ? () => setMode(companies[0]?.id ?? null) : undefined}
+            />
           </View>
 
           {active ? (

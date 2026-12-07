@@ -4,6 +4,7 @@ import { palette } from '../tokens';
 import { Icon } from './Icon';
 import { LogoSymbol } from './Logo';
 import type { TabItem } from './TabBar';
+import { Text } from './Text';
 import { useTheme } from './theme';
 
 /** Cores da barra 52b (pílula flutuante). */
@@ -44,11 +45,14 @@ export function PartnerTabBar<K extends string>({
   center,
   active,
   onChange,
+  labels = false,
 }: {
   items: TabItem<K>[];
   center: K;
   active: K;
   onChange: (key: K) => void;
+  /** Mostra o nome da aba sob o ícone (pílula de 66, cantos totalmente redondos). */
+  labels?: boolean;
 }) {
   const { scheme } = useTheme();
   const t = BAR[scheme === 'dark' ? 'dark' : 'light'];
@@ -73,7 +77,15 @@ export function PartnerTabBar<K extends string>({
           <Icon name={it.icon} size={21} color={on ? t.text : t.weak} strokeWidth={on ? 2 : 1.7} />
           {it.badge && !on ? <View style={[styles.badge, { borderColor: t.surface }]} /> : null}
         </View>
-        <View style={[styles.dot, { backgroundColor: on ? palette.lime : 'transparent' }]} />
+        {labels ? (
+          <Text
+            style={[styles.label, { color: on ? t.text : t.weak, fontWeight: on ? '600' : '500' }]}
+          >
+            {it.label}
+          </Text>
+        ) : (
+          <View style={[styles.dot, { backgroundColor: on ? palette.lime : 'transparent' }]} />
+        )}
       </Pressable>
     );
   };
@@ -84,7 +96,9 @@ export function PartnerTabBar<K extends string>({
       style={[
         styles.pill,
         {
-          bottom: Math.max(PILL_BOTTOM, insets.bottom),
+          bottom: Math.max(labels ? 22 : PILL_BOTTOM, insets.bottom),
+          height: labels ? 66 : PILL_H,
+          borderRadius: labels ? 99 : 26,
           backgroundColor: t.surface,
           borderColor: t.line,
         },
@@ -136,6 +150,7 @@ const styles = StyleSheet.create({
     elevation: 12,
   },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 48 },
+  label: { fontSize: 11, lineHeight: 14 },
   dot: { width: 5, height: 5, borderRadius: 999 },
   badge: {
     position: 'absolute',
