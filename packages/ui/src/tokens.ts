@@ -97,21 +97,23 @@ export const dark: ColorScheme = {
 /** Parceiro · estilo 42a (claro). */
 export const partnerLight: ColorScheme = {
   ...light,
-  bg: '#F5F6F3',
+  bg: '#FFFFFF',
   surface: '#FFFFFF',
-  fill: '#F1F2EE',
-  border: 'rgba(19,23,19,0.07)',
-  inputBorder: 'rgba(19,23,19,0.10)',
-  text: '#131713',
-  textSecondary: '#5E635F',
-  primarySoft: '#EDF8D2',
-  onPrimarySoft: '#3F5200',
-  tabBar: 'rgba(255,255,255,0.97)',
-  error: '#DC2626',
-  shadow: '0 10px 28px rgba(19,23,19,.08)',
+  ink: '#3B463C',
+  fill: '#F5F7F3',
+  border: '#EBEEE8',
+  inputBorder: '#EBEEE8',
+  text: '#3B463C',
+  textSecondary: '#687269',
+  onPrimary: '#3B463C',
+  primarySoft: '#F1FCCB',
+  onPrimarySoft: '#3B463C',
+  tabBar: '#FFFFFF',
+  error: '#B91C1C',
+  shadow: '0 1px 2px rgba(92,112,70,.05), 0 14px 32px -18px rgba(92,112,70,.22)',
 };
 
-/** Parceiro · estilo 42a (escuro). */
+/** Parceiro · escuro, com os mesmos papéis do claro (o limão continua igual). */
 export const partnerDark: ColorScheme = {
   ...dark,
   bg: '#0E110E',

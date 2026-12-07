@@ -12,8 +12,8 @@ export const mono = Platform.OS === 'web' ? fontFamilyCss.mono : 'monospace';
 
 /** Fundo dos botões secundários (#F3F4F1 no claro). */
 export function useSoftBg() {
-  const { colors, scheme } = useTheme();
-  return scheme === 'dark' ? colors.fill : '#F3F4F1';
+  const { colors } = useTheme();
+  return colors.fill;
 }
 
 /** 44 · Barra flutuante: voltar, valor, código, progresso das 5 etapas e SOS. */
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
   },
   sos: { backgroundColor: '#FEE2E2' },
   headRow: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
-  headValue: { fontSize: 17, fontWeight: '800', letterSpacing: -0.5 },
+  headValue: { fontSize: 17, fontWeight: '700', letterSpacing: -0.5 },
   headCode: { fontSize: 11, flexShrink: 1 },
   progress: { flexDirection: 'row', gap: 4, marginTop: 7 },
   seg: { flex: 1, height: 4, borderRadius: 2 },
@@ -402,5 +402,5 @@ const styles = StyleSheet.create({
   keyText: { fontSize: 22, fontWeight: '600' },
   titleRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
   kicker: { fontSize: 12, fontWeight: '700', letterSpacing: 0.7 },
-  title: { fontSize: 22, fontWeight: '800', letterSpacing: -0.7, marginTop: 2 },
+  title: { fontSize: 22, fontWeight: '700', letterSpacing: -0.7, marginTop: 2 },
 });

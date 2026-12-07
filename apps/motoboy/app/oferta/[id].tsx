@@ -46,7 +46,7 @@ export default function Oferta() {
   const shadow = useCardShadow();
   const variant = scheme === 'dark' ? 'dark' : 'light';
   const dark = scheme === 'dark';
-  const softBg = dark ? colors.fill : '#F3F4F1';
+  const softBg = colors.fill;
   const route = useRoute(supabase, offer?.order?.pickup, offer?.order?.dropoff);
   const [who, setWho] = useState<string>('Cliente MotoFreela');
   const [result, setResult] = useState<Result>(null);
@@ -483,7 +483,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  who: { fontSize: 18, fontWeight: '800', letterSpacing: -0.5 },
+  who: { fontSize: 18, fontWeight: '700', letterSpacing: -0.5 },
   price: { gap: 4, alignItems: 'flex-start', paddingVertical: 4 },
   bonus: {
     flexDirection: 'row',
@@ -497,7 +497,7 @@ const styles = StyleSheet.create({
   bonusText: { fontSize: 12, fontWeight: '700' },
   card: { borderRadius: 24, borderWidth: 1, padding: 16, gap: 12 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
-  code: { fontSize: 18, fontWeight: '800', letterSpacing: -0.4 },
+  code: { fontSize: 18, fontWeight: '700', letterSpacing: -0.4 },
   sep: { height: 1, marginVertical: 2 },
   point: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   pin: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
@@ -557,5 +557,5 @@ const styles = StyleSheet.create({
     backgroundColor: palette.lime,
     boxShadow: '0 0 0 12px rgba(203,250,56,.22), 0 0 0 26px rgba(203,250,56,.10)',
   },
-  resultTitle: { fontSize: 24, fontWeight: '800', letterSpacing: -0.7, textAlign: 'center' },
+  resultTitle: { fontSize: 24, fontWeight: '700', letterSpacing: -0.7, textAlign: 'center' },
 });

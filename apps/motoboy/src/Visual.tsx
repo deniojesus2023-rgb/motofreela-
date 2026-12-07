@@ -257,7 +257,7 @@ export function SoftButton({
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
 }) {
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -266,7 +266,7 @@ export function SoftButton({
       style={({ pressed }) => [
         styles.lime,
         {
-          backgroundColor: scheme === 'dark' ? colors.fill : '#F3F4F1',
+          backgroundColor: colors.fill,
           opacity: pressed ? 0.8 : 1,
         },
         style,
@@ -305,7 +305,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  headerTitle: { flex: 1, fontSize: 18, fontWeight: '800', letterSpacing: -0.5 },
+  headerTitle: { flex: 1, fontSize: 18, fontWeight: '700', letterSpacing: -0.5 },
   lime: {
     height: 54,
     borderRadius: 18,

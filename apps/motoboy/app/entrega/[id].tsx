@@ -696,6 +696,6 @@ const styles = StyleSheet.create({
   kicker: { fontSize: 12, fontWeight: '700', letterSpacing: 0.7 },
   stats: { flexDirection: 'row', alignSelf: 'stretch', gap: 14, marginTop: 10 },
   statDivider: { width: 1, alignSelf: 'stretch' },
-  statValue: { fontSize: 17, fontWeight: '800', letterSpacing: -0.4, marginTop: 2 },
+  statValue: { fontSize: 17, fontWeight: '700', letterSpacing: -0.4, marginTop: 2 },
   link: { fontWeight: '700', textDecorationLine: 'underline' },
 });

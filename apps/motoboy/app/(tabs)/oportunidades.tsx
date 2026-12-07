@@ -40,7 +40,7 @@ type Upcoming = {
 export default function Oportunidades() {
   const { online, toggle, busy } = useOnline();
   const { offers, respond } = useOffers();
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   const shadow = useCardShadow();
   const [aba, setAba] = useState<Aba>('todas');
   const [showChips, setShowChips] = useState(true);
@@ -84,7 +84,7 @@ export default function Oportunidades() {
           accessibilityRole="button"
           accessibilityLabel={showChips ? 'Esconder filtros' : 'Mostrar filtros'}
           onPress={() => setShowChips((v) => !v)}
-          style={[styles.filter, { backgroundColor: scheme === 'dark' ? colors.fill : '#F3F4F1' }]}
+          style={[styles.filter, { backgroundColor: colors.fill }]}
         >
           <Icon name="SlidersHorizontal" size={19} color={colors.text} />
         </Pressable>
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
     paddingRight: 10,
     marginTop: 6,
   },
-  title: { fontSize: 20, fontWeight: '800', letterSpacing: -0.6 },
+  title: { fontSize: 20, fontWeight: '700', letterSpacing: -0.6 },
   near: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 1 },
   dot: {
     width: 7,

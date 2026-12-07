@@ -323,7 +323,7 @@ export function OnlineQuickToggle({
 
 const styles = StyleSheet.create({
   money: { flexDirection: 'row', alignItems: 'flex-start' },
-  moneyText: { fontFamily: fontFamily.displayExtrabold },
+  moneyText: { fontFamily: fontFamily.display },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   section: { fontFamily: fontFamily.bodyBold, fontSize: 12, letterSpacing: 0.72 },
   stats: { flexDirection: 'row', borderRadius: 18, borderWidth: 1, paddingVertical: 10 },
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
   statLabel: { fontSize: 11 },
   statValue: { fontFamily: fontFamily.display, fontSize: 15 },
   center: { alignItems: 'center', justifyContent: 'center' },
-  timerNum: { fontFamily: fontFamily.displayExtrabold, lineHeight: 24 },
+  timerNum: { fontFamily: fontFamily.display, lineHeight: 24 },
   timerUnit: { fontSize: 9, marginTop: -2 },
   swipe: {
     height: 66,
