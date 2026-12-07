@@ -238,7 +238,18 @@ async function setup(
       if (path === 'rpc/food_quote') return quote(body, balance);
       if (path === 'restaurants') return { slug: 'brasa-burger' };
       if (path === 'rpc/my_missions') return missions;
-      if (path === 'rpc/my_customer_referral') return { code: 'JULIANA-4K8', points: 500 };
+      if (path === 'rpc/my_customer_referral')
+        return {
+          code: 'JULIANA-4K8',
+          points: 500,
+          coupon_value: 10,
+          invites: 1,
+          ordered: 0,
+          earned: 0,
+          referrals: [
+            { name: 'Marcos', status: 'cadastrado', created_at: isoIn(-600), rewarded_at: null },
+          ],
+        };
       if (path === 'reward_tiers')
         return [
           {
@@ -497,3 +508,96 @@ test('Abas Food e Atividade no visual novo (claro)', async ({ context, page }) =
   await page.waitForTimeout(800);
   await page.screenshot({ path: 'test-results/visual/cliente-atividade.png' });
 });
+
+/** Caixas de dois elementos não se cruzam. */
+const semSobrepor = (
+  a: { x: number; y: number; width: number; height: number },
+  b: { x: number; y: number; width: number; height: number },
+) =>
+  a.x + a.width <= b.x + 0.5 ||
+  b.x + b.width <= a.x + 0.5 ||
+  a.y + a.height <= b.y + 0.5 ||
+  b.y + b.height <= a.y + 0.5;
+
+for (const width of [390, 320]) {
+  test(`Indique e ganhe (${width}px): ilustração sem sobrepor, Copiar e WhatsApp funcionam`, async ({
+    context,
+    page,
+  }) => {
+    await setup(context);
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    // O WhatsApp abre em outra janela: guarda o endereço em vez de abrir.
+    await context.addInitScript(() => {
+      (window as unknown as { __abriu: string[] }).__abriu = [];
+      window.open = ((url: string) => {
+        (window as unknown as { __abriu: string[] }).__abriu.push(String(url));
+        return null;
+      }) as typeof window.open;
+    });
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/rewards/indique');
+    const titulo = page.getByText('Ganhe 500 pts por amigo.');
+    await expect(titulo).toBeVisible();
+    const arte = page.getByTestId('indique-dupla');
+    await expect(arte).toBeVisible();
+    await page.waitForTimeout(2600);
+    const explicacao = page.getByText(/Seu amigo ganha/);
+    const link = page.getByRole('button', { name: 'Copiar link de indicação' });
+    const [bArte, bTexto, bTitulo, bLink] = await Promise.all([
+      arte.boundingBox(),
+      explicacao.boundingBox(),
+      titulo.boundingBox(),
+      link.boundingBox(),
+    ]);
+    expect(semSobrepor(bArte!, bTexto!)).toBe(true);
+    // Lado a lado e centralizados: a arte à direita da explicação, os centros na mesma altura.
+    expect(bArte!.x).toBeGreaterThanOrEqual(bTexto!.x + bTexto!.width);
+    expect(Math.abs(bArte!.y + bArte!.height / 2 - (bTexto!.y + bTexto!.height / 2))).toBeLessThan(
+      4,
+    );
+    expect(semSobrepor(bArte!, bTitulo!)).toBe(true);
+    expect(semSobrepor(bArte!, bLink!)).toBe(true);
+    expect(bArte!.x + bArte!.width).toBeLessThanOrEqual(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+    await page.screenshot({ path: `test-results/visual/indique-${width}.png` });
+
+    await link.click();
+    await expect(link).toContainText('Copiado');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('/r/JULIANA-4K8');
+    await page.getByRole('button', { name: 'Compartilhar por WhatsApp' }).click();
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __abriu: string[] }).__abriu))
+      .toEqual([expect.stringMatching(/^https:\/\/wa\.me\/\?text=.*juliana-4k8/i)]);
+  });
+
+  test(`Missões (${width}px): ilustração não cobre o texto do resumo`, async ({
+    context,
+    page,
+  }) => {
+    await setup(context);
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/rewards/missoes');
+    const titulo = page.getByText('250 pts ainda disponíveis');
+    await expect(titulo).toBeVisible();
+    await page.waitForTimeout(2600);
+    const arte = page.getByTestId('resumo-arte');
+    await expect(arte).toBeVisible();
+    const [bArte, bTitulo, bLinha] = await Promise.all([
+      arte.boundingBox(),
+      titulo.boundingBox(),
+      page.getByText(/^Renova em/).boundingBox(),
+    ]);
+    expect(semSobrepor(bArte!, bTitulo!)).toBe(true);
+    expect(semSobrepor(bArte!, bLinha!)).toBe(true);
+    // Lado a lado: a arte à direita do título, na mesma faixa vertical do resumo.
+    expect(bArte!.x).toBeGreaterThanOrEqual(bTitulo!.x + bTitulo!.width);
+    expect(bArte!.y).toBeLessThan(bTitulo!.y + bTitulo!.height);
+    expect(bArte!.x + bArte!.width).toBeLessThanOrEqual(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+    await page.screenshot({ path: `test-results/visual/missoes-${width}.png` });
+  });
+}

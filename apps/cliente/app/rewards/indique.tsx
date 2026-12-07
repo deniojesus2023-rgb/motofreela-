@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Linking, Platform, Pressable, Share, StyleSheet, View } from 'react-native';
+import { Image, Linking, Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { fontFamily, palette } from '@motofreela/ui';
@@ -7,6 +7,7 @@ import { AuthLayout, Icon, Skeleton, Text, useTheme, type IconName } from '@moto
 import { brl } from '../../src/food';
 import { pts } from '../../src/rewards';
 import { goBack } from '../../src/nav';
+import dupla from '../../assets/images/indique-dupla.png';
 
 interface MyReferral {
   code: string;
@@ -46,11 +47,21 @@ const dateBR = (iso: string) =>
   }).format(new Date(iso));
 
 /** Indique e ganhe: link pessoal, compartilhar e acompanhar as indicações. */
+/** Proporção (largura / altura) da ilustração da dupla. */
+const DUPLA_RATIO = 492 / 360;
+const DUPLA_MAX = 180;
+const DUPLA_MIN = 96;
+/** Largura mínima da explicação ao lado da ilustração. */
+const TEXT_MIN = 150;
+/** Abaixo desta largura a explicação usa a versão curta e a letra um pouco menor. */
+const COMPACT_W = 320;
+
 export default function Indique() {
   const { client } = useAuth();
   const { colors } = useTheme();
   const [d, setD] = useState<MyReferral | null>(null);
   const [copied, setCopied] = useState(false);
+  const [midW, setMidW] = useState(0);
 
   useFocusEffect(
     useCallback(() => {
@@ -95,16 +106,38 @@ export default function Indique() {
     { t: 'Mais', icon: 'Share2', on: () => void more() },
   ];
 
+  // Explicação e ilustração sempre lado a lado, centralizadas na mesma linha. Em tela estreita a
+  // ilustração encolhe primeiro; no limite, a explicação fica mais curta e a letra um pouco menor.
+  const duplaW = Math.max(DUPLA_MIN, Math.min(DUPLA_MAX, midW - 12 - TEXT_MIN));
+  const compact = midW > 0 && midW < COMPACT_W;
+
   return (
     <AuthLayout onBack={() => goBack('/rewards')} headerTitle="Indique e ganhe">
       <View style={styles.hero}>
         <Text style={styles.heroTitle} color={palette.graphite}>
           Ganhe {d ? pts(d.points) : '500'} pts por amigo.
         </Text>
-        <Text variant="body" color={palette.graphite}>
-          Seu amigo ganha {gift} no primeiro pedido do Food. Você recebe os pontos quando o pedido
-          for entregue.
-        </Text>
+        <View style={styles.heroMid} onLayout={(e) => setMidW(e.nativeEvent.layout.width)}>
+          {compact ? (
+            <Text color={palette.graphite} style={[styles.flex, styles.heroTextSmall]}>
+              Seu amigo ganha {gift} no 1º pedido do Food. Você ganha os pontos na entrega.
+            </Text>
+          ) : (
+            <Text variant="body" color={palette.graphite} style={styles.flex}>
+              Seu amigo ganha {gift} no primeiro pedido do Food. Você recebe os pontos quando o
+              pedido for entregue.
+            </Text>
+          )}
+          {midW ? (
+            <Image
+              testID="indique-dupla"
+              source={dupla}
+              resizeMode="contain"
+              style={{ width: duplaW, height: Math.round(duplaW / DUPLA_RATIO) }}
+              accessibilityIgnoresInvertColors
+            />
+          ) : null}
+        </View>
         <View style={styles.linkBox}>
           {d ? (
             <Text variant="small" color="#3B463C" numberOfLines={1} style={styles.flex}>
@@ -231,6 +264,8 @@ const styles = StyleSheet.create({
   semi: { fontWeight: '600' },
   caps: { textTransform: 'uppercase', letterSpacing: 0.7, fontWeight: '600', marginBottom: -4 },
   hero: { gap: 14, padding: 20, borderRadius: 26, backgroundColor: '#F5F7F3' },
+  heroMid: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  heroTextSmall: { fontSize: 14, lineHeight: 20 },
   heroTitle: {
     fontFamily: fontFamily.display,
     fontSize: 26,
