@@ -19,6 +19,7 @@ export default function TabsLayout() {
         <PartnerTabBar<ClienteTab>
           items={items}
           center="index"
+          labels
           active={state.routes[state.index]?.name as ClienteTab}
           onChange={(key) => navigation.navigate(key)}
         />

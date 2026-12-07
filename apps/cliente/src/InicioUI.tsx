@@ -75,7 +75,7 @@ export function Composer({
           style={s.whenItem}
         >
           <Icon name="Clock" size={16} color={visual.ink} />
-          <Text style={s.whenText}>Agora</Text>
+          <Text style={s.whenText}>Agora ▾</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
@@ -119,7 +119,7 @@ export function PlaceChip({
           accessibilityIgnoresInvertColors
         />
       ) : (
-        <View style={[s.placeArt, s.placeIcon]}>
+        <View style={[s.placeSlot, s.placeIcon]}>
           <Icon name={fallback} size={20} color={visual.ink} />
         </View>
       )}
@@ -127,7 +127,7 @@ export function PlaceChip({
         <Text style={s.placeTitle} numberOfLines={1}>
           {label}
         </Text>
-        <Text style={s.small} numberOfLines={2}>
+        <Text style={s.address} numberOfLines={1}>
           {address}
         </Text>
       </View>
@@ -138,12 +138,14 @@ export function PlaceChip({
 function Tile({
   label,
   art,
-  artSize,
+  artW,
+  artH,
   onPress,
 }: {
   label: string;
   art: ImageSourcePropType;
-  artSize: number;
+  artW: number;
+  artH: number;
   onPress: () => void;
 }) {
   return (
@@ -153,12 +155,14 @@ function Tile({
       onPress={onPress}
       style={s.tile}
     >
-      <Image
-        source={art}
-        resizeMode="contain"
-        style={{ width: artSize, height: artSize }}
-        accessibilityIgnoresInvertColors
-      />
+      <View style={s.tileArt}>
+        <Image
+          source={art}
+          resizeMode="contain"
+          style={{ width: artW, height: artH }}
+          accessibilityIgnoresInvertColors
+        />
+      </View>
       <Text style={s.tileLabel}>{label}</Text>
     </Pressable>
   );
@@ -192,17 +196,34 @@ export function MoreServices({
         <Text style={s.small}>Restaurantes da cidade</Text>
       </Pressable>
       <View style={s.col}>
-        <Tile label="Retirar compra" art={images.sacola} artSize={72} onPress={onPickup} />
-        <Tile label="Motoboy por turno" art={images.motoboy} artSize={84} onPress={onShift} />
+        <Tile label="Retirar compra" art={images.sacola} artW={75} artH={83} onPress={onPickup} />
+        <Tile
+          label="Motoboy por turno"
+          art={images.motoboy}
+          artW={79}
+          artH={86}
+          onPress={onShift}
+        />
       </View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
+  cityRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
+  cityName: { fontSize: 13, color: visual.sub },
+  modePill: {
+    marginLeft: 8,
+    paddingHorizontal: 10,
+    height: 26,
+    borderRadius: 99,
+    backgroundColor: visual.fill,
+    justifyContent: 'center',
+  },
+  modeText: { fontFamily: fontFamily.bodyMedium, fontSize: 13, color: visual.ink },
   flex: { flex: 1, minWidth: 0 },
   small: { fontSize: 13, lineHeight: 18, color: visual.sub },
-  titleWrap: { marginTop: 12, alignSelf: 'flex-start' },
+  titleWrap: { marginTop: 14, alignSelf: 'flex-start' },
   title: {
     fontFamily: fontFamily.display,
     fontSize: 32,
@@ -272,23 +293,26 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: 14,
-    paddingTop: 4,
-    paddingBottom: 2,
+    paddingTop: 2,
+    paddingBottom: 0,
   },
-  whenItem: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 },
+  whenItem: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36 },
   whenText: { fontFamily: fontFamily.bodyMedium, fontSize: 13, color: visual.ink },
   place: {
     flex: 1,
     minWidth: 0,
-    height: 68,
+    height: 60,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 10,
+    gap: 6,
+    paddingLeft: 8,
+    paddingRight: 6,
     borderRadius: 20,
     backgroundColor: visual.fill,
   },
-  placeArt: { width: 52, height: 52 },
+  placeSlot: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  placeArt: { width: 44, height: 44 },
+  address: { fontSize: 11.5, lineHeight: 16, color: visual.sub },
   placeIcon: {
     borderRadius: 14,
     backgroundColor: visual.bg,
@@ -301,7 +325,7 @@ const s = StyleSheet.create({
     lineHeight: 20,
     color: visual.ink,
   },
-  bento: { flexDirection: 'row', gap: 10, height: 230 },
+  bento: { flexDirection: 'row', gap: 10, height: 160 },
   food: {
     flex: 1.1,
     borderRadius: 20,
@@ -309,9 +333,8 @@ const s = StyleSheet.create({
     padding: 14,
     alignItems: 'flex-start',
     justifyContent: 'flex-end',
-    overflow: 'hidden',
   },
-  burger: { position: 'absolute', top: 10, alignSelf: 'center', width: 130, height: 130 },
+  burger: { position: 'absolute', top: 6, alignSelf: 'center', width: 144, height: 118 },
   foodTitle: {
     fontFamily: fontFamily.display,
     fontSize: 18,
@@ -327,16 +350,53 @@ const s = StyleSheet.create({
     backgroundColor: visual.fill,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
+    gap: 0,
+    paddingLeft: 6,
+    paddingRight: 10,
   },
+  tileArt: { width: 76, height: 75, alignItems: 'center', justifyContent: 'center' },
   tileLabel: {
     flex: 1,
     fontFamily: fontFamily.display,
     fontSize: 15,
-    lineHeight: 20,
+    lineHeight: 19,
     fontWeight: '700',
     letterSpacing: -0.2,
     color: visual.ink,
   },
 });
+
+/** Cidade e modo da conta (Pessoal ou empresa). */
+export function CityRow({
+  city,
+  mode,
+  onMode,
+}: {
+  city: string | null;
+  mode: string;
+  onMode?: () => void;
+}) {
+  return (
+    <View style={s.cityRow}>
+      {city ? (
+        <>
+          <Icon name="MapPin" size={14} color={visual.sub} />
+          <Text style={s.cityName}>{city}</Text>
+        </>
+      ) : null}
+      <Pressable
+        accessibilityRole={onMode ? 'button' : 'text'}
+        accessibilityLabel={`Conta: ${mode}`}
+        disabled={!onMode}
+        onPress={onMode}
+        hitSlop={8}
+        style={s.modePill}
+      >
+        <Text style={s.modeText}>
+          {mode}
+          {onMode ? ' ▾' : ''}
+        </Text>
+      </Pressable>
+    </View>
+  );
+}
