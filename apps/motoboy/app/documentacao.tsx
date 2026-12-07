@@ -15,7 +15,6 @@ import {
   ListGroup,
   ListItem,
   Text,
-  PaletteScope,
 } from '@motofreela/ui/native';
 import { DOCUMENT_LABELS } from '../src/onboarding';
 import { compressPhoto } from '../src/photo';
@@ -216,8 +215,8 @@ const styles = StyleSheet.create({
 /** Perfil e telas ligadas a ele ficam com a paleta de antes (fora do estilo 42a). */
 export default function Documentacao() {
   return (
-    <PaletteScope palette="padrao">
+    <>
       <DocumentacaoScreen />
-    </PaletteScope>
+    </>
   );
 }

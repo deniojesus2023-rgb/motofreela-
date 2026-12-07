@@ -22,7 +22,6 @@ import {
   Text,
   useInstallState,
   useTheme,
-  PaletteScope,
 } from '@motofreela/ui/native';
 import { useSoundPreference } from '../../src/sounds';
 import { pickAndUploadAvatar } from '../../src/avatar';
@@ -128,14 +127,17 @@ function PerfilScreen() {
 
   return (
     <Screen bottomInset={PARTNER_TAB_BAR_CLEARANCE}>
+      <Text variant="title1" style={styles.pageTitle} accessibilityRole="header">
+        Perfil
+      </Text>
       <View style={styles.head}>
         <Avatar
           url={profile.avatar_url}
           name={profile.full_name}
-          size={56}
-          radius={18}
+          size={64}
+          radius={32}
           busy={photoBusy}
-          ringColor={colors.bg}
+          tone="ring"
           onPress={() => void changePhoto()}
         />
         <View style={styles.headText}>
@@ -175,7 +177,7 @@ function PerfilScreen() {
                 ? openPublicPage(page.slug)
                 : router.push({ pathname: '/perfil-profissional', params: { publicar: '1' } })
             }
-            style={[styles.preview, { backgroundColor: colors.primarySoft }]}
+            style={[styles.preview, { backgroundColor: colors.fill }]}
           >
             <View style={styles.previewTop}>
               <Text variant="caption" color={palette.ink} style={styles.caps}>
@@ -398,6 +400,7 @@ const initials = (n: string) =>
     .join('');
 
 const styles = StyleSheet.create({
+  pageTitle: { marginTop: 8 },
   flex: { flex: 1, gap: 2 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 16 },
   headText: { flex: 1, gap: 6, alignItems: 'flex-start' },
@@ -432,8 +435,8 @@ const styles = StyleSheet.create({
 /** Perfil e telas ligadas a ele ficam com a paleta de antes (fora do estilo 42a). */
 export default function Perfil() {
   return (
-    <PaletteScope palette="padrao">
+    <>
       <PerfilScreen />
-    </PaletteScope>
+    </>
   );
 }

@@ -35,21 +35,21 @@ const INK = palette.graphite;
 
 const THEMES = {
   light: {
-    bg: '#F7F7F5',
-    ink: INK,
-    text2: '#474B47',
-    mute: '#747974',
-    surface: '#FFFFFF',
-    border: '#E3E7E0',
-    focus: INK,
-    key: '#ECEEEA',
-    stroke: '#E6E9E2',
-    disabledBg: '#E3E7E0',
-    dotDone: INK,
-    dotNext: '#E3E7E0',
-    googleBg: '#FFFFFF',
-    googleFg: INK,
-    appleBg: INK,
+    bg: '#FFFFFF',
+    ink: '#3B463C',
+    text2: '#687269',
+    mute: '#687269',
+    surface: '#F5F7F3',
+    border: '#F5F7F3',
+    focus: palette.green,
+    key: '#F5F7F3',
+    stroke: '#EBEEE8',
+    disabledBg: '#EBEEE8',
+    dotDone: palette.green,
+    dotNext: '#EBEEE8',
+    googleBg: '#F5F7F3',
+    googleFg: '#3B463C',
+    appleBg: '#3B463C',
     appleFg: '#FFFFFF',
   },
   dark: {
@@ -279,9 +279,12 @@ function BrandShell({
   return (
     <SafeAreaView edges={['top', 'bottom']} style={[styles.flex, { backgroundColor: t.bg }]}>
       <StatusBar style={variant === 'dark' ? 'light' : 'dark'} />
-      <View style={[StyleSheet.absoluteFill, styles.clip]} pointerEvents="none">
-        <BrandBackdrop variant={variant} size={backdropSize} top={backdropTop} />
-      </View>
+      {/* No claro (visual novo) a tela é limpa: sem o símbolo grande e com o conteúdo no topo. */}
+      {variant === 'dark' ? (
+        <View style={[StyleSheet.absoluteFill, styles.clip]} pointerEvents="none">
+          <BrandBackdrop variant={variant} size={backdropSize} top={backdropTop} />
+        </View>
+      ) : null}
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -292,8 +295,17 @@ function BrandShell({
             {step ? <StepDots step={step} total={3} variant={variant} /> : badge}
           </View>
         ) : null}
-        <View style={styles.flex} />
-        <View style={[styles.bottom, { gap, paddingBottom: bottomPad }]}>{children}</View>
+        {variant === 'dark' ? <View style={styles.flex} /> : null}
+        <View
+          style={[
+            styles.bottom,
+            { gap, paddingBottom: bottomPad },
+            variant === 'light' && styles.topPad,
+          ]}
+        >
+          {children}
+        </View>
+        {variant === 'dark' ? null : <View style={styles.flex} />}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -849,6 +861,7 @@ const styles = StyleSheet.create({
   badge: { backgroundColor: LIME, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   badgeText: { fontFamily: fontFamily.bodySemibold, fontSize: 12, color: INK },
   bottom: { paddingHorizontal: 20 },
+  topPad: { paddingTop: 16 },
   welcomeHead: { gap: 12, paddingHorizontal: 4 },
   heading: { gap: 8, paddingHorizontal: 4 },
   h: { fontFamily: fontFamily.display },

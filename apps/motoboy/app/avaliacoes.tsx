@@ -12,7 +12,6 @@ import {
   Skeleton,
   Text,
   useTheme,
-  PaletteScope,
 } from '@motofreela/ui/native';
 import { supabase } from '../src/supabase';
 import { goBack } from '../src/nav';
@@ -198,8 +197,8 @@ const styles = StyleSheet.create({
 /** Perfil e telas ligadas a ele ficam com a paleta de antes (fora do estilo 42a). */
 export default function Avaliacoes() {
   return (
-    <PaletteScope palette="padrao">
+    <>
       <AvaliacoesScreen />
-    </PaletteScope>
+    </>
   );
 }

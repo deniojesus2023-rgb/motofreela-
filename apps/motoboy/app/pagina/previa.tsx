@@ -3,15 +3,7 @@ import { Image, Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@motofreela/auth';
 import { palette } from '@motofreela/ui';
-import {
-  Button,
-  Icon,
-  IconButton,
-  Logo,
-  Skeleton,
-  Text,
-  PaletteScope,
-} from '@motofreela/ui/native';
+import { Button, Icon, IconButton, Logo, Skeleton, Text } from '@motofreela/ui/native';
 import { supabase } from '../../src/supabase';
 import { brl, initials } from '../../src/work';
 import { pageUrl, PUBLIC_HOST, useMyPage } from '../../src/page';
@@ -233,8 +225,8 @@ const styles = StyleSheet.create({
 /** Perfil e telas ligadas a ele ficam com a paleta de antes (fora do estilo 42a). */
 export default function Previa() {
   return (
-    <PaletteScope palette="padrao">
+    <>
       <PreviaScreen />
-    </PaletteScope>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { NC_PREFS, useAuth, useNotificationPrefs } from '@motofreela/auth';
-import { NotificationPrefsScreen, PushPromptCard, PaletteScope } from '@motofreela/ui/native';
+import { NotificationPrefsScreen, PushPromptCard } from '@motofreela/ui/native';
 import { goBack } from '../src/nav';
 import { enableWebPush } from '../src/push';
 import { supabase } from '../src/supabase';
@@ -30,8 +30,8 @@ function PreferenciasNotificacaoScreen() {
 /** Perfil e telas ligadas a ele ficam com a paleta de antes (fora do estilo 42a). */
 export default function PreferenciasNotificacao() {
   return (
-    <PaletteScope palette="padrao">
+    <>
       <PreferenciasNotificacaoScreen />
-    </PaletteScope>
+    </>
   );
 }

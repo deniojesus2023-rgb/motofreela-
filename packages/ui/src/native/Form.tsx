@@ -202,7 +202,7 @@ export function Checkbox({
 
 // ─── Progresso e destaques ──────────────────────────────────────────────────
 
-/** Barra de etapas segmentada (C2/C3): concluídas em grafite, atual em limão. */
+/** Barra de etapas segmentada: concluídas e atual em limão, as próximas em cinza. */
 export function StepProgress({
   total,
   current,
@@ -222,8 +222,7 @@ export function StepProgress({
           style={[
             styles.progressSeg,
             {
-              backgroundColor:
-                i < d ? colors.text : i === current - 1 ? palette.lime : colors.inputBorder,
+              backgroundColor: i < d || i === current - 1 ? palette.lime : colors.inputBorder,
             },
           ]}
         />

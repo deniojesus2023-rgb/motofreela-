@@ -19,7 +19,6 @@ import {
   Segmented,
   Skeleton,
   Text,
-  PaletteScope,
 } from '@motofreela/ui/native';
 import { supabase } from '../../src/supabase';
 import { initials } from '../../src/work';
@@ -323,8 +322,8 @@ const styles = StyleSheet.create({
 /** Perfil e telas ligadas a ele ficam com a paleta de antes (fora do estilo 42a). */
 export default function Cartao() {
   return (
-    <PaletteScope palette="padrao">
+    <>
       <CartaoScreen />
-    </PaletteScope>
+    </>
   );
 }
