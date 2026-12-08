@@ -124,6 +124,55 @@ export type Database = {
           },
         ];
       };
+      campaign_activations: {
+        Row: {
+          activated_at: string;
+          campaign_id: string;
+          courier_id: string;
+          done_at: string | null;
+          ends_at: string;
+          id: string;
+          near_sent_at: string | null;
+          round: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          activated_at?: string;
+          campaign_id: string;
+          courier_id: string;
+          done_at?: string | null;
+          ends_at: string;
+          id?: string;
+          near_sent_at?: string | null;
+          round: string;
+        };
+        Update: {
+          activated_at?: string;
+          campaign_id?: string;
+          courier_id?: string;
+          done_at?: string | null;
+          ends_at?: string;
+          id?: string;
+          near_sent_at?: string | null;
+          round?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'campaign_activations_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'campaign_activations_courier_id_fkey';
+            columns: ['courier_id'];
+            isOneToOne: false;
+            referencedRelation: 'couriers';
+            referencedColumns: ['profile_id'];
+          },
+        ];
+      };
       campaign_bonus_payouts: {
         Row: {
           amount: number;
@@ -187,6 +236,36 @@ export type Database = {
           },
         ];
       };
+      campaign_notices: {
+        Row: {
+          campaign_id: string;
+          recipients: number;
+          round: string;
+          sent_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          campaign_id: string;
+          recipients?: number;
+          round: string;
+          sent_at?: string;
+        };
+        Update: {
+          campaign_id?: string;
+          recipients?: number;
+          round?: string;
+          sent_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'campaign_notices_campaign_id_fkey';
+            columns: ['campaign_id'];
+            isOneToOne: false;
+            referencedRelation: 'campaigns';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       campaign_rewards: {
         Row: {
           amount: number;
@@ -200,6 +279,7 @@ export type Database = {
           prize: string | null;
           related_id: string | null;
           release_at: string;
+          round: string | null;
           status: string;
           tier: number;
           updated_at: string;
@@ -218,6 +298,7 @@ export type Database = {
           prize?: string | null;
           related_id?: string | null;
           release_at?: string;
+          round?: string | null;
           status?: string;
           tier: number;
           updated_at?: string;
@@ -235,6 +316,7 @@ export type Database = {
           prize?: string | null;
           related_id?: string | null;
           release_at?: string;
+          round?: string | null;
           status?: string;
           tier?: number;
           updated_at?: string;
@@ -297,6 +379,7 @@ export type Database = {
           rules: string | null;
           starts_at: string;
           status: string;
+          ui: NonNullable<Json>;
           updated_at: string;
         };
         ComputedFields: never;
@@ -318,6 +401,7 @@ export type Database = {
           rules?: string | null;
           starts_at?: string;
           status?: string;
+          ui?: NonNullable<Json>;
           updated_at?: string;
         };
         Update: {
@@ -338,6 +422,7 @@ export type Database = {
           rules?: string | null;
           starts_at?: string;
           status?: string;
+          ui?: NonNullable<Json>;
           updated_at?: string;
         };
         Relationships: [
@@ -4035,6 +4120,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_campaign_days: { Args: { p_campaign: string }; Returns: Json };
       admin_campaign_duplicate: {
         Args: { p_id: string };
         Returns: {
@@ -4055,6 +4141,7 @@ export type Database = {
           rules: string | null;
           starts_at: string;
           status: string;
+          ui: NonNullable<Json>;
           updated_at: string;
         };
         SetofOptions: {
@@ -4111,6 +4198,7 @@ export type Database = {
           rules: string | null;
           starts_at: string;
           status: string;
+          ui: NonNullable<Json>;
           updated_at: string;
         };
         SetofOptions: {
@@ -4140,6 +4228,7 @@ export type Database = {
           rules: string | null;
           starts_at: string;
           status: string;
+          ui: NonNullable<Json>;
           updated_at: string;
         };
         SetofOptions: {
@@ -4406,6 +4495,7 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: number;
       };
+      campaigns_notice_tick: { Args: Record<PropertyKey, never>; Returns: number };
       campaigns_tick: { Args: Record<PropertyKey, never>; Returns: number };
       cancel_shift: {
         Args: { p_reason?: string; p_shift: string };
@@ -4498,6 +4588,7 @@ export type Database = {
         Args: { p_order_id: string; p_provider_ref: string };
         Returns: undefined;
       };
+      courier_campaign_activate: { Args: { p_campaign: string }; Returns: Json };
       courier_campaigns: { Args: Record<PropertyKey, never>; Returns: Json };
       courier_catalog: {
         Args: { p_city: string; p_lat?: number; p_lng?: number };

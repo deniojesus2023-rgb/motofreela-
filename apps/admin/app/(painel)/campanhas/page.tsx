@@ -11,7 +11,13 @@ import { Sheet } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { DataTable, ErrorNote, Page, PageHeader } from '@/components/page';
 import { brl, useRpc } from '@/lib/admin';
-import { brlInput, parseBrl, photoUrl, uploadCampaignBanner } from '@/lib/media';
+import {
+  brlInput,
+  parseBrl,
+  photoUrl,
+  uploadCampaignBanner,
+  uploadHomeBannerArt,
+} from '@/lib/media';
 import { BannerEditor } from '@/components/banner-editor';
 
 type Kind = 'boas_vindas' | 'indicacao' | 'desafio' | 'bonus_entrega';
@@ -32,11 +38,52 @@ interface Config {
   paid_by?: 'cliente' | 'plataforma' | 'ambos';
   platform_amount?: number;
   weekly_cap?: number;
+  metric?: 'entregas' | 'ganhos';
+  goal_amount?: number;
+  opt_in?: boolean;
+  repeat_days?: number[];
+  day_start?: string;
+  day_end?: string;
+  activate_until?: string | null;
+  slots?: number | null;
+  daily_budget?: number | null;
+  pay_now?: boolean;
   triggers?: {
     schedule?: { days: number[]; start: string; end: string }[];
     rain?: boolean;
     demand?: boolean;
   };
+}
+/** Textos, imagens e avisos do desafio. Dá para mudar a qualquer hora, mesmo no ar. */
+interface Ui {
+  kicker?: string;
+  cta_label?: string;
+  active_label?: string;
+  confirm_title?: string;
+  confirm_text?: string;
+  success_title?: string;
+  success_text?: string;
+  success_image?: string | null;
+  notify_at?: string | null;
+  notify_title?: string;
+  notify_body?: string;
+  activated_title?: string;
+  activated_body?: string;
+  near_left?: number | null;
+  near_title?: string;
+  near_body?: string;
+  done_title?: string;
+  done_body?: string;
+}
+interface DayRow {
+  round: string;
+  activated: number;
+  done: number;
+  amount: number;
+  paid: number;
+  in_review: number;
+  notice_sent_at: string | null;
+  notice_recipients: number | null;
 }
 interface Campaign {
   id?: string;
@@ -50,6 +97,7 @@ interface Campaign {
   ends_at: string | null;
   budget: number;
   config: Config;
+  ui?: Ui;
   banner_title: string;
   banner_text: string | null;
   banner_image: string | null;
@@ -114,7 +162,10 @@ const KIND: Record<Kind, { label: string; hint: string }> = {
     label: 'Indique e ganhe',
     hint: 'O indicado atinge metas e os dois ganham na carteira.',
   },
-  desafio: { label: 'Desafio', hint: 'X entregas no período da campanha valem R$ ou prêmio.' },
+  desafio: {
+    label: 'Desafio',
+    hint: 'Meta de entregas ou de ganhos (por dia ou no período) vale R$. Pode pedir para ativar.',
+  },
   bonus_entrega: {
     label: 'Bônus por entrega',
     hint: 'R$ a mais por entrega em horário, chuva ou alta demanda.',
@@ -173,16 +224,50 @@ const TEMPLATES: Record<Kind, Omit<Campaign, 'city_id'>> = {
       'O indicado informa seu código no cadastro. Valem entregas concluídas com o código do cliente em até 60 dias. Até 5 indicações pagas por pessoa. O valor cai na carteira 7 dias após cada meta.',
   },
   desafio: {
-    name: 'Desafio do fim de semana',
+    name: 'Bônus de hoje · seg a sex',
     kind: 'desafio',
     starts_at: '',
     ends_at: null,
-    budget: 500,
-    config: { deliveries: 30, amount: 35 },
-    banner_title: '30 entregas no fim de semana = R$ 35',
-    banner_text: 'Bateu a meta, o bônus cai na carteira.',
+    budget: 3000,
+    config: {
+      metric: 'entregas',
+      deliveries: 15,
+      amount: 15,
+      opt_in: true,
+      repeat_days: [1, 2, 3, 4, 5],
+      day_start: '00:00',
+      day_end: '23:59',
+      activate_until: '18:00',
+      slots: 30,
+      daily_budget: 300,
+      pay_now: true,
+    },
+    ui: {
+      kicker: 'Bônus de hoje',
+      cta_label: 'Ativar bônus',
+      active_label: 'Bônus ativado',
+      confirm_title: 'Ativar o bônus de hoje?',
+      confirm_text:
+        'Faça {meta} até {fim} e ganhe {premio} na carteira. Só contam as entregas feitas depois de ativar.',
+      success_title: 'Bateu a meta!',
+      success_text: '{premio} já está na sua carteira. Amanhã tem mais.',
+      success_image: null,
+      notify_at: '08:00',
+      notify_title: 'Bônus de hoje: {meta} = {premio}',
+      notify_body: 'Ative até 18h00 no app e comece a contar.',
+      activated_title: 'Bônus ativado!',
+      activated_body: 'Faça {meta} até {fim} e ganhe {premio}.',
+      near_left: 3,
+      near_title: 'Falta pouco!',
+      near_body: 'Só mais {faltam} para ganhar {premio}.',
+      done_title: 'Bateu! {premio} na carteira',
+      done_body: 'Parabéns, o valor já está na sua carteira.',
+    },
+    banner_title: '15 entregas hoje = R$ 15 de bônus',
+    banner_text: 'Ative no app, bata a meta e o bônus cai na hora.',
     banner_image: null,
-    rules: 'Valem entregas concluídas com o código do cliente dentro do período da campanha.',
+    rules:
+      'Vale de segunda a sexta. Ative até 18h e conte só as entregas concluídas depois de ativar, com o código do cliente. Vagas limitadas por dia. Um prêmio por dia por entregador.',
   },
   bonus_entrega: {
     name: 'Bônus de pico, chuva e alta demanda',
@@ -365,6 +450,7 @@ function Editor({
   const closed = value.status === 'encerrada';
   const set = (p: Partial<Campaign>) => setC((x) => ({ ...x, ...p }));
   const setCfg = (p: Partial<Config>) => setC((x) => ({ ...x, config: { ...x.config, ...p } }));
+  const setUi = (p: Partial<Ui>) => setC((x) => ({ ...x, ui: { ...(x.ui ?? {}), ...p } }));
 
   const run = async (key: string, fn: () => PromiseLike<{ data: unknown; error: unknown }>) => {
     setBusy(key);
@@ -430,8 +516,8 @@ function Editor({
       <div className="flex flex-col gap-4">
         {locked ? (
           <p className="rounded-xl bg-lime-soft px-3 py-2 text-sm">
-            Campanha no ar: dá para mudar textos, banner, fim e teto. Para mudar metas e valores,
-            pause antes.
+            Campanha no ar: dá para mudar textos, imagens, avisos, fim e teto. Para mudar metas e
+            valores, pause antes.
           </p>
         ) : null}
         {closed ? (
@@ -441,6 +527,11 @@ function Editor({
         ) : null}
 
         {value.id && c.kind === 'bonus_entrega' ? <BonusSummary campaign={value} /> : null}
+        {value.id &&
+        c.kind === 'desafio' &&
+        (value.config.opt_in || value.config.repeat_days?.length) ? (
+          <DaysReport campaign={value} />
+        ) : null}
         {value.id && c.kind !== 'bonus_entrega' ? (
           <Rewards campaign={value} onChanged={() => onSaved(null)} />
         ) : null}
@@ -494,6 +585,13 @@ function Editor({
           <RulesEditor kind={c.kind} cfg={c.config} setCfg={setCfg} disabled={locked} />
         </Card>
 
+        {c.kind === 'desafio' ? (
+          <>
+            <ActivationCard c={c} setUi={setUi} />
+            <NoticesCard c={c} setUi={setUi} />
+          </>
+        ) : null}
+
         <Card className="flex flex-col gap-3 p-4">
           <div className="font-semibold">Banner no app Parceiro</div>
           <BannerPreview c={c} />
@@ -524,6 +622,7 @@ function Editor({
                   {c.banner_image ? 'Trocar imagem' : 'Imagem do banner (opcional)'}
                   <input
                     type="file"
+                    aria-label="Imagem do banner"
                     accept="image/*,.heic,.heif,.avif,.webp"
                     className="hidden"
                     onChange={(e) => {
@@ -712,8 +811,9 @@ function Rewards({ campaign, onChanged }: { campaign: Campaign; onChanged: () =>
       <ErrorNote message={error ?? err} />
       {rows.length === 0 ? (
         <p className="text-sm text-fg-secondary">
-          Nenhum prêmio ainda. Prêmios em dinheiro caem na carteira 7 dias depois da meta (para dar
-          tempo de checar fraude).
+          {campaign.config.pay_now
+            ? 'Nenhum prêmio ainda. O valor cai na carteira assim que o entregador bate a meta.'
+            : 'Nenhum prêmio ainda. Prêmios em dinheiro caem na carteira 7 dias depois da meta (para dar tempo de checar fraude).'}
         </p>
       ) : (
         <ul className="flex flex-col divide-y divide-hairline">
@@ -880,24 +980,149 @@ function RulesEditor({
     );
   }
   if (kind === 'desafio') {
+    const metric = cfg.metric ?? 'entregas';
+    const days = cfg.repeat_days ?? [];
+    const repeats = days.length > 0;
     return (
-      <fieldset disabled={disabled} className="grid grid-cols-2 gap-3">
-        <Input
-          label="Meta de entregas no período"
-          value={String(cfg.deliveries ?? '')}
-          onChange={(e) => setCfg({ deliveries: int(e.target.value) })}
-        />
-        <Input
-          label="Prêmio em R$"
-          value={brlInput(cfg.amount)}
-          onChange={(e) => setCfg({ amount: parseBrl(e.target.value) ?? 0 })}
-        />
-        <div className="col-span-2">
+      <fieldset disabled={disabled} className="flex flex-col gap-4" data-testid="regras-desafio">
+        <Field label="A meta é por">
+          <div className="flex flex-wrap gap-2">
+            <Pill on={metric === 'entregas'} onClick={() => setCfg({ metric: 'entregas' })}>
+              Número de entregas
+            </Pill>
+            <Pill on={metric === 'ganhos'} onClick={() => setCfg({ metric: 'ganhos' })}>
+              Valor ganho em R$
+            </Pill>
+          </div>
+        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          {metric === 'entregas' ? (
+            <Input
+              label={repeats ? 'Meta de entregas por dia' : 'Meta de entregas no período'}
+              value={String(cfg.deliveries ?? '')}
+              onChange={(e) => setCfg({ deliveries: int(e.target.value) })}
+            />
+          ) : (
+            <Input
+              label={repeats ? 'Meta de ganhos por dia (R$)' : 'Meta de ganhos no período (R$)'}
+              helper="Soma do que o entregador recebe nas entregas (frete + bônus)."
+              value={brlInput(cfg.goal_amount)}
+              onChange={(e) => setCfg({ goal_amount: parseBrl(e.target.value) ?? 0 })}
+            />
+          )}
+          <Input
+            label="Prêmio em R$"
+            value={brlInput(cfg.amount)}
+            onChange={(e) => setCfg({ amount: parseBrl(e.target.value) ?? 0 })}
+          />
+        </div>
+        {metric === 'entregas' ? (
           <ProfitHint
             kind={kind}
             tiers={[{ deliveries: cfg.deliveries ?? 0, amount: cfg.amount ?? 0 }]}
           />
-        </div>
+        ) : null}
+
+        <Field label="Repetir nos dias">
+          <div className="flex flex-wrap gap-1">
+            {DAYS.map((d, k) => (
+              <Pill
+                key={d}
+                on={days.includes(k)}
+                onClick={() =>
+                  setCfg({
+                    repeat_days: days.includes(k)
+                      ? days.filter((y) => y !== k)
+                      : [...days, k].sort((a, b) => a - b),
+                  })
+                }
+              >
+                {d}
+              </Pill>
+            ))}
+          </div>
+          <span className="text-caption text-fg-secondary">
+            {repeats
+              ? 'Cada dia marcado é uma rodada nova: a contagem zera e o entregador pode ganhar de novo.'
+              : 'Sem dias marcados, vale uma meta só para todo o período da campanha.'}
+          </span>
+        </Field>
+        {repeats ? (
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              type="time"
+              label="Vale a partir de"
+              value={cfg.day_start ?? '00:00'}
+              onChange={(e) => setCfg({ day_start: e.target.value || '00:00' })}
+            />
+            <Input
+              type="time"
+              label="Até"
+              value={cfg.day_end ?? '23:59'}
+              onChange={(e) => setCfg({ day_end: e.target.value || '23:59' })}
+            />
+          </div>
+        ) : null}
+
+        <label className="flex items-start gap-3 rounded-xl bg-bg p-3">
+          <input
+            type="checkbox"
+            className="mt-1 size-4 accent-graphite"
+            checked={!!cfg.opt_in}
+            onChange={(e) => setCfg({ opt_in: e.target.checked })}
+          />
+          <span>
+            <span className="block font-semibold">O entregador precisa ativar para participar</span>
+            <span className="text-sm text-fg-secondary">
+              Aparece um botão no Início do app. Só contam as entregas feitas depois de ativar.
+            </span>
+          </span>
+        </label>
+        {cfg.opt_in ? (
+          <div className="grid grid-cols-2 gap-3">
+            <Input
+              type="time"
+              label="Prazo para ativar (opcional)"
+              helper="Depois desse horário o botão some."
+              value={cfg.activate_until ?? ''}
+              onChange={(e) => setCfg({ activate_until: e.target.value || null })}
+            />
+            <Input
+              label={repeats ? 'Vagas por dia (opcional)' : 'Vagas (opcional)'}
+              helper="Deixe vazio para sem limite."
+              value={cfg.slots ? String(cfg.slots) : ''}
+              onChange={(e) => setCfg({ slots: int(e.target.value) || null })}
+            />
+          </div>
+        ) : null}
+        {repeats ? (
+          <Input
+            label="Teto por dia (R$, opcional)"
+            helper={
+              cfg.opt_in
+                ? 'Quando os prêmios possíveis do dia chegam no teto, as ativações fecham.'
+                : 'Limite de prêmios pagos por dia.'
+            }
+            value={cfg.daily_budget ? brlInput(cfg.daily_budget) : ''}
+            onChange={(e) => setCfg({ daily_budget: parseBrl(e.target.value) || null })}
+          />
+        ) : null}
+        <label className="flex items-start gap-3 rounded-xl bg-bg p-3">
+          <input
+            type="checkbox"
+            className="mt-1 size-4 accent-graphite"
+            checked={!!cfg.pay_now}
+            onChange={(e) => setCfg({ pay_now: e.target.checked })}
+          />
+          <span>
+            <span className="block font-semibold">Pagar na hora</span>
+            <span className="text-sm text-fg-secondary">
+              Bateu a meta, o valor cai na carteira na mesma hora. Desmarcado, espera 7 dias para
+              conferir fraude.
+            </span>
+          </span>
+        </label>
+        <CostHint cfg={cfg} />
       </fieldset>
     );
   }
@@ -1090,5 +1315,418 @@ function BannerPreview({ c }: { c: Campaign }) {
         </div>
       </div>
     </div>
+  );
+}
+
+const brlText = (v: number) =>
+  `R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+/** Mesmas variáveis que o banco troca nos avisos ({meta}, {premio}, {feito}, {faltam}, {fim}). */
+function fillText(text: string, c: Campaign, done = 0) {
+  const cfg = c.config;
+  const ganhos = cfg.metric === 'ganhos';
+  const goal = ganhos ? (cfg.goal_amount ?? 0) : (cfg.deliveries ?? 0);
+  const left = Math.max(0, goal - done);
+  const end = cfg.repeat_days?.length ? (cfg.day_end ?? '23:59') : null;
+  return text
+    .replaceAll('{meta}', ganhos ? brlText(goal) : `${goal} entregas`)
+    .replaceAll('{premio}', cfg.prize?.trim() || brlText(cfg.amount ?? 0))
+    .replaceAll('{feito}', ganhos ? brlText(done) : String(done))
+    .replaceAll(
+      '{faltam}',
+      ganhos ? brlText(left) : `${left} ${left === 1 ? 'entrega' : 'entregas'}`,
+    )
+    .replaceAll('{fim}', end ? end.replace(':', 'h') : 'o fim da campanha');
+}
+
+/** Quanto a campanha pode custar por dia e no total. */
+function CostHint({ cfg }: { cfg: Config }) {
+  const amount = cfg.amount ?? 0;
+  const perDay = cfg.daily_budget || (cfg.slots ? cfg.slots * amount : null) || null;
+  return (
+    <p className="text-sm text-fg-secondary">
+      {cfg.repeat_days?.length
+        ? perDay
+          ? `Custo máximo por dia: ${brl(perDay)}. O teto da campanha continua valendo no total.`
+          : 'Sem vagas nem teto por dia: o custo é limitado só pelo teto da campanha.'
+        : `Cada entregador ganha ${brl(amount)} uma vez no período.`}
+    </p>
+  );
+}
+
+function TextArea({
+  label,
+  value,
+  max,
+  onChange,
+  placeholder,
+}: {
+  label: string;
+  value: string | undefined;
+  max: number;
+  onChange: (v: string) => void;
+  placeholder?: string;
+}) {
+  return (
+    <Field label={label}>
+      <textarea
+        rows={2}
+        maxLength={max}
+        aria-label={label}
+        placeholder={placeholder}
+        className="rounded-sm-plus border border-input-border bg-surface p-3 text-sm"
+        value={value ?? ''}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </Field>
+  );
+}
+
+const VARS_HINT =
+  'Use {meta}, {premio}, {feito}, {faltam} e {fim} para o app trocar pelos valores (ex.: "Faltam {faltam}").';
+
+/** Card de ativação no app do entregador: botão, confirmação e comemoração com imagem. */
+function ActivationCard({ c, setUi }: { c: Campaign; setUi: (p: Partial<Ui>) => void }) {
+  const { client } = useAuth();
+  const ui = c.ui ?? {};
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const pick = async (f: File) => {
+    setBusy(true);
+    setErr(null);
+    try {
+      setUi({ success_image: await uploadHomeBannerArt(client, f) });
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Não foi possível enviar a imagem.');
+    }
+    setBusy(false);
+  };
+  const img = photoUrl(ui.success_image);
+  return (
+    <Card className="flex flex-col gap-3 p-4" data-testid="campanha-ativacao">
+      <div className="flex items-baseline justify-between gap-2">
+        <div className="font-semibold">Botão e textos no app</div>
+        <span className="text-caption text-fg-secondary">Dá para mudar mesmo no ar</span>
+      </div>
+      <ActivationPreview c={c} />
+      <div className="grid grid-cols-3 gap-3">
+        <Input
+          label="Etiqueta do card"
+          maxLength={24}
+          placeholder="Bônus de hoje"
+          value={ui.kicker ?? ''}
+          onChange={(e) => setUi({ kicker: e.target.value })}
+        />
+        <Input
+          label="Texto do botão"
+          maxLength={24}
+          placeholder="Ativar"
+          value={ui.cta_label ?? ''}
+          onChange={(e) => setUi({ cta_label: e.target.value })}
+        />
+        <Input
+          label="Texto depois de ativar"
+          maxLength={24}
+          placeholder="Ativado"
+          value={ui.active_label ?? ''}
+          onChange={(e) => setUi({ active_label: e.target.value })}
+        />
+      </div>
+      <Input
+        label="Título da confirmação"
+        maxLength={60}
+        placeholder="Ativar esta promoção?"
+        value={ui.confirm_title ?? ''}
+        onChange={(e) => setUi({ confirm_title: e.target.value })}
+      />
+      <TextArea
+        label="Texto da confirmação"
+        max={400}
+        placeholder="Faça {meta} até {fim} e ganhe {premio}. Só contam as entregas depois de ativar."
+        value={ui.confirm_text}
+        onChange={(v) => setUi({ confirm_text: v })}
+      />
+      <div className="font-semibold">Comemoração ao bater a meta</div>
+      <Input
+        label="Título da comemoração"
+        maxLength={60}
+        placeholder="Bateu a meta!"
+        value={ui.success_title ?? ''}
+        onChange={(e) => setUi({ success_title: e.target.value })}
+      />
+      <TextArea
+        label="Texto da comemoração"
+        max={200}
+        placeholder="{premio} já está na sua carteira."
+        value={ui.success_text}
+        onChange={(v) => setUi({ success_text: v })}
+      />
+      <div className="flex flex-wrap items-center gap-3">
+        {img ? (
+          <img
+            src={img}
+            alt=""
+            className="size-20 rounded-xl bg-fill object-contain"
+            data-testid="comemoracao-imagem"
+          />
+        ) : null}
+        <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-hairline px-3 text-sm font-semibold">
+          <Upload className="size-4" />{' '}
+          {busy ? 'Enviando…' : img ? 'Trocar imagem' : 'Imagem da comemoração (opcional)'}
+          <input
+            type="file"
+            aria-label="Imagem da comemoração"
+            accept="image/png,image/*,.webp"
+            className="hidden"
+            disabled={busy}
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) void pick(f);
+            }}
+          />
+        </label>
+        {img ? (
+          <Button variant="ghost" size="sm" onClick={() => setUi({ success_image: null })}>
+            <Trash2 /> Tirar imagem
+          </Button>
+        ) : null}
+      </div>
+      <span className="text-caption text-muted">
+        PNG com fundo transparente fica melhor (troféu, moto, dinheiro…). {VARS_HINT}
+      </span>
+      <ErrorNote message={err} />
+    </Card>
+  );
+}
+
+/** Avisos automáticos (push e central de avisos do app). */
+function NoticesCard({ c, setUi }: { c: Campaign; setUi: (p: Partial<Ui>) => void }) {
+  const ui = c.ui ?? {};
+  const daily = !!c.config.repeat_days?.length;
+  const row = (
+    key: 'notify' | 'activated' | 'near' | 'done',
+    title: string,
+    hint: string,
+    phT: string,
+    phB: string,
+  ) => (
+    <div className="flex flex-col gap-2 rounded-xl bg-bg p-3">
+      <div>
+        <div className="font-semibold">{title}</div>
+        <div className="text-caption text-fg-secondary">{hint}</div>
+      </div>
+      <Input
+        label={`${title} · título`}
+        maxLength={60}
+        placeholder={phT}
+        value={ui[`${key}_title`] ?? ''}
+        onChange={(e) => setUi({ [`${key}_title`]: e.target.value })}
+      />
+      <Input
+        label={`${title} · texto`}
+        maxLength={160}
+        placeholder={phB}
+        value={ui[`${key}_body`] ?? ''}
+        onChange={(e) => setUi({ [`${key}_body`]: e.target.value })}
+      />
+      {(ui[`${key}_title`] || ui[`${key}_body`]) && (
+        <div className="rounded-lg bg-surface px-3 py-2 text-sm">
+          <div className="font-semibold">{fillText(ui[`${key}_title`] || phT, c, 1)}</div>
+          <div className="text-fg-secondary">{fillText(ui[`${key}_body`] || phB, c, 1)}</div>
+        </div>
+      )}
+    </div>
+  );
+  return (
+    <Card className="flex flex-col gap-3 p-4" data-testid="campanha-avisos">
+      <div className="flex items-baseline justify-between gap-2">
+        <div className="font-semibold">Avisos automáticos</div>
+        <span className="text-caption text-fg-secondary">Notificação no celular</span>
+      </div>
+      <div className="flex flex-col gap-2 rounded-xl bg-bg p-3">
+        <div>
+          <div className="font-semibold">{daily ? 'Aviso do dia' : 'Aviso de lançamento'}</div>
+          <div className="text-caption text-fg-secondary">
+            {daily
+              ? 'Vai para os entregadores da cidade em cada dia marcado, no horário escolhido.'
+              : 'Vai para os entregadores da cidade no horário escolhido do primeiro dia.'}{' '}
+            Sem horário, sai na hora em que você ativar.
+          </div>
+        </div>
+        <Input
+          type="time"
+          label="Horário do aviso"
+          value={ui.notify_at ?? ''}
+          onChange={(e) => setUi({ notify_at: e.target.value || null })}
+        />
+        <Input
+          label="Aviso do dia · título"
+          maxLength={60}
+          placeholder={c.banner_title || 'Título do banner'}
+          value={ui.notify_title ?? ''}
+          onChange={(e) => setUi({ notify_title: e.target.value })}
+        />
+        <Input
+          label="Aviso do dia · texto"
+          maxLength={160}
+          placeholder={c.banner_text || 'Toque para ver como participar.'}
+          value={ui.notify_body ?? ''}
+          onChange={(e) => setUi({ notify_body: e.target.value })}
+        />
+      </div>
+      {c.config.opt_in
+        ? row(
+            'activated',
+            'Ao ativar',
+            'Confirma para o entregador que a contagem começou.',
+            'Bônus ativado!',
+            'Faça {meta} até {fim} e ganhe {premio}.',
+          )
+        : null}
+      <div className="flex flex-col gap-2">
+        {row(
+          'near',
+          'Falta pouco',
+          'Sai uma vez quando faltar o número abaixo para a meta.',
+          'Falta pouco!',
+          'Faltam só {faltam} para ganhar {premio}.',
+        )}
+        <Input
+          label={
+            c.config.metric === 'ganhos'
+              ? 'Avisar quando faltar (R$)'
+              : 'Avisar quando faltar (entregas)'
+          }
+          helper="Vazio: não manda esse aviso."
+          value={ui.near_left ? String(ui.near_left) : ''}
+          onChange={(e) => setUi({ near_left: int(e.target.value) || null })}
+        />
+      </div>
+      {row(
+        'done',
+        'Meta batida',
+        'Sai na hora em que o entregador bate a meta.',
+        'Meta batida: {premio}',
+        c.config.pay_now
+          ? 'O valor já está na sua carteira.'
+          : 'O valor cai na sua carteira em 7 dias.',
+      )}
+      <span className="text-caption text-muted">
+        Campos vazios usam o texto cinza de exemplo. {VARS_HINT}
+      </span>
+    </Card>
+  );
+}
+
+/** Como o card de ativação aparece no Início do app do entregador. */
+function ActivationPreview({ c }: { c: Campaign }) {
+  const ui = c.ui ?? {};
+  const img = photoUrl(c.banner_image);
+  const ganhos = c.config.metric === 'ganhos';
+  return (
+    <div
+      className="flex max-w-[360px] flex-col gap-3 rounded-[20px] border border-hairline bg-white p-4 text-graphite"
+      data-testid="previa-ativacao"
+    >
+      {img ? (
+        <img src={img} alt="" className="aspect-[5/2] w-full rounded-[14px] object-cover" />
+      ) : null}
+      <div className="flex flex-col gap-0.5">
+        <span className="text-[12px] font-bold uppercase tracking-wide text-[#3C8F2F]">
+          {ui.kicker || 'Bônus de hoje'}
+        </span>
+        <span className="font-display text-[17px] font-extrabold leading-tight">
+          {c.banner_title || 'Título da promoção'}
+        </span>
+        {c.banner_text ? <span className="text-sm text-muted">{c.banner_text}</span> : null}
+      </div>
+      <div className="flex items-center justify-between text-sm">
+        <span className="text-muted">
+          {ganhos
+            ? `${brlText(0)} de ${brlText(c.config.goal_amount ?? 0)}`
+            : `0 de ${c.config.deliveries ?? 0} entregas`}
+        </span>
+        {c.config.activate_until ? (
+          <span className="text-muted">Ative até {c.config.activate_until.replace(':', 'h')}</span>
+        ) : null}
+      </div>
+      {c.config.opt_in ? (
+        <span className="flex h-11 items-center justify-center rounded-[14px] bg-[#7ED957] font-bold text-graphite">
+          {ui.cta_label || 'Ativar'}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/** Relatório por dia: quantos ativaram, bateram e quanto foi pago. */
+function DaysReport({ campaign }: { campaign: Campaign }) {
+  const args = useMemo(() => ({ p_campaign: campaign.id! }), [campaign.id]);
+  const { data, error } = useRpc<DayRow[]>('admin_campaign_days', args, { refreshMs: 60_000 });
+  const rows = data ?? [];
+  const date = (d: string) =>
+    new Date(`${d}T12:00:00`).toLocaleDateString('pt-BR', {
+      weekday: 'short',
+      day: '2-digit',
+      month: '2-digit',
+    });
+  return (
+    <Card className="flex flex-col gap-3 p-4" data-testid="campanha-dias">
+      <div className="font-semibold">Resultado por dia</div>
+      <ErrorNote message={error} />
+      {rows.length === 0 ? (
+        <p className="text-sm text-fg-secondary">
+          Ainda sem movimento. Os números aparecem aqui no primeiro dia da campanha.
+        </p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="text-left text-caption text-fg-secondary">
+              <tr>
+                <th className="py-1.5 pr-3 font-semibold">Dia</th>
+                <th className="py-1.5 pr-3 font-semibold">Aviso</th>
+                {campaign.config.opt_in ? (
+                  <th className="py-1.5 pr-3 font-semibold">Ativaram</th>
+                ) : null}
+                <th className="py-1.5 pr-3 font-semibold">Bateram</th>
+                <th className="py-1.5 pr-3 font-semibold">Pago</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-hairline">
+              {rows.map((r) => (
+                <tr key={r.round}>
+                  <td className="py-2 pr-3 font-semibold capitalize">{date(r.round)}</td>
+                  <td className="py-2 pr-3 text-fg-secondary">
+                    {r.notice_sent_at
+                      ? `${new Date(r.notice_sent_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · ${r.notice_recipients ?? 0} pessoas`
+                      : '—'}
+                  </td>
+                  {campaign.config.opt_in ? <td className="py-2 pr-3">{r.activated}</td> : null}
+                  <td className="py-2 pr-3">
+                    {r.done}
+                    {r.in_review ? (
+                      <span className="text-caption text-warning-fg">
+                        {' '}
+                        · {r.in_review} em análise
+                      </span>
+                    ) : null}
+                  </td>
+                  <td className="py-2 pr-3">
+                    {brl(r.paid)}
+                    {Number(r.amount) > Number(r.paid) ? (
+                      <span className="text-caption text-fg-secondary">
+                        {' '}
+                        · {brl(Number(r.amount) - Number(r.paid))} a liberar
+                      </span>
+                    ) : null}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Card>
   );
 }

@@ -2,7 +2,16 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { palette } from '@motofreela/ui';
 import { Icon, Text, useCardShadow, useTheme, type IconName } from '@motofreela/ui/native';
-import { BONUS_REASON, KIND_LABEL, brl, campaignImage, tiersOf, type Campaign } from './campaigns';
+import {
+  BONUS_REASON,
+  KIND_LABEL,
+  blockText,
+  brl,
+  campaignImage,
+  roundProgress,
+  tiersOf,
+  type Campaign,
+} from './campaigns';
 import { Tile } from './Visual';
 
 const KIND_ICON: Record<Campaign['kind'], IconName> = {
@@ -33,9 +42,13 @@ export function PromoCard({ c }: { c: Campaign }) {
   const sub = live ? 'rgba(19,23,19,0.75)' : colors.textSecondary;
   const tiers = tiersOf(c);
   const next = tiers.find((t) => c.deliveries < t.deliveries);
-  const showBar = (c.kind === 'desafio' || c.kind === 'boas_vindas') && c.eligible && tiers.length;
+  const showBar =
+    !c.round && (c.kind === 'desafio' || c.kind === 'boas_vindas') && c.eligible && tiers.length;
+  const r = c.round;
   const goal = next ?? tiers[tiers.length - 1];
-  const kicker = live ? `Valendo agora · ${BONUS_REASON[c.bonus_now!]}` : KIND_LABEL[c.kind];
+  const kicker = live
+    ? `Valendo agora · ${BONUS_REASON[c.bonus_now!]}`
+    : c.ui?.kicker?.trim() || KIND_LABEL[c.kind];
   const text = live
     ? `+ ${brl(c.config.amount ?? 0)} por entrega concluída. Direto na carteira.`
     : c.banner_text;
@@ -94,6 +107,28 @@ export function PromoCard({ c }: { c: Campaign }) {
             {Math.min(c.deliveries, goal.deliveries)} de {goal.deliveries} entregas
             {next ? ` · faltam ${next.deliveries - c.deliveries}` : ' · meta batida'}
           </Text>
+        </View>
+      ) : null}
+      {r ? (
+        <View style={styles.progress} testID="promocao-rodada-resumo">
+          {r.done ? (
+            <Text style={[styles.progressText, { color: colors.text }]}>Meta batida hoje ✓</Text>
+          ) : r.counting && (r.activated_at || !r.opt_in) ? (
+            <>
+              <ProgressBar value={roundProgress(c).value} />
+              <Text style={[styles.progressText, { color: colors.text }]}>
+                {roundProgress(c).label} · {roundProgress(c).left}
+              </Text>
+            </>
+          ) : r.can_activate ? (
+            <Text style={[styles.progressText, { color: colors.text }]}>
+              Toque para {(c.ui?.cta_label?.trim() || 'ativar').toLowerCase()}
+            </Text>
+          ) : blockText(c) ? (
+            <Text style={[styles.progressText, { color: colors.textSecondary }]}>
+              {blockText(c)}
+            </Text>
+          ) : null}
         </View>
       ) : null}
     </Pressable>

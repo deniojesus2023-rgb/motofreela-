@@ -417,6 +417,177 @@ test('Campanhas: bônus por entrega mostra o que foi pago e deixa ajustar a chuv
   await expect(chuva.getByRole('button', { name: 'Voltar ao automático' })).toBeVisible();
 });
 
+test('Campanhas: bônus do dia com ativação, textos, imagem da comemoração e avisos', async ({
+  context,
+  page,
+}) => {
+  type Row = Record<string, any>; // campanhas simuladas
+  const calls = await mockSupabase(context, { uid: ADMIN, mfa: true }, (path, body) => {
+    if (path === 'profiles') return profile;
+    if (path === 'cities') return [{ id: 'c1', name: 'Mateus Leme' }];
+    if (path === 'rpc/admin_campaigns') return [];
+    if (path === 'rpc/admin_campaign_save') return { ...(body?.p as Row), id: 'k1' };
+    if (path === 'rpc/admin_campaign_days') return [];
+    return undefined;
+  });
+  await context.route('**/storage/v1/object/**', (r) =>
+    r.request().method() === 'POST'
+      ? r.fulfill({ json: { Key: 'food/banners/x.png' } })
+      : r.fulfill({ body: Buffer.alloc(0), contentType: 'image/png' }),
+  );
+  await page.goto('/campanhas/');
+  await page.getByRole('button', { name: 'Nova campanha' }).click();
+  await page.getByRole('button', { name: /Desafio/ }).click();
+
+  const regras = page.getByTestId('regras-desafio');
+  await expect(regras.getByRole('button', { name: 'Seg' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(regras.getByRole('button', { name: 'Dom' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await expect(regras.getByLabel('O entregador precisa ativar para participar')).toBeChecked();
+  await expect(regras.getByLabel('Pagar na hora')).toBeChecked();
+  await expect(regras.getByText('Custo máximo por dia: R$ 300,00', { exact: false })).toBeVisible();
+
+  // Meta por valor ganho em vez de entregas.
+  await regras.getByRole('button', { name: 'Valor ganho em R$' }).click();
+  await regras.getByLabel('Meta de ganhos por dia (R$)').fill('150,00');
+  await regras.getByLabel('Prêmio em R$').fill('50,00');
+  await regras.getByRole('button', { name: 'Sáb' }).click();
+  await regras.getByLabel('Prazo para ativar (opcional)').fill('17:00');
+
+  // Botão e textos aparecem na prévia.
+  const ativ = page.getByTestId('campanha-ativacao');
+  await ativ.getByLabel('Texto do botão').fill('Quero participar');
+  const previa = page.getByTestId('previa-ativacao');
+  await expect(previa.getByText('Quero participar')).toBeVisible();
+  await expect(previa.getByText('R$ 0,00 de R$ 150,00')).toBeVisible();
+  await expect(previa.getByText('Ative até 17h00')).toBeVisible();
+  await ativ.getByLabel('Título da comemoração').fill('Você bateu!');
+  const png = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 400;
+    c.height = 400;
+    c.getContext('2d')!.fillRect(100, 100, 200, 200);
+    return c.toDataURL('image/png').split(',')[1]!;
+  });
+  await page.getByLabel('Imagem da comemoração').setInputFiles({
+    name: 'trofeu.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(png, 'base64'),
+  });
+  await expect(ativ.getByTestId('comemoracao-imagem')).toBeVisible();
+
+  // Avisos com variáveis e prévia preenchida.
+  const avisos = page.getByTestId('campanha-avisos');
+  await avisos.getByLabel('Horário do aviso').fill('07:30');
+  await avisos.getByLabel('Falta pouco · texto').fill('Faltam {faltam} pra ganhar {premio}!');
+  await expect(avisos.getByText('Faltam R$ 149,00 pra ganhar R$ 50,00!')).toBeVisible();
+  await page.screenshot({
+    path: 'test-results/visual/admin-campanha-ativacao.png',
+    fullPage: true,
+  });
+
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect
+    .poll(() => calls.find((c) => c.path === 'rpc/admin_campaign_save')?.body?.p)
+    .toMatchObject({
+      kind: 'desafio',
+      config: {
+        metric: 'ganhos',
+        goal_amount: 150,
+        amount: 50,
+        opt_in: true,
+        pay_now: true,
+        repeat_days: [1, 2, 3, 4, 5, 6],
+        activate_until: '17:00',
+        slots: 30,
+        daily_budget: 300,
+      },
+      ui: {
+        cta_label: 'Quero participar',
+        success_title: 'Você bateu!',
+        notify_at: '07:30',
+        near_body: 'Faltam {faltam} pra ganhar {premio}!',
+      },
+    });
+  const saved = calls.find((c) => c.path === 'rpc/admin_campaign_save')?.body?.p as Row;
+  expect(saved.ui.success_image).toMatch(/^banners\/.+\.png$/);
+});
+
+test('Campanhas: resultado por dia do bônus (aviso, ativaram, bateram, pago)', async ({
+  context,
+  page,
+}) => {
+  const camp = {
+    id: 'k1',
+    name: 'Bônus de hoje',
+    kind: 'desafio',
+    city_id: 'c1',
+    city_name: 'Mateus Leme',
+    status: 'ativa',
+    live: true,
+    starts_at: new Date(Date.now() - 3 * 86_400_000).toISOString(),
+    ends_at: null,
+    budget: 3000,
+    config: {
+      metric: 'entregas',
+      deliveries: 15,
+      amount: 15,
+      opt_in: true,
+      repeat_days: [1, 2, 3, 4, 5],
+      pay_now: true,
+    },
+    ui: { cta_label: 'Ativar bônus' },
+    banner_title: '15 entregas hoje = R$ 15',
+    banner_text: null,
+    banner_image: null,
+    rules: null,
+    spent: 45,
+  };
+  await mockSupabase(context, { uid: ADMIN, mfa: true }, (path) => {
+    if (path === 'profiles') return profile;
+    if (path === 'cities') return [{ id: 'c1', name: 'Mateus Leme' }];
+    if (path === 'rpc/admin_campaigns') return [camp];
+    if (path === 'rpc/admin_campaign_rewards') return [];
+    if (path === 'rpc/admin_campaign_days')
+      return [
+        {
+          round: '2026-12-08',
+          activated: 12,
+          done: 3,
+          amount: 45,
+          paid: 45,
+          in_review: 0,
+          notice_sent_at: '2026-12-08T11:00:00Z',
+          notice_recipients: 40,
+        },
+        {
+          round: '2026-12-07',
+          activated: 9,
+          done: 0,
+          amount: 0,
+          paid: 0,
+          in_review: 0,
+          notice_sent_at: null,
+          notice_recipients: null,
+        },
+      ];
+    return undefined;
+  });
+  await page.goto('/campanhas/');
+  await page.getByText('Bônus de hoje').first().click();
+  const dias = page.getByTestId('campanha-dias');
+  await expect(dias.getByRole('columnheader', { name: 'Ativaram' })).toBeVisible();
+  const linha = dias.getByRole('row').nth(1);
+  await expect(linha).toContainText('40 pessoas');
+  await expect(linha).toContainText('12');
+  await expect(linha).toContainText('R$ 45,00');
+  // No ar: regras travadas, textos e avisos continuam editáveis.
+  await expect(page.getByTestId('regras-desafio').getByLabel('Prêmio em R$')).toBeDisabled();
+  await expect(page.getByTestId('campanha-ativacao').getByLabel('Texto do botão')).toBeEditable();
+});
+
 test('Campanhas: banner com enquadramento, otimizado para o app Parceiro', async ({
   context,
   page,
@@ -465,7 +636,7 @@ test('Campanhas: banner com enquadramento, otimizado para o app Parceiro', async
     g.fillText('MOTOFREELA', 400, 1100);
     return c.toDataURL('image/png').split(',')[1]!;
   });
-  await page.locator('input[type=file]').setInputFiles({
+  await page.getByLabel('Imagem do banner').setInputFiles({
     name: 'banner.png',
     mimeType: 'image/png',
     buffer: Buffer.from(png, 'base64'),
