@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import {
@@ -18,7 +18,6 @@ import {
   Badge,
   BottomSheet,
   Card,
-  Chip,
   FormError,
   Icon,
   Input,
@@ -38,10 +37,10 @@ import {
   SIZE_LABEL,
   useDraft,
   useQuote,
-  WEEKDAYS,
 } from '../../src/orders';
-import { dayLabel, isoDay } from '../../src/shifts';
+import { isoDay } from '../../src/shifts';
 import { goBack } from '../../src/nav';
+import { nowHourBR, WhenPicker } from '../../src/WhenPicker';
 import { LimeButton, PointBox, streetLine } from '../../src/PointFields';
 import { visual } from '../../src/visual';
 
@@ -78,14 +77,7 @@ export default function Revisar() {
   if (!d.pickup || !d.dropoff || !q) return <Redirect href="/pedido/novo" />;
   const km = estimateRouteKm(d.pickup, d.dropoff);
   const phoneOk = d.recipientPhone === '' || isValidPhoneBR(d.recipientPhone);
-  const days = Array.from({ length: 14 }, (_, i) => isoDay(i));
-  const nowH = Number(
-    new Intl.DateTimeFormat('pt-BR', {
-      hour: 'numeric',
-      hour12: false,
-      timeZone: 'America/Sao_Paulo',
-    }).format(new Date()),
-  );
+  const nowH = nowHourBR();
   const day = d.scheduledDay ?? isoDay(1);
   const hourOk = (h: number) => day !== isoDay(0) || h > nowH;
   const whenOk =
@@ -283,67 +275,7 @@ export default function Revisar() {
           ...(direct ? [] : [{ value: 'repetir' as const, label: 'Repetir' }]),
         ]}
       />
-      {d.when !== 'agora' ? (
-        <>
-          {d.when === 'agendar' ? (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.chips}
-            >
-              {days.map((x) => (
-                <Chip
-                  key={x}
-                  size="sm"
-                  label={x === isoDay(0) ? 'Hoje' : dayLabel(x)}
-                  selected={x === day}
-                  onPress={() => draftStore.set({ scheduledDay: x })}
-                />
-              ))}
-            </ScrollView>
-          ) : (
-            <View style={styles.wrap}>
-              {WEEKDAYS.map(([k, l]) => (
-                <Chip
-                  key={k}
-                  size="sm"
-                  label={l}
-                  selected={d.repeatDays.includes(k)}
-                  onPress={() =>
-                    draftStore.set({
-                      repeatDays: d.repeatDays.includes(k)
-                        ? d.repeatDays.filter((x) => x !== k)
-                        : [...d.repeatDays, k],
-                    })
-                  }
-                />
-              ))}
-            </View>
-          )}
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.chips}
-          >
-            {Array.from({ length: 16 }, (_, i) => i + 6)
-              .filter((h) => d.when === 'repetir' || hourOk(h))
-              .map((h) => (
-                <Chip
-                  key={h}
-                  size="sm"
-                  label={`${h}h`}
-                  selected={h === d.scheduledHour}
-                  onPress={() => draftStore.set({ scheduledHour: h })}
-                />
-              ))}
-          </ScrollView>
-          <Text variant="caption" tone="secondary">
-            {d.when === 'agendar'
-              ? `Começamos a buscar o motoboy 10 minutos antes: ${dayLabel(day, { weekday: 'long', day: 'numeric', month: 'long' })}, ${d.scheduledHour}h.`
-              : 'Toda semana nesses dias, no mesmo horário. Você pode encerrar quando quiser.'}
-          </Text>
-        </>
-      ) : null}
+      {d.when !== 'agora' ? <WhenPicker /> : null}
 
       {direct ? (
         <>
@@ -441,8 +373,6 @@ const styles = StyleSheet.create({
   paySub: { fontSize: 13, color: visual.sub },
   btnTotal: { fontFamily: fontFamily.bodySemibold, fontSize: 17, color: visual.ink },
   row: { flexDirection: 'row', alignItems: 'center' },
-  chips: { flexDirection: 'row', gap: 8, paddingRight: 20 },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   lines: { gap: 12 },
   line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   dash: { borderTopWidth: 1, borderStyle: 'dashed', marginTop: 4 },

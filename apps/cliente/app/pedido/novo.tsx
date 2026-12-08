@@ -13,6 +13,7 @@ import { fontFamily } from '@motofreela/ui';
 import { AuthLayout, Chip, Icon, Input, Text } from '@motofreela/ui/native';
 import { draftStore, useDraft, useQuote } from '../../src/orders';
 import { goBack } from '../../src/nav';
+import { WhenPicker } from '../../src/WhenPicker';
 import { LimeButton, PointBox, streetLine } from '../../src/PointFields';
 import { visual } from '../../src/visual';
 import caixaP from '../../assets/images/caixa-pequeno.png';
@@ -57,7 +58,7 @@ export default function NovoPedido() {
   return (
     <AuthLayout
       onBack={() => goBack()}
-      headerTitle="Enviar objeto"
+      headerTitle={d.when === 'agendar' ? 'Agendar entrega' : 'Enviar objeto'}
       footer={
         <View style={styles.footerWrap}>
           <View style={styles.total}>
@@ -86,6 +87,13 @@ export default function NovoPedido() {
           />
         ))}
       </View>
+
+      {d.when === 'agendar' ? (
+        <>
+          <Text style={styles.section}>Quando?</Text>
+          <WhenPicker />
+        </>
+      ) : null}
 
       <Text style={styles.section}>O que vai?</Text>
       <View style={styles.chips}>

@@ -820,3 +820,104 @@ for (const width of [390, 320]) {
     await page.screenshot({ path: `test-results/visual/enviar-tamanhos-${width}.png` });
   });
 }
+
+test('Início: Agendar abre a tela de agendamento com dia e horário', async ({ context, page }) => {
+  await setup(context);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Agendar' }).click();
+  await expect(page).toHaveURL(/\/pedido\/novo/);
+  await expect(page.getByText('Agendar entrega')).toBeVisible();
+  await expect(page.getByText('Quando?')).toBeVisible();
+  await expect(page.getByText(/Começamos a buscar o motoboy 10 minutos antes/)).toBeVisible();
+  await page.getByRole('button', { name: '15h' }).click();
+  await expect(page.getByText(/, 15h\.$/)).toBeVisible();
+  await page.screenshot({ path: 'test-results/visual/inicio-agendar.png' });
+  // Enviar continua sendo "Enviar objeto", sem os horários.
+  await page.goBack();
+  await page.getByRole('button', { name: 'Enviar. Daqui para lá' }).click();
+  await expect(page.getByText('Enviar objeto')).toBeVisible();
+  await expect(page.getByText('Quando?')).toHaveCount(0);
+});
+
+test('Início: Buscar pra mim abre só a retirada e voltar sai para a Início', async ({
+  context,
+  page,
+}) => {
+  await setup(context);
+  await context.route('**/rest/v1/rpc/search_places*', (r) =>
+    r.fulfill({
+      json: [
+        {
+          source: 'cidade',
+          address_id: null,
+          label: null,
+          street: 'Rua do Comércio',
+          number: null,
+          district: 'Centro',
+          lat: -19.95,
+          lng: -44.34,
+        },
+      ],
+    }),
+  );
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Buscar pra mim. De lá para cá' }).click();
+  await expect(page).toHaveURL(/\/pedido\/endereco/);
+  await expect(page.getByText('Onde retirar?')).toBeVisible();
+  await page.getByRole('button', { name: 'Voltar' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('button', { name: 'Buscar pra mim. De lá para cá' })).toBeVisible();
+
+  // Escolhendo o endereço, segue para o pedido; voltar de lá também sai para a Início.
+  await page.getByRole('button', { name: 'Buscar pra mim. De lá para cá' }).click();
+  await page.getByText('Rua do Comércio').click();
+  await page.getByLabel('Número').fill('50');
+  await page.getByRole('button', { name: 'Usar este endereço' }).click();
+  await expect(page).toHaveURL(/\/pedido\/novo/);
+  await expect(page.getByText('Rua do Comércio, 50').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Voltar' }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test('Início: Adicionar endereço de Casa e Trabalho salva o endereço e volta', async ({
+  context,
+  page,
+}) => {
+  const calls = await setup(context);
+  await context.route('**/rest/v1/addresses*', (r) =>
+    r.request().method() === 'GET' ? r.fulfill({ json: [] }) : r.fallback(),
+  );
+  await context.route('**/rest/v1/rpc/search_places*', (r) =>
+    r.fulfill({
+      json: [
+        {
+          source: 'cidade',
+          address_id: null,
+          label: null,
+          street: 'Av. Brasil',
+          number: null,
+          district: 'Centro',
+          lat: -19.96,
+          lng: -44.35,
+        },
+      ],
+    }),
+  );
+  await page.goto('/');
+  for (const label of ['Casa', 'Trabalho']) {
+    await page.getByRole('button', { name: new RegExp(`^${label}`) }).click();
+    await expect(page).toHaveURL(/\/pedido\/endereco/);
+    await expect(page.getByText('Novo endereço')).toBeVisible();
+    await page.getByRole('button', { name: 'Voltar' }).click();
+    await expect(page).toHaveURL(/\/$/);
+  }
+  await page.getByRole('button', { name: /^Trabalho/ }).click();
+  await page.getByText('Av. Brasil').click();
+  await page.getByLabel('Número').fill('85');
+  await expect(page.getByLabel('Nome (ex.: Casa, Trabalho)')).toHaveValue('Trabalho');
+  await page.getByRole('button', { name: 'Salvar endereço' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect
+    .poll(() => calls.find((c) => c.path === 'addresses' && c.body)?.body)
+    .toMatchObject({ label: 'Trabalho', street: 'Av. Brasil', number: '85' });
+});
