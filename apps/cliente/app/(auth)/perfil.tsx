@@ -51,7 +51,7 @@ export default function EscolhaPerfil() {
           onPress={() => setPerfil('motoboy')}
         />
         {perfil === 'motoboy' ? (
-          <ComingSoonNote text="O cadastro de motoboy é feito no app MotoFreela Parceiro, onde você recebe as oportunidades." />
+          <ComingSoonNote text="O cadastro de motoboy é feito no app MotoFreela Entregador, onde você recebe as oportunidades." />
         ) : null}
       </View>
     </AuthLayout>

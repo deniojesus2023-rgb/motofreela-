@@ -124,7 +124,7 @@ export default function Oferta() {
         <EmptyState
           icon="SearchX"
           title="Oferta não encontrada"
-          description="Ela pode ter sido respondida por outro parceiro."
+          description="Ela pode ter sido respondida por outro entregador."
           actionLabel="Voltar"
           onAction={back}
         />
@@ -165,8 +165,8 @@ export default function Oferta() {
     const desc = {
       aceita: null,
       recusada: 'Sem problema. Outras aparecem em Ofertas.',
-      expirada: 'A oferta foi para outro parceiro.',
-      indisponivel: 'Outro parceiro aceitou antes ou o pedido foi cancelado.',
+      expirada: 'A oferta foi para outro entregador.',
+      indisponivel: 'Outro entregador aceitou antes ou o pedido foi cancelado.',
     }[result];
     return (
       <SafeAreaView edges={['top', 'bottom']} style={[styles.flex, bg]}>

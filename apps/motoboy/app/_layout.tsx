@@ -112,11 +112,11 @@ function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <InboxProvider client={supabase} myId={profile?.id}>
       <View style={{ flex: 1 }}>
-        <InstallBanner appName="MotoFreela Parceiro" />
+        <InstallBanner appName="MotoFreela Entregador" />
         <View style={{ flex: 1 }}>{children}</View>
       </View>
       <InstallGuide
-        appName="MotoFreela Parceiro"
+        appName="MotoFreela Entregador"
         iconUrl="/icons/icon-192.png"
         benefits={[
           'Abre direto da tela inicial, sem digitar o site',

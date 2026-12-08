@@ -144,12 +144,12 @@ function PerfilScreen() {
           <Text variant="title2" style={styles.name} numberOfLines={1}>
             {profile.full_name}
           </Text>
-          <Badge label="Parceiro" tone="limeSoft" />
+          <Badge label="Entregador" tone="limeSoft" />
         </View>
       </View>
       {!profile.avatar_url ? (
         <Text variant="small" tone="secondary">
-          Toque na foto para adicionar uma imagem sua. Ela aparece para clientes e parceiros.
+          Toque na foto para adicionar uma imagem sua. Ela aparece para clientes e entregadores.
         </Text>
       ) : null}
       <FormError message={photoError} />
@@ -206,7 +206,7 @@ function PerfilScreen() {
                     {page?.display_name ?? profile.full_name}
                   </Text>
                   {verified ? (
-                    <View accessibilityLabel="Parceiro verificado">
+                    <View accessibilityLabel="Entregador verificado">
                       <Icon name="BadgeCheck" size={15} color={palette.green} />
                     </View>
                   ) : null}

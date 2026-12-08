@@ -644,7 +644,7 @@ test('Campanhas: banner com enquadramento, otimizado para o app Parceiro', async
 
   const frame = page.getByRole('img', { name: 'Enquadramento do banner' });
   await expect(frame).toBeVisible();
-  await expect(page.getByText('Como fica no app Parceiro')).toBeVisible();
+  await expect(page.getByText('Como fica no app Entregador')).toBeVisible();
   // Arrasta para o lado e aproxima.
   await frame.scrollIntoViewIfNeeded();
   const box = (await frame.boundingBox())!;
@@ -654,7 +654,7 @@ test('Campanhas: banner com enquadramento, otimizado para o app Parceiro', async
   await page.mouse.up();
   await page.getByRole('button', { name: 'Aproximar' }).click();
   await page.waitForTimeout(300);
-  await page.getByText('Como fica no app Parceiro').scrollIntoViewIfNeeded();
+  await page.getByText('Como fica no app Entregador').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'test-results/visual/admin-banner-editor.png' });
 
   await page.getByRole('button', { name: 'Usar esta imagem' }).click();

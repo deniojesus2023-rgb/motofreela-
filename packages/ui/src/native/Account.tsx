@@ -77,7 +77,7 @@ export function AccountScreen({
       </View>
       {changePhoto && !avatarUrl ? (
         <Text variant="small" tone="secondary">
-          Toque na foto para adicionar uma imagem sua. Ela aparece para clientes e parceiros.
+          Toque na foto para adicionar uma imagem sua. Ela aparece para clientes e entregadores.
         </Text>
       ) : null}
       <FormError message={photoError} />

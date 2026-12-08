@@ -67,7 +67,7 @@ function Conversation({ ticket, onChanged }: { ticket: Ticket; onChanged: () => 
         <div>
           <h2 className="font-display text-lg font-bold">{ticket.assunto}</h2>
           <p className="text-sm text-fg-secondary">
-            {ticket.quem} ({ticket.papel === 'motoboy' ? 'parceiro' : 'cliente'}) ·{' '}
+            {ticket.quem} ({ticket.papel === 'motoboy' ? 'entregador' : 'cliente'}) ·{' '}
             {phone(ticket.telefone)}
             {ticket.pedido ? ` · pedido ${ticket.pedido}` : ''}
           </p>
@@ -147,7 +147,7 @@ export default function Suporte() {
     <Page wide>
       <PageHeader
         title="Suporte"
-        subtitle="Chamados de clientes e parceiros, com conversa em tempo real"
+        subtitle="Chamados de clientes e entregadores, com conversa em tempo real"
         actions={
           <Segmented
             label="Filtro"

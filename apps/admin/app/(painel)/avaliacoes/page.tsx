@@ -106,7 +106,7 @@ export default function Avaliacoes() {
               key: 'c',
               label: 'Contra',
               render: (r) =>
-                `${r.contra} (${r.contra_papel === 'motoboy' ? 'parceiro' : 'cliente'})`,
+                `${r.contra} (${r.contra_papel === 'motoboy' ? 'entregador' : 'cliente'})`,
             },
             { key: 'q', label: 'Quem denunciou', render: (r) => r.quem },
             { key: 'p', label: 'Pedido', render: (r) => r.pedido ?? '—' },
@@ -160,7 +160,7 @@ export default function Avaliacoes() {
                             )
                           }
                         >
-                          Bloquear parceiro
+                          Bloquear entregador
                         </Button>
                       ) : null}
                     </>

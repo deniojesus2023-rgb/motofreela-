@@ -26,7 +26,7 @@ export default function BoasVindasParceiro() {
         <View style={s.top}>
           <Logo size={22} symbol={false} />
           <View style={s.badge}>
-            <Text style={s.badgeText}>Parceiro</Text>
+            <Text style={s.badgeText}>Entregador</Text>
           </View>
         </View>
         <View style={[s.heroBox, { height: heroH }]}>
@@ -62,11 +62,11 @@ export default function BoasVindasParceiro() {
         <View style={s.actions}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Quero ser parceiro"
+            accessibilityLabel="Quero ser entregador"
             onPress={() => go('cadastro')}
             style={({ pressed }) => [s.primary, { opacity: pressed ? 0.85 : 1 }]}
           >
-            <Text style={s.primaryText}>Quero ser parceiro</Text>
+            <Text style={s.primaryText}>Quero ser entregador</Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"

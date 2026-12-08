@@ -144,7 +144,7 @@ function PerfilProfissionalScreen() {
             <Avatar url={profile?.avatar_url} name={profile?.full_name} size={84} radius={42} />
             <Text variant="title2">{profile?.full_name}</Text>
             <Text tone="secondary">
-              Parceiro desde {since}
+              Entregador desde {since}
               {city ? ` · ${city.name}` : ''}
             </Text>
           </View>

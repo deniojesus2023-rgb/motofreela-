@@ -103,8 +103,8 @@ export default function Convite() {
           {preview.name} te deu {gift} no primeiro pedido.
         </Text>
         <Text variant="body" color={palette.graphite}>
-          Peça nos restaurantes da cidade com entrega por motoboy parceiro. O desconto entra sozinho
-          no checkout do seu primeiro pedido.
+          Peça nos restaurantes da cidade com entrega por entregador MotoFreela. O desconto entra
+          sozinho no checkout do seu primeiro pedido.
         </Text>
       </View>
       {logged && claim ? (

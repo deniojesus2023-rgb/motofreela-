@@ -191,7 +191,7 @@ function CartaoScreen() {
               <View style={[styles.verified, { borderColor: t.accent }]}>
                 <Icon name="BadgeCheck" size={14} color={t.accent} />
                 <Text variant="caption" color={t.fg}>
-                  Parceiro verificado
+                  Entregador verificado
                 </Text>
               </View>
             </View>

@@ -168,7 +168,7 @@ export default function Precos() {
                 {formatBRL(p.q.total)}
               </div>
               <div className="text-caption text-white/60">
-                parceiro recebe {formatBRL(p.q.courierAmount)} · plataforma{' '}
+                entregador recebe {formatBRL(p.q.courierAmount)} · plataforma{' '}
                 {formatBRL(p.q.platformAmount)}
               </div>
             </div>
