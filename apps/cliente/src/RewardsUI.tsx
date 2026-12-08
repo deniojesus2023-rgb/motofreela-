@@ -1,20 +1,16 @@
-import { Image, Pressable, StyleSheet, View } from 'react-native';
-import mulher from '../assets/images/rewards-mulher.png';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { bagStore, brl, useBag, type FoodQuote } from './food';
-import { router } from 'expo-router';
-import { fontFamily, palette } from '@motofreela/ui';
-import { Icon, LogoSymbol, ProgressRing, Skeleton, Text, useTheme } from '@motofreela/ui/native';
+import { palette } from '@motofreela/ui';
+import { Icon, LogoSymbol, Text, useTheme } from '@motofreela/ui/native';
 import {
   ledgerDate,
   ledgerIcon,
   multLabel,
-  nextPrizeProgress,
   pts,
   statusOf,
   STATUS_LABEL,
   type LedgerRow,
   type LedgerStatus,
-  type MyRewards,
 } from './rewards';
 
 const MUTED = '#A9ADA9';
@@ -40,66 +36,6 @@ export function ProgressBar({
         ]}
       />
     </View>
-  );
-}
-
-/** 26c · Cartão do Rewards no Início: anel com o símbolo, nível, saldo e quanto falta para o próximo prêmio. */
-export function RewardsHomeCard({ data }: { data: MyRewards | null }) {
-  if (!data) return <Skeleton height={88} rounded={22} />;
-  const next = nextPrizeProgress(data);
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`MotoFreela Rewards, nível ${data.tier.name}, ${pts(data.balance)} pontos`}
-      onPress={() => router.push('/rewards')}
-      style={styles.home}
-    >
-      <ProgressRing
-        size={64}
-        stroke={5}
-        inset={10}
-        progress={data.balance > 0 ? next.ring : 0}
-        centerBg={palette.lime}
-      >
-        <LogoSymbol size={22} on="limao" />
-      </ProgressRing>
-      <View style={styles.homeText}>
-        <View style={styles.row}>
-          <Text style={styles.homeCaps} color="#747974">
-            Rewards
-          </Text>
-          <View style={styles.sep} />
-          <Text style={styles.homeCaps} color="#747974">
-            {data.tier.name}
-          </Text>
-        </View>
-        <Text style={styles.homePts} color={palette.graphite}>
-          {pts(data.balance)} pts
-        </Text>
-        <Text style={styles.homeMeta} color="#747974" numberOfLines={2}>
-          {next.can || !next.name ? (
-            next.text
-          ) : (
-            <>
-              Faltam{' '}
-              <Text style={[styles.homeMeta, styles.bold]} color={palette.graphite}>
-                {pts(next.missing)} pts
-              </Text>{' '}
-              para {next.name}
-            </>
-          )}
-        </Text>
-      </View>
-      <Image
-        source={mulher}
-        resizeMode="contain"
-        style={styles.homeArt}
-        accessibilityIgnoresInvertColors
-      />
-      <View style={styles.chev}>
-        <Icon name="ChevronRight" size={17} color={palette.graphite} />
-      </View>
-    </Pressable>
   );
 }
 
@@ -323,39 +259,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   baseline: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
   eyebrow: { fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.7 },
-  home: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingLeft: 12,
-    paddingRight: 12,
-    minHeight: 104,
-    borderRadius: 22,
-    overflow: 'hidden',
-    // Mesmo cinza-claro dos outros cartões do Início.
-    backgroundColor: '#F5F7F3',
-  },
   // A ilustração encosta na borda de baixo do cartão.
-  homeArt: { width: 80, height: 94, alignSelf: 'flex-end', marginLeft: -6 },
-  homeText: { flex: 1, minWidth: 0, gap: 3 },
-  homeCaps: { fontSize: 11, fontWeight: '600', letterSpacing: 0.66, textTransform: 'uppercase' },
-  sep: { width: 3, height: 3, borderRadius: 2, backgroundColor: '#C9CEC6' },
-  homePts: {
-    fontFamily: fontFamily.display,
-    fontSize: 20,
-    fontWeight: '700',
-    letterSpacing: -0.5,
-    lineHeight: 23,
-  },
-  homeMeta: { fontSize: 12 },
-  chev: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   tierChip: {
     paddingHorizontal: 7,
     paddingVertical: 2,

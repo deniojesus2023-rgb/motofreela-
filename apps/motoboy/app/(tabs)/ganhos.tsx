@@ -18,7 +18,7 @@ import {
   Screen,
   SectionTitle,
   Skeleton,
-  PARTNER_TAB_BAR_CLEARANCE,
+  BOTTOM_TAB_BAR_CLEARANCE,
   Text,
   useTheme,
 } from '@motofreela/ui/native';
@@ -257,7 +257,7 @@ export default function Ganhos() {
     );
 
   return (
-    <Screen bottomInset={PARTNER_TAB_BAR_CLEARANCE}>
+    <Screen bottomInset={BOTTOM_TAB_BAR_CLEARANCE}>
       <View style={styles.head}>
         <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
           Ganhos

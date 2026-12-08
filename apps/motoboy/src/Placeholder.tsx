@@ -6,7 +6,7 @@ import {
   EmptyState,
   Logo,
   Screen,
-  PARTNER_TAB_BAR_CLEARANCE,
+  BOTTOM_TAB_BAR_CLEARANCE,
   Text,
   useTheme,
 } from '@motofreela/ui/native';
@@ -15,7 +15,7 @@ import {
 export function Placeholder({ title, stage }: { title: string; stage: string }) {
   const { scheme } = useTheme();
   return (
-    <Screen bottomInset={PARTNER_TAB_BAR_CLEARANCE}>
+    <Screen bottomInset={BOTTOM_TAB_BAR_CLEARANCE}>
       <View style={{ marginTop: 12, marginBottom: 8 }}>
         <Logo on={scheme === 'dark' ? 'escuro' : 'claro'} />
       </View>

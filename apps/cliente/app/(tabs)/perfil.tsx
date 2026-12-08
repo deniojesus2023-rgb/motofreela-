@@ -19,6 +19,7 @@ import {
   Switch,
   Text,
   useInstallState,
+  BOTTOM_TAB_BAR_CLEARANCE,
 } from '@motofreela/ui/native';
 import { useSoundPreference } from '../../src/sounds';
 import { visual } from '../../src/visual';
@@ -26,7 +27,6 @@ import { pickAndUploadAvatar } from '../../src/avatar';
 import { useCompanyMode } from '../../src/company';
 import { useMyRewards, useRedemptions } from '../../src/rewards';
 import { PointsWallet } from '../../src/PointsWallet';
-import { CLIENTE_TAB_CLEARANCE } from '../../src/ClienteTabBar';
 
 type Aba = 'geral' | 'conta';
 const ABA_KEY = 'mf.cliente.perfil.aba';
@@ -98,7 +98,7 @@ export default function Perfil() {
   const isCompany = (companies?.length ?? 0) > 0;
 
   return (
-    <Screen bottomInset={CLIENTE_TAB_CLEARANCE} background={visual.bg}>
+    <Screen bottomInset={BOTTOM_TAB_BAR_CLEARANCE} background={visual.bg}>
       <View style={styles.head}>
         <Avatar
           url={profile.avatar_url}

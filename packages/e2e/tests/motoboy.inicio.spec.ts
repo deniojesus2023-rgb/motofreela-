@@ -132,8 +132,8 @@ for (const theme of ['claro', 'escuro'] as const) {
     await expect(page.getByText('Novidades')).toHaveCount(0);
     await expect(page.getByTestId('inicio-ganhos')).toHaveText('R$ 148,50');
     await expect(page.getByTestId('inicio-aceitas')).toHaveText('23');
-    // Barra: Ofertas, Agenda, [Início], Ganhos, Perfil.
-    for (const t of ['Ofertas', 'Agenda', 'Início', 'Ganhos', 'Perfil'])
+    // Barra: Início, Ofertas, Agenda, Ganhos, Perfil.
+    for (const t of ['Início', 'Ofertas', 'Agenda', 'Ganhos', 'Perfil'])
       await expect(page.getByRole('tab', { name: new RegExp(`^${t}`) })).toBeVisible();
     const scrollW = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollW).toBeLessThanOrEqual(390);

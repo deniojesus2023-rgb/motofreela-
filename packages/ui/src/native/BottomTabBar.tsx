@@ -10,14 +10,17 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { palette } from '@motofreela/ui';
-import { Icon, Text, useTheme, type TabItem } from '@motofreela/ui/native';
+import { palette } from '../tokens';
+import { Icon } from './Icon';
+import type { TabItem } from './TabBar';
+import { Text } from './Text';
+import { useTheme } from './theme';
 
 const BAR_H = 64;
 /** Altura do degradê acima da barra, onde o conteúdo vai sumindo ao rolar. */
 const FADE_H = 32;
 /** Espaço a reservar no fim das telas com a barra (barra + folga). */
-export const CLIENTE_TAB_CLEARANCE = BAR_H + 24;
+export const BOTTOM_TAB_BAR_CLEARANCE = BAR_H + 24;
 
 const COLORS = {
   light: { bg: '#FFFFFF', on: '#1C2B1F', off: '#6B776C', pill: '#EEF0EC' },
@@ -59,10 +62,10 @@ function Pill({ color }: { color: string }) {
 }
 
 /**
- * Barra inferior do cliente (modelo A): fixa no rodapé, fundo branco com degradê em cima (o conteúdo some aos poucos ao rolar),
+ * Barra inferior dos apps cliente e parceiro (modelo A): fixa no rodapé, fundo branco com degradê em cima (o conteúdo some aos poucos ao rolar),
  * cinco abas com ícone e nome; a ativa ganha uma pílula cinza-clara atrás do ícone.
  */
-export function ClienteTabBar<K extends string>({
+export function BottomTabBar<K extends string>({
   items,
   active,
   onChange,

@@ -5,11 +5,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@motofreela/auth';
 import { channelName, rpcMessage } from '@motofreela/db';
 import { fontFamily } from '@motofreela/ui';
-import { Button, FormError, Icon, Skeleton, Text } from '@motofreela/ui/native';
+import {
+  Button,
+  FormError,
+  Icon,
+  Skeleton,
+  Text,
+  BOTTOM_TAB_BAR_CLEARANCE,
+} from '@motofreela/ui/native';
 import { CH, ChatAvatar, SquareButton, StageRing, listTime, orderStage } from '../../src/ChatKit';
 import { foodPhoto } from '../../src/food';
 import { screenTitle } from '../../src/visual';
-import { CLIENTE_TAB_CLEARANCE } from '../../src/ClienteTabBar';
 
 export interface Conversation {
   thread_id: string;
@@ -337,7 +343,7 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
   },
   title: screenTitle,
-  content: { gap: 16, paddingHorizontal: 20, paddingBottom: CLIENTE_TAB_CLEARANCE },
+  content: { gap: 16, paddingHorizontal: 20, paddingBottom: BOTTOM_TAB_BAR_CLEARANCE },
   search: {
     flexDirection: 'row',
     alignItems: 'center',
