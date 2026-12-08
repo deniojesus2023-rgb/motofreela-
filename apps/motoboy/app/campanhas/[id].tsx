@@ -13,6 +13,7 @@ import {
 } from '@motofreela/ui/native';
 import { BackHeader, LimeButton, SurfaceCard, Tag, Tile } from '../../src/Visual';
 import { ReferralClaimCard } from '../../src/ReferralClaimCard';
+import { RoundPanel } from '../../src/Activation';
 import {
   BONUS_REASON,
   bonusWhen,
@@ -20,12 +21,17 @@ import {
   brl,
   progressText,
   progressValue,
+  roundEnd,
+  roundProgress,
   rewardStatusText,
   rewardTitle,
   tierReward,
   tiersOf,
   useCampaigns,
 } from '../../src/campaigns';
+
+const INK = '#3B463C';
+const INK_SUB = '#687269';
 
 const day = (iso: string) =>
   new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
@@ -51,7 +57,7 @@ export default function Campanha() {
       </Screen>
     );
 
-  const tiers = c ? tiersOf(c) : [];
+  const tiers = c && !c.round ? tiersOf(c) : [];
   const next = c
     ? (tiers.find((t) => c.deliveries < t.deliveries) ?? tiers[tiers.length - 1])
     : null;
@@ -80,7 +86,45 @@ export default function Campanha() {
               </Text>
             ) : null}
           </View>
-          {countsDeliveries ? (
+          {c.round ? (
+            <View style={styles.roundCard} testID="promocao-rodada">
+              <View style={styles.row}>
+                <ProgressRing
+                  size={84}
+                  stroke={7}
+                  inset={9}
+                  progress={c.round.done ? 1 : roundProgress(c).value}
+                >
+                  <View style={styles.ringText}>
+                    <Text style={[styles.ringNum, { color: INK }]}>
+                      {c.round.metric === 'ganhos'
+                        ? Math.floor(Math.min(c.round.progress, c.round.goal))
+                        : Math.min(c.round.progress, c.round.goal)}
+                    </Text>
+                    <Text variant="caption" style={{ color: INK_SUB }}>
+                      de {c.round.metric === 'ganhos' ? brl(c.round.goal) : c.round.goal}
+                    </Text>
+                  </View>
+                </ProgressRing>
+                <View style={styles.flex}>
+                  <Text variant="caption" style={{ color: INK_SUB }}>
+                    {c.round.repeat ? 'Meta de hoje' : 'Sua meta'}
+                    {c.round.opt_in ? ' · conta depois de ativar' : ''}
+                  </Text>
+                  <Text style={[styles.big, { color: INK }]}>
+                    {c.round.metric === 'ganhos'
+                      ? `${brl(c.round.goal)} em ganhos`
+                      : `${c.round.goal} entregas`}{' '}
+                    = {c.config.prize?.trim() || brl(c.config.amount ?? 0)}
+                  </Text>
+                  <Text variant="caption" style={{ color: INK_SUB }}>
+                    Vale até {roundEnd(c.round)}
+                  </Text>
+                </View>
+              </View>
+              <RoundPanel c={c} onChanged={() => void reload()} />
+            </View>
+          ) : countsDeliveries ? (
             <SurfaceCard>
               <View style={styles.row}>
                 <ProgressRing size={84} stroke={7} inset={9} progress={progressValue(c)}>
@@ -307,6 +351,7 @@ export default function Campanha() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   banner: { width: '100%', aspectRatio: 2.5, borderRadius: 20 },
+  roundCard: { backgroundColor: '#F5F7F3', borderRadius: 24, padding: 16, gap: 14 },
   intro: { gap: 4 },
   introTitle: { fontSize: 22, fontWeight: '700', letterSpacing: -0.6 },
   list: { padding: 0, overflow: 'hidden' },

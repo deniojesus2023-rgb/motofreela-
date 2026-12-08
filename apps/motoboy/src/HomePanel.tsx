@@ -8,7 +8,15 @@ import { PARTNER_THEME } from '@motofreela/ui/maps';
 import { brl } from './work';
 import { supabase } from './supabase';
 import { pctLabel } from './indica';
-import { campaignImage, tierReward, tiersOf, type Campaign } from './campaigns';
+import {
+  brl as brlCampaign,
+  campaignImage,
+  roundEnd,
+  tierReward,
+  tiersOf,
+  type Campaign,
+} from './campaigns';
+import { RoundPanel } from './Activation';
 
 const HIDE_KEY = 'mf.parceiro.ocultar';
 const PROMO_HIDE_KEY = 'mf.parceiro.promo.oculta';
@@ -89,6 +97,16 @@ export function promoRows(c: Campaign): [string, string][] {
         ]
       : [];
   }
+  if (c.kind === 'desafio' && c.round) {
+    const r = c.round;
+    return [
+      [
+        r.repeat ? 'Meta de hoje' : 'Meta',
+        r.metric === 'ganhos' ? `${brlCampaign(r.goal)} em ganhos` : `${r.goal} entregas`,
+      ],
+      ['Prêmio', c.config.prize?.trim() || brlCampaign(c.config.amount ?? 0)],
+    ];
+  }
   if (c.kind === 'desafio') {
     const t = tiers[0];
     return t
@@ -113,7 +131,15 @@ export function endsText(iso: string | null): string {
 }
 
 /** Promoção valendo: cartão grafite com selo limão, condições e término (Início). */
-export function PromoBlock({ c, region }: { c: Campaign; region: string }) {
+export function PromoBlock({
+  c,
+  region,
+  onChanged,
+}: {
+  c: Campaign;
+  region: string;
+  onChanged?: () => void;
+}) {
   const t = usePartnerTheme();
   const img = campaignImage(c.banner_image);
   const rows = promoRows(c);
@@ -160,54 +186,64 @@ export function PromoBlock({ c, region }: { c: Campaign; region: string }) {
         moreLabel="Ver todas as promoções"
         right={hideBtn}
       />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${c.banner_title}. Ver regulamento e detalhes`}
-        onPress={open}
-        testID="inicio-promocao"
-        style={({ pressed }) => [styles.inkCard, { opacity: pressed ? 0.92 : 1 }]}
-      >
-        {img ? (
-          <Image
-            source={{ uri: img }}
-            style={styles.banner}
-            resizeMode="cover"
-            accessibilityIgnoresInvertColors
-          />
-        ) : null}
-        <View style={styles.promoBody}>
-          <View style={styles.promoHead}>
-            <View style={styles.flex1}>
-              <Text style={styles.kicker}>PROMOÇÃO</Text>
-              <Text style={styles.promoTitle} numberOfLines={2}>
-                {c.banner_title}
-              </Text>
+      <View style={styles.inkCard} testID="inicio-promocao">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${c.banner_title}. Ver regulamento e detalhes`}
+          onPress={open}
+          style={({ pressed }) => ({ opacity: pressed ? 0.92 : 1 })}
+        >
+          {img ? (
+            <Image
+              source={{ uri: img }}
+              style={styles.banner}
+              resizeMode="cover"
+              accessibilityIgnoresInvertColors
+            />
+          ) : null}
+          <View style={styles.promoBody}>
+            <View style={styles.promoHead}>
+              <View style={styles.flex1}>
+                <Text style={styles.kicker}>
+                  {(c.ui?.kicker?.trim() || 'Promoção').toUpperCase()}
+                </Text>
+                <Text style={styles.promoTitle} numberOfLines={2}>
+                  {c.banner_title}
+                </Text>
+              </View>
+              <Icon name="ChevronRight" size={18} color={INK} />
             </View>
-            <Icon name="ChevronRight" size={18} color={INK} />
-          </View>
-          {rows.map(([l, v]) => (
-            <View key={l} style={styles.pair}>
-              <Text style={styles.pairLabel} numberOfLines={1}>
-                {l}
-              </Text>
-              <Text style={styles.pairValue} numberOfLines={1}>
-                {v}
-              </Text>
-            </View>
-          ))}
-          <View style={styles.promoFoot}>
-            <View style={styles.footLeft}>
-              <Icon name="MapPin" size={14} color={INK_SUB} />
+            {rows.map(([l, v]) => (
+              <View key={l} style={styles.pair}>
+                <Text style={styles.pairLabel} numberOfLines={1}>
+                  {l}
+                </Text>
+                <Text style={styles.pairValue} numberOfLines={1}>
+                  {v}
+                </Text>
+              </View>
+            ))}
+            <View style={styles.promoFoot}>
+              <View style={styles.footLeft}>
+                <Icon name="MapPin" size={14} color={INK_SUB} />
+                <Text style={styles.footText} numberOfLines={1}>
+                  {region}
+                </Text>
+              </View>
               <Text style={styles.footText} numberOfLines={1}>
-                {region}
+                {c.round?.repeat && c.round.today
+                  ? `Hoje até ${roundEnd(c.round)}`
+                  : endsText(c.ends_at)}
               </Text>
             </View>
-            <Text style={styles.footText} numberOfLines={1}>
-              {endsText(c.ends_at)}
-            </Text>
           </View>
-        </View>
-      </Pressable>
+        </Pressable>
+        {c.round ? (
+          <View style={styles.roundBox}>
+            <RoundPanel c={c} onChanged={() => onChanged?.()} />
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -391,6 +427,7 @@ const styles = StyleSheet.create({
   kicker: { color: palette.green, fontSize: 11, fontWeight: '700', letterSpacing: 0.9 },
   banner: { width: '100%', aspectRatio: 2.5 },
   promoBody: { padding: 16, gap: 8 },
+  roundBox: { paddingHorizontal: 16, paddingBottom: 16, marginTop: -4 },
   promoHead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 2 },
   promoTitle: {
     color: INK,

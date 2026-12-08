@@ -56,7 +56,7 @@ export default function Inicio() {
   const { data, reload } = useDashboard();
   const { offers } = useOffers();
   const { order } = useActiveOrder();
-  const { list: campaigns } = useCampaigns();
+  const { list: campaigns, reload: reloadCampaigns } = useCampaigns();
   const { unread } = useInboxContext();
   const [me, setMe] = useState<{ lat: number; lng: number } | null>(null);
   const [recenter, setRecenter] = useState(0);
@@ -352,7 +352,11 @@ export default function Inicio() {
             onlineMin={onlineTime(Number(data?.online_min ?? 0))}
             hide={hide}
           />
-          {promo ? <PromoBlock c={promo} region={region} /> : <NewsBlock />}
+          {promo ? (
+            <PromoBlock c={promo} region={region} onChanged={() => void reloadCampaigns()} />
+          ) : (
+            <NewsBlock />
+          )}
         </View>
       </Animated.ScrollView>
 
