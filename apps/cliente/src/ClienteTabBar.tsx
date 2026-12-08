@@ -1,15 +1,18 @@
 import { useEffect, useRef } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { palette } from '@motofreela/ui';
 import { Icon, Text, useTheme, type TabItem } from '@motofreela/ui/native';
 
 const BAR_H = 64;
+/** Altura do degradê acima da barra, onde o conteúdo vai sumindo ao rolar. */
+const FADE_H = 32;
 /** Espaço a reservar no fim das telas com a barra (barra + folga). */
 export const CLIENTE_TAB_CLEARANCE = BAR_H + 24;
 
 const COLORS = {
-  light: { bg: '#FFFFFF', line: '#E6E9E3', on: '#1C2B1F', off: '#6B776C', pill: '#D9F99D' },
+  light: { bg: '#FFFFFF', on: '#1C2B1F', off: '#6B776C', pill: '#D9F99D' },
   dark: {
     bg: '#151915',
     line: 'rgba(255,255,255,0.10)',
@@ -44,7 +47,7 @@ function Pill({ on, color }: { on: boolean; color: string }) {
 }
 
 /**
- * Barra inferior do cliente (modelo A): fixa no rodapé, fundo branco com linha fina em cima,
+ * Barra inferior do cliente (modelo A): fixa no rodapé, fundo branco com degradê em cima (o conteúdo some aos poucos ao rolar),
  * cinco abas com ícone e nome; a ativa ganha uma pílula verde-clara atrás do ícone.
  */
 export function ClienteTabBar<K extends string>({
@@ -68,11 +71,23 @@ export function ClienteTabBar<K extends string>({
         styles.bar,
         {
           backgroundColor: c.bg,
-          borderTopColor: c.line,
           paddingBottom: Math.max(insets.bottom, 8),
         },
       ]}
     >
+      {/* Degradê: o conteúdo que passa por baixo some aos poucos na cor da barra (não bloqueia toques). */}
+      <View pointerEvents="none" style={styles.fade} testID="barra-degrade">
+        <Svg width="100%" height={FADE_H} preserveAspectRatio="none">
+          <Defs>
+            <LinearGradient id="fadeBar" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={c.bg} stopOpacity={0} />
+              <Stop offset="0.6" stopColor={c.bg} stopOpacity={0.75} />
+              <Stop offset="1" stopColor={c.bg} stopOpacity={1} />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="100%" height={FADE_H} fill="url(#fadeBar)" />
+        </Svg>
+      </View>
       {items.map((it) => {
         const on = it.key === active;
         return (
@@ -121,10 +136,10 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     flexDirection: 'row',
-    borderTopWidth: 1,
     paddingTop: 8,
     paddingHorizontal: 2,
   },
+  fade: { position: 'absolute', left: 0, right: 0, top: -FADE_H, height: FADE_H },
   item: { flex: 1, alignItems: 'center', gap: 4, minHeight: 48 },
   iconWrap: {
     width: 60,
