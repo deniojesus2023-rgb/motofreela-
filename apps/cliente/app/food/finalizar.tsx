@@ -252,7 +252,7 @@ export default function Finalizar() {
           <>
             <SumRow label="Subtotal" value={brl(quote.subtotal)} />
             <SumRow
-              label="Entrega · motoboy parceiro"
+              label="Entrega · entregador MotoFreela"
               value={
                 quote.delivery_fee == null
                   ? '—'
@@ -270,7 +270,7 @@ export default function Finalizar() {
       <View style={[styles.note, { backgroundColor: colors.primarySoft }]}>
         <Icon name="Bike" size={16} color={colors.text} />
         <Text variant="small" style={styles.flex}>
-          O pedido é preparado pelo restaurante e entregue por um motoboy parceiro MotoFreela.
+          O pedido é preparado pelo restaurante e entregue por um entregador MotoFreela.
         </Text>
       </View>
       {quote && !quote.open_now ? (

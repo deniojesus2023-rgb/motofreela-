@@ -14,7 +14,7 @@ export default function OutraConta() {
         </View>
       }
       title="Esta conta é de cliente ou empresa"
-      subtitle="Este é o app dos motoboys parceiros. Clientes e empresas entram pelo app MotoFreela (motofreela-cliente.deniojesus2023.workers.dev): lá fica o modo empresa. Para ser parceiro, cadastre-se com outro número de celular."
+      subtitle="Este é o app dos entregadores. Clientes e empresas entram pelo app MotoFreela (motofreela-cliente.deniojesus2023.workers.dev): lá fica o modo empresa. Para ser parceiro, cadastre-se com outro número de celular."
       footer={
         <Button label="Sair e usar outra conta" variant="outline" onPress={() => signOut(client)} />
       }

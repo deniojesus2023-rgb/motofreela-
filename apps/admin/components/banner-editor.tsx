@@ -27,7 +27,7 @@ function Framed({ img, frame, w }: { img: HTMLImageElement; frame: Frame; w: num
   );
 }
 
-/** Como o banner aparece no bloco Promoção do Início do app Parceiro. */
+/** Como o banner aparece no bloco Promoção do Início do app Entregador. */
 function AppPreview({
   img,
   frame,
@@ -210,7 +210,7 @@ export function BannerEditor({
         </p>
       ) : null}
       <div className="flex flex-col gap-1">
-        <span className="text-caption font-semibold text-muted">Como fica no app Parceiro</span>
+        <span className="text-caption font-semibold text-muted">Como fica no app Entregador</span>
         <div className="flex flex-wrap gap-3 rounded-2xl bg-[#E4E6E1] p-3">
           <AppPreview img={img} frame={frame} dark={false} title={title} />
           <AppPreview img={img} frame={frame} dark title={title} />

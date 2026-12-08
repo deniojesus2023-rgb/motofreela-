@@ -135,7 +135,7 @@ export default function Motoboys() {
     <Page wide>
       <PageHeader
         title="Motoboys"
-        subtitle="Fila de aprovação, documentos e situação dos parceiros"
+        subtitle="Fila de aprovação, documentos e situação dos entregadores"
       />
       <div className="flex flex-wrap items-center gap-3">
         <Segmented
@@ -169,7 +169,7 @@ export default function Motoboys() {
           columns={[
             {
               key: 'n',
-              label: 'Parceiro',
+              label: 'Entregador',
               render: (r) => (
                 <div>
                   <div className="font-semibold">{r.nome}</div>
@@ -201,7 +201,7 @@ export default function Motoboys() {
         <Card className="flex flex-col gap-4">
           {!d ? (
             <p className="text-sm text-fg-secondary">
-              Selecione um parceiro para ver documentos e dados.
+              Selecione um entregador para ver documentos e dados.
             </p>
           ) : (
             <>
@@ -333,15 +333,15 @@ export default function Motoboys() {
             : ask?.kind === 'recusar'
               ? `Recusar ${DOC_LABEL[ask.doc.tipo]}`
               : ask?.status === 'aprovado'
-                ? 'Aprovar o parceiro?'
+                ? 'Aprovar o entregador?'
                 : ask?.status === 'bloqueado'
-                  ? 'Bloquear o parceiro?'
+                  ? 'Bloquear o entregador?'
                   : 'Pedir ajustes no cadastro'
         }
         description={
           ask?.kind === 'status' && ask.status === 'aprovado'
             ? 'Ele poderá ficar online e receber oportunidades.'
-            : 'O parceiro é avisado pelo app e pelo WhatsApp.'
+            : 'O entregador é avisado pelo app e pelo WhatsApp.'
         }
         footer={
           <>
@@ -371,7 +371,7 @@ export default function Motoboys() {
         ) : null}
         {ask && ask.kind !== 'aprovar' && !(ask.kind === 'status' && ask.status === 'aprovado') ? (
           <Input
-            label="Motivo (o parceiro vê)"
+            label="Motivo (o entregador vê)"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Ex.: foto desfocada, envie de novo"

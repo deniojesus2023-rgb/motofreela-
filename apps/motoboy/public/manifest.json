@@ -1,7 +1,7 @@
 {
-  "name": "MotoFreela Parceiro",
-  "short_name": "Parceiro",
-  "description": "App dos motoboys parceiros MotoFreela",
+  "name": "MotoFreela Entregador",
+  "short_name": "Entregador",
+  "description": "App dos entregadores MotoFreela",
   "lang": "pt-BR",
   "start_url": "/?origem=app",
   "scope": "/",

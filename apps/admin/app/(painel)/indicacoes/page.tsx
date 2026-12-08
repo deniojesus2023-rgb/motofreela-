@@ -505,8 +505,8 @@ export default function Indicacoes() {
       <SectionLabel>Sobre os valores</SectionLabel>
       <p className="-mt-3 text-sm text-fg-secondary">
         Receita elegível = taxas da plataforma recebidas da empresa, sem o repasse ao entregador e
-        sem a taxa do gateway. Comissões liberadas entram na carteira do parceiro. Pagamentos reais
-        só depois de ativar a flag de produção.
+        sem a taxa do gateway. Comissões liberadas entram na carteira do entregador. Pagamentos
+        reais só depois de ativar a flag de produção.
       </p>
 
       <Dialog

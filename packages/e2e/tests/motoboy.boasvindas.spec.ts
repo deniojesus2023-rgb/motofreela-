@@ -16,6 +16,6 @@ test('Boas-vindas do Parceiro no visual novo (imagem do entregador, t√≠tulo e a√
   await page.setViewportSize({ width: 375, height: 667 });
   await page.waitForTimeout(400);
   await page.screenshot({ path: 'test-results/visual/parceiro-boas-vindas-pequena.png' });
-  await page.getByRole('button', { name: 'Quero ser parceiro' }).click();
+  await page.getByRole('button', { name: 'Quero ser entregador' }).click();
   await expect(page).toHaveURL(/telefone/);
 });

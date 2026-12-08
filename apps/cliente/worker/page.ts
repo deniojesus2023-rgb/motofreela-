@@ -214,7 +214,7 @@ h2{font-size:19px;margin-bottom:12px}
     ${photo}
     <div>
       ${until ? `<span class="chip">${esc(until)}</span>` : ''}
-      <h1>${esc(d.name)}${d.verified ? ' <svg width="20" height="20" viewBox="0 0 24 24" aria-label="Parceiro verificado" role="img"><path d="M12 2l2.4 1.8 3-.2.9 2.9 2.4 1.8-1 2.8 1 2.8-2.4 1.8-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9L3.3 15.7l1-2.8-1-2.8 2.4-1.8.9-2.9 3 .2z" fill="#CBFA38"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#131713" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</h1>
+      <h1>${esc(d.name)}${d.verified ? ' <svg width="20" height="20" viewBox="0 0 24 24" aria-label="Entregador verificado" role="img"><path d="M12 2l2.4 1.8 3-.2.9 2.9 2.4 1.8-1 2.8 1 2.8-2.4 1.8-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9L3.3 15.7l1-2.8-1-2.8 2.4-1.8.9-2.9 3 .2z" fill="#CBFA38"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#131713" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</h1>
       <p class="area">Centro e bairros vizinhos · ${esc(d.radius_km)} km</p>
     </div>
   </div>
@@ -263,5 +263,5 @@ ${
 export function renderNotFound(origin: string): string {
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Página não encontrada · MotoFreela</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#131713;color:#fff;font:16px/1.5 Inter,system-ui,sans-serif;text-align:center;padding:24px}a{display:inline-block;margin-top:18px;background:#CBFA38;color:#131713;font-weight:700;padding:14px 22px;border-radius:16px;text-decoration:none}</style></head>
-<body><main>${LOGO('#FFFFFF')}<h1 style="font-size:24px;margin:16px 0 6px">Esta página não está disponível</h1><p style="color:#BEC2BE">O link pode ter mudado ou a página foi pausada pelo parceiro.</p><a href="${esc(origin)}/">Pedir uma entrega na MotoFreela</a></main></body></html>`;
+<body><main>${LOGO('#FFFFFF')}<h1 style="font-size:24px;margin:16px 0 6px">Esta página não está disponível</h1><p style="color:#BEC2BE">O link pode ter mudado ou a página foi pausada pelo entregador.</p><a href="${esc(origin)}/">Pedir uma entrega na MotoFreela</a></main></body></html>`;
 }

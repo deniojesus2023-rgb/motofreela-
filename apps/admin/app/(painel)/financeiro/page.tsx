@@ -87,7 +87,7 @@ export default function Financeiro() {
                     'pedidos',
                     'gmv',
                     'receita_plataforma',
-                    'ganhos_parceiros',
+                    'ganhos_entregadores',
                     'saques',
                     'taxas_saque',
                     'recebido_em_dinheiro',
@@ -125,12 +125,12 @@ export default function Financeiro() {
           sub="taxas de entrega e de turnos"
         />
         <Kpi
-          label="Ganhos dos parceiros"
+          label="Ganhos dos entregadores"
           value={brl(sum('ganhos'))}
           sub={`saques: ${brl(sum('saques'))}`}
         />
         <Kpi
-          label="Saldo a pagar aos parceiros"
+          label="Saldo a pagar aos entregadores"
           value={brl(fin.data?.saldo_parceiros)}
           sub="soma das carteiras"
         />
@@ -146,7 +146,7 @@ export default function Financeiro() {
           { key: 'r', label: 'Receita', render: (d) => brl(d.receita), className: 'text-right' },
           {
             key: 'h',
-            label: 'Ganhos parceiros',
+            label: 'Ganhos entregadores',
             render: (d) => brl(d.ganhos),
             className: 'text-right',
           },
@@ -167,7 +167,7 @@ export default function Financeiro() {
         columns={[
           {
             key: 'p',
-            label: 'Parceiro',
+            label: 'Entregador',
             render: (s) => (
               <div>
                 <div className="font-semibold">{s.parceiro}</div>

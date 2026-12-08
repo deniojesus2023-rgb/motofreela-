@@ -57,10 +57,10 @@ export function Onboarding({
             <Text
               style={s.footLink}
               accessibilityRole="link"
-              accessibilityLabel="Baixe o app Parceiro"
+              accessibilityLabel="Baixe o app Entregador"
               onPress={onPartner}
             >
-              Baixe o app Parceiro
+              Baixe o app Entregador
             </Text>
           </Text>
         </View>

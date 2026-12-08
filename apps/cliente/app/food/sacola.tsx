@@ -238,7 +238,7 @@ export default function Sacola() {
           <>
             <SumRow label="Subtotal" value={brl(sub)} />
             <SumRow
-              label="Entrega · motoboy parceiro"
+              label="Entrega · entregador MotoFreela"
               value={
                 quote?.delivery_fee == null
                   ? bag.dropoff

@@ -13,8 +13,8 @@ export default function Parceiro() {
           <HeroIcon name="Bike" />
         </View>
       }
-      title="Esta é uma conta de parceiro"
-      subtitle="Para receber oportunidades e acompanhar seus ganhos, use o app MotoFreela Parceiro com este mesmo celular."
+      title="Esta é uma conta de entregador"
+      subtitle="Para receber oportunidades e acompanhar seus ganhos, use o app MotoFreela Entregador com este mesmo celular."
       footer={
         <Button label="Sair e usar outra conta" variant="outline" onPress={() => signOut(client)} />
       }

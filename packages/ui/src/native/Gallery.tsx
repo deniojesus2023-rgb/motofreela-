@@ -57,7 +57,7 @@ export function ComponentGallery<K extends string>({
       <Screen bottomInset={TAB_BAR_CLEARANCE}>
         <View style={styles.header}>
           <Logo on={scheme === 'dark' ? 'escuro' : 'claro'} />
-          <Badge label={app === 'cliente' ? 'App do Cliente' : 'App Parceiro'} tone="limeSoft" />
+          <Badge label={app === 'cliente' ? 'App do Cliente' : 'App Entregador'} tone="limeSoft" />
         </View>
         <Text variant="display">Design system</Text>
         <Text tone="secondary">Componentes base da Etapa 1. Compare com as telas em design/.</Text>

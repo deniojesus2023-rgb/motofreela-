@@ -245,7 +245,7 @@ export default function Acompanhamento() {
         return isDirect
           ? {
               title: `Aguardando ${proFirst}`,
-              sub: 'A solicitação foi direto para ele no app Parceiro.',
+              sub: 'A solicitação foi direto para ele no app Entregador.',
             }
           : { title: 'Buscando motoboy', sub: 'Avisando os profissionais mais próximos' };
       case 'aceita':

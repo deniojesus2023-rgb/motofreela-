@@ -36,7 +36,7 @@ export default function VisaoGeral() {
         },
         {
           n: data.docs_pendentes,
-          t: 'parceiros com documento pendente',
+          t: 'entregadores com documento pendente',
           href: '/motoboys',
           icon: AlertTriangle,
         },
@@ -72,7 +72,7 @@ export default function VisaoGeral() {
           sub={`${data?.concluidas_hoje ?? 0} concluídas · ${data?.em_andamento ?? 0} em andamento`}
         />
         <Kpi
-          label="Parceiros online"
+          label="Entregadores online"
           value={data ? `${data.online}/${data.aprovados}` : '–'}
           sub="aprovados"
         />

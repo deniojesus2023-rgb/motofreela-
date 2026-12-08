@@ -28,7 +28,7 @@ export default function Relatorios() {
     {
       key: 'pedidos',
       t: 'Pedidos',
-      d: 'Código, situação, valores, pagamento, cliente e parceiro.',
+      d: 'Código, situação, valores, pagamento, cliente e entregador.',
       run: async () => {
         const { data, error: e } = await client
           .from('orders')
@@ -50,7 +50,7 @@ export default function Relatorios() {
             'tamanho',
             'km',
             'total',
-            'parceiro_recebe',
+            'entregador_recebe',
             'plataforma',
             'pagamento',
             'pagamento_situacao',
@@ -129,7 +129,7 @@ export default function Relatorios() {
     {
       key: 'saques',
       t: 'Saques e repasses',
-      d: 'Saques Pix dos parceiros no período.',
+      d: 'Saques Pix dos entregadores no período.',
       run: async () => {
         const { data, error: e } = await client.rpc('admin_finance', { p_from: from, p_to: to });
         if (e) throw e;
@@ -148,7 +148,16 @@ export default function Relatorios() {
           }
         ).saques;
         return [
-          ['parceiro', 'valor', 'taxa', 'situacao', 'chave', 'referencia', 'pedido_em', 'pago_em'],
+          [
+            'entregador',
+            'valor',
+            'taxa',
+            'situacao',
+            'chave',
+            'referencia',
+            'pedido_em',
+            'pago_em',
+          ],
           ...s.map((x) => [
             x.parceiro,
             nf(x.valor),
@@ -165,7 +174,7 @@ export default function Relatorios() {
     {
       key: 'motoboys',
       t: 'Motoboys',
-      d: 'Cadastro, situação, nota e entregas de todos os parceiros.',
+      d: 'Cadastro, situação, nota e entregas de todos os entregadores.',
       run: async () => {
         const { data, error: e } = await client.rpc('admin_couriers', { p_filter: 'todos' });
         if (e) throw e;

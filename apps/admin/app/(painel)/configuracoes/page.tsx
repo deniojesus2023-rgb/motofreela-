@@ -117,7 +117,7 @@ export default function Configuracoes() {
         <Card className="flex flex-col gap-3">
           <CardTitle>Motoboy simulado</CardTitle>
           <CardDescription>
-            Para testar sem parceiros reais: um motoboy simulado aceita, coleta e entrega. Só
+            Para testar sem entregadores reais: um motoboy simulado aceita, coleta e entrega. Só
             funciona com esta opção ligada e com o app em modo de teste. Em produção, deixe
             desligado.
           </CardDescription>

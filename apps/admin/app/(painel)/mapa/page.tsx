@@ -86,7 +86,7 @@ export default function Mapa() {
                 {o.pickup.label} → {o.dropoff.label}
               </span>
               <span className="text-caption text-fg-secondary">
-                {o.customer} · {o.courier ?? 'sem parceiro'} · {brl(o.total)} · {dt(o.created_at)}
+                {o.customer} · {o.courier ?? 'sem entregador'} · {brl(o.total)} · {dt(o.created_at)}
               </span>
             </button>
           ))}

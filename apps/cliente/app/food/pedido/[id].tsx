@@ -186,7 +186,7 @@ export default function AcompanharFood() {
       detail:
         o.delivered_by === 'loja'
           ? 'Entrega feita pela própria loja'
-          : 'Um motoboy parceiro leva até você',
+          : 'Um entregador MotoFreela leva até você',
     },
     { title: 'Entregue', detail: 'Informe o código de entrega ao motoboy' },
   ];

@@ -307,8 +307,8 @@ export default function Revisar() {
             <Skeleton height={120} rounded={16} />
           )}
           <Text variant="small" tone="secondary">
-            A solicitação vai direto para o {direct.name.split(' ')[0]} no app Parceiro. Se ele não
-            puder, você escolhe o que fazer. Nada é cobrado antes do aceite.
+            A solicitação vai direto para o {direct.name.split(' ')[0]} no app Entregador. Se ele
+            não puder, você escolhe o que fazer. Nada é cobrado antes do aceite.
           </Text>
         </>
       ) : null}

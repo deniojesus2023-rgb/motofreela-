@@ -335,7 +335,7 @@ export default function Campanhas() {
     <Page wide>
       <PageHeader
         title="Campanhas"
-        subtitle={`Promoções para motoboys. Ao ativar, aparecem como banner no app Parceiro.${live ? ` ${live} no ar agora.` : ''}`}
+        subtitle={`Promoções para motoboys. Ao ativar, aparecem como banner no app Entregador.${live ? ` ${live} no ar agora.` : ''}`}
         actions={
           <Button onClick={() => setPicking(true)}>
             <Plus /> Nova campanha
@@ -593,7 +593,7 @@ function Editor({
         ) : null}
 
         <Card className="flex flex-col gap-3 p-4">
-          <div className="font-semibold">Banner no app Parceiro</div>
+          <div className="font-semibold">Banner no app Entregador</div>
           <BannerPreview c={c} />
           <Input
             label="Título"
@@ -1296,7 +1296,7 @@ function Pill({
   );
 }
 
-/** Como a promoção aparece no Início do app Parceiro (bloco Promoção, tema claro). */
+/** Como a promoção aparece no Início do app Entregador (bloco Promoção, tema claro). */
 function BannerPreview({ c }: { c: Campaign }) {
   const img = photoUrl(c.banner_image);
   return (

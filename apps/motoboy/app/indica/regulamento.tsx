@@ -38,7 +38,7 @@ export default function Regulamento() {
   const sections: [string, string][] = [
     [
       'Quem pode participar',
-      'Entregadores parceiros com cadastro aprovado e ativo na MotoFreela. O código de indicação é pessoal e intransferível.',
+      'Entregadores com cadastro aprovado e ativo na MotoFreela. O código de indicação é pessoal e intransferível.',
     ],
     [
       'Empresas elegíveis',
