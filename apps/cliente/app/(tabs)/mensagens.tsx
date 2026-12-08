@@ -9,6 +9,7 @@ import { Button, FormError, Icon, Skeleton, Text } from '@motofreela/ui/native';
 import { CH, ChatAvatar, SquareButton, StageRing, listTime, orderStage } from '../../src/ChatKit';
 import { foodPhoto } from '../../src/food';
 import { screenTitle } from '../../src/visual';
+import { CLIENTE_TAB_CLEARANCE } from '../../src/ClienteTabBar';
 
 export interface Conversation {
   thread_id: string;
@@ -336,7 +337,7 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
   },
   title: screenTitle,
-  content: { gap: 16, paddingHorizontal: 20, paddingBottom: 120 },
+  content: { gap: 16, paddingHorizontal: 20, paddingBottom: CLIENTE_TAB_CLEARANCE },
   search: {
     flexDirection: 'row',
     alignItems: 'center',

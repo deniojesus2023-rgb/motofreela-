@@ -14,7 +14,6 @@ import {
   Modal,
   PushPromptCard,
   Screen,
-  TAB_BAR_CLEARANCE,
   Text,
   type LatLng,
 } from '@motofreela/ui/native';
@@ -32,6 +31,7 @@ import { visual } from '../../src/visual';
 import { giftStore, useGift } from '../../src/customerRef';
 import { bagStore, brl } from '../../src/food';
 import { draftStore, formatPoint, ORDER_SELECT, type OrderRow, type Point } from '../../src/orders';
+import { CLIENTE_TAB_CLEARANCE } from '../../src/ClienteTabBar';
 
 /** Rua e número, sem o bairro (cabe nos atalhos). */
 const streetLine = (p: Point) => (p.number ? `${p.street}, ${p.number}` : p.street);
@@ -159,7 +159,7 @@ export default function Inicio() {
   const giftValue = rewards.data?.coupons.find((c) => c.code === gift?.code)?.value;
 
   return (
-    <Screen bottomInset={TAB_BAR_CLEARANCE} background={visual.bg}>
+    <Screen bottomInset={CLIENTE_TAB_CLEARANCE} background={visual.bg}>
       <View style={styles.header}>
         <Logo size={20} />
         <View style={styles.row}>
