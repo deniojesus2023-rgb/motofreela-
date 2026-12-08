@@ -948,6 +948,8 @@ for (const width of [390, 320]) {
       const tab = bar.getByRole('tab', { name: n, exact: true });
       await tab.click();
       await expect(page.getByTestId('aba-ativa')).toHaveAccessibleName(n);
+      // Só a aba ativa tem pílula (as outras não desenham nada atrás do ícone).
+      await expect(page.getByTestId('pilula-aba')).toHaveCount(1);
       // Nome inteiro, sem reticências.
       const label = tab.getByText(n, { exact: true });
       const fits = await label.evaluate((el) => {

@@ -1,5 +1,13 @@
 import { useEffect, useRef } from 'react';
-import { Animated, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import {
+  Animated,
+  Easing,
+  Platform,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { palette } from '@motofreela/ui';
@@ -12,35 +20,39 @@ const FADE_H = 32;
 export const CLIENTE_TAB_CLEARANCE = BAR_H + 24;
 
 const COLORS = {
-  light: { bg: '#FFFFFF', on: '#1C2B1F', off: '#6B776C', pill: '#D9F99D' },
+  light: { bg: '#FFFFFF', on: '#1C2B1F', off: '#6B776C', pill: '#EEF0EC' },
   dark: {
     bg: '#151915',
-    line: 'rgba(255,255,255,0.10)',
     on: '#F4F6F2',
     off: '#9AA09A',
-    pill: '#3F5212',
+    pill: 'rgba(255,255,255,0.10)',
   },
 };
 const NATIVE = Platform.OS !== 'web';
 
-/** Pílula verde-clara atrás do ícone da aba ativa (abre do centro ao trocar de aba). */
-function Pill({ on, color }: { on: boolean; color: string }) {
-  const v = useRef(new Animated.Value(on ? 1 : 0)).current;
+/**
+ * Pílula cinza-clara atrás do ícone da aba ativa. Só existe na aba ativa (nas outras não há
+ * nada desenhado) e entra com um leve crescimento, sem mola, para não sobrar resto na tela.
+ */
+function Pill({ color }: { color: string }) {
+  const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.spring(v, {
-      toValue: on ? 1 : 0,
-      friction: 7,
-      tension: 160,
+    Animated.timing(v, {
+      toValue: 1,
+      duration: 180,
+      easing: Easing.out(Easing.cubic),
       useNativeDriver: NATIVE,
     }).start();
-  }, [on, v]);
+  }, [v]);
+  const scaleX = v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] });
   return (
     <Animated.View
       pointerEvents="none"
+      testID="pilula-aba"
       style={[
         StyleSheet.absoluteFill,
         styles.pill,
-        { backgroundColor: color, opacity: v, transform: [{ scaleX: v }] },
+        { backgroundColor: color, opacity: v, transform: [{ scaleX }] },
       ]}
     />
   );
@@ -48,7 +60,7 @@ function Pill({ on, color }: { on: boolean; color: string }) {
 
 /**
  * Barra inferior do cliente (modelo A): fixa no rodapé, fundo branco com degradê em cima (o conteúdo some aos poucos ao rolar),
- * cinco abas com ícone e nome; a ativa ganha uma pílula verde-clara atrás do ícone.
+ * cinco abas com ícone e nome; a ativa ganha uma pílula cinza-clara atrás do ícone.
  */
 export function ClienteTabBar<K extends string>({
   items,
@@ -101,7 +113,7 @@ export function ClienteTabBar<K extends string>({
             style={styles.item}
           >
             <View style={[styles.iconWrap, narrow && styles.iconWrapNarrow]}>
-              <Pill on={on} color={c.pill} />
+              {on ? <Pill color={c.pill} /> : null}
               <View style={styles.icon}>
                 <Icon
                   name={it.icon}
