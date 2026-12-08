@@ -1,56 +1,1047 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Painel do restaurante · Banners</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet"><style>*{box-sizing:border-box}body{margin:0;background:#F7F7F5;font-family:'Inter',system-ui,sans-serif;color:#3B463C;font-size:14px}
-.app{display:flex;width:1280px;min-height:1500px;margin:0 auto;background:#F7F7F5}
-.side{width:248px;background:#fff;border-right:1px solid #EEF0EC;padding:24px 16px;display:flex;flex-direction:column;gap:20px;flex:none}
-.logo{display:flex;justify-content:space-between;align-items:center;padding:0 8px}.logo b{font:800 19px 'Plus Jakarta Sans',system-ui;color:#131713}.logo span{background:#131713;color:#CBFA38;font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px}
-.ni{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border-radius:14px;font-weight:600;color:#687269}.ni.on{background:#CBFA38;color:#131713}.ni em{margin-left:auto;font-style:normal;font-size:10px;font-weight:800;background:#131713;color:#CBFA38;padding:2px 6px;border-radius:5px}
-.main{flex:1;padding:32px 36px;display:flex;flex-direction:column;gap:20px;min-width:0}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.top h1{margin:0;font:800 28px 'Plus Jakarta Sans',system-ui;color:#131713}.top p{margin:6px 0 0;max-width:560px;line-height:1.5;color:#687269}
-.btn{height:44px;padding:0 18px;border-radius:14px;border:0;background:#CBFA38;color:#131713;font:700 14px 'Plus Jakarta Sans',system-ui;display:inline-flex;align-items:center;gap:8px}
-.cols{display:flex;gap:24px;align-items:flex-start}.left{flex:1;display:flex;flex-direction:column;gap:20px;min-width:0}
-.card{background:#fff;border:1px solid #EEF0EC;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 2px rgba(92,112,70,.05),0 14px 32px -18px rgba(92,112,70,.22)}
-.ch{display:flex;justify-content:space-between;align-items:flex-start}.ch h2{margin:0;font:800 18px 'Plus Jakarta Sans',system-ui;color:#131713}.sec{color:#687269;font-size:13px}
-.pill{width:28px;height:28px;border-radius:50%;background:#131713;color:#CBFA38;font:800 13px/28px system-ui;text-align:center}
-.guide{display:flex;gap:24px;background:#F5F7F3;border-radius:16px;padding:18px;align-items:center}
-.gi{position:relative;padding:22px 34px 0 0;flex:none}.dimt{position:absolute;top:0;left:0;right:34px;text-align:center;font-size:11px;font-weight:700;color:#3B463C}.dimr{position:absolute;right:0;top:22px;bottom:0;width:30px;display:flex;align-items:center;justify-content:center}.dimr span{writing-mode:vertical-rl;font-size:11px;font-weight:700}
-.frame{position:relative;border-radius:12px;background:#fff;border:2px solid #131713;display:flex;align-items:center;justify-content:center}.frame b{font:800 22px 'Plus Jakarta Sans',system-ui;color:#131713}
-.safe{position:absolute;inset:8% 6%;border:1.5px dashed #8DB600;border-radius:8px}.safe span{position:absolute;top:-9px;left:8px;background:#F5F7F3;padding:0 4px;font-size:10px;color:#4f6b00;font-weight:700}
-.rules{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:13px;flex:1}.rules b{color:#131713;margin-right:4px}.rules .tip{display:flex;gap:8px;background:#EDF8D2;border-radius:12px;padding:10px 12px;line-height:1.45;margin-top:4px}.rules .tip svg{flex:none;margin-top:2px}
-.lt{font:700 14px 'Plus Jakarta Sans',system-ui;color:#131713}
-.slot{display:flex;gap:14px;align-items:center;border:1px solid #EBEEE8;border-radius:16px;padding:12px}.gr{display:flex;flex:none}.th{width:160px;flex:none;border-radius:12px;background:linear-gradient(135deg,#E3F7A3,#CBFA38);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#3B463C}
-.sb{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}.fn{color:#131713;font-size:14px}.lk{display:flex;flex-direction:column;gap:4px;margin-top:6px}.lbl{font-size:12px;font-weight:600;display:none}
-.lk{flex-direction:row;align-items:center;gap:8px}.lk>svg{flex:none;color:#687269}.sel{flex:1;height:40px;border:1px solid #E3E7E0;border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#fff;font-weight:600;color:#131713;font-size:13px}
-.sa{display:flex;flex-direction:column;gap:8px;align-items:flex-end;flex:none}.tg{width:44px;height:26px;border-radius:13px;background:#D5D9D2;position:relative;display:inline-block}.tg i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}.tg.on{background:#8DB600}.tg.on i{left:21px}.tl{font-size:12px;font-weight:700;margin-top:-4px}
-.mini{height:36px;padding:0 12px;border-radius:12px;border:1px solid #E3E7E0;background:#fff;color:#131713;font:600 12px Inter;display:inline-flex;gap:6px;align-items:center}.mini.d{padding:0 10px;color:#991B1B}
-.sa{flex-direction:row;flex-wrap:wrap;width:150px;justify-content:flex-end}.sa .tg{order:1}.sa .tl{order:2;margin:0}
-.drop{border:2px dashed #C5CCBF;border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#FBFCFA}
-.ghost{border-radius:12px;background:repeating-linear-gradient(45deg,#F5F7F3,#F5F7F3 10px,#EEF1EA 10px,#EEF1EA 20px);border:1.5px solid #E3E7E0;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;color:#3B463C;font-size:13px;padding:12px}
-.empty{font-size:12px;color:#687269;text-align:center;margin-top:-4px}
-.prev{width:250px;flex:none;position:sticky;top:20px;background:#fff;border:1px solid #EEF0EC;border-radius:20px;padding:18px}.pt{font:800 15px 'Plus Jakarta Sans',system-ui;color:#131713;margin-bottom:12px}
-.mp{width:150px;margin:0 auto;border:2px solid #131713;border-radius:22px;padding:10px 8px;display:flex;flex-direction:column;gap:7px;background:#fff}
-.mh{height:10px;background:#ECEEEA;border-radius:5px;width:70%}.ms{height:14px;background:#F5F7F3;border-radius:7px}
-.mb{position:relative;border-radius:9px;background:linear-gradient(135deg,#E3F7A3,#CBFA38);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:#131713}.mb span{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#131713;color:#CBFA38;font-size:8px;line-height:14px;text-align:center}
-.mb.a{aspect-ratio:16/9;outline:2px solid #131713;outline-offset:1px}.mb.b{aspect-ratio:3/1;outline:2px solid #131713;outline-offset:1px;background:linear-gradient(135deg,#F3FBDA,#E3F4B4)}
-.mc{display:flex;gap:6px;justify-content:space-between}.mc i{width:20px;height:20px;border-radius:50%;background:#ECEEEA}
-.mrow,.mg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mrow div,.mg div{height:46px;border-radius:9px;background:#F5F7F3}
-</style></head><body><div class="app">
-<aside class="side"><div class="logo"><b>MotoFreela</b><span>Restaurante</span></div><nav style="display:flex;flex-direction:column;gap:4px"><span class="ni"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Início</span><span class="ni"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Pedidos</span><span class="ni"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/></svg>Notificações</span><span class="ni"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11"/></svg>Cardápio</span><span class="ni"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9a3 3 0 006 0 3 3 0 006 0 3 3 0 004 0"/></svg>Perfil da loja</span><span class="ni on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>Banners<em>novo</em></span><span class="ni"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-5 13-5 14 0M16 5a3.5 3.5 0 010 7M18 14c2 .8 3.5 2.5 4 5"/></svg>Equipe</span></nav></aside>
-<main class="main"><div class="top"><div><h1>Banners</h1><p>Imagens que aparecem na página do seu restaurante no app. Ao tocar em um banner, o cliente abre direto o produto que você escolher.</p></div><button class="btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Salvar alterações</button></div>
-<div class="cols"><div class="left"><section class="card"><div class="ch"><div><h2>Banner de cima</h2><span class="sec">Carrossel no topo da página do restaurante · até 5 imagens</span></div><span class="pill">A</span></div>
-<div class="guide"><div class="gi"><div class="dimt">1600 px</div><div class="dimr"><span>900 px</span></div><div class="frame" style="width:224px;height:126px"><div class="safe"><span>área segura</span></div><b>16:9</b></div></div>
-<ul class="rules"><li><b>Proporção</b> 16:9 (horizontal)</li><li><b>Tamanho ideal</b> 1600 × 900 px</li><li><b>Mínimo</b> 800 × 450 px</li><li><b>Formato</b> JPG, PNG ou WebP · até 2 MB</li><li class="tip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3B463C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Recortamos no <b>centro</b>. Deixe produto, texto e preço dentro da área segura (tracejado interno) para nada ser cortado.</span></li></ul></div>
-<div class="lt">Imagens do carrossel <span class="sec">(2 de 5)</span></div>
-<div class="slot"><span class="gr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9CA09C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span><div class="th" style="aspect-ratio:16/9"><span>Imagem 1</span></div>
-<div class="sb"><b class="fn">banner-combo-da-casa.jpg</b><span class="sec">Enviada em 05/12 · 1600 × 900 px</span>
-<label class="lk"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg><span class="lbl">Ao tocar, abrir o produto</span><div class="sel"><span>Combo da Casa · R$ 27,90</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div></label></div>
-<div class="sa"><span class="tg on"><i></i></span><span class="tl">Ativo</span><button class="mini"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Trocar</button><button class="mini d" aria-label="Remover"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div></div><div class="slot"><span class="gr"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9CA09C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></span><div class="th" style="aspect-ratio:16/9"><span>Imagem 2</span></div>
-<div class="sb"><b class="fn">banner-burger-duplo.jpg</b><span class="sec">Enviada em 05/12 · 1600 × 900 px</span>
-<label class="lk"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg><span class="lbl">Ao tocar, abrir o produto</span><div class="sel"><span>Burger Duplo · R$ 28,00</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div></label></div>
-<div class="sa"><span class="tg "><i></i></span><span class="tl">Pausado</span><button class="mini"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Trocar</button><button class="mini d" aria-label="Remover"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div></div>
-<div class="drop"><div class="ghost" style="aspect-ratio:16/9;width:340px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#687269" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg><b>Arraste ou clique · 16:9 · 1600 × 900 px</b></div><button class="btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar imagem</button></div></section><section class="card"><div class="ch"><div><h2>Banner de baixo</h2><span class="sec">Faixa de oferta no meio do cardápio · 1 imagem</span></div><span class="pill">B</span></div>
-<div class="guide"><div class="gi"><div class="dimt">1500 px</div><div class="dimr"><span>500 px</span></div><div class="frame" style="width:240px;height:80px"><div class="safe"><span>área segura</span></div><b>3:1</b></div></div>
-<ul class="rules"><li><b>Proporção</b> 3:1 (faixa larga)</li><li><b>Tamanho ideal</b> 1500 × 500 px</li><li><b>Mínimo</b> 750 × 250 px</li><li><b>Formato</b> JPG, PNG ou WebP · até 2 MB</li><li class="tip"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#3B463C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Recortamos no <b>centro</b>. Deixe produto, texto e preço dentro da área segura (tracejado interno) para nada ser cortado.</span></li></ul></div>
-<div class="lt">Imagem da faixa <span class="sec">(nenhuma ainda)</span></div>
-<div class="drop"><div class="ghost" style="aspect-ratio:3/1;width:480px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#687269" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg><b>Arraste ou clique · 3:1 · 1500 × 500 px</b></div><button class="btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar imagem</button></div>
-<div class="empty">Sem imagem, a faixa não aparece no app.</div></section></div><aside class="prev"><div class="pt">Prévia no app</div><div class="mp"><div class="mh"></div><div class="ms"></div><div class="mb a"><span>A</span>16:9</div><div class="mc"><i></i><i></i><i></i><i></i></div><div class="mrow"><div></div><div></div></div><div class="mb b"><span>B</span>3:1</div><div class="mg"><div></div><div></div></div></div>
-<p class="sec" style="font-size:12px;line-height:1.5;margin:12px 0 0">Tocar no banner abre direto a página do produto escolhido, nos dois banners. Não há botão "Pedir agora".</p></aside></div></main></div></body></html>
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Painel do restaurante · Banners</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f7f7f5;
+        font-family: 'Inter', system-ui, sans-serif;
+        color: #3b463c;
+        font-size: 14px;
+      }
+      .app {
+        display: flex;
+        width: 1280px;
+        min-height: 1500px;
+        margin: 0 auto;
+        background: #f7f7f5;
+      }
+      .side {
+        width: 248px;
+        background: #fff;
+        border-right: 1px solid #eef0ec;
+        padding: 24px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        flex: none;
+      }
+      .logo {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 8px;
+      }
+      .logo b {
+        font:
+          800 19px 'Plus Jakarta Sans',
+          system-ui;
+        color: #131713;
+      }
+      .logo span {
+        background: #131713;
+        color: #cbfa38;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 6px;
+      }
+      .ni {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        height: 44px;
+        padding: 0 12px;
+        border-radius: 14px;
+        font-weight: 600;
+        color: #687269;
+      }
+      .ni.on {
+        background: #cbfa38;
+        color: #131713;
+      }
+      .ni em {
+        margin-left: auto;
+        font-style: normal;
+        font-size: 10px;
+        font-weight: 800;
+        background: #131713;
+        color: #cbfa38;
+        padding: 2px 6px;
+        border-radius: 5px;
+      }
+      .main {
+        flex: 1;
+        padding: 32px 36px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        min-width: 0;
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+      }
+      .top h1 {
+        margin: 0;
+        font:
+          800 28px 'Plus Jakarta Sans',
+          system-ui;
+        color: #131713;
+      }
+      .top p {
+        margin: 6px 0 0;
+        max-width: 560px;
+        line-height: 1.5;
+        color: #687269;
+      }
+      .btn {
+        height: 44px;
+        padding: 0 18px;
+        border-radius: 14px;
+        border: 0;
+        background: #cbfa38;
+        color: #131713;
+        font:
+          700 14px 'Plus Jakarta Sans',
+          system-ui;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .cols {
+        display: flex;
+        gap: 24px;
+        align-items: flex-start;
+      }
+      .left {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        min-width: 0;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #eef0ec;
+        border-radius: 20px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        box-shadow:
+          0 1px 2px rgba(92, 112, 70, 0.05),
+          0 14px 32px -18px rgba(92, 112, 70, 0.22);
+      }
+      .ch {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+      .ch h2 {
+        margin: 0;
+        font:
+          800 18px 'Plus Jakarta Sans',
+          system-ui;
+        color: #131713;
+      }
+      .sec {
+        color: #687269;
+        font-size: 13px;
+      }
+      .pill {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #131713;
+        color: #cbfa38;
+        font: 800 13px/28px system-ui;
+        text-align: center;
+      }
+      .guide {
+        display: flex;
+        gap: 24px;
+        background: #f5f7f3;
+        border-radius: 16px;
+        padding: 18px;
+        align-items: center;
+      }
+      .gi {
+        position: relative;
+        padding: 22px 34px 0 0;
+        flex: none;
+      }
+      .dimt {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 34px;
+        text-align: center;
+        font-size: 11px;
+        font-weight: 700;
+        color: #3b463c;
+      }
+      .dimr {
+        position: absolute;
+        right: 0;
+        top: 22px;
+        bottom: 0;
+        width: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .dimr span {
+        writing-mode: vertical-rl;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .frame {
+        position: relative;
+        border-radius: 12px;
+        background: #fff;
+        border: 2px solid #131713;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .frame b {
+        font:
+          800 22px 'Plus Jakarta Sans',
+          system-ui;
+        color: #131713;
+      }
+      .safe {
+        position: absolute;
+        inset: 8% 6%;
+        border: 1.5px dashed #8db600;
+        border-radius: 8px;
+      }
+      .safe span {
+        position: absolute;
+        top: -9px;
+        left: 8px;
+        background: #f5f7f3;
+        padding: 0 4px;
+        font-size: 10px;
+        color: #4f6b00;
+        font-weight: 700;
+      }
+      .rules {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        font-size: 13px;
+        flex: 1;
+      }
+      .rules b {
+        color: #131713;
+        margin-right: 4px;
+      }
+      .rules .tip {
+        display: flex;
+        gap: 8px;
+        background: #edf8d2;
+        border-radius: 12px;
+        padding: 10px 12px;
+        line-height: 1.45;
+        margin-top: 4px;
+      }
+      .rules .tip svg {
+        flex: none;
+        margin-top: 2px;
+      }
+      .lt {
+        font:
+          700 14px 'Plus Jakarta Sans',
+          system-ui;
+        color: #131713;
+      }
+      .slot {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        border: 1px solid #ebeee8;
+        border-radius: 16px;
+        padding: 12px;
+      }
+      .gr {
+        display: flex;
+        flex: none;
+      }
+      .th {
+        width: 160px;
+        flex: none;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #e3f7a3, #cbfa38);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        color: #3b463c;
+      }
+      .sb {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+      }
+      .fn {
+        color: #131713;
+        font-size: 14px;
+      }
+      .lk {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 6px;
+      }
+      .lbl {
+        font-size: 12px;
+        font-weight: 600;
+        display: none;
+      }
+      .lk {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+      }
+      .lk > svg {
+        flex: none;
+        color: #687269;
+      }
+      .sel {
+        flex: 1;
+        height: 40px;
+        border: 1px solid #e3e7e0;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 12px;
+        background: #fff;
+        font-weight: 600;
+        color: #131713;
+        font-size: 13px;
+      }
+      .sa {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        align-items: flex-end;
+        flex: none;
+      }
+      .tg {
+        width: 44px;
+        height: 26px;
+        border-radius: 13px;
+        background: #d5d9d2;
+        position: relative;
+        display: inline-block;
+      }
+      .tg i {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+      }
+      .tg.on {
+        background: #8db600;
+      }
+      .tg.on i {
+        left: 21px;
+      }
+      .tl {
+        font-size: 12px;
+        font-weight: 700;
+        margin-top: -4px;
+      }
+      .mini {
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 12px;
+        border: 1px solid #e3e7e0;
+        background: #fff;
+        color: #131713;
+        font: 600 12px Inter;
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .mini.d {
+        padding: 0 10px;
+        color: #991b1b;
+      }
+      .sa {
+        flex-direction: row;
+        flex-wrap: wrap;
+        width: 150px;
+        justify-content: flex-end;
+      }
+      .sa .tg {
+        order: 1;
+      }
+      .sa .tl {
+        order: 2;
+        margin: 0;
+      }
+      .drop {
+        border: 2px dashed #c5ccbf;
+        border-radius: 16px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        background: #fbfcfa;
+      }
+      .ghost {
+        border-radius: 12px;
+        background: repeating-linear-gradient(
+          45deg,
+          #f5f7f3,
+          #f5f7f3 10px,
+          #eef1ea 10px,
+          #eef1ea 20px
+        );
+        border: 1.5px solid #e3e7e0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        align-items: center;
+        justify-content: center;
+        color: #3b463c;
+        font-size: 13px;
+        padding: 12px;
+      }
+      .empty {
+        font-size: 12px;
+        color: #687269;
+        text-align: center;
+        margin-top: -4px;
+      }
+      .prev {
+        width: 250px;
+        flex: none;
+        position: sticky;
+        top: 20px;
+        background: #fff;
+        border: 1px solid #eef0ec;
+        border-radius: 20px;
+        padding: 18px;
+      }
+      .pt {
+        font:
+          800 15px 'Plus Jakarta Sans',
+          system-ui;
+        color: #131713;
+        margin-bottom: 12px;
+      }
+      .mp {
+        width: 150px;
+        margin: 0 auto;
+        border: 2px solid #131713;
+        border-radius: 22px;
+        padding: 10px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        background: #fff;
+      }
+      .mh {
+        height: 10px;
+        background: #eceeea;
+        border-radius: 5px;
+        width: 70%;
+      }
+      .ms {
+        height: 14px;
+        background: #f5f7f3;
+        border-radius: 7px;
+      }
+      .mb {
+        position: relative;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #e3f7a3, #cbfa38);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 9px;
+        font-weight: 800;
+        color: #131713;
+      }
+      .mb span {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #131713;
+        color: #cbfa38;
+        font-size: 8px;
+        line-height: 14px;
+        text-align: center;
+      }
+      .mb.a {
+        aspect-ratio: 16/9;
+        outline: 2px solid #131713;
+        outline-offset: 1px;
+      }
+      .mb.b {
+        aspect-ratio: 3/1;
+        outline: 2px solid #131713;
+        outline-offset: 1px;
+        background: linear-gradient(135deg, #f3fbda, #e3f4b4);
+      }
+      .mc {
+        display: flex;
+        gap: 6px;
+        justify-content: space-between;
+      }
+      .mc i {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #eceeea;
+      }
+      .mrow,
+      .mg {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .mrow div,
+      .mg div {
+        height: 46px;
+        border-radius: 9px;
+        background: #f5f7f3;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="side">
+        <div class="logo"><b>MotoFreela</b><span>Restaurante</span></div>
+        <nav style="display: flex; flex-direction: column; gap: 4px">
+          <span class="ni"
+            ><svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="4" y="4" width="7" height="7" rx="1.5" />
+              <rect x="13" y="4" width="7" height="7" rx="1.5" />
+              <rect x="4" y="13" width="7" height="7" rx="1.5" />
+              <rect x="13" y="13" width="7" height="7" rx="1.5" /></svg
+            >Início</span
+          ><span class="ni"
+            ><svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
+              <path d="M9 8h6M9 12h6" /></svg
+            >Pedidos</span
+          ><span class="ni"
+            ><svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4" /></svg
+            >Notificações</span
+          ><span class="ni"
+            ><svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11" /></svg
+            >Cardápio</span
+          ><span class="ni"
+            ><svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9a3 3 0 006 0 3 3 0 006 0 3 3 0 004 0" /></svg
+            >Perfil da loja</span
+          ><span class="ni on"
+            ><svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="4" width="18" height="16" rx="3" />
+              <circle cx="9" cy="10" r="1.8" />
+              <path d="M4 18l5-5 4 4 3-3 4 4" /></svg
+            >Banners<em>novo</em></span
+          ><span class="ni"
+            ><svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="9" cy="8" r="3.5" />
+              <path d="M2 20c1-5 13-5 14 0M16 5a3.5 3.5 0 010 7M18 14c2 .8 3.5 2.5 4 5" /></svg
+            >Equipe</span
+          >
+        </nav>
+      </aside>
+      <main class="main">
+        <div class="top">
+          <div>
+            <h1>Banners</h1>
+            <p>
+              Imagens que aparecem na página do seu restaurante no app. Ao tocar em um banner, o
+              cliente abre direto o produto que você escolher.
+            </p>
+          </div>
+          <button class="btn">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 12l5 5 9-10" /></svg
+            >Salvar alterações
+          </button>
+        </div>
+        <div class="cols">
+          <div class="left">
+            <section class="card">
+              <div class="ch">
+                <div>
+                  <h2>Banner de cima</h2>
+                  <span class="sec"
+                    >Carrossel no topo da página do restaurante · até 5 imagens</span
+                  >
+                </div>
+                <span class="pill">A</span>
+              </div>
+              <div class="guide">
+                <div class="gi">
+                  <div class="dimt">1600 px</div>
+                  <div class="dimr"><span>900 px</span></div>
+                  <div class="frame" style="width: 224px; height: 126px">
+                    <div class="safe"><span>área segura</span></div>
+                    <b>16:9</b>
+                  </div>
+                </div>
+                <ul class="rules">
+                  <li><b>Proporção</b> 16:9 (horizontal)</li>
+                  <li><b>Tamanho ideal</b> 1600 × 900 px</li>
+                  <li><b>Mínimo</b> 800 × 450 px</li>
+                  <li><b>Formato</b> JPG, PNG ou WebP · até 2 MB</li>
+                  <li class="tip">
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#3B463C"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 11v5M12 8h.01" /></svg
+                    ><span
+                      >Recortamos no <b>centro</b>. Deixe produto, texto e preço dentro da área
+                      segura (tracejado interno) para nada ser cortado.</span
+                    >
+                  </li>
+                </ul>
+              </div>
+              <div class="lt">Imagens do carrossel <span class="sec">(2 de 5)</span></div>
+              <div class="slot">
+                <span class="gr"
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#9CA09C"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="9" cy="6" r="1.2" />
+                    <circle cx="15" cy="6" r="1.2" />
+                    <circle cx="9" cy="12" r="1.2" />
+                    <circle cx="15" cy="12" r="1.2" />
+                    <circle cx="9" cy="18" r="1.2" />
+                    <circle cx="15" cy="18" r="1.2" /></svg
+                ></span>
+                <div class="th" style="aspect-ratio: 16/9"><span>Imagem 1</span></div>
+                <div class="sb">
+                  <b class="fn">banner-combo-da-casa.jpg</b
+                  ><span class="sec">Enviada em 05/12 · 1600 × 900 px</span>
+                  <label class="lk"
+                    ><svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"
+                      /></svg
+                    ><span class="lbl">Ao tocar, abrir o produto</span>
+                    <div class="sel">
+                      <span>Combo da Casa · R$ 27,90</span
+                      ><svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M6 9l6 6 6-6" />
+                      </svg></div
+                  ></label>
+                </div>
+                <div class="sa">
+                  <span class="tg on"><i></i></span><span class="tl">Ativo</span
+                  ><button class="mini">
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M4 8h14l-3-3M20 16H6l3 3" /></svg
+                    >Trocar</button
+                  ><button class="mini d" aria-label="Remover">
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="slot">
+                <span class="gr"
+                  ><svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#9CA09C"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="9" cy="6" r="1.2" />
+                    <circle cx="15" cy="6" r="1.2" />
+                    <circle cx="9" cy="12" r="1.2" />
+                    <circle cx="15" cy="12" r="1.2" />
+                    <circle cx="9" cy="18" r="1.2" />
+                    <circle cx="15" cy="18" r="1.2" /></svg
+                ></span>
+                <div class="th" style="aspect-ratio: 16/9"><span>Imagem 2</span></div>
+                <div class="sb">
+                  <b class="fn">banner-burger-duplo.jpg</b
+                  ><span class="sec">Enviada em 05/12 · 1600 × 900 px</span>
+                  <label class="lk"
+                    ><svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"
+                      /></svg
+                    ><span class="lbl">Ao tocar, abrir o produto</span>
+                    <div class="sel">
+                      <span>Burger Duplo · R$ 28,00</span
+                      ><svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M6 9l6 6 6-6" />
+                      </svg></div
+                  ></label>
+                </div>
+                <div class="sa">
+                  <span class="tg"><i></i></span><span class="tl">Pausado</span
+                  ><button class="mini">
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M4 8h14l-3-3M20 16H6l3 3" /></svg
+                    >Trocar</button
+                  ><button class="mini d" aria-label="Remover">
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="drop">
+                <div class="ghost" style="aspect-ratio: 16/9; width: 340px">
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#687269"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 16V4M7 9l5-5 5 5M5 20h14" /></svg
+                  ><b>Arraste ou clique · 16:9 · 1600 × 900 px</b>
+                </div>
+                <button class="btn">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 5v14M5 12h14" /></svg
+                  >Adicionar imagem
+                </button>
+              </div>
+            </section>
+            <section class="card">
+              <div class="ch">
+                <div>
+                  <h2>Banner de baixo</h2>
+                  <span class="sec">Faixa de oferta no meio do cardápio · 1 imagem</span>
+                </div>
+                <span class="pill">B</span>
+              </div>
+              <div class="guide">
+                <div class="gi">
+                  <div class="dimt">1500 px</div>
+                  <div class="dimr"><span>500 px</span></div>
+                  <div class="frame" style="width: 240px; height: 80px">
+                    <div class="safe"><span>área segura</span></div>
+                    <b>3:1</b>
+                  </div>
+                </div>
+                <ul class="rules">
+                  <li><b>Proporção</b> 3:1 (faixa larga)</li>
+                  <li><b>Tamanho ideal</b> 1500 × 500 px</li>
+                  <li><b>Mínimo</b> 750 × 250 px</li>
+                  <li><b>Formato</b> JPG, PNG ou WebP · até 2 MB</li>
+                  <li class="tip">
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#3B463C"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 11v5M12 8h.01" /></svg
+                    ><span
+                      >Recortamos no <b>centro</b>. Deixe produto, texto e preço dentro da área
+                      segura (tracejado interno) para nada ser cortado.</span
+                    >
+                  </li>
+                </ul>
+              </div>
+              <div class="lt">Imagem da faixa <span class="sec">(nenhuma ainda)</span></div>
+              <div class="drop">
+                <div class="ghost" style="aspect-ratio: 3/1; width: 480px">
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#687269"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 16V4M7 9l5-5 5 5M5 20h14" /></svg
+                  ><b>Arraste ou clique · 3:1 · 1500 × 500 px</b>
+                </div>
+                <button class="btn">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 5v14M5 12h14" /></svg
+                  >Adicionar imagem
+                </button>
+              </div>
+              <div class="empty">Sem imagem, a faixa não aparece no app.</div>
+            </section>
+          </div>
+          <aside class="prev">
+            <div class="pt">Prévia no app</div>
+            <div class="mp">
+              <div class="mh"></div>
+              <div class="ms"></div>
+              <div class="mb a"><span>A</span>16:9</div>
+              <div class="mc"><i></i><i></i><i></i><i></i></div>
+              <div class="mrow">
+                <div></div>
+                <div></div>
+              </div>
+              <div class="mb b"><span>B</span>3:1</div>
+              <div class="mg">
+                <div></div>
+                <div></div>
+              </div>
+            </div>
+            <p class="sec" style="font-size: 12px; line-height: 1.5; margin: 12px 0 0">
+              Tocar no banner abre direto a página do produto escolhido, nos dois banners. Não há
+              botão "Pedir agora".
+            </p>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
