@@ -921,3 +921,44 @@ test('Início: Adicionar endereço de Casa e Trabalho salva o endereço e volta'
     .poll(() => calls.find((c) => c.path === 'addresses' && c.body)?.body)
     .toMatchObject({ label: 'Trabalho', street: 'Av. Brasil', number: '85' });
 });
+
+for (const width of [390, 320]) {
+  test(`Barra inferior (${width}px): fixa no rodapé, pílula na aba ativa`, async ({
+    context,
+    page,
+  }) => {
+    await setup(context);
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const bar = page.getByRole('tablist');
+    await expect(bar).toBeVisible();
+    const box = (await bar.boundingBox())!;
+    // Encostada no rodapé, de ponta a ponta.
+    expect(Math.round(box.x)).toBe(0);
+    expect(Math.round(box.width)).toBe(width);
+    expect(Math.round(box.y + box.height)).toBe(844);
+    const names = ['Início', 'Food', 'Atividade', 'Mensagens', 'Perfil'];
+    for (const n of names) {
+      const tab = bar.getByRole('tab', { name: n, exact: true });
+      await tab.click();
+      await expect(page.getByTestId('aba-ativa')).toHaveAccessibleName(n);
+      // Nome inteiro, sem reticências.
+      const label = tab.getByText(n, { exact: true });
+      const fits = await label.evaluate((el) => {
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        return r.getBoundingClientRect().width <= el.getBoundingClientRect().width + 1;
+      });
+      expect(fits).toBe(true);
+      await page.waitForTimeout(350);
+      if (n === 'Início' || n === 'Perfil')
+        await page.screenshot({
+          path: `test-results/visual/barra-${n.toLowerCase()}-${width}.png`,
+          clip: { x: 0, y: 844 - 120, width, height: 120 },
+        });
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+  });
+}

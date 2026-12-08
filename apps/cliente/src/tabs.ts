@@ -2,7 +2,7 @@ import type { TabItem } from '@motofreela/ui/native';
 
 export type ClienteTab = 'index' | 'food' | 'atividade' | 'mensagens' | 'perfil';
 
-/** Barra 52b do cliente (pílula): Food, Atividade, [Início], Mensagens, Perfil. */
+/** Abas do cliente, na ordem da barra inferior (modelo A). */
 export const CLIENTE_TABS: TabItem<ClienteTab>[] = [
   { key: 'index', label: 'Início', icon: 'House' },
   { key: 'food', label: 'Food', icon: 'UtensilsCrossed' },

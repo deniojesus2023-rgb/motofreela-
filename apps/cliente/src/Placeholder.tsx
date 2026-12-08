@@ -1,19 +1,12 @@
 import { View } from 'react-native';
 import { router } from 'expo-router';
-import {
-  Button,
-  Card,
-  EmptyState,
-  Logo,
-  Screen,
-  TAB_BAR_CLEARANCE,
-  Text,
-} from '@motofreela/ui/native';
+import { Button, Card, EmptyState, Logo, Screen, Text } from '@motofreela/ui/native';
+import { CLIENTE_TAB_CLEARANCE } from './ClienteTabBar';
 
 /** Tela provisória da Etapa 1. As telas reais chegam nas etapas indicadas. */
 export function Placeholder({ title, stage }: { title: string; stage: string }) {
   return (
-    <Screen bottomInset={TAB_BAR_CLEARANCE}>
+    <Screen bottomInset={CLIENTE_TAB_CLEARANCE}>
       <View style={{ marginTop: 12, marginBottom: 8 }}>
         <Logo />
       </View>
