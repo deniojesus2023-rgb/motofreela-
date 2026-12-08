@@ -163,8 +163,8 @@ export default function Perfil() {
             <ListItem
               compact
               icon="Ticket"
-              title="Meus benefícios"
-              subtitle="Cupons e prêmios resgatados"
+              title="Meus cupons e prêmios"
+              subtitle="Resgatados e prontos para usar"
               right={benefits ? <Badge label={String(benefits)} tone="limeSoft" /> : undefined}
               chevron
               onPress={() => router.push('/rewards/beneficios')}
@@ -176,15 +176,6 @@ export default function Perfil() {
               subtitle="Complete e ganhe pontos"
               chevron
               onPress={() => router.push('/rewards/missoes')}
-            />
-            <ListItem
-              compact
-              icon="Users"
-              title="Indique e ganhe"
-              subtitle="Seu amigo ganha desconto"
-              right={<Badge label="+500" tone="limeSoft" />}
-              chevron
-              onPress={() => router.push('/rewards/indique')}
             />
           </ListGroup>
 
