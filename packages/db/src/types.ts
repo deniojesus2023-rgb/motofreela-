@@ -2800,6 +2800,58 @@ export type Database = {
           },
         ];
       };
+      restaurant_banners: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          id: string;
+          image_path: string;
+          item_id: string;
+          restaurant_id: string;
+          slot: string;
+          sort: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          id?: string;
+          image_path: string;
+          item_id: string;
+          restaurant_id: string;
+          slot: string;
+          sort?: number;
+          updated_at?: string;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          id?: string;
+          image_path?: string;
+          item_id?: string;
+          restaurant_id?: string;
+          slot?: string;
+          sort?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'restaurant_banners_item_id_fkey';
+            columns: ['item_id'];
+            isOneToOne: false;
+            referencedRelation: 'menu_items';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'restaurant_banners_restaurant_id_fkey';
+            columns: ['restaurant_id'];
+            isOneToOne: false;
+            referencedRelation: 'restaurants';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       restaurant_invites: {
         Row: {
           accepted_at: string | null;

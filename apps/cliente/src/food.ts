@@ -93,6 +93,15 @@ export interface FoodListing extends Pick<
   delivery: { distance_km: number | null; fee: number | null; eta_min: number };
 }
 
+/** Banner do cardápio da loja: só a imagem; o toque abre o produto `item_id`. */
+export interface FoodBanner {
+  id: string;
+  slot: 'topo' | 'rodape';
+  image_path: string;
+  item_id: string;
+  sort: number;
+}
+
 export const basePrice = (i: Pick<FoodItem, 'price' | 'promo_price'>) =>
   i.promo_price != null && i.promo_price < i.price ? i.promo_price : i.price;
 
@@ -118,6 +127,7 @@ export function useMenu(client: MotoFreelaClient, slug: string | undefined) {
   const [store, setStore] = useState<FoodStore | null | undefined>(undefined);
   const [cats, setCats] = useState<FoodCategory[]>([]);
   const [items, setItems] = useState<FoodItem[]>([]);
+  const [banners, setBanners] = useState<FoodBanner[]>([]);
   const load = useCallback(async () => {
     if (!slug) return;
     const { data } = await client
@@ -128,7 +138,7 @@ export function useMenu(client: MotoFreelaClient, slug: string | undefined) {
       .eq('slug', slug)
       .maybeSingle();
     if (!data) return setStore(null);
-    const [c, i] = await Promise.all([
+    const [c, i, b] = await Promise.all([
       client
         .from('menu_categories')
         .select('id, name, position')
@@ -141,7 +151,14 @@ export function useMenu(client: MotoFreelaClient, slug: string | undefined) {
         )
         .eq('restaurant_id', data.id)
         .order('position'),
+      client
+        .from('restaurant_banners')
+        .select('id, slot, image_path, item_id, sort')
+        .eq('restaurant_id', data.id)
+        .eq('active', true)
+        .order('sort'),
     ]);
+    setBanners((b.data ?? []) as FoodBanner[]);
     setCats(c.data ?? []);
     setItems(
       ((i.data ?? []) as unknown as FoodItem[]).map((it) => ({
@@ -159,7 +176,7 @@ export function useMenu(client: MotoFreelaClient, slug: string | undefined) {
   useEffect(() => {
     void load();
   }, [load]);
-  return { store, cats, items, reload: load };
+  return { store, cats, items, banners, reload: load };
 }
 
 // ─── Sacola ─────────────────────────────────────────────────────────────────
