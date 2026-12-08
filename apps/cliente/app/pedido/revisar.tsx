@@ -195,7 +195,7 @@ export default function Revisar() {
               direct
                 ? `Confirmar com ${direct.name.split(' ')[0]}`
                 : d.when === 'agora'
-                  ? 'Chamar motoboy'
+                  ? 'Procurar motoboy'
                   : d.when === 'agendar'
                     ? 'Agendar entrega'
                     : 'Criar repetição'
@@ -215,9 +215,19 @@ export default function Revisar() {
         <PointBox kind="from" label="Retirada" value={streetLine(d.pickup)} />
         <PointBox kind="to" label="Destino" value={streetLine(d.dropoff)} />
       </View>
-      <Text style={styles.meta}>
-        {CATEGORY_LABEL[d.category]} · {SIZE_LABEL[d.size]} · {formatKm(km)}
-      </Text>
+      <View style={styles.metaRow}>
+        <Text style={[styles.meta, styles.flex]}>
+          {CATEGORY_LABEL[d.category]} · {SIZE_LABEL[d.size]} · {formatKm(km)}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Alterar o que vai e o tamanho"
+          onPress={() => router.push('/pedido/novo')}
+          hitSlop={8}
+        >
+          <Text style={styles.change}>Alterar</Text>
+        </Pressable>
+      </View>
 
       {direct ? (
         <Card padding={14} style={styles.pro}>
@@ -358,7 +368,14 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   gap: { gap: 12 },
   footerWrap: { gap: 10 },
-  meta: { fontSize: 13, color: visual.sub, marginTop: -4 },
+  meta: { fontSize: 13, color: visual.sub },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: -4 },
+  change: {
+    fontFamily: fontFamily.bodySemibold,
+    fontSize: 13.5,
+    color: visual.ink,
+    textDecorationLine: 'underline',
+  },
   section: { fontFamily: fontFamily.display, fontSize: 18, color: visual.ink, marginTop: 4 },
   pay: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 },
   payIcon: {

@@ -325,15 +325,18 @@ test('Rewards: só no Perfil (fora da Início), Central, resgate com código e u
 }) => {
   const calls = await setup(context);
   await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Enviar. Daqui para lá' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Buscar pra mim. De lá para cá' })).toBeVisible();
+  await expect(page.getByTestId('inicio-boas-vindas')).toContainText('Juliana!');
+  await expect(page.getByRole('radio', { name: 'Enviar' })).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Buscar pra mim' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Chamar motoboy' })).toBeVisible();
   // Sem rastrear código nem pílula da cidade; Agendar foi para Mais serviços.
   await expect(page.getByLabel('Rastrear código')).toHaveCount(0);
   await expect(page.getByText('Rua das Flores, 120').first()).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Pedir comida/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Comida', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Casa', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Agendar' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Retirar compra' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Motoboy por turno' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Por turno', exact: true })).toBeVisible();
   await expect(page.getByText('Juatuba', { exact: true })).toHaveCount(0);
   await page.waitForTimeout(2600);
   await page.screenshot({ path: 'test-results/visual/cliente-inicio.png' });
@@ -789,12 +792,7 @@ for (const width of [390, 320]) {
   }) => {
     await setup(context);
     await page.setViewportSize({ width, height: 844 });
-    await page.goto('/');
-    await page
-      .getByRole('button', { name: /Enviar/ })
-      .first()
-      .click();
-    await expect(page).toHaveURL(/\/pedido\/novo/);
+    await page.goto('/pedido/novo');
     const cards = ['Pequeno', 'Médio', 'Grande'].map((n) =>
       page.getByRole('radio', { name: new RegExp(`^${n},`) }),
     );
@@ -835,14 +833,13 @@ test('Início: Agendar abre a tela de agendamento com dia e horário', async ({ 
   await page.getByRole('button', { name: '15h' }).click();
   await expect(page.getByText(/, 15h\.$/)).toBeVisible();
   await page.screenshot({ path: 'test-results/visual/inicio-agendar.png' });
-  // Enviar continua sendo "Enviar objeto", sem os horários.
-  await page.goBack();
-  await page.getByRole('button', { name: 'Enviar. Daqui para lá' }).click();
+  // Fora do Agendar, o pedido é "Enviar objeto", sem os horários.
+  await page.goto('/pedido/novo');
   await expect(page.getByText('Enviar objeto')).toBeVisible();
   await expect(page.getByText('Quando?')).toHaveCount(0);
 });
 
-test('Início: Buscar pra mim abre só a retirada e voltar sai para a Início', async ({
+test('Início: Buscar pra mim inverte os endereços, volta à Início e Chamar motoboy abre o resumo', async ({
   context,
   page,
 }) => {
@@ -864,25 +861,40 @@ test('Início: Buscar pra mim abre só a retirada e voltar sai para a Início', 
     }),
   );
   await page.goto('/');
-  await page.getByRole('button', { name: 'Buscar pra mim. De lá para cá' }).click();
+  // Buscar pra mim: a entrega é aqui (sem localização, o endereço Casa); a retirada é digitada.
+  await page.getByRole('radio', { name: 'Buscar pra mim' }).click();
+  const card = page.getByTestId('inicio-enderecos');
+  await expect(card).toContainText('Onde vamos buscar?');
+  await expect(card).toContainText('Rua das Flores, 120');
+  await page.getByRole('button', { name: /^Retirada/ }).click();
   await expect(page).toHaveURL(/\/pedido\/endereco/);
   await expect(page.getByText('Onde retirar?')).toBeVisible();
   await page.getByRole('button', { name: 'Voltar' }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole('button', { name: 'Buscar pra mim. De lá para cá' })).toBeVisible();
 
-  // Escolhendo o endereço, segue para o pedido; voltar de lá também sai para a Início.
-  await page.getByRole('button', { name: 'Buscar pra mim. De lá para cá' }).click();
+  // Escolhido o endereço, volta para a Início com ele preenchido.
+  await page.getByRole('button', { name: /^Retirada/ }).click();
   await page.getByText('Rua do Comércio').click();
   await page.getByLabel('Número').fill('50');
   await page.getByRole('button', { name: 'Usar este endereço' }).click();
-  await expect(page).toHaveURL(/\/pedido\/novo/);
-  await expect(page.getByText('Rua do Comércio, 50').first()).toBeVisible();
-  await page.getByRole('button', { name: 'Voltar' }).click();
   await expect(page).toHaveURL(/\/$/);
+  await expect(card).toContainText('Rua do Comércio, 50');
+
+  // Chamar motoboy abre o resumo para conferir e procurar.
+  await page.getByRole('button', { name: 'Chamar motoboy' }).click();
+  await expect(page).toHaveURL(/\/pedido\/revisar/);
+  await expect(page.getByText('Rua do Comércio, 50').last()).toBeVisible();
+  await expect(page.getByText('Rua das Flores, 120').last()).toBeVisible();
+  await expect(page.getByRole('button', { name: /Procurar motoboy/ })).toBeVisible();
+  // Buscar pra mim: "Eu vou receber" já vem ligado.
+  await expect(page.getByLabel('Nome do destinatário').last()).toHaveValue('Juliana Silva');
+  // Alterar leva ao tipo e tamanho, com os mesmos endereços.
+  await page.getByRole('button', { name: 'Alterar o que vai e o tamanho' }).click();
+  await expect(page).toHaveURL(/\/pedido\/novo/);
+  await expect(page.getByText('Rua do Comércio, 50').last()).toBeVisible();
 });
 
-test('Início: Adicionar endereço de Casa e Trabalho salva o endereço e volta', async ({
+test('Início: Casa (Mais serviços) e Trabalho (Ver todos) salvam o endereço e voltam', async ({
   context,
   page,
 }) => {
@@ -907,14 +919,14 @@ test('Início: Adicionar endereço de Casa e Trabalho salva o endereço e volta'
     }),
   );
   await page.goto('/');
-  for (const label of ['Casa', 'Trabalho']) {
-    await page.getByRole('button', { name: new RegExp(`^${label}`) }).click();
-    await expect(page).toHaveURL(/\/pedido\/endereco/);
-    await expect(page.getByText('Novo endereço')).toBeVisible();
-    await page.getByRole('button', { name: 'Voltar' }).click();
-    await expect(page).toHaveURL(/\/$/);
-  }
-  await page.getByRole('button', { name: /^Trabalho/ }).click();
+  // Casa fica em Mais serviços; Trabalho, em Ver todos.
+  await page.getByRole('button', { name: 'Casa', exact: true }).click();
+  await expect(page).toHaveURL(/\/pedido\/endereco/);
+  await expect(page.getByText('Novo endereço')).toBeVisible();
+  await page.getByRole('button', { name: 'Voltar' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.getByRole('button', { name: 'Ver todos' }).click();
+  await page.getByRole('button', { name: 'Trabalho', exact: true }).click();
   await page.getByText('Av. Brasil').click();
   await page.getByLabel('Número').fill('85');
   await expect(page.getByLabel('Nome (ex.: Casa, Trabalho)')).toHaveValue('Trabalho');
@@ -974,8 +986,8 @@ for (const width of [390, 320]) {
   });
 }
 
-for (const width of [390, 320]) {
-  test(`Início (${width}): saudação em uma linha e entrega em andamento abaixo dos cards`, async ({
+for (const width of [390, 360]) {
+  test(`Início (${width}): boas-vindas, endereços com minha localização e entrega em andamento`, async ({
     context,
     page,
   }) => {
@@ -1015,20 +1027,21 @@ for (const width of [390, 320]) {
       return undefined;
     });
     await page.goto('/');
-    const greet = page.getByTestId('inicio-saudacao');
-    await expect(greet).toContainText('Juliana! O que vamos levar?');
-    // Uma linha só: altura de uma linha de texto.
-    const h = (await greet.boundingBox())?.height ?? 0;
-    expect(h).toBeLessThan(30);
+    // Card de boas-vindas com a saudação e o primeiro nome.
+    await expect(page.getByTestId('inicio-boas-vindas')).toContainText('Juliana!');
+    await expect(page.getByTestId('inicio-boas-vindas')).toContainText('O que vamos levar?');
+    // Com a localização liberada, a retirada já vem preenchida.
+    await expect(page.getByTestId('inicio-enderecos')).toContainText('Minha localização atual');
+    await expect(page.getByTestId('inicio-enderecos')).toContainText('Para onde vai?');
     const card = page.getByTestId('inicio-em-andamento');
     await expect(card).toContainText('Rafael está levando');
     await expect(card).toContainText('A caminho da entrega · ~12 min');
     await expect(card).toContainText('#MF-4821 · Avenida Brasil, 1200 — Jardim Europa');
-    // O card fica logo abaixo de Enviar e Buscar pra mim.
+    // O card fica logo abaixo do botão Chamar motoboy.
     const cardY = (await card.boundingBox())?.y ?? 0;
-    const sendY =
-      (await page.getByRole('button', { name: 'Enviar. Daqui para lá' }).boundingBox())?.y ?? 0;
-    expect(cardY).toBeGreaterThan(sendY);
+    const callY =
+      (await page.getByRole('button', { name: 'Chamar motoboy' }).boundingBox())?.y ?? 0;
+    expect(cardY).toBeGreaterThan(callY);
     const scrollW = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollW).toBeLessThanOrEqual(width);
     await page.waitForTimeout(3500);

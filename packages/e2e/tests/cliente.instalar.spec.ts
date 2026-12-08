@@ -39,7 +39,7 @@ test('Aviso de instalar some de vez ao tocar em "Já instalei"', async ({ contex
   });
   await page.goto('/');
   // Espera a animação de abertura terminar.
-  await expect(page.getByRole('button', { name: /^Enviar/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Chamar motoboy' })).toBeVisible();
   await page.waitForTimeout(2600);
   await expect(page.getByLabel('Abrindo o MotoFreela')).toHaveCount(0, { timeout: 15000 });
   // O guia de instalação abre sozinho no iPhone na primeira visita: fecha com "Agora não".
@@ -53,7 +53,7 @@ test('Aviso de instalar some de vez ao tocar em "Já instalei"', async ({ contex
   await page.getByRole('button', { name: 'Já instalei' }).click();
   await expect(page.getByText('Instale para receber avisos')).toHaveCount(0);
   await page.reload();
-  await expect(page.getByRole('button', { name: /^Enviar/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Chamar motoboy' })).toBeVisible();
   await page.waitForTimeout(1500);
   await expect(page.getByText('Instale para receber avisos')).toHaveCount(0);
 });

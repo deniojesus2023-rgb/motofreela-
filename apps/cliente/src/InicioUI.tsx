@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   Image,
   Platform,
@@ -136,76 +135,86 @@ export function PlaceChip({
   );
 }
 
-const GAP = 10;
-
-/** Um serviço de "Mais serviços": ilustração redonda com o nome embaixo. */
-function Service({
-  label,
-  art,
-  size,
-  onPress,
-}: {
+/** Atalho de "Mais serviços": ilustração redonda (~62 px) com o nome embaixo. */
+export interface ServiceItem {
+  key: string;
   label: string;
   art: ImageSourcePropType;
-  size: number;
+  /** A arte não tem fundo próprio: desenha o círculo cinza por trás. */
+  plain?: boolean;
   onPress: () => void;
-}) {
+}
+
+function Service({ item, size }: { item: ServiceItem; size: number }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
+      accessibilityLabel={item.label}
+      onPress={item.onPress}
       style={({ pressed }) => [s.service, pressed && s.pressed]}
     >
-      <Image
-        source={art}
-        resizeMode="contain"
-        style={{ width: size, height: size }}
-        accessibilityIgnoresInvertColors
-      />
-      <Text style={s.serviceLabel} numberOfLines={2}>
-        {label}
+      {item.plain ? (
+        <View style={[s.plain, { width: size, height: size, borderRadius: size / 2 }]}>
+          <Image
+            source={item.art}
+            resizeMode="contain"
+            style={{ width: size * 0.66, height: size * 0.66 }}
+            accessibilityIgnoresInvertColors
+          />
+        </View>
+      ) : (
+        <Image
+          source={item.art}
+          resizeMode="contain"
+          style={{ width: size, height: size }}
+          accessibilityIgnoresInvertColors
+        />
+      )}
+      <Text style={s.serviceLabel} numberOfLines={1}>
+        {item.label}
       </Text>
     </Pressable>
   );
 }
 
-/** "Mais serviços": três atalhos com ilustração redonda (comida, retirar compra, motoboy por turno). */
-export function MoreServices({
-  onFood,
-  onSchedule,
-  onShift,
-}: {
-  onFood: () => void;
-  onSchedule: () => void;
-  onShift: () => void;
-}) {
-  // Tamanho do círculo pela largura disponível: três por linha, um pouco menores (no máximo 104 px).
-  const [w, setW] = useState(0);
-  const size = Math.min(104, Math.floor(((w - GAP * 2) / 3) * 0.86));
+/** "Mais serviços": título, "Ver todos" e quatro atalhos redondos. */
+export function MoreServices({ items, onAll }: { items: ServiceItem[]; onAll: () => void }) {
   return (
-    <View style={s.services} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-      {w ? (
-        <>
-          <Service label="Pedir comida" art={images.hamburguer} size={size} onPress={onFood} />
-          <Service label="Agendar" art={images.agendar} size={size} onPress={onSchedule} />
-          <Service label="Motoboy por turno" art={images.motoboy} size={size} onPress={onShift} />
-        </>
-      ) : null}
+    <View style={s.moreWrap} testID="mais-servicos">
+      <View style={s.moreHead}>
+        <Text style={s.moreTitle}>Mais serviços</Text>
+        <Pressable accessibilityRole="button" onPress={onAll} hitSlop={8}>
+          <Text style={s.moreAll}>Ver todos</Text>
+        </Pressable>
+      </View>
+      <View style={s.services}>
+        {items.slice(0, 4).map((it) => (
+          <Service key={it.key} item={it} size={62} />
+        ))}
+      </View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  services: { flexDirection: 'row', gap: GAP, minHeight: 130 },
+  services: { flexDirection: 'row', justifyContent: 'space-between' },
+  moreWrap: { gap: 14 },
+  moreHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  moreTitle: {
+    fontFamily: fontFamily.display,
+    fontSize: 19,
+    letterSpacing: -0.4,
+    color: '#141414',
+  },
+  moreAll: { fontFamily: fontFamily.bodyMedium, fontSize: 14, color: '#8C8C87' },
+  plain: { backgroundColor: '#F5F6F3', alignItems: 'center', justifyContent: 'center' },
   service: { flex: 1, alignItems: 'center', gap: 8 },
   pressed: { opacity: 0.85 },
   serviceLabel: {
-    fontFamily: fontFamily.bodySemibold,
-    fontSize: 14,
-    lineHeight: 19,
-    letterSpacing: -0.2,
-    color: visual.ink,
+    fontFamily: fontFamily.bodyMedium,
+    fontSize: 13.5,
+    lineHeight: 18,
+    color: '#141414',
     textAlign: 'center',
   },
   cityRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },

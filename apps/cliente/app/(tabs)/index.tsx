@@ -1,19 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useAuth, useInboxContext } from '@motofreela/auth';
 import { fontFamily, palette } from '@motofreela/ui';
 import {
+  BottomSheet,
   Chip,
   Icon,
   Logo,
-  MapChips,
-  MiniMap,
   Modal,
   PushPromptCard,
   Screen,
   Text,
-  type LatLng,
   BOTTOM_TAB_BAR_CLEARANCE,
 } from '@motofreela/ui/native';
 import { ACTIVE } from '../../src/status';
@@ -21,17 +19,25 @@ import { useCompanyMode } from '../../src/company';
 import { CompanyHome } from '../../src/CompanyHome';
 import { enableWebPush } from '../../src/push';
 import { useMyRewards } from '../../src/rewards';
-import { MoreServices, PlaceChip } from '../../src/InicioUI';
-import { ActiveOrderCard, Greeting, SendTiles } from '../../src/InicioTop';
-import { useMyLocation } from '../../src/location';
+import { MoreServices, type ServiceItem } from '../../src/InicioUI';
+import {
+  ActiveOrderCard,
+  CallButton,
+  ModeSwitch,
+  RouteCard,
+  WelcomeCard,
+  type HomeMode,
+} from '../../src/InicioTop';
+import { myLocationPoint, useMyLocation } from '../../src/location';
 import { BannerCarousel, useHomeBanners, type HomeBanner } from '../../src/HomeBanners';
 import { OfflineBanner, OfflineRetry, useOnline } from '../../src/Offline';
-import { visual } from '../../src/visual';
+import { images, visual } from '../../src/visual';
 import { giftStore, useGift } from '../../src/customerRef';
 import { bagStore, brl } from '../../src/food';
 import {
   draftStore,
   fetchCourier,
+  useDraft,
   formatPoint,
   ORDER_SELECT,
   type CourierInfo,
@@ -50,15 +56,13 @@ interface Fav extends Point {
 export default function Inicio() {
   const { client, profile } = useAuth();
   const online = useOnline();
-  const [couriers, setCouriers] = useState<LatLng[]>([]);
   const [favs, setFavs] = useState<Fav[]>([]);
   const [recent, setRecent] = useState<OrderRow[]>([]);
   const [soon, setSoon] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!profile) return;
-    const [c, f, o] = await Promise.all([
-      client.rpc('nearby_couriers', { p_city: profile.city_id ?? '' }),
+    const [f, o] = await Promise.all([
       client
         .from('addresses')
         .select('id, label, street, number, district, lat, lng')
@@ -73,7 +77,6 @@ export default function Inicio() {
         .order('created_at', { ascending: false })
         .limit(4),
     ]);
-    setCouriers(c.data ?? []);
     setFavs((f.data ?? []).map((a) => ({ ...a, address_id: a.id })));
     setRecent((o.data as unknown as OrderRow[]) ?? []);
   }, [client, profile]);
@@ -114,6 +117,83 @@ export default function Inicio() {
       alive = false;
     };
   }, [client, activeCourierId]);
+  // Enviar: retirada = minha localização. Buscar pra mim: entrega = minha localização.
+  const draft = useDraft();
+  const [mode, setHomeMode] = useState<HomeMode>('enviar');
+  const casa = favs.find((x) => (x.label ?? '').toLowerCase() === 'casa');
+  const trabalho = favs.find((x) => (x.label ?? '').toLowerCase() === 'trabalho');
+  // Sem permissão de localização: usa o endereço salvo (Casa) no lugar.
+  const mine: Point | null = me ? myLocationPoint(me) : (casa ?? favs[0] ?? null);
+  const fromPoint = draft.pickup ?? (mode === 'enviar' ? mine : null);
+  const toPoint = draft.dropoff ?? (mode === 'buscar' ? mine : null);
+  const fromText = fromPoint ? streetLine(fromPoint) : null;
+  const toText = toPoint ? streetLine(toPoint) : null;
+  const switchMode = (m: HomeMode) => {
+    if (m === mode) return;
+    // Troca os lados: o endereço digitado continua valendo, agora do outro lado.
+    const d = draftStore.get();
+    draftStore.set({ pickup: d.dropoff, dropoff: d.pickup });
+    setHomeMode(m);
+  };
+  const pickAddress = (alvo: 'pickup' | 'dropoff') =>
+    router.push({ pathname: '/pedido/endereco', params: { alvo } });
+  // Chamar motoboy: com os dois endereços, abre o resumo para conferir e procurar.
+  const callCourier = () => {
+    if (!fromPoint) return pickAddress('pickup');
+    if (!toPoint) return pickAddress('dropoff');
+    draftStore.set({
+      pickup: fromPoint,
+      dropoff: toPoint,
+      when: 'agora',
+      direct: null,
+      // Buscar pra mim: quem recebe é o próprio cliente.
+      ...(mode === 'buscar' ? { recipientSelf: true } : {}),
+    });
+    router.push('/pedido/revisar');
+  };
+  const savePlace = (rotulo: string) =>
+    router.push({ pathname: '/pedido/endereco', params: { alvo: 'salvar', rotulo } });
+  const [allServices, setAllServices] = useState(false);
+  const services: ServiceItem[] = [
+    {
+      key: 'turno',
+      label: 'Por turno',
+      art: images.motoboy,
+      onPress: () => router.push('/turno/catalogo'),
+    },
+    {
+      key: 'comida',
+      label: 'Comida',
+      art: images.hamburguer,
+      onPress: () => router.push('/(tabs)/food'),
+    },
+    {
+      key: 'agendar',
+      label: 'Agendar',
+      art: images.agendar,
+      onPress: () => startOrder({ when: 'agendar', ...(casa ? { pickup: casa } : {}) }),
+    },
+    {
+      key: 'casa',
+      label: 'Casa',
+      art: images.casa,
+      plain: true,
+      onPress: () => (casa ? startOrder({ dropoff: casa }) : savePlace('Casa')),
+    },
+    {
+      key: 'trabalho',
+      label: 'Trabalho',
+      art: images.trabalho,
+      plain: true,
+      onPress: () => (trabalho ? startOrder({ dropoff: trabalho }) : savePlace('Trabalho')),
+    },
+    {
+      key: 'compras',
+      label: 'Retirar compra',
+      art: images.sacola,
+      onPress: () => startOrder({ category: 'compras' }),
+    },
+  ];
   const { companies, company, setMode } = useCompanyMode();
   const { unread } = useInboxContext();
   const rewards = useMyRewards();
@@ -220,11 +300,18 @@ export default function Inicio() {
         <CompanyHome company={company} />
       ) : (
         <>
-          <Greeting name={profile?.full_name ?? null} />
-          <SendTiles
-            onSend={() => startOrder(favs[0] ? { pickup: favs[0] } : {})}
-            onFetch={fetchFor}
+          <WelcomeCard name={profile?.full_name ?? null} />
+          <ModeSwitch mode={mode} onChange={switchMode} />
+          <RouteCard
+            from={fromText}
+            to={toText}
+            fromPlaceholder={mode === 'enviar' ? 'Onde retirar?' : 'Onde vamos buscar?'}
+            toPlaceholder={mode === 'enviar' ? 'Para onde vai?' : 'Onde entregar?'}
+            onFrom={() => pickAddress('pickup')}
+            onTo={() => pickAddress('dropoff')}
           />
+          <CallButton onPress={callCourier} />
+
           {active ? (
             <ActiveOrderCard
               status={active.status}
@@ -248,64 +335,7 @@ export default function Inicio() {
             />
           ) : null}
 
-          <View style={styles.places}>
-            {(['Casa', 'Trabalho'] as const).map((label) => {
-              const f = favs.find((x) => (x.label ?? '').toLowerCase() === label.toLowerCase());
-              return (
-                <PlaceChip
-                  key={label}
-                  label={label}
-                  address={f ? streetLine(f) : 'Adicionar endereço'}
-                  onPress={() => {
-                    if (f) return startOrder({ dropoff: f });
-                    // Sem endereço salvo: cadastra a Casa/o Trabalho e volta para a Início.
-                    router.push({
-                      pathname: '/pedido/endereco',
-                      params: { alvo: 'salvar', rotulo: label },
-                    });
-                  }}
-                />
-              );
-            })}
-          </View>
-
-          <View style={styles.more}>
-            <Text style={styles.sectionTitle}>Mais serviços</Text>
-            <MoreServices
-              onFood={() => router.push('/(tabs)/food')}
-              onSchedule={() =>
-                startOrder({ when: 'agendar', ...(favs[0] ? { pickup: favs[0] } : {}) })
-              }
-              onShift={() => router.push('/turno/catalogo')}
-            />
-          </View>
-
-          <View style={styles.sectionHead}>
-            <Text style={styles.caps} color="#747974">
-              Perto de você
-            </Text>
-            <Text variant="small" style={styles.bold} onPress={() => router.push('/mapa')}>
-              Ver mapa
-            </Text>
-          </View>
-          <MiniMap
-            others={couriers}
-            pickup={me}
-            route="none"
-            height={130}
-            rounded={22}
-            interactive={false}
-            padding={{ top: 40, bottom: 24, left: 40, right: 40 }}
-            onPress={() => router.push('/mapa')}
-            overlay={
-              <MapChips
-                items={[
-                  { label: `${couriers.length} disponíveis`, dot: true },
-                  { label: 'Coleta ~6 min' },
-                ]}
-              />
-            }
-          />
+          <MoreServices items={services.slice(0, 4)} onAll={() => setAllServices(true)} />
 
           <BannerCarousel
             title="Envios e retiradas"
@@ -322,6 +352,30 @@ export default function Inicio() {
         </>
       )}
 
+      <BottomSheet
+        visible={allServices}
+        onClose={() => setAllServices(false)}
+        title="Todos os serviços"
+      >
+        <View style={styles.allList}>
+          {services.map((it) => (
+            <Pressable
+              key={it.key}
+              accessibilityRole="button"
+              accessibilityLabel={it.label}
+              onPress={() => {
+                setAllServices(false);
+                it.onPress();
+              }}
+              style={styles.allRow}
+            >
+              <Image source={it.art} resizeMode="contain" style={styles.allArt} />
+              <Text style={styles.allLabel}>{it.label}</Text>
+              <Icon name="ChevronRight" size={18} color="#8C8C87" />
+            </Pressable>
+          ))}
+        </View>
+      </BottomSheet>
       <Modal
         visible={soon !== null}
         onClose={() => setSoon(null)}
@@ -349,12 +403,12 @@ export default function Inicio() {
 }
 
 const styles = StyleSheet.create({
-  cityText: { fontSize: 13 },
-  caps: { fontSize: 12, fontWeight: '600', letterSpacing: 0.72, textTransform: 'uppercase' },
-  flex: { flex: 1 },
+  allList: { gap: 4, paddingBottom: 8 },
+  allRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 8 },
+  allArt: { width: 44, height: 44 },
+  allLabel: { flex: 1, fontFamily: fontFamily.bodyMedium, fontSize: 16, color: '#141414' },
   modes: { gap: 8, paddingRight: 20 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  bold: { fontWeight: '700' },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -381,21 +435,4 @@ const styles = StyleSheet.create({
     borderColor: visual.bg,
   },
   initials: { fontFamily: fontFamily.display, fontSize: 14, fontWeight: '700', color: visual.ink },
-  city: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
-  places: { flexDirection: 'row', gap: 8 },
-  more: { gap: 12, marginTop: 8 },
-  sectionTitle: {
-    fontFamily: fontFamily.display,
-    fontSize: 18,
-    lineHeight: 24,
-    fontWeight: '700',
-    letterSpacing: -0.36,
-    color: visual.ink,
-  },
-  sectionHead: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    marginTop: 8,
-  },
 });
