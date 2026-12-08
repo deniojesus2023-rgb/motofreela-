@@ -1,20 +1,23 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Platform, Pressable, ScrollView, Share, StyleSheet, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { palette } from '@motofreela/ui';
 import {
-  Badge,
-  Chip,
+  BottomSheet,
+  Button,
   EmptyState,
   Icon,
   IconButton,
+  Modal,
   Skeleton,
   Text,
   useTheme,
+  type IconName,
 } from '@motofreela/ui/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
+  bagCount,
   bagStore,
   basePrice,
   brl,
@@ -28,7 +31,6 @@ import {
 } from '../../../src/food';
 import { BagBar, FoodPhoto, QtyPill } from '../../../src/FoodUI';
 import { FoodBanners } from '../../../src/FoodBanners';
-import { Modal } from '@motofreela/ui/native';
 
 /** Aberta agora (mesma regra do banco: chave + horário de hoje, Brasília). */
 function openNow(s: FoodStore): boolean {
@@ -46,7 +48,43 @@ function openNow(s: FoodStore): boolean {
   });
 }
 
-/** 21c · Cardápio da loja (também abre pelo link /food/{slug}, sem login). */
+/** Ícone da categoria pelo nome (o restaurante escreve livre: "Combos", "Burgers", "Bebidas"…). */
+const CAT_ICONS: [RegExp, IconName][] = [
+  [/combo|kit|promo/i, 'ShoppingBag'],
+  [/burg|lanche|hamb|sandu|smash/i, 'Sandwich'],
+  [/pizza/i, 'Pizza'],
+  [/por[cç]|petisc|frit|acompanh|salgad/i, 'Popcorn'],
+  [/bebid|suco|refri|drink|água|agua/i, 'CupSoda'],
+  [/cerve|chopp/i, 'Beer'],
+  [/a[cç]a[ií]|sorvet|gelad/i, 'IceCreamBowl'],
+  [/doce|sobremes|bolo|torta/i, 'Cake'],
+  [/caf[eé]|padar/i, 'Coffee'],
+  [/salad|veg|fit/i, 'Salad'],
+  [/frango|galet|asinha/i, 'Drumstick'],
+  [/peixe|sushi|japon|temaki/i, 'Fish'],
+  [/carne|churras|espet/i, 'Beef'],
+  [/sopa|caldo|marmit|prato|almo[cç]|executiv/i, 'Soup'],
+];
+const catIcon = (name: string): IconName =>
+  CAT_ICONS.find(([re]) => re.test(name))?.[1] ?? 'UtensilsCrossed';
+
+/** Selo do produto: promoção, mais pedido, novo ou vegetariano. */
+function itemBadge(it: FoodItem): string | null {
+  if (it.promo_price != null && it.promo_price < it.price) {
+    const pct = Math.round((1 - it.promo_price / it.price) * 100);
+    if (pct > 0) return `-${pct}%`;
+  }
+  if (it.is_featured) return 'MAIS PEDIDO';
+  const tags = it.tags.map((t) => t.toLowerCase());
+  if (tags.includes('novo')) return 'NOVO';
+  if (tags.includes('vegetariano')) return 'VEGETARIANO';
+  return null;
+}
+
+type Sort = 'relevancia' | 'menor' | 'maior';
+const GRID_PREVIEW = 4;
+
+/** 21c · Cardápio da loja no modelo da referência (também abre pelo link /food/{slug}, sem login). */
 export default function Cardapio() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const { client } = useAuth();
@@ -54,20 +92,29 @@ export default function Cardapio() {
   const bag = useBag();
   const { store, cats, items, banners } = useMenu(client, slug);
   const [q, setQ] = useState('');
-  const [cat, setCat] = useState<string>('mais');
+  const [cat, setCat] = useState<string>('todos');
   const [swap, setSwap] = useState<FoodItem | null>(null);
-  const scroll = useRef<ScrollView>(null);
+  const [filters, setFilters] = useState(false);
+  const [sort, setSort] = useState<Sort>('relevancia');
+  const [onlyPromo, setOnlyPromo] = useState(false);
 
   const open = store ? openNow(store) : false;
   const term = q.trim().toLowerCase();
-  const featured = items.filter((i) => i.is_featured);
+  const filtering = onlyPromo || sort !== 'relevancia';
+
   const sections = useMemo(() => {
-    const filt = (list: FoodItem[]) =>
-      term
-        ? list.filter((i) => `${i.name} ${i.description ?? ''}`.toLowerCase().includes(term))
-        : list;
+    const filt = (list: FoodItem[]) => {
+      let out = list;
+      if (term)
+        out = out.filter((i) => `${i.name} ${i.description ?? ''}`.toLowerCase().includes(term));
+      if (onlyPromo) out = out.filter((i) => i.promo_price != null && i.promo_price < i.price);
+      if (sort !== 'relevancia')
+        out = [...out].sort((a, b) =>
+          sort === 'menor' ? basePrice(a) - basePrice(b) : basePrice(b) - basePrice(a),
+        );
+      return out;
+    };
     const out: { id: string; name: string; list: FoodItem[] }[] = [];
-    if (!term && featured.length) out.push({ id: 'mais', name: 'Mais pedidos', list: featured });
     for (const c of cats) {
       const list = filt(items.filter((i) => i.category_id === c.id));
       if (list.length) out.push({ id: c.id, name: c.name, list });
@@ -75,16 +122,17 @@ export default function Cardapio() {
     const loose = filt(items.filter((i) => !i.category_id));
     if (loose.length) out.push({ id: 'outros', name: 'Outros', list: loose });
     return out;
-  }, [cats, featured, items, term]);
-  const shown = cat === 'mais' || term ? sections : sections.filter((s) => s.id === cat);
+  }, [cats, items, term, onlyPromo, sort]);
+  const popular = useMemo(() => items.filter((i) => i.is_featured), [items]);
 
   if (store === undefined) {
     return (
       <SafeAreaView style={[styles.flex, { backgroundColor: colors.bg }]}>
         <View style={styles.pad}>
+          <Skeleton height={56} rounded={16} />
+          <Skeleton height={48} rounded={16} />
           <Skeleton height={190} rounded={24} />
-          <Skeleton height={28} width="60%" />
-          <Skeleton height={300} rounded={18} />
+          <Skeleton height={260} rounded={18} />
         </View>
       </SafeAreaView>
     );
@@ -158,67 +206,164 @@ export default function Cardapio() {
     }
   };
 
-  const openBanner = (itemId: string) => router.push(`/food/${store.slug}/${itemId}`);
+  const openItem = (id: string) => router.push(`/food/${store.slug}/${id}`);
   const bannerLabel = (b: { item_id: string }) =>
     `Abrir ${items.find((i) => i.id === b.item_id)?.name ?? 'produto'}`;
   const fee = store.delivery_fee_rule;
+  const bagN = bag.restaurant?.id === store.id ? bagCount(bag) : 0;
+  const plain = !term && !filtering;
+  const shown = cat === 'todos' ? sections : sections.filter((s) => s.id === cat);
+  const showPopular = plain && cat === 'todos' && popular.length > 0;
+  const info = [
+    `★ ${String(store.rating_avg).replace('.', ',')} (${ratingLabel(store.rating_count)})`,
+    fee.mode === 'fixa' ? `Entrega ${brl(fee.fixed ?? 0)}` : 'Entrega pela distância',
+    store.min_order > 0 ? `Mínimo ${brl(store.min_order)}` : null,
+    fee.free_above ? `Grátis acima de ${brl(fee.free_above)}` : null,
+  ].filter(Boolean);
+
+  const card = (it: FoodItem, key: string, wide?: boolean) => {
+    const qn = qtyOf(it);
+    const badge = itemBadge(it);
+    const promo = it.promo_price != null && it.promo_price < it.price;
+    return (
+      <Pressable
+        key={key}
+        accessibilityRole="button"
+        accessibilityLabel={`${it.name}, ${brl(basePrice(it))}`}
+        onPress={() => openItem(it.id)}
+        style={[
+          styles.card,
+          wide ? styles.cardRail : styles.cardGrid,
+          { backgroundColor: colors.surface, borderColor: colors.border },
+          !it.is_available && styles.dim,
+        ]}
+      >
+        <View>
+          <FoodPhoto path={it.photo_path} style={styles.photo} radius={14} />
+          {badge ? (
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>{badge}</Text>
+            </View>
+          ) : null}
+        </View>
+        <View style={styles.cardBody}>
+          <Text style={[styles.cardTitle, { color: colors.text }]} numberOfLines={1}>
+            {it.name}
+          </Text>
+          {it.description ? (
+            <Text variant="caption" tone="secondary" numberOfLines={2}>
+              {it.description}
+            </Text>
+          ) : null}
+        </View>
+        <View style={styles.priceRow}>
+          <View style={styles.flex}>
+            <Text style={[styles.price, { color: colors.text }]}>
+              {it.is_available ? brl(basePrice(it)) : 'Esgotado'}
+            </Text>
+            {promo && it.is_available ? (
+              <Text variant="caption" tone="secondary" style={styles.strike}>
+                {brl(it.price)}
+              </Text>
+            ) : null}
+          </View>
+          {it.is_available ? (
+            <QtyPill
+              round
+              qty={qn}
+              label={it.name}
+              onChange={(v) => (qn === 0 && simple(it) ? quickAdd(it) : changeQty(it, v))}
+            />
+          ) : null}
+        </View>
+      </Pressable>
+    );
+  };
+
+  const sectionHead = (title: string, more?: () => void) => (
+    <View style={styles.sectionHead}>
+      <Text style={[styles.sectionTitle, { color: colors.text }]} accessibilityRole="header">
+        {title}
+      </Text>
+      {more ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Ver todos: ${title}`}
+          onPress={more}
+          hitSlop={8}
+          style={styles.more}
+        >
+          <Text style={[styles.moreText, { color: colors.text }]}>Ver todos</Text>
+          <Icon name="ArrowRight" size={16} color={colors.text} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+
+  const pickCat = (id: string) => {
+    setCat(id);
+  };
+
   return (
     <SafeAreaView edges={['top']} style={[styles.flex, { backgroundColor: colors.bg }]}>
-      <ScrollView ref={scroll} contentContainerStyle={styles.content} stickyHeaderIndices={[1]}>
-        <View style={styles.gap12}>
-          <View style={styles.bleed}>
-            <FoodPhoto path={store.cover_path} style={styles.cover} radius={0} icon="Image" />
-            <View style={styles.topBtns}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Voltar"
-                style={styles.round}
-                onPress={() =>
-                  router.canGoBack() ? router.back() : router.replace('/(tabs)/food')
-                }
-              >
-                <Icon name="ArrowLeft" size={20} color={palette.graphite} />
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Compartilhar o cardápio"
-                style={styles.round}
-                onPress={() => void share()}
-              >
-                <Icon name="Share" size={18} color={palette.graphite} />
-              </Pressable>
-            </View>
-            <View style={styles.logoWrap}>
-              <FoodPhoto
-                path={store.logo_path}
-                style={[styles.logo, { borderColor: colors.bg }]}
-                radius={42}
-                icon="Store"
-              />
-            </View>
-          </View>
-          <View style={styles.centerText}>
-            <Text variant="title1" align="center">
+      <ScrollView contentContainerStyle={styles.content} testID="cardapio">
+        {/* Topo: voltar, loja e sacola */}
+        <View style={styles.top}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Voltar"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/food'))}
+            style={[styles.square, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          >
+            <Icon name="ChevronLeft" size={22} color={colors.text} />
+          </Pressable>
+          <FoodPhoto path={store.logo_path} style={styles.logo} radius={14} icon="Store" />
+          <View style={styles.flex}>
+            <Text style={[styles.storeName, { color: colors.text }]} numberOfLines={1}>
               {store.name}
             </Text>
-            <Text variant="small" tone="secondary" align="center">
-              ★ {String(store.rating_avg).replace('.', ',')} ({ratingLabel(store.rating_count)}) ·{' '}
-              {etaLabel(store.prep_time_min + 10)} ·{' '}
-              {fee.mode === 'fixa' ? `entrega ${brl(fee.fixed ?? 0)}` : 'entrega pela distância'}
+            <Text variant="caption" tone="secondary" numberOfLines={1} testID="cardapio-status">
+              {hoursLabel(store, open)} · {etaLabel(store.prep_time_min + 10)}
             </Text>
-            <View style={styles.badges}>
-              <Badge label={hoursLabel(store, open)} tone={open ? 'success' : 'neutral'} dot />
-              {store.min_order > 0 ? (
-                <Badge label={`Pedido mínimo ${brl(store.min_order)}`} tone="neutral" />
-              ) : null}
-              {fee.free_above ? (
-                <Badge label={`Grátis acima de ${brl(fee.free_above)}`} tone="limeSoft" />
-              ) : null}
-              {store.is_demo ? <Badge label="Loja de demonstração" tone="warning" /> : null}
-            </View>
           </View>
-          <View style={[styles.search, { backgroundColor: colors.surface }]}>
-            <Icon name="Search" size={18} color={colors.textSecondary} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              bagN ? `Sacola, ${bagN} ${bagN === 1 ? 'item' : 'itens'}` : 'Sacola'
+            }
+            onPress={() => router.push('/food/sacola')}
+            style={[styles.square, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          >
+            <Icon name="ShoppingBag" size={19} color={colors.text} />
+            {bagN ? (
+              <View style={styles.count}>
+                <Text style={styles.countText}>{bagN}</Text>
+              </View>
+            ) : null}
+          </Pressable>
+        </View>
+        <View style={styles.infoRow}>
+          <Text variant="caption" tone="secondary" numberOfLines={2} style={styles.flex}>
+            {info.join(' · ')}
+            {store.is_demo ? ' · Loja de demonstração' : ''}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Compartilhar o cardápio"
+            onPress={() => void share()}
+            hitSlop={8}
+            style={styles.shareBtn}
+          >
+            <Icon name="Share" size={16} color={colors.textSecondary} />
+          </Pressable>
+        </View>
+
+        {/* Busca e filtros */}
+        <View style={styles.searchRow}>
+          <View style={[styles.search, { backgroundColor: colors.fill }]}>
+            <View style={styles.noShrink}>
+              <Icon name="Search" size={18} color={colors.textSecondary} />
+            </View>
             <TextInput
               value={q}
               onChangeText={setQ}
@@ -228,27 +373,18 @@ export default function Cardapio() {
               style={[styles.searchInput, { color: colors.text }]}
             />
           </View>
-          {!term ? (
-            <FoodBanners banners={banners} slot="topo" label={bannerLabel} onOpen={openBanner} />
-          ) : null}
-        </View>
-
-        <View style={{ backgroundColor: colors.bg }}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.chips}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={filtering ? 'Filtros (ligados)' : 'Filtros'}
+            onPress={() => setFilters(true)}
+            style={[
+              styles.filterBtn,
+              { backgroundColor: colors.surface, borderColor: colors.border },
+              filtering && styles.filterOn,
+            ]}
           >
-            {sections.map((s) => (
-              <Chip
-                key={s.id}
-                size="sm"
-                label={s.name}
-                selected={cat === s.id || (cat === 'mais' && s.id === sections[0]?.id && !term)}
-                onPress={() => setCat(s.id === sections[0]?.id ? 'mais' : s.id)}
-              />
-            ))}
-          </ScrollView>
+            <Icon name="SlidersHorizontal" size={18} color={colors.text} />
+          </Pressable>
         </View>
 
         {!open ? (
@@ -260,87 +396,165 @@ export default function Cardapio() {
           </View>
         ) : null}
 
-        {shown.length === 0 ? (
-          <EmptyState icon="Search" title="Nada encontrado" description="Tente outro nome." />
+        {/* A · Banner de cima (só a imagem; tocar abre o produto) */}
+        {plain && cat === 'todos' ? (
+          <FoodBanners banners={banners} slot="topo" label={bannerLabel} onOpen={openItem} />
+        ) : null}
+
+        {/* Categorias em ícones */}
+        {!term && sections.length > 1 ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.cats}
+            style={styles.bleed}
+          >
+            {[{ id: 'todos', name: 'Todos' }, ...sections].map((s) => {
+              const on = cat === s.id;
+              return (
+                <Pressable
+                  key={s.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={s.name}
+                  accessibilityState={{ selected: on }}
+                  testID={on ? 'categoria-ativa' : undefined}
+                  onPress={() => pickCat(s.id)}
+                  style={styles.catItem}
+                >
+                  <View
+                    style={[
+                      styles.catCircle,
+                      { backgroundColor: on ? '#F1FBD9' : colors.fill },
+                      on && styles.catOn,
+                    ]}
+                  >
+                    <Icon
+                      name={s.id === 'todos' ? 'LayoutGrid' : catIcon(s.name)}
+                      size={24}
+                      color={colors.text}
+                    />
+                  </View>
+                  <Text
+                    style={[
+                      styles.catLabel,
+                      { color: on ? colors.text : colors.textSecondary },
+                      on && styles.bold,
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {s.name}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        ) : null}
+
+        {sections.length === 0 ? (
+          <EmptyState
+            icon="Search"
+            title="Nada encontrado"
+            description={onlyPromo ? 'Nenhum produto em promoção agora.' : 'Tente outro nome.'}
+          />
         ) : (
-          shown.map((s, si) => (
-            <View key={s.id} style={styles.gap10}>
-              {cat === 'mais' && !term && si === Math.min(1, shown.length - 1) ? (
-                <FoodBanners
-                  banners={banners}
-                  slot="rodape"
-                  label={bannerLabel}
-                  onOpen={openBanner}
-                />
-              ) : null}
-              <Text variant="title3">{s.name}</Text>
-              <View style={styles.grid}>
-                {s.list.map((it) => {
-                  const qn = qtyOf(it);
-                  return (
-                    <Pressable
-                      key={`${s.id}-${it.id}`}
-                      accessibilityRole="button"
-                      accessibilityLabel={`${it.name}, ${brl(basePrice(it))}`}
-                      onPress={() => router.push(`/food/${store.slug}/${it.id}`)}
-                      style={[
-                        styles.cell,
-                        { backgroundColor: colors.surface },
-                        !it.is_available && styles.dim,
-                      ]}
-                    >
-                      <View>
-                        <FoodPhoto path={it.photo_path} style={styles.photo} radius={14} />
-                        {it.is_featured ? (
-                          <View style={[styles.tag, { backgroundColor: palette.lime }]}>
-                            <Text variant="caption" color={palette.graphite} style={styles.bold}>
-                              Mais pedido
-                            </Text>
-                          </View>
-                        ) : it.tags.includes('vegetariano') ? (
-                          <View style={[styles.tag, { backgroundColor: palette.lime }]}>
-                            <Text variant="caption" color={palette.graphite} style={styles.bold}>
-                              Vegetariano
-                            </Text>
-                          </View>
-                        ) : null}
-                      </View>
-                      <Text variant="bodyStrong" numberOfLines={2}>
-                        {it.name}
-                      </Text>
-                      <View style={styles.priceRow}>
-                        <View style={styles.flex}>
-                          <Text variant="bodyStrong">
-                            {it.is_available ? brl(basePrice(it)) : 'Esgotado'}
-                          </Text>
-                          {it.promo_price != null &&
-                          it.promo_price < it.price &&
-                          it.is_available ? (
-                            <Text variant="caption" tone="secondary" style={styles.strike}>
-                              {brl(it.price)}
-                            </Text>
-                          ) : null}
-                        </View>
-                        {it.is_available ? (
-                          <QtyPill
-                            compact
-                            qty={qn}
-                            label={it.name}
-                            onChange={(v) =>
-                              qn === 0 && simple(it) ? quickAdd(it) : changeQty(it, v)
-                            }
-                          />
-                        ) : null}
-                      </View>
-                    </Pressable>
-                  );
-                })}
+          <>
+            {/* Populares em faixa que rola para o lado */}
+            {showPopular ? (
+              <View style={styles.gap10} testID="cardapio-populares">
+                {sectionHead('Mais pedidos')}
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.rail}
+                  style={styles.bleed}
+                >
+                  {popular.map((it) => card(it, `pop-${it.id}`, true))}
+                </ScrollView>
               </View>
-            </View>
-          ))
+            ) : null}
+
+            {shown.map((s, si) => {
+              const preview = cat === 'todos' && plain && s.list.length > GRID_PREVIEW;
+              const list = preview ? s.list.slice(0, GRID_PREVIEW) : s.list;
+              // B · Banner de baixo: depois dos populares (ou da primeira seção).
+              const bannerB =
+                plain &&
+                cat === 'todos' &&
+                si === (showPopular ? 0 : Math.min(1, shown.length - 1));
+              return (
+                <View key={s.id} style={styles.gap10}>
+                  {bannerB ? (
+                    <FoodBanners
+                      banners={banners}
+                      slot="rodape"
+                      label={bannerLabel}
+                      onOpen={openItem}
+                    />
+                  ) : null}
+                  {sectionHead(s.name, preview ? () => pickCat(s.id) : undefined)}
+                  <View style={styles.grid}>
+                    {list.map((it) => card(it, `${s.id}-${it.id}`))}
+                    {/* Vaga vazia: com número ímpar o último card não estica. */}
+                    {list.length % 2 ? <View style={styles.cardGrid} /> : null}
+                  </View>
+                </View>
+              );
+            })}
+          </>
         )}
       </ScrollView>
       <BagBar />
+
+      <BottomSheet visible={filters} onClose={() => setFilters(false)} title="Filtrar cardápio">
+        <View style={styles.sheet}>
+          <Text variant="caption" tone="secondary">
+            Ordenar por
+          </Text>
+          <View style={styles.pills}>
+            {(
+              [
+                ['relevancia', 'Do restaurante'],
+                ['menor', 'Menor preço'],
+                ['maior', 'Maior preço'],
+              ] as const
+            ).map(([v, l]) => (
+              <Pressable
+                key={v}
+                accessibilityRole="button"
+                accessibilityState={{ selected: sort === v }}
+                onPress={() => setSort(v)}
+                style={[styles.pill, { borderColor: colors.border }, sort === v && styles.pillOn]}
+              >
+                <Text style={[styles.pillText, sort === v && styles.pillTextOn]}>{l}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Pressable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: onlyPromo }}
+            onPress={() => setOnlyPromo((v) => !v)}
+            style={[styles.check, { backgroundColor: colors.fill }]}
+          >
+            <View style={[styles.box, onlyPromo && styles.boxOn, { borderColor: colors.border }]}>
+              {onlyPromo ? <Icon name="Check" size={14} color={palette.graphite} /> : null}
+            </View>
+            <Text variant="bodyStrong">Só produtos em promoção</Text>
+          </Pressable>
+          <Button label="Ver resultados" onPress={() => setFilters(false)} />
+          {filtering ? (
+            <Button
+              label="Limpar filtros"
+              variant="ghost"
+              onPress={() => {
+                setSort('relevancia');
+                setOnlyPromo(false);
+                setFilters(false);
+              }}
+            />
+          ) : null}
+        </View>
+      </BottomSheet>
+
       <Modal
         visible={swap !== null}
         onClose={() => setSwap(null)}
@@ -362,53 +576,113 @@ const styles = StyleSheet.create({
   bold: { fontWeight: '700' },
   strike: { textDecorationLine: 'line-through' },
   pad: { padding: 20, gap: 16 },
-  content: { padding: 20, paddingTop: 16, paddingBottom: 120, gap: 14 },
-  bleed: { marginHorizontal: -20, marginTop: -16 },
-  gap12: { gap: 12 },
+  content: { padding: 16, paddingTop: 12, paddingBottom: 120, gap: 16 },
+  bleed: { marginHorizontal: -16 },
   gap10: { gap: 10 },
-  cover: { height: 170, width: '100%', borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
-  topBtns: {
-    position: 'absolute',
-    top: 12,
-    left: 12,
-    right: 12,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  round: {
+  top: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  square: {
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.94)',
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  logoWrap: { alignItems: 'center', marginTop: -42 },
-  logo: { width: 84, height: 84, borderWidth: 4 },
-  centerText: { alignItems: 'center', gap: 6 },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6 },
+  logo: { width: 44, height: 44 },
+  storeName: { fontSize: 17, fontWeight: '700', letterSpacing: -0.3 },
+  count: {
+    position: 'absolute',
+    top: -5,
+    right: -5,
+    minWidth: 20,
+    height: 20,
+    borderRadius: 10,
+    paddingHorizontal: 5,
+    backgroundColor: palette.graphite,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  countText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
+  infoRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: -8 },
+  shareBtn: { padding: 4 },
+  searchRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   search: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     height: 48,
     paddingHorizontal: 14,
-    borderRadius: 14,
+    borderRadius: 16,
   },
   searchInput: { flex: 1, fontSize: 15, height: '100%' },
-  chips: { gap: 8, paddingVertical: 8, paddingRight: 16 },
+  filterBtn: {
+    width: 48,
+    height: 48,
+    borderRadius: 16,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  filterOn: { backgroundColor: '#F1FBD9', borderColor: palette.lime },
   closedNote: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: 14 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  cell: { width: '48%', flexGrow: 1, padding: 8, borderRadius: 18, gap: 6 },
+  cats: { gap: 14, paddingHorizontal: 16 },
+  catItem: { alignItems: 'center', gap: 6, width: 72 },
+  catCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  catOn: { borderWidth: 2, borderColor: palette.lime },
+  catLabel: { fontSize: 13 },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  sectionTitle: { fontSize: 19, fontWeight: '700', letterSpacing: -0.4 },
+  more: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  moreText: { fontSize: 14, fontWeight: '600' },
+  rail: { gap: 12, paddingHorizontal: 16 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  card: { borderWidth: 1, borderRadius: 18, padding: 8, gap: 8 },
+  cardRail: { width: 168 },
+  cardGrid: { width: '47%', flexGrow: 1 },
   dim: { opacity: 0.5 },
-  photo: { width: '100%', aspectRatio: 1.15 },
-  tag: {
+  noShrink: { flexShrink: 0 },
+  photo: { width: '100%', aspectRatio: 1.25 },
+  badge: {
     position: 'absolute',
     left: 8,
     top: 8,
-    borderRadius: 8,
-    paddingHorizontal: 8,
+    borderRadius: 6,
+    paddingHorizontal: 7,
     paddingVertical: 3,
+    backgroundColor: palette.graphite,
   },
-  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  badgeText: { color: palette.lime, fontSize: 10, fontWeight: '800', letterSpacing: 0.4 },
+  cardBody: { gap: 2, paddingHorizontal: 2, minHeight: 50 },
+  cardTitle: { fontSize: 15, fontWeight: '700' },
+  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 2 },
+  price: { fontSize: 16, fontWeight: '800' },
+  sheet: { gap: 12 },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  pill: {
+    height: 38,
+    borderRadius: 19,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    justifyContent: 'center',
+  },
+  pillOn: { backgroundColor: palette.graphite, borderColor: palette.graphite },
+  pillText: { fontSize: 14, fontWeight: '600', color: '#3B463C' },
+  pillTextOn: { color: '#FFFFFF' },
+  check: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 14 },
+  box: {
+    width: 22,
+    height: 22,
+    borderRadius: 7,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  boxOn: { backgroundColor: palette.lime, borderColor: palette.lime },
 });

@@ -46,11 +46,14 @@ export function QtyPill({
   onChange,
   label,
   compact,
+  round,
 }: {
   qty: number;
   onChange: (q: number) => void;
   label: string;
   compact?: boolean;
+  /** Botão redondo (cartões do cardápio). */
+  round?: boolean;
 }) {
   if (qty <= 0) {
     return (
@@ -58,7 +61,7 @@ export function QtyPill({
         accessibilityRole="button"
         accessibilityLabel={`Adicionar ${label}`}
         onPress={() => onChange(1)}
-        style={[styles.plus, compact && styles.plusCompact]}
+        style={[styles.plus, compact && styles.plusCompact, round && styles.plusRound]}
         hitSlop={6}
       >
         <Icon name="Plus" size={18} color={palette.graphite} />
@@ -67,7 +70,7 @@ export function QtyPill({
   }
   return (
     <View
-      style={[styles.pill, compact && styles.pillCompact]}
+      style={[styles.pill, compact && styles.pillCompact, round && styles.pillRound]}
       accessibilityLabel={`${qty} ${label}`}
     >
       <Pressable
@@ -211,6 +214,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   plusCompact: { width: 32, height: 32, borderRadius: 10 },
+  plusRound: { width: 40, height: 40, borderRadius: 20 },
+  pillRound: { height: 40, borderRadius: 20 },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
