@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useAuth, useCity } from '@motofreela/auth';
 import { rpcMessage } from '@motofreela/db';
 import {
@@ -24,16 +24,20 @@ interface Result extends Point {
 
 /** Busca de endereço (MapsProvider mock: endereços salvos + lugares da cidade). */
 export default function Endereco() {
-  const { alvo, destino } = useLocalSearchParams<{
+  const { alvo, destino, seguir, rotulo } = useLocalSearchParams<{
     alvo: 'pickup' | 'dropoff' | 'salvar';
     destino?: string;
+    /** "novo": aberta direto da Início; ao escolher, segue para o pedido (voltar sai para a Início). */
+    seguir?: string;
+    /** Nome já preenchido ao salvar (atalhos Casa e Trabalho da Início). */
+    rotulo?: string;
   }>();
   const { client, profile } = useAuth();
   const [q, setQ] = useState('');
   const [results, setResults] = useState<Result[]>([]);
   const [picked, setPicked] = useState<Result | null>(null);
   const [number, setNumber] = useState('');
-  const [label, setLabel] = useState('');
+  const [label, setLabel] = useState(rotulo ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const salvar = alvo === 'salvar';
@@ -84,7 +88,8 @@ export default function Endereco() {
     // Food: o endereço de entrega fica na sacola, sem mexer no pedido Express em rascunho.
     if (destino === 'food') bagStore.set({ dropoff: p });
     else draftStore.set(alvo === 'pickup' ? { pickup: p } : { dropoff: p });
-    goBack();
+    if (seguir === 'novo') router.replace('/pedido/novo');
+    else goBack();
   };
 
   const cityInfo = useCity(client, profile?.city_id);

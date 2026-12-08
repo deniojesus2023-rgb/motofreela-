@@ -96,8 +96,8 @@ export default function Inicio() {
 
   const fetchFor = () => {
     draftStore.reset(favs[0] ? { dropoff: favs[0] } : {});
-    router.push('/pedido/novo');
-    router.push('/pedido/endereco?alvo=pickup');
+    // Só a busca do endereço: escolhido, ela troca para o pedido; voltar sai para a Início.
+    router.push({ pathname: '/pedido/endereco', params: { alvo: 'pickup', seguir: 'novo' } });
   };
 
   const startOrder = (patch: Parameters<typeof draftStore.reset>[0] = {}) => {
@@ -277,8 +277,11 @@ export default function Inicio() {
                   address={f ? streetLine(f) : 'Adicionar endereço'}
                   onPress={() => {
                     if (f) return startOrder({ dropoff: f });
-                    startOrder();
-                    router.push({ pathname: '/pedido/endereco', params: { alvo: 'dropoff' } });
+                    // Sem endereço salvo: cadastra a Casa/o Trabalho e volta para a Início.
+                    router.push({
+                      pathname: '/pedido/endereco',
+                      params: { alvo: 'salvar', rotulo: label },
+                    });
                   }}
                 />
               );
