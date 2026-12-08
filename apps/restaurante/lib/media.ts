@@ -40,6 +40,10 @@ export const CROP = {
   produto: { aspect: 1, width: 1080, minSide: 800 },
   logo: { aspect: 1, width: 512, minSide: 300 },
   capa: { aspect: 2.5, width: 1600, minSide: 640 },
+  /** Banner de cima (carrossel): 16:9, mínimo 800 × 450. */
+  banner_topo: { aspect: 16 / 9, width: 1600, minSide: 450 },
+  /** Banner de baixo (faixa): 3:1, mínimo 750 × 250. */
+  banner_rodape: { aspect: 3, width: 1500, minSide: 250 },
 } satisfies Record<string, CropSpec>;
 
 /** Recorta no centro, reduz e converte para JPEG (fica leve para o plano grátis). */
@@ -78,11 +82,11 @@ export async function cropImage(file: File, spec: CropSpec): Promise<Blob> {
 export async function uploadPhoto(
   client: MotoFreelaClient,
   restaurantId: string,
-  kind: 'produto' | 'logo' | 'capa',
+  kind: keyof typeof CROP,
   file: File,
 ): Promise<string> {
   const blob = await cropImage(file, CROP[kind]);
-  const path = `${restaurantId}/${kind}-${crypto.randomUUID()}.jpg`;
+  const path = `${restaurantId}/${kind.startsWith('banner') ? 'banner' : kind}-${crypto.randomUUID()}.jpg`;
   const { error } = await client.storage.from(BUCKET).upload(path, blob, {
     contentType: 'image/jpeg',
     cacheControl: '31536000',

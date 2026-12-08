@@ -6,6 +6,7 @@ import { useAuth, useInboxContext } from '@motofreela/auth';
 import {
   Bell,
   BookOpen,
+  ImageIcon,
   LayoutGrid,
   LogOut,
   Receipt,
@@ -33,6 +34,7 @@ const NAV: NavItem[] = [
   { href: '/notificacoes', label: 'Notificações', icon: Bell },
   { href: '/cardapio', label: 'Cardápio', icon: BookOpen },
   { href: '/loja', label: 'Perfil da loja', icon: Store },
+  { href: '/banners', label: 'Banners', icon: ImageIcon },
   { href: '/equipe', label: 'Equipe', icon: Users, ownerOnly: true },
 ];
 
