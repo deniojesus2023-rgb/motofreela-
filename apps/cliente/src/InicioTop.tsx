@@ -1,78 +1,22 @@
 import { useState } from 'react';
-import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from 'react-native';
+import { Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { fontFamily } from '@motofreela/ui';
 import { Avatar, Icon, Text } from '@motofreela/ui/native';
 import type { OrderStatus } from '@motofreela/core';
 import type { CourierInfo } from './orders';
 import { images, visual } from './visual';
 
-/** Proporção (altura/largura) das ilustrações dos dois cartões, já recortadas. */
-const ART_RATIO = { enviar: 480 / 600, buscar: 460 / 600 } as const;
+/** Cores do Início novo (referência visual). */
+export const ui = {
+  ink: '#141414',
+  lime: '#CBF938',
+  fill: '#F5F6F3',
+  sub: '#8C8C87',
+  line: '#ECECE8',
+} as const;
 
-/** Título mais longo dos dois cards: os dois usam o mesmo tamanho. */
-const LONGEST_TITLE = 'Buscar pra mim'.length;
-
-/** Tamanho do título que cabe em uma linha no card (padding de 14 de cada lado). */
-function titleFit(w: number) {
-  if (!w) return null;
-  const size = Math.min(18, Math.floor((w - 28) / (LONGEST_TITLE * 0.53)));
-  return { fontSize: Math.max(13, size), lineHeight: Math.max(13, size) + 4 };
-}
-
-function Tile({
-  title,
-  sub,
-  art,
-  ratio,
-  side,
-  primary,
-  onPress,
-}: {
-  title: string;
-  sub: string;
-  art: ImageSourcePropType;
-  ratio: number;
-  side: 'left' | 'right';
-  primary?: boolean;
-  onPress: () => void;
-}) {
-  const [w, setW] = useState(0);
-  // Arte um pouco menor que antes (o card ficou mais baixo): o título não fica por cima.
-  const artW = Math.round(w * 0.96);
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${title}. ${sub}`}
-      onPress={onPress}
-      onLayout={(e) => setW(e.nativeEvent.layout.width)}
-      style={({ pressed }) => [
-        s.tile,
-        { backgroundColor: primary ? visual.lime : visual.fill, opacity: pressed ? 0.9 : 1 },
-      ]}
-    >
-      {w ? (
-        <Image
-          source={art}
-          resizeMode="contain"
-          accessibilityIgnoresInvertColors
-          style={[
-            s.art,
-            { width: artW, height: Math.round(artW * ratio) },
-            side === 'left' ? { left: -Math.round(w * 0.06) } : { right: -Math.round(w * 0.06) },
-          ]}
-        />
-      ) : null}
-      <View style={s.tileText}>
-        <Text style={[s.tileTitle, titleFit(w)]} numberOfLines={1}>
-          {title}
-        </Text>
-        <Text style={s.tileSub} numberOfLines={1}>
-          {sub}
-        </Text>
-      </View>
-    </Pressable>
-  );
-}
+/** Proporção (altura/largura) da ilustração do card de boas-vindas, já recortada. */
+const WELCOME_RATIO = 480 / 600;
 
 /** "Bom dia" / "Boa tarde" / "Boa noite" pelo horário do aparelho. */
 export function greetingWord(d = new Date()): string {
@@ -80,27 +24,152 @@ export function greetingWord(d = new Date()): string {
   return h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
 }
 
-/** Saudação curta, sempre em uma linha (encolhe a letra em telas estreitas). */
-export function Greeting({ name }: { name: string | null }) {
+/** Card verde-limão de boas-vindas: ilustração à esquerda, saudação à direita. */
+export function WelcomeCard({ name }: { name: string | null }) {
   const [w, setW] = useState(0);
   const first = (name ?? '').trim().split(/\s+/)[0] ?? '';
-  const hello = `${greetingWord()}${first ? `, ${first}` : ''}!`;
-  const ask = 'O que vamos levar?';
-  // Largura estimada por letra (fonte do título ≈ 0,58 em; texto ≈ 0,5 em): o maior tamanho que cabe.
-  const size = w
-    ? ([20, 19, 18, 17, 16, 15, 14].find(
-        (f) => hello.length * f * 0.58 + (ask.length + 1) * f * 0.5 <= w,
-      ) ?? 14)
-    : 20;
+  const artH = 170;
+  const artW = Math.round(artH / WELCOME_RATIO);
+  // Telas estreitas: a ilustração vai um pouco mais para a esquerda e o texto encolhe.
+  const narrow = w > 0 && w < 360;
   return (
-    <View onLayout={(e) => setW(e.nativeEvent.layout.width)} testID="inicio-saudacao">
-      <Text
-        style={[s.greet, { fontSize: size, lineHeight: Math.round(size * 1.3) }]}
-        numberOfLines={1}
-      >
-        {hello} <Text style={[s.greetSub, { fontSize: size - 1 }]}>{ask}</Text>
-      </Text>
+    <View
+      style={s.welcome}
+      onLayout={(e) => setW(e.nativeEvent.layout.width)}
+      testID="inicio-boas-vindas"
+    >
+      <Image
+        source={images.enviar}
+        resizeMode="contain"
+        accessibilityIgnoresInvertColors
+        style={[s.welcomeArt, { width: artW, height: artH, left: narrow ? -70 : -44 }]}
+      />
+      <View style={s.welcomeText}>
+        <Text style={[s.welcomeTitle, narrow && s.welcomeTitleSm]} accessibilityRole="header">
+          {greetingWord()},{'\n'}
+          {first ? `${first}!` : 'tudo bem?'}
+        </Text>
+        <Text style={s.welcomeSub}>O que vamos levar?</Text>
+      </View>
     </View>
+  );
+}
+
+export type HomeMode = 'enviar' | 'buscar';
+
+/** Seletor "Enviar | Buscar pra mim". */
+export function ModeSwitch({
+  mode,
+  onChange,
+}: {
+  mode: HomeMode;
+  onChange: (m: HomeMode) => void;
+}) {
+  const opts: [HomeMode, string][] = [
+    ['enviar', 'Enviar'],
+    ['buscar', 'Buscar pra mim'],
+  ];
+  return (
+    <View style={s.switch} accessibilityRole="radiogroup">
+      {opts.map(([k, label]) => {
+        const on = mode === k;
+        return (
+          <Pressable
+            key={k}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
+            accessibilityLabel={label}
+            onPress={() => onChange(k)}
+            style={[s.switchOpt, on && s.switchOn]}
+          >
+            <Text style={[s.switchText, on ? s.switchTextOn : null]} numberOfLines={1}>
+              {label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Uma linha do card de endereços. */
+function RouteRow({
+  kind,
+  label,
+  value,
+  placeholder,
+  onPress,
+}: {
+  kind: 'from' | 'to';
+  label: string;
+  value: string | null;
+  placeholder: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${label}: ${value ?? placeholder}`}
+      onPress={onPress}
+      style={s.routeRow}
+    >
+      <View style={s.markerCol}>
+        {kind === 'from' ? <View style={s.ring} /> : <View style={s.square} />}
+      </View>
+      <View style={s.routeText}>
+        <Text style={s.routeLabel}>{label}</Text>
+        <Text style={[s.routeValue, !value && s.routePlaceholder]} numberOfLines={1}>
+          {value ?? placeholder}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
+/** Card de endereços (Retirada → Entrega), com a linha tracejada entre os marcadores. */
+export function RouteCard({
+  from,
+  to,
+  fromPlaceholder,
+  toPlaceholder,
+  onFrom,
+  onTo,
+}: {
+  from: string | null;
+  to: string | null;
+  fromPlaceholder: string;
+  toPlaceholder: string;
+  onFrom: () => void;
+  onTo: () => void;
+}) {
+  return (
+    <View style={s.route} testID="inicio-enderecos">
+      <RouteRow
+        kind="from"
+        label="Retirada"
+        value={from}
+        placeholder={fromPlaceholder}
+        onPress={onFrom}
+      />
+      <View style={s.dash} />
+      <View style={s.divider} />
+      <RouteRow kind="to" label="Entrega" value={to} placeholder={toPlaceholder} onPress={onTo} />
+    </View>
+  );
+}
+
+/** Botão principal preto "Chamar motoboy →". */
+export function CallButton({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Chamar motoboy"
+      onPress={onPress}
+      style={({ pressed }) => [s.call, { opacity: pressed ? 0.9 : 1 }]}
+    >
+      <Text style={s.callText}>Chamar motoboy</Text>
+      <Icon name="ArrowRight" size={22} color={ui.lime} />
+    </Pressable>
   );
 }
 
@@ -177,59 +246,93 @@ export function ActiveOrderCard({
   );
 }
 
-/** Os dois blocos principais: Enviar (ação principal, limão) e Buscar pra mim. */
-export function SendTiles({ onSend, onFetch }: { onSend: () => void; onFetch: () => void }) {
-  return (
-    <View style={s.tiles}>
-      <Tile
-        title="Enviar"
-        sub="Daqui para lá"
-        art={images.enviar}
-        ratio={ART_RATIO.enviar}
-        side="left"
-        primary
-        onPress={onSend}
-      />
-      <Tile
-        title="Buscar pra mim"
-        sub="De lá para cá"
-        art={images.buscar}
-        ratio={ART_RATIO.buscar}
-        side="right"
-        onPress={onFetch}
-      />
-    </View>
-  );
-}
-
 const s = StyleSheet.create({
-  tiles: { flexDirection: 'row', gap: 8 },
-  tile: {
-    flex: 1,
-    height: 176,
-    borderRadius: 22,
+  welcome: {
+    height: 170,
+    borderRadius: 26,
+    backgroundColor: ui.lime,
     overflow: 'hidden',
-    justifyContent: 'flex-end',
-    padding: 14,
+    justifyContent: 'center',
+    alignItems: 'flex-end',
+    paddingHorizontal: 20,
   },
-  art: { position: 'absolute', top: -4 },
-  tileText: { gap: 2 },
-  tileTitle: {
+  welcomeArt: { position: 'absolute', bottom: 0 },
+  welcomeText: { alignItems: 'flex-end', maxWidth: '58%', gap: 6 },
+  welcomeTitle: {
     fontFamily: fontFamily.display,
-    fontSize: 18,
-    lineHeight: 22,
-    letterSpacing: -0.5,
-    color: visual.ink,
+    fontSize: 26,
+    lineHeight: 30,
+    letterSpacing: -0.6,
+    color: ui.ink,
+    textAlign: 'right',
   },
-  tileSub: { fontSize: 13, lineHeight: 17, color: visual.ink },
-  greet: {
-    fontFamily: fontFamily.display,
-    fontSize: 20,
-    lineHeight: 26,
-    letterSpacing: -0.4,
-    color: visual.ink,
+  welcomeTitleSm: { fontSize: 22, lineHeight: 26 },
+  welcomeSub: { fontFamily: fontFamily.body, fontSize: 14, color: '#3B463C', textAlign: 'right' },
+  switch: {
+    flexDirection: 'row',
+    backgroundColor: ui.fill,
+    borderRadius: 16,
+    padding: 4,
   },
-  greetSub: { fontFamily: fontFamily.body, color: visual.sub, letterSpacing: 0 },
+  switchOpt: {
+    flex: 1,
+    height: 44,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 6,
+  },
+  switchOn: {
+    backgroundColor: '#FFFFFF',
+    ...(Platform.OS === 'web'
+      ? ({ boxShadow: '0 1px 4px rgba(20,20,20,0.10)' } as object)
+      : {
+          shadowColor: '#141414',
+          shadowOffset: { width: 0, height: 1 },
+          shadowOpacity: 0.1,
+          shadowRadius: 4,
+          elevation: 2,
+        }),
+  },
+  switchText: { fontFamily: fontFamily.bodySemibold, fontSize: 15, color: ui.sub },
+  switchTextOn: { color: ui.ink },
+  route: {
+    borderWidth: 1,
+    borderColor: ui.line,
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 4,
+  },
+  routeRow: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
+  markerCol: { width: 14, alignItems: 'center' },
+  ring: { width: 13, height: 13, borderRadius: 7, borderWidth: 2.5, borderColor: ui.ink },
+  square: { width: 12, height: 12, borderRadius: 3, backgroundColor: ui.lime },
+  // Linha tracejada vertical entre os dois marcadores.
+  dash: {
+    position: 'absolute',
+    left: 22,
+    top: 36,
+    height: 40,
+    width: 0,
+    borderLeftWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: '#B9BAB4',
+  },
+  divider: { height: 1, backgroundColor: ui.line, marginLeft: 28 },
+  routeText: { flex: 1, minWidth: 0, gap: 1 },
+  routeLabel: { fontFamily: fontFamily.body, fontSize: 12.5, color: ui.sub },
+  routeValue: { fontFamily: fontFamily.bodyMedium, fontSize: 16, color: ui.ink },
+  routePlaceholder: { color: ui.sub, fontFamily: fontFamily.body },
+  call: {
+    height: 54,
+    borderRadius: 16,
+    backgroundColor: ui.ink,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+  callText: { fontFamily: fontFamily.bodySemibold, fontSize: 16.5, color: '#FFFFFF' },
   active: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -26,3 +26,13 @@ export function useMyLocation(): LatLng | null {
   }, []);
   return pos;
 }
+
+/** Endereço de pedido a partir da localização atual (o servidor completa o bairro). */
+export const MY_LOCATION_LABEL = 'Minha localização atual';
+export const myLocationPoint = (p: LatLng) => ({
+  street: MY_LOCATION_LABEL,
+  number: null,
+  district: '',
+  lat: p.lat,
+  lng: p.lng,
+});
