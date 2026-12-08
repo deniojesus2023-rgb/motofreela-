@@ -180,9 +180,9 @@ export function MoreServices({
   onSchedule: () => void;
   onShift: () => void;
 }) {
-  // Tamanho do círculo pela largura disponível: três por linha, no máximo 124 px.
+  // Tamanho do círculo pela largura disponível: três por linha, um pouco menores (no máximo 104 px).
   const [w, setW] = useState(0);
-  const size = Math.min(124, Math.floor((w - GAP * 2) / 3));
+  const size = Math.min(104, Math.floor(((w - GAP * 2) / 3) * 0.86));
   return (
     <View style={s.services} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
       {w ? (
@@ -197,12 +197,12 @@ export function MoreServices({
 }
 
 const s = StyleSheet.create({
-  services: { flexDirection: 'row', gap: GAP, minHeight: 150 },
+  services: { flexDirection: 'row', gap: GAP, minHeight: 130 },
   service: { flex: 1, alignItems: 'center', gap: 8 },
   pressed: { opacity: 0.85 },
   serviceLabel: {
     fontFamily: fontFamily.bodySemibold,
-    fontSize: 15,
+    fontSize: 14,
     lineHeight: 19,
     letterSpacing: -0.2,
     color: visual.ink,
