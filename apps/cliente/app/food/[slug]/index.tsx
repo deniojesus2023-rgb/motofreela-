@@ -27,6 +27,7 @@ import {
   type FoodStore,
 } from '../../../src/food';
 import { BagBar, FoodPhoto, QtyPill } from '../../../src/FoodUI';
+import { FoodBanners } from '../../../src/FoodBanners';
 import { Modal } from '@motofreela/ui/native';
 
 /** Aberta agora (mesma regra do banco: chave + horário de hoje, Brasília). */
@@ -51,7 +52,7 @@ export default function Cardapio() {
   const { client } = useAuth();
   const { colors } = useTheme();
   const bag = useBag();
-  const { store, cats, items } = useMenu(client, slug);
+  const { store, cats, items, banners } = useMenu(client, slug);
   const [q, setQ] = useState('');
   const [cat, setCat] = useState<string>('mais');
   const [swap, setSwap] = useState<FoodItem | null>(null);
@@ -157,6 +158,9 @@ export default function Cardapio() {
     }
   };
 
+  const openBanner = (itemId: string) => router.push(`/food/${store.slug}/${itemId}`);
+  const bannerLabel = (b: { item_id: string }) =>
+    `Abrir ${items.find((i) => i.id === b.item_id)?.name ?? 'produto'}`;
   const fee = store.delivery_fee_rule;
   return (
     <SafeAreaView edges={['top']} style={[styles.flex, { backgroundColor: colors.bg }]}>
@@ -224,6 +228,9 @@ export default function Cardapio() {
               style={[styles.searchInput, { color: colors.text }]}
             />
           </View>
+          {!term ? (
+            <FoodBanners banners={banners} slot="topo" label={bannerLabel} onOpen={openBanner} />
+          ) : null}
         </View>
 
         <View style={{ backgroundColor: colors.bg }}>
@@ -256,8 +263,16 @@ export default function Cardapio() {
         {shown.length === 0 ? (
           <EmptyState icon="Search" title="Nada encontrado" description="Tente outro nome." />
         ) : (
-          shown.map((s) => (
+          shown.map((s, si) => (
             <View key={s.id} style={styles.gap10}>
+              {cat === 'mais' && !term && si === Math.min(1, shown.length - 1) ? (
+                <FoodBanners
+                  banners={banners}
+                  slot="rodape"
+                  label={bannerLabel}
+                  onOpen={openBanner}
+                />
+              ) : null}
               <Text variant="title3">{s.name}</Text>
               <View style={styles.grid}>
                 {s.list.map((it) => {
