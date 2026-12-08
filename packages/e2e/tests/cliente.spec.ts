@@ -441,7 +441,9 @@ test('Perfil do cliente: abas Geral e Conta', async ({ context, page }) => {
   await page.getByRole('tab', { name: 'Perfil' }).click();
   await expect(page.getByRole('radio', { name: 'Geral' })).toBeVisible();
   await expect(page.getByText('Nível Prata')).toBeVisible();
-  await expect(page.getByText('Meus benefícios')).toBeVisible();
+  await expect(page.getByText('Meus cupons e prêmios')).toBeVisible();
+  // "Indique e ganhe" saiu da lista: o botão Indicar da carteira já leva para lá.
+  await expect(page.getByText('Indique e ganhe')).toHaveCount(0);
   // Cartão do Rewards: próximo prêmio, barra com meta e atalhos.
   await expect(page.getByTestId('vale-premio').getByText('Pizza grande Calabresa')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Resgatar', exact: true })).toBeVisible();
