@@ -173,11 +173,11 @@ function Service({
 /** "Mais serviços": três atalhos com ilustração redonda (comida, retirar compra, motoboy por turno). */
 export function MoreServices({
   onFood,
-  onPickup,
+  onSchedule,
   onShift,
 }: {
   onFood: () => void;
-  onPickup: () => void;
+  onSchedule: () => void;
   onShift: () => void;
 }) {
   // Tamanho do círculo pela largura disponível: três por linha, no máximo 124 px.
@@ -188,7 +188,7 @@ export function MoreServices({
       {w ? (
         <>
           <Service label="Pedir comida" art={images.hamburguer} size={size} onPress={onFood} />
-          <Service label="Retirar compra" art={images.sacola} size={size} onPress={onPickup} />
+          <Service label="Agendar" art={images.agendar} size={size} onPress={onSchedule} />
           <Service label="Motoboy por turno" art={images.motoboy} size={size} onPress={onShift} />
         </>
       ) : null}

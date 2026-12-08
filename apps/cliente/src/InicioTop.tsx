@@ -1,12 +1,5 @@
 import { useState } from 'react';
-import {
-  Image,
-  Pressable,
-  StyleSheet,
-  TextInput,
-  View,
-  type ImageSourcePropType,
-} from 'react-native';
+import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import { fontFamily } from '@motofreela/ui';
 import { Avatar, Icon, Text } from '@motofreela/ui/native';
 import type { OrderStatus } from '@motofreela/core';
@@ -15,46 +8,6 @@ import { images, visual } from './visual';
 
 /** Proporção (altura/largura) das ilustrações dos dois cartões, já recortadas. */
 const ART_RATIO = { enviar: 480 / 600, buscar: 460 / 600 } as const;
-
-/** Pílulas do topo: cidade, tempo de coleta e (quando há empresa) o modo da conta. */
-export function TopPills({
-  city,
-  pickupMin,
-  mode,
-  onMode,
-}: {
-  city: string | null;
-  pickupMin: number | null;
-  mode?: string;
-  onMode?: () => void;
-}) {
-  return (
-    <View style={s.pills}>
-      {city ? (
-        <View style={s.pill}>
-          <Icon name="MapPin" size={14} color={visual.ink} />
-          <Text style={s.pillText}>{city}</Text>
-        </View>
-      ) : null}
-      {pickupMin != null ? (
-        <View style={[s.pill, { backgroundColor: visual.soft }]}>
-          <View style={s.dot} />
-          <Text style={s.pillText}>Coleta em ~{pickupMin} min</Text>
-        </View>
-      ) : null}
-      {onMode && mode ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Conta: ${mode}`}
-          onPress={onMode}
-          style={s.pill}
-        >
-          <Text style={s.pillText}>{mode} ▾</Text>
-        </Pressable>
-      ) : null}
-    </View>
-  );
-}
 
 /** Título mais longo dos dois cards: os dois usam o mesmo tamanho. */
 const LONGEST_TITLE = 'Buscar pra mim'.length;
@@ -249,57 +202,7 @@ export function SendTiles({ onSend, onFetch }: { onSend: () => void; onFetch: ()
   );
 }
 
-/** Rastrear por código e agendar. */
-export function TrackRow({
-  onTrack,
-  onSchedule,
-}: {
-  onTrack: (code: string) => void;
-  onSchedule: () => void;
-}) {
-  const [code, setCode] = useState('');
-  return (
-    <View style={s.trackRow}>
-      <View style={s.track}>
-        <Icon name="Search" size={18} color={visual.sub} />
-        <TextInput
-          value={code}
-          onChangeText={setCode}
-          onSubmitEditing={() => code.trim() && onTrack(code.trim())}
-          returnKeyType="search"
-          autoCapitalize="characters"
-          placeholder="Rastrear código"
-          placeholderTextColor={visual.sub}
-          accessibilityLabel="Rastrear código"
-          style={s.trackInput}
-        />
-      </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Agendar"
-        onPress={onSchedule}
-        style={s.schedule}
-      >
-        <Icon name="Calendar" size={18} color={visual.ink} />
-        <Text style={s.scheduleText}>Agendar</Text>
-      </Pressable>
-    </View>
-  );
-}
-
 const s = StyleSheet.create({
-  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  pill: {
-    height: 36,
-    paddingHorizontal: 14,
-    borderRadius: 99,
-    backgroundColor: visual.fill,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  pillText: { fontFamily: fontFamily.bodyMedium, fontSize: 14, color: visual.ink },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: visual.green },
   tiles: { flexDirection: 'row', gap: 8 },
   tile: {
     flex: 1,
@@ -357,36 +260,4 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  trackRow: { flexDirection: 'row', gap: 8 },
-  track: {
-    flex: 1,
-    height: 48,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: visual.line,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 14,
-  },
-  trackInput: {
-    flex: 1,
-    minWidth: 0,
-    fontFamily: fontFamily.body,
-    fontSize: 15,
-    color: visual.ink,
-    padding: 0,
-    outlineWidth: 0,
-  },
-  schedule: {
-    height: 48,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: visual.line,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 14,
-  },
-  scheduleText: { fontFamily: fontFamily.bodySemibold, fontSize: 15, color: visual.ink },
 });

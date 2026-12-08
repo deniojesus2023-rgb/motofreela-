@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { useAuth, useCity, useInboxContext } from '@motofreela/auth';
+import { useAuth, useInboxContext } from '@motofreela/auth';
 import { fontFamily, palette } from '@motofreela/ui';
 import {
   Chip,
@@ -22,7 +22,8 @@ import { CompanyHome } from '../../src/CompanyHome';
 import { enableWebPush } from '../../src/push';
 import { useMyRewards } from '../../src/rewards';
 import { MoreServices, PlaceChip } from '../../src/InicioUI';
-import { ActiveOrderCard, Greeting, SendTiles, TopPills, TrackRow } from '../../src/InicioTop';
+import { ActiveOrderCard, Greeting, SendTiles } from '../../src/InicioTop';
+import { useMyLocation } from '../../src/location';
 import { BannerCarousel, useHomeBanners, type HomeBanner } from '../../src/HomeBanners';
 import { OfflineBanner, OfflineRetry, useOnline } from '../../src/Offline';
 import { visual } from '../../src/visual';
@@ -83,22 +84,6 @@ export default function Inicio() {
     }, [load]),
   );
 
-  const [trackMsg, setTrackMsg] = useState<string | null>(null);
-  const track = async (raw: string) => {
-    if (!profile) return;
-    const up = raw.toUpperCase().replace(/\s+/g, '');
-    const code = /^\d+$/.test(up) ? `MF-${up}` : up;
-    setTrackMsg(null);
-    const { data } = await client
-      .from('orders')
-      .select('id')
-      .eq('customer_id', profile.id)
-      .eq('code', code)
-      .maybeSingle();
-    if (data?.id) router.push(`/pedido/${data.id}`);
-    else setTrackMsg(`Não achamos a entrega ${code} na sua conta.`);
-  };
-
   const fetchFor = () => {
     draftStore.reset(favs[0] ? { dropoff: favs[0] } : {});
     // Só a busca do endereço: escolhido, ela troca para o pedido; voltar sai para a Início.
@@ -117,6 +102,7 @@ export default function Inicio() {
     .map((p) => p[0]?.toUpperCase())
     .join('');
   const active = recent.find((o) => ACTIVE.includes(o.status));
+  const me = useMyLocation();
   // Motoboy da entrega em andamento (foto e nome no card).
   const [activeCourier, setActiveCourier] = useState<CourierInfo | null>(null);
   const activeCourierId = active?.courier_id ?? null;
@@ -132,7 +118,6 @@ export default function Inicio() {
   const { unread } = useInboxContext();
   const rewards = useMyRewards();
   const gift = useGift();
-  const city = useCity(client, profile?.city_id);
   // O aviso do presente espera a animação de abertura terminar.
   const [afterIntro, setAfterIntro] = useState(false);
   useEffect(() => {
@@ -236,11 +221,9 @@ export default function Inicio() {
       ) : (
         <>
           <Greeting name={profile?.full_name ?? null} />
-          <TopPills
-            city={city ? city.name : null}
-            pickupMin={couriers.length ? Math.max(3, 9 - couriers.length) : null}
-            mode="Pessoal"
-            onMode={companies[0] ? () => setMode(companies[0]?.id ?? null) : undefined}
+          <SendTiles
+            onSend={() => startOrder(favs[0] ? { pickup: favs[0] } : {})}
+            onFetch={fetchFor}
           />
           {active ? (
             <ActiveOrderCard
@@ -256,19 +239,6 @@ export default function Inicio() {
               onPress={() => router.push(`/pedido/${active.id}`)}
             />
           ) : null}
-          <SendTiles
-            onSend={() => startOrder(favs[0] ? { pickup: favs[0] } : {})}
-            onFetch={fetchFor}
-          />
-          <View>
-            <TrackRow
-              onTrack={(c) => void track(c)}
-              onSchedule={() =>
-                startOrder({ when: 'agendar', ...(favs[0] ? { pickup: favs[0] } : {}) })
-              }
-            />
-            {trackMsg ? <Text style={styles.trackMsg}>{trackMsg}</Text> : null}
-          </View>
 
           {!online ? (
             <OfflineRetry
@@ -303,7 +273,9 @@ export default function Inicio() {
             <Text style={styles.sectionTitle}>Mais serviços</Text>
             <MoreServices
               onFood={() => router.push('/(tabs)/food')}
-              onPickup={() => startOrder({ category: 'compras' })}
+              onSchedule={() =>
+                startOrder({ when: 'agendar', ...(favs[0] ? { pickup: favs[0] } : {}) })
+              }
               onShift={() => router.push('/turno/catalogo')}
             />
           </View>
@@ -318,6 +290,7 @@ export default function Inicio() {
           </View>
           <MiniMap
             others={couriers}
+            pickup={me}
             route="none"
             height={130}
             rounded={22}
@@ -376,7 +349,6 @@ export default function Inicio() {
 }
 
 const styles = StyleSheet.create({
-  trackMsg: { marginTop: 6, fontSize: 13, color: visual.sub },
   cityText: { fontSize: 13 },
   caps: { fontSize: 12, fontWeight: '600', letterSpacing: 0.72, textTransform: 'uppercase' },
   flex: { flex: 1 },

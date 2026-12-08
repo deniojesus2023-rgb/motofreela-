@@ -327,13 +327,14 @@ test('Rewards: só no Perfil (fora da Início), Central, resgate com código e u
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Enviar. Daqui para lá' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Buscar pra mim. De lá para cá' })).toBeVisible();
-  await expect(page.getByLabel('Rastrear código')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Agendar' })).toBeVisible();
+  // Sem rastrear código nem pílula da cidade; Agendar foi para Mais serviços.
+  await expect(page.getByLabel('Rastrear código')).toHaveCount(0);
   await expect(page.getByText('Rua das Flores, 120').first()).toBeVisible();
   await expect(page.getByRole('button', { name: /^Pedir comida/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Retirar compra' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Agendar' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Retirar compra' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Motoboy por turno' })).toBeVisible();
-  await expect(page.getByText('Juatuba', { exact: true })).toBeVisible();
+  await expect(page.getByText('Juatuba', { exact: true })).toHaveCount(0);
   await page.waitForTimeout(2600);
   await page.screenshot({ path: 'test-results/visual/cliente-inicio.png' });
   // Os pontos ficam só no Perfil (saíram da Início).
@@ -974,11 +975,14 @@ for (const width of [390, 320]) {
 }
 
 for (const width of [390, 320]) {
-  test(`Início (${width}): saudação em uma linha e entrega em andamento acima dos cards`, async ({
+  test(`Início (${width}): saudação em uma linha e entrega em andamento abaixo dos cards`, async ({
     context,
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
+    // Cliente permitiu a localização.
+    await context.grantPermissions(['geolocation']);
+    await context.setGeolocation({ latitude: -19.95, longitude: -44.39 });
     const CID = '7a1c1d6e-0000-4000-a000-00000000c0c1';
     await mockSupabase(context, {}, (path, _body, url) => {
       if (path === 'profiles') {
@@ -1020,11 +1024,11 @@ for (const width of [390, 320]) {
     await expect(card).toContainText('Rafael está levando');
     await expect(card).toContainText('A caminho da entrega · ~12 min');
     await expect(card).toContainText('#MF-4821 · Avenida Brasil, 1200 — Jardim Europa');
-    // O card fica acima de Enviar e Buscar pra mim.
+    // O card fica logo abaixo de Enviar e Buscar pra mim.
     const cardY = (await card.boundingBox())?.y ?? 0;
     const sendY =
       (await page.getByRole('button', { name: 'Enviar. Daqui para lá' }).boundingBox())?.y ?? 0;
-    expect(cardY).toBeLessThan(sendY);
+    expect(cardY).toBeGreaterThan(sendY);
     const scrollW = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollW).toBeLessThanOrEqual(width);
     await page.waitForTimeout(3500);
