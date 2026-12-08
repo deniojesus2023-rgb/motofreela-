@@ -239,7 +239,7 @@ export default function Cardapio() {
         ]}
       >
         <View>
-          <FoodPhoto path={it.photo_path} style={styles.photo} radius={14} />
+          <FoodPhoto path={it.photo_path} style={styles.photo} radius={3} />
           {badge ? (
             <View style={styles.badge}>
               <Text style={styles.badgeText}>{badge}</Text>
@@ -643,7 +643,7 @@ const styles = StyleSheet.create({
   moreText: { fontSize: 14, fontWeight: '600' },
   rail: { gap: 12, paddingHorizontal: 16 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  card: { borderWidth: 1, borderRadius: 18, padding: 8, gap: 8 },
+  card: { borderWidth: 1, borderRadius: 5, padding: 8, gap: 8 },
   cardRail: { width: 168 },
   cardGrid: { width: '47%', flexGrow: 1 },
   dim: { opacity: 0.5 },
