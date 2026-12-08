@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { Tabs } from 'expo-router';
 import { useAuth, useUnreadMessages } from '@motofreela/auth';
-import { ClienteTabBar } from '../../src/ClienteTabBar';
 import { CLIENTE_TABS, type ClienteTab } from '../../src/tabs';
+import { BottomTabBar } from '@motofreela/ui/native';
 
 export default function TabsLayout() {
   const { client, profile } = useAuth();
@@ -16,7 +16,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{ headerShown: false, animation: 'shift' }}
       tabBar={({ state, navigation }) => (
-        <ClienteTabBar<ClienteTab>
+        <BottomTabBar<ClienteTab>
           items={items}
           active={state.routes[state.index]?.name as ClienteTab}
           onChange={(key) => navigation.navigate(key)}

@@ -9,8 +9,8 @@ import personagem from '../assets/images/perfil-pontos.png';
 
 /** Proporção (largura / altura) do personagem com a forma verde (já dentro do PNG). */
 const ART_RATIO = 480 / 338;
-const ART_MAX = 176;
-const ART_MIN = 96;
+const ART_MAX = 118;
+const ART_MIN = 84;
 /** Largura que o saldo precisa antes de o personagem começar a encolher. */
 const TEXT_MIN = 120;
 /** Abaixo desta largura útil do card a carteira fica compacta. */
@@ -19,7 +19,7 @@ const COMPACT_W = 290;
 const SAGE = '#EEF3EA';
 const SAGE_LINE = '#DCE6D5';
 const TICKET_LINE = '#E3EAE0';
-const NOTCH = 22;
+const NOTCH = 18;
 
 /**
  * Carteira de pontos do Perfil → Geral: saldo à esquerda e personagem à direita, o vale do
@@ -41,8 +41,8 @@ export function PointsWallet({ r }: { r: MyRewards | null }) {
   // O saldo nunca é cortado: com muitos dígitos (ou pouco espaço) a fonte diminui.
   const saldo = r ? pts(r.balance) : '…';
   const ptsSize = w
-    ? Math.max(26, Math.min(44, Math.floor((w - 12 - artW) / (saldo.length * 0.6))))
-    : 44;
+    ? Math.max(24, Math.min(36, Math.floor((w - 12 - artW) / (saldo.length * 0.6))))
+    : 36;
 
   return (
     <View style={s.wrap}>
@@ -58,7 +58,7 @@ export function PointsWallet({ r }: { r: MyRewards | null }) {
         <View style={s.top}>
           <View style={s.inline}>
             <View style={[s.star, compact && s.starSmall]}>
-              <Icon name="Sparkles" size={compact ? 13 : 15} color={visual.ink} />
+              <Icon name="Sparkles" size={compact ? 12 : 13} color={visual.ink} />
             </View>
             <Text style={[s.brand, compact && s.brandSmall]}>Meus pontos</Text>
           </View>
@@ -115,7 +115,7 @@ export function PointsWallet({ r }: { r: MyRewards | null }) {
                     <Text style={s.small} color={visual.sub}>
                       {next.can ? 'Prêmio liberado' : 'Próximo prêmio'}
                     </Text>
-                    <Text style={[s.prize, compact && s.prizeSmall]} numberOfLines={3}>
+                    <Text style={[s.prize, compact && s.prizeSmall]} numberOfLines={2}>
                       {next.name}
                     </Text>
                   </View>
@@ -166,7 +166,7 @@ export function PointsWallet({ r }: { r: MyRewards | null }) {
             onPress={() => router.push(a.to)}
             style={[s.action, compact && s.actionStacked, a.on && s.actionOn]}
           >
-            <Icon name={a.icon} size={17} color={visual.ink} />
+            <Icon name={a.icon} size={16} color={visual.ink} />
             <Text
               style={[s.actionText, compact && s.actionTextSmall, a.on && s.actionTextOn]}
               numberOfLines={1}
@@ -181,56 +181,57 @@ export function PointsWallet({ r }: { r: MyRewards | null }) {
 }
 
 const s = StyleSheet.create({
-  wrap: { gap: 10 },
+  wrap: { gap: 8 },
   card: {
     borderRadius: 24,
     borderWidth: 1,
     borderColor: SAGE_LINE,
     backgroundColor: SAGE,
-    padding: 16,
-    gap: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    gap: 6,
   },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0 },
   star: {
-    width: 28,
-    height: 28,
-    borderRadius: 8,
+    width: 24,
+    height: 24,
+    borderRadius: 7,
     backgroundColor: visual.lime,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  starSmall: { width: 24, height: 24, borderRadius: 7 },
-  brandSmall: { fontSize: 15 },
+  starSmall: { width: 22, height: 22, borderRadius: 6 },
+  brandSmall: { fontSize: 14 },
   linkWrap: { flexDirection: 'row', alignItems: 'center', gap: 2, flexShrink: 1 },
-  linkSmall: { fontSize: 13 },
-  prizeSmall: { fontSize: 16, lineHeight: 20 },
-  missingSmall: { fontSize: 14, lineHeight: 19 },
-  actionStacked: { flexDirection: 'column', height: 58, gap: 3 },
-  actionTextSmall: { fontSize: 13 },
-  brand: { fontFamily: fontFamily.display, fontSize: 17, fontWeight: '700', color: visual.ink },
-  link: { fontSize: 14, fontWeight: '600', color: visual.ink },
+  linkSmall: { fontSize: 12 },
+  prizeSmall: { fontSize: 14, lineHeight: 18 },
+  missingSmall: { fontSize: 12, lineHeight: 16 },
+  actionStacked: { flexDirection: 'column', height: 50, gap: 2 },
+  actionTextSmall: { fontSize: 12 },
+  brand: { fontFamily: fontFamily.display, fontSize: 15, fontWeight: '700', color: visual.ink },
+  link: { fontSize: 13, fontWeight: '600', color: visual.ink },
   mid: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   balance: { flex: 1, minWidth: 0, gap: 2 },
   baseline: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 8 },
   pts: {
     fontFamily: fontFamily.display,
-    fontSize: 44,
-    lineHeight: 50,
+    fontSize: 36,
+    lineHeight: 41,
     fontWeight: '800',
-    letterSpacing: -1.6,
+    letterSpacing: -1.2,
     color: visual.ink,
   },
-  ptsUnit: { fontSize: 17, lineHeight: 22, color: visual.ink },
+  ptsUnit: { fontSize: 14, lineHeight: 18, color: visual.ink },
   small: { fontSize: 12, lineHeight: 16 },
   ticket: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: TICKET_LINE,
-    paddingVertical: 14,
-    paddingHorizontal: 22,
-    gap: 12,
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+    gap: 8,
   },
   // Recortes semicirculares: círculo da cor do card com só a metade de dentro do contorno.
   notch: {
@@ -256,7 +257,7 @@ const s = StyleSheet.create({
     borderLeftColor: TICKET_LINE,
     transform: [{ rotate: '45deg' }],
   },
-  ticketRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  ticketRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   ticketLeft: { flex: 1.3, minWidth: 0, gap: 2 },
   ticketRight: { flex: 1, minWidth: 0 },
   dash: {
@@ -268,18 +269,18 @@ const s = StyleSheet.create({
   },
   prize: {
     fontFamily: fontFamily.display,
-    fontSize: 18,
-    lineHeight: 22,
+    fontSize: 15,
+    lineHeight: 19,
     fontWeight: '700',
     color: visual.ink,
   },
-  missing: { fontSize: 15, lineHeight: 20, color: visual.ink },
-  missingNum: { fontSize: 17, fontWeight: '800', color: visual.ink },
+  missing: { fontSize: 13, lineHeight: 17, color: visual.ink },
+  missingNum: { fontSize: 15, fontWeight: '800', color: visual.ink },
   ticketEmpty: { textAlign: 'center' },
-  barRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  barRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   track: {
     flex: 1,
-    height: 10,
+    height: 8,
     borderRadius: 999,
     backgroundColor: visual.line,
     overflow: 'hidden',
@@ -289,8 +290,8 @@ const s = StyleSheet.create({
   action: {
     flex: 1,
     minWidth: 0,
-    height: 46,
-    borderRadius: 14,
+    height: 40,
+    borderRadius: 12,
     backgroundColor: visual.fill,
     flexDirection: 'row',
     alignItems: 'center',
@@ -299,6 +300,6 @@ const s = StyleSheet.create({
     paddingHorizontal: 6,
   },
   actionOn: { backgroundColor: visual.lime },
-  actionText: { fontSize: 14, fontWeight: '600', color: visual.ink },
+  actionText: { fontSize: 13, fontWeight: '600', color: visual.ink },
   actionTextOn: { fontWeight: '800' },
 });

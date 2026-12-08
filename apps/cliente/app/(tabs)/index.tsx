@@ -16,13 +16,13 @@ import {
   Screen,
   Text,
   type LatLng,
+  BOTTOM_TAB_BAR_CLEARANCE,
 } from '@motofreela/ui/native';
 import { ACTIVE, STATUS_CHIP } from '../../src/status';
 import { useCompanyMode } from '../../src/company';
 import { CompanyHome } from '../../src/CompanyHome';
 import { enableWebPush } from '../../src/push';
 import { useMyRewards } from '../../src/rewards';
-import { RewardsHomeCard } from '../../src/RewardsUI';
 import { MoreServices, PlaceChip } from '../../src/InicioUI';
 import { SendTiles, TopPills, TrackRow } from '../../src/InicioTop';
 import { BannerCarousel, useHomeBanners, type HomeBanner } from '../../src/HomeBanners';
@@ -31,7 +31,6 @@ import { visual } from '../../src/visual';
 import { giftStore, useGift } from '../../src/customerRef';
 import { bagStore, brl } from '../../src/food';
 import { draftStore, formatPoint, ORDER_SELECT, type OrderRow, type Point } from '../../src/orders';
-import { CLIENTE_TAB_CLEARANCE } from '../../src/ClienteTabBar';
 
 /** Rua e número, sem o bairro (cabe nos atalhos). */
 const streetLine = (p: Point) => (p.number ? `${p.street}, ${p.number}` : p.street);
@@ -159,7 +158,7 @@ export default function Inicio() {
   const giftValue = rewards.data?.coupons.find((c) => c.code === gift?.code)?.value;
 
   return (
-    <Screen bottomInset={CLIENTE_TAB_CLEARANCE} background={visual.bg}>
+    <Screen bottomInset={BOTTOM_TAB_BAR_CLEARANCE} background={visual.bg}>
       <View style={styles.header}>
         <Logo size={20} />
         <View style={styles.row}>
@@ -297,13 +296,6 @@ export default function Inicio() {
             />
           </View>
 
-          {!rewards.error ? (
-            // Afastado de "Mais serviços" para os dois blocos não ficarem colados.
-            <View style={styles.rewardsGap}>
-              <RewardsHomeCard data={rewards.data} />
-            </View>
-          ) : null}
-
           <View style={styles.sectionHead}>
             <Text style={styles.caps} color="#747974">
               Perto de você
@@ -408,7 +400,6 @@ const styles = StyleSheet.create({
   city: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 },
   places: { flexDirection: 'row', gap: 8 },
   more: { gap: 12, marginTop: 8 },
-  rewardsGap: { marginTop: 14 },
   sectionTitle: {
     fontFamily: fontFamily.display,
     fontSize: 18,

@@ -18,7 +18,7 @@ import {
   Screen,
   Segmented,
   Switch,
-  PARTNER_TAB_BAR_CLEARANCE,
+  BOTTOM_TAB_BAR_CLEARANCE,
   Text,
   useInstallState,
   useTheme,
@@ -126,7 +126,7 @@ function PerfilScreen() {
   const published = page?.status === 'publicada';
 
   return (
-    <Screen bottomInset={PARTNER_TAB_BAR_CLEARANCE}>
+    <Screen bottomInset={BOTTOM_TAB_BAR_CLEARANCE}>
       <Text variant="title1" style={styles.pageTitle} accessibilityRole="header">
         Perfil
       </Text>

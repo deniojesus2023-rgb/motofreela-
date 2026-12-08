@@ -319,7 +319,7 @@ async function setup(
   return calls;
 }
 
-test('Rewards: cartão do Início, Central, resgate com código e uso no checkout com pontos', async ({
+test('Rewards: só no Perfil (fora da Início), Central, resgate com código e uso no checkout com pontos', async ({
   context,
   page,
 }) => {
@@ -336,10 +336,12 @@ test('Rewards: cartão do Início, Central, resgate com código e uso no checkou
   await expect(page.getByText('Juatuba', { exact: true })).toBeVisible();
   await page.waitForTimeout(2600);
   await page.screenshot({ path: 'test-results/visual/cliente-inicio.png' });
-  const card = page.getByRole('button', { name: /MotoFreela Rewards, nível Prata, 2\.480 pontos/ });
-  await expect(card).toBeVisible();
-  await card.click();
-  await expect(page.getByText('Nível Prata')).toBeVisible();
+  // Os pontos ficam só no Perfil (saíram da Início).
+  await expect(page.getByRole('button', { name: /MotoFreela Rewards/ })).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Perfil' }).click();
+  await page.getByRole('button', { name: 'Ver benefícios' }).click();
+  await expect(page).toHaveURL(/\/rewards$/);
+  await expect(page.getByText('Nível Prata').last()).toBeVisible();
   await page.waitForTimeout(2600);
   await page.screenshot({ path: 'test-results/visual/rewards-27a.png', fullPage: true });
 

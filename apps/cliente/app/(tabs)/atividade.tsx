@@ -12,13 +12,13 @@ import {
   Screen,
   SkeletonCard,
   Text,
+  BOTTOM_TAB_BAR_CLEARANCE,
 } from '@motofreela/ui/native';
 import { formatHourRange, SHIFT_SELECT, type ShiftRow } from '@motofreela/db';
 import { CATEGORY_LABEL, formatPoint, ORDER_SELECT, type OrderRow } from '../../src/orders';
 import { ACTIVE, STATUS_CHIP } from '../../src/status';
 import { screenTitle } from '../../src/visual';
 import { FOOD_STATUS } from '../../src/food';
-import { CLIENTE_TAB_CLEARANCE } from '../../src/ClienteTabBar';
 
 type Filtro = 'todas' | 'andamento' | 'concluidas' | 'canceladas' | 'food' | 'turnos';
 
@@ -104,7 +104,7 @@ export default function Atividade() {
     );
 
   return (
-    <Screen bottomInset={CLIENTE_TAB_CLEARANCE}>
+    <Screen bottomInset={BOTTOM_TAB_BAR_CLEARANCE}>
       <Text style={styles.title}>Atividade</Text>
       <View style={styles.chips}>
         {(

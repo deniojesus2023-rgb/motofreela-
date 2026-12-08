@@ -21,7 +21,7 @@ import {
   Icon,
   LogoSymbol,
   Modal,
-  PARTNER_TAB_BAR_CLEARANCE,
+  BOTTOM_TAB_BAR_CLEARANCE,
   PartnerMap,
   Text,
   useTheme,
@@ -42,7 +42,7 @@ import {
 
 const MAP_H = 330;
 /** Quanto do painel fica à mostra quando recolhido (alça + título), acima da barra. */
-const PEEK = PARTNER_TAB_BAR_CLEARANCE + 96;
+const PEEK = BOTTOM_TAB_BAR_CLEARANCE + 96;
 const native = Platform.OS !== 'web';
 
 /** 50a–50d · Início do parceiro: mapa no topo, cartão de disponibilidade e painel que rola. */
@@ -258,7 +258,7 @@ export default function Inicio() {
             styles.panel,
             {
               backgroundColor: t.bg,
-              paddingBottom: PARTNER_TAB_BAR_CLEARANCE,
+              paddingBottom: BOTTOM_TAB_BAR_CLEARANCE,
             },
             Platform.OS === 'web' ? ({ boxShadow: t.barShadow } as object) : null,
           ]}
