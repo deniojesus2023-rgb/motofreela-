@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import {
@@ -15,6 +15,16 @@ import { draftStore, useDraft, useQuote } from '../../src/orders';
 import { goBack } from '../../src/nav';
 import { LimeButton, PointBox, streetLine } from '../../src/PointFields';
 import { visual } from '../../src/visual';
+import caixaP from '../../assets/images/caixa-pequeno.png';
+import caixaM from '../../assets/images/caixa-medio.png';
+import caixaG from '../../assets/images/caixa-grande.png';
+
+/** Caixa de cada tamanho (PNG transparente) e a largura em que aparece no card. */
+const BOX: Record<PackageSize, { img: ImageSourcePropType; w: number; h: number }> = {
+  P: { img: caixaP, w: 74, h: 41 },
+  M: { img: caixaM, w: 62, h: 62 },
+  G: { img: caixaG, w: 72, h: 65 },
+};
 
 /** 02 · Etapa 1 de 2 — O quê e para onde */
 export default function NovoPedido() {
@@ -90,7 +100,7 @@ export default function NovoPedido() {
       </View>
 
       <Text style={styles.section}>Tamanho</Text>
-      <View>
+      <View style={styles.sizes}>
         {(['P', 'M', 'G'] as const).map((s) => {
           const on = d.size === s;
           return (
@@ -98,16 +108,29 @@ export default function NovoPedido() {
               key={s}
               accessibilityRole="radio"
               accessibilityState={{ selected: on }}
+              testID={on ? 'tamanho-selecionado' : undefined}
               accessibilityLabel={`${SIZE_LABELS[s].name}, ${SIZE_LABELS[s].weight}`}
               onPress={() => draftStore.set({ size: s })}
               style={[styles.size, on && styles.sizeOn]}
             >
-              <Text style={[styles.sizeLetter, on && styles.sizeLetterOn]}>{s}</Text>
-              <View style={styles.flex}>
-                <Text style={styles.sizeName}>{SIZE_LABELS[s].name}</Text>
-                <Text style={styles.sizeWeight}>{SIZE_LABELS[s].weight}</Text>
+              <View style={styles.sizeArt}>
+                <Image
+                  source={BOX[s].img}
+                  resizeMode="contain"
+                  style={{ width: BOX[s].w, height: BOX[s].h }}
+                  accessibilityIgnoresInvertColors
+                />
+                <View style={styles.sizeShadow} />
               </View>
-              <Text style={styles.sizeFee}>{sizeFee(s)}</Text>
+              <Text style={styles.sizeName} numberOfLines={1}>
+                {SIZE_LABELS[s].name}
+              </Text>
+              <Text style={styles.sizeWeight} numberOfLines={1}>
+                {SIZE_LABELS[s].weight}
+              </Text>
+              <Text style={styles.sizeFee} numberOfLines={1}>
+                {sizeFee(s)}
+              </Text>
             </Pressable>
           );
         })}
@@ -142,27 +165,39 @@ const styles = StyleSheet.create({
   section: { fontFamily: fontFamily.display, fontSize: 17, color: visual.ink, marginTop: 6 },
   opt: { fontSize: 13, color: visual.sub },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  sizes: { flexDirection: 'row', gap: 8 },
   size: {
-    flexDirection: 'row',
+    flex: 1,
+    minWidth: 0,
     alignItems: 'center',
-    gap: 14,
-    minHeight: 64,
-    paddingHorizontal: 14,
-    borderRadius: 18,
+    paddingTop: 14,
+    paddingBottom: 14,
+    paddingHorizontal: 6,
+    borderRadius: 20,
     borderWidth: 1.5,
     borderColor: 'transparent',
+    backgroundColor: visual.fill,
+    gap: 2,
   },
-  sizeOn: { backgroundColor: visual.fill, borderWidth: 1.5, borderColor: visual.green },
-  sizeLetter: {
-    width: 28,
-    textAlign: 'center',
-    fontFamily: fontFamily.display,
-    fontSize: 22,
-    color: visual.sub,
+  sizeOn: { backgroundColor: '#F7FCE8', borderColor: visual.green },
+  // Área fixa: as três caixas ficam apoiadas na mesma linha, com a sombra embaixo.
+  sizeArt: {
+    width: '100%',
+    height: 70,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    marginBottom: 8,
   },
-  sizeLetterOn: { color: visual.ink },
-  sizeName: { fontFamily: fontFamily.bodySemibold, fontSize: 16, color: visual.ink },
+  sizeShadow: {
+    width: '52%',
+    maxWidth: 64,
+    height: 6,
+    borderRadius: 999,
+    backgroundColor: 'rgba(59,70,60,0.08)',
+    marginTop: -3,
+  },
+  sizeName: { fontFamily: fontFamily.display, fontSize: 16, fontWeight: '700', color: visual.ink },
   sizeWeight: { fontSize: 13, color: visual.sub },
-  sizeFee: { fontSize: 14, color: visual.sub },
+  sizeFee: { fontSize: 13, color: visual.sub },
   hint: { fontSize: 12.5, lineHeight: 18, color: visual.sub },
 });

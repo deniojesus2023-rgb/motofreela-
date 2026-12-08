@@ -778,3 +778,45 @@ for (const width of [390, 320]) {
     });
   }
 }
+
+for (const width of [390, 320]) {
+  test(`Enviar objeto (${width}px): tamanhos em três cards com as caixas`, async ({
+    context,
+    page,
+  }) => {
+    await setup(context);
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    await page
+      .getByRole('button', { name: /Enviar/ })
+      .first()
+      .click();
+    await expect(page).toHaveURL(/\/pedido\/novo/);
+    const cards = ['Pequeno', 'Médio', 'Grande'].map((n) =>
+      page.getByRole('radio', { name: new RegExp(`^${n},`) }),
+    );
+    for (const c of cards) {
+      await expect(c).toBeVisible();
+      await expect(c.locator('img')).toBeVisible();
+    }
+    // Lado a lado, na mesma linha, sem rolagem lateral.
+    const boxes = await Promise.all(cards.map((c) => c.boundingBox()));
+    expect(Math.abs(boxes[0]!.y - boxes[2]!.y)).toBeLessThan(2);
+    expect(boxes[2]!.x + boxes[2]!.width).toBeLessThanOrEqual(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+    // Nada cortado dentro do card.
+    for (const c of cards) {
+      for (const t of await c.locator('div[dir="auto"]').all()) {
+        expect(await t.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      }
+    }
+    await cards[2]!.click();
+    await expect(page.getByTestId('tamanho-selecionado')).toHaveAccessibleName(/^Grande,/);
+    await expect(page.getByText('Grande', { exact: true })).toBeVisible();
+    await page.waitForTimeout(400);
+    await page.getByText('Tamanho', { exact: true }).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `test-results/visual/enviar-tamanhos-${width}.png` });
+  });
+}
