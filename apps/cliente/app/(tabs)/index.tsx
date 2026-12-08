@@ -4,8 +4,6 @@ import { router, useFocusEffect } from 'expo-router';
 import { useAuth, useCity, useInboxContext } from '@motofreela/auth';
 import { fontFamily, palette } from '@motofreela/ui';
 import {
-  Badge,
-  Card,
   Chip,
   Icon,
   Logo,
@@ -18,19 +16,27 @@ import {
   type LatLng,
   BOTTOM_TAB_BAR_CLEARANCE,
 } from '@motofreela/ui/native';
-import { ACTIVE, STATUS_CHIP } from '../../src/status';
+import { ACTIVE } from '../../src/status';
 import { useCompanyMode } from '../../src/company';
 import { CompanyHome } from '../../src/CompanyHome';
 import { enableWebPush } from '../../src/push';
 import { useMyRewards } from '../../src/rewards';
 import { MoreServices, PlaceChip } from '../../src/InicioUI';
-import { SendTiles, TopPills, TrackRow } from '../../src/InicioTop';
+import { ActiveOrderCard, Greeting, SendTiles, TopPills, TrackRow } from '../../src/InicioTop';
 import { BannerCarousel, useHomeBanners, type HomeBanner } from '../../src/HomeBanners';
 import { OfflineBanner, OfflineRetry, useOnline } from '../../src/Offline';
 import { visual } from '../../src/visual';
 import { giftStore, useGift } from '../../src/customerRef';
 import { bagStore, brl } from '../../src/food';
-import { draftStore, formatPoint, ORDER_SELECT, type OrderRow, type Point } from '../../src/orders';
+import {
+  draftStore,
+  fetchCourier,
+  formatPoint,
+  ORDER_SELECT,
+  type CourierInfo,
+  type OrderRow,
+  type Point,
+} from '../../src/orders';
 
 /** Rua e número, sem o bairro (cabe nos atalhos). */
 const streetLine = (p: Point) => (p.number ? `${p.street}, ${p.number}` : p.street);
@@ -111,6 +117,17 @@ export default function Inicio() {
     .map((p) => p[0]?.toUpperCase())
     .join('');
   const active = recent.find((o) => ACTIVE.includes(o.status));
+  // Motoboy da entrega em andamento (foto e nome no card).
+  const [activeCourier, setActiveCourier] = useState<CourierInfo | null>(null);
+  const activeCourierId = active?.courier_id ?? null;
+  useEffect(() => {
+    if (!activeCourierId) return setActiveCourier(null);
+    let alive = true;
+    void fetchCourier(client, activeCourierId).then((c) => alive && setActiveCourier(c));
+    return () => {
+      alive = false;
+    };
+  }, [client, activeCourierId]);
   const { companies, company, setMode } = useCompanyMode();
   const { unread } = useInboxContext();
   const rewards = useMyRewards();
@@ -218,12 +235,27 @@ export default function Inicio() {
         <CompanyHome company={company} />
       ) : (
         <>
+          <Greeting name={profile?.full_name ?? null} />
           <TopPills
             city={city ? city.name : null}
             pickupMin={couriers.length ? Math.max(3, 9 - couriers.length) : null}
             mode="Pessoal"
             onMode={companies[0] ? () => setMode(companies[0]?.id ?? null) : undefined}
           />
+          {active ? (
+            <ActiveOrderCard
+              status={active.status}
+              code={active.code}
+              destination={formatPoint(active.dropoff)}
+              courier={activeCourier}
+              minutes={
+                active.status === 'coletado' || active.status === 'em_transito'
+                  ? (active.duration_min ?? null)
+                  : null
+              }
+              onPress={() => router.push(`/pedido/${active.id}`)}
+            />
+          ) : null}
           <SendTiles
             onSend={() => startOrder(favs[0] ? { pickup: favs[0] } : {})}
             onFetch={fetchFor}
@@ -237,26 +269,6 @@ export default function Inicio() {
             />
             {trackMsg ? <Text style={styles.trackMsg}>{trackMsg}</Text> : null}
           </View>
-
-          {active ? (
-            <Card
-              onPress={() => router.push(`/pedido/${active.id}`)}
-              accessibilityLabel="Entrega em andamento"
-              bordered
-            >
-              <View style={styles.row}>
-                <View style={styles.flex}>
-                  <Text variant="label">Entrega em andamento</Text>
-                  <Text variant="bodyStrong">{formatPoint(active.dropoff)}</Text>
-                </View>
-                <Badge
-                  label={STATUS_CHIP[active.status].label}
-                  tone={STATUS_CHIP[active.status].tone}
-                  dot
-                />
-              </View>
-            </Card>
-          ) : null}
 
           {!online ? (
             <OfflineRetry

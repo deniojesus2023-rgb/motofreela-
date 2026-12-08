@@ -972,3 +972,64 @@ for (const width of [390, 320]) {
     );
   });
 }
+
+for (const width of [390, 320]) {
+  test(`Início (${width}): saudação em uma linha e entrega em andamento acima dos cards`, async ({
+    context,
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const CID = '7a1c1d6e-0000-4000-a000-00000000c0c1';
+    await mockSupabase(context, {}, (path, _body, url) => {
+      if (path === 'profiles') {
+        if ((url.searchParams.get('id') ?? '').includes(CID))
+          return { full_name: 'Rafael Souza', phone: null, avatar_url: null };
+        return profile;
+      }
+      if (path === 'couriers')
+        return { rating_avg: 4.9, deliveries_count: 812, last_lat: null, last_lng: null };
+      if (path === 'cities') return { id: profile.city_id, name: 'Juatuba', uf: 'MG' };
+      if (path === 'orders')
+        return [
+          {
+            id: 'o1',
+            code: 'MF-4821',
+            status: 'em_transito',
+            courier_id: CID,
+            duration_min: 12,
+            created_at: isoIn(-10),
+            pickup: { street: 'Rua das Flores', number: '10', district: 'Centro', lat: 0, lng: 0 },
+            dropoff: {
+              street: 'Avenida Brasil',
+              number: '1200',
+              district: 'Jardim Europa',
+              lat: 0,
+              lng: 0,
+            },
+          },
+        ];
+      return undefined;
+    });
+    await page.goto('/');
+    const greet = page.getByTestId('inicio-saudacao');
+    await expect(greet).toContainText('Juliana! O que vamos levar?');
+    // Uma linha só: altura de uma linha de texto.
+    const h = (await greet.boundingBox())?.height ?? 0;
+    expect(h).toBeLessThan(30);
+    const card = page.getByTestId('inicio-em-andamento');
+    await expect(card).toContainText('Rafael está levando');
+    await expect(card).toContainText('A caminho da entrega · ~12 min');
+    await expect(card).toContainText('#MF-4821 · Avenida Brasil, 1200 — Jardim Europa');
+    // O card fica acima de Enviar e Buscar pra mim.
+    const cardY = (await card.boundingBox())?.y ?? 0;
+    const sendY =
+      (await page.getByRole('button', { name: 'Enviar. Daqui para lá' }).boundingBox())?.y ?? 0;
+    expect(cardY).toBeLessThan(sendY);
+    const scrollW = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollW).toBeLessThanOrEqual(width);
+    await page.waitForTimeout(3500);
+    await page.screenshot({ path: `test-results/visual/inicio-andamento-${width}.png` });
+    await card.click();
+    await expect(page).toHaveURL(/\/pedido\/o1/);
+  });
+}
