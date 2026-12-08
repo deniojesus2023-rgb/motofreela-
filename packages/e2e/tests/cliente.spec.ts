@@ -937,6 +937,12 @@ for (const width of [390, 320]) {
     expect(Math.round(box.x)).toBe(0);
     expect(Math.round(box.width)).toBe(width);
     expect(Math.round(box.y + box.height)).toBe(844);
+    // Degradê logo acima da barra: não bloqueia toques e não cobre a barra.
+    const fade = (await page.getByTestId('barra-degrade').boundingBox())!;
+    expect(Math.round(fade.y + fade.height)).toBe(Math.round(box.y));
+    expect(
+      await page.getByTestId('barra-degrade').evaluate((el) => getComputedStyle(el).pointerEvents),
+    ).toBe('none');
     const names = ['Início', 'Food', 'Atividade', 'Mensagens', 'Perfil'];
     for (const n of names) {
       const tab = bar.getByRole('tab', { name: n, exact: true });
@@ -954,7 +960,7 @@ for (const width of [390, 320]) {
       if (n === 'Início' || n === 'Perfil')
         await page.screenshot({
           path: `test-results/visual/barra-${n.toLowerCase()}-${width}.png`,
-          clip: { x: 0, y: 844 - 120, width, height: 120 },
+          clip: { x: 0, y: 844 - 160, width, height: 160 },
         });
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(

@@ -321,7 +321,7 @@ export default function Food() {
 
   return (
     <View style={styles.flex}>
-      <Screen bottomInset={CLIENTE_TAB_CLEARANCE + (bag.lines.length ? 76 : 0)}>
+      <Screen bottomInset={CLIENTE_TAB_CLEARANCE + (bag.lines.length ? 96 : 0)}>
         <View style={styles.head}>
           <Text style={screenTitle}>Food</Text>
           <Pressable
@@ -650,7 +650,7 @@ export default function Food() {
           />
         )}
       </Screen>
-      <BagBar bottom={CLIENTE_TAB_CLEARANCE - 8} />
+      <BagBar bottom={CLIENTE_TAB_CLEARANCE + 12} />
     </View>
   );
 }
