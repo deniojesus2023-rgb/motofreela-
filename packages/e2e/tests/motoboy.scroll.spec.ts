@@ -39,6 +39,7 @@ test('Início: o painel rola com o dedo e o título puxa o painel para baixo', a
     return undefined;
   });
   await page.goto('/');
+  await page.getByRole('button', { name: 'Mostrar painel' }).click();
   await expect(page.getByText('Novidades')).toBeVisible();
   await page.waitForTimeout(2000);
   const painel = page.getByTestId('inicio-painel');
