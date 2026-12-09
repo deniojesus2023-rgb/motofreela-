@@ -25,7 +25,8 @@ import { supabase } from '../src/supabase';
 /** 29b / 29c · Central de notificações do Parceiro (claro e escuro). */
 export default function Notificacoes() {
   const { client, profile } = useAuth();
-  const { items, markAllRead, markManyRead, reload } = useInboxContext();
+  const { items, markAllRead, markManyRead, reload, remove, clearAll, hasMore, loadMore } =
+    useInboxContext();
   const [filter, setFilter] = useState('todas');
   const [error, setError] = useState<string | null>(null);
   const { pending, refs, now, reloadPending } = useNotificationCenterData(client, items, {
@@ -78,6 +79,11 @@ export default function Notificacoes() {
       onOpen={open}
       onAction={act}
       onMarkAll={() => void markAllRead()}
+      onDelete={(list) => remove(list.flatMap((x) => x.ids))}
+      onClearAll={clearAll}
+      canDelete={(x) => x.ids.length > 0}
+      hasMore={hasMore}
+      onLoadMore={loadMore}
       header={
         <>
           <FormError message={error} />

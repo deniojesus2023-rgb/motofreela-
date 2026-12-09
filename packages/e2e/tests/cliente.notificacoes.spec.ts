@@ -174,3 +174,35 @@ test('Notificações 29e: empresa aprova entrega acima do limite direto da lista
     .poll(() => calls.find((c) => c.path === 'rpc/company_decide_order')?.body)
     .toMatchObject({ p_order: 'o9', p_approve: true });
 });
+
+test('Notificações: selecionar e excluir, limpar tudo e paginação', async ({ context, page }) => {
+  await setup(context);
+  await page.goto('/notificacoes');
+  await expect(page.getByText('Cupom liberado')).toBeVisible();
+  await page.getByRole('button', { name: 'Selecionar' }).click();
+  await page.getByText('Cupom liberado').click();
+  await expect(page.getByText('1 selecionado')).toBeVisible();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/visual/notificacoes-selecionar.png' });
+  const del = page.waitForRequest(
+    (r) => r.method() === 'DELETE' && r.url().includes('/notifications') && r.url().includes('n7'),
+  );
+  await page.getByRole('button', { name: 'Excluir' }).first().click();
+  await expect(page.getByText('Excluir 1 item?')).toBeVisible();
+  await page.getByRole('button', { name: 'Excluir' }).last().click();
+  await del;
+  await expect(page.getByText('Cupom liberado')).toHaveCount(0);
+
+  // Limpar apaga todas (menos as que ainda estão na fila de envio).
+  const clear = page.waitForRequest(
+    (r) =>
+      r.method() === 'DELETE' &&
+      r.url().includes('/notifications') &&
+      r.url().includes(`profile_id=eq.${UID}`) &&
+      r.url().includes('status=neq.pendente'),
+  );
+  await page.getByRole('button', { name: 'Limpar' }).click();
+  await expect(page.getByText('Limpar as notificações?')).toBeVisible();
+  await page.getByRole('button', { name: 'Limpar' }).last().click();
+  await clear;
+});

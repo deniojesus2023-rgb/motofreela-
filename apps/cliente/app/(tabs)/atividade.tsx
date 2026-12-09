@@ -1,13 +1,24 @@
 import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { useAuth } from '@motofreela/auth';
+import {
+  clearHistory,
+  hideItems,
+  useAuth,
+  usePaged,
+  useSelection,
+  type HistoryKind,
+} from '@motofreela/auth';
 import { formatBRL, formatRelativeDay, toCents } from '@motofreela/core';
 import {
   Badge,
   Chip,
   EmptyState,
+  FormError,
+  HistoryBar,
   ListGroup,
+  LoadMore,
+  SelectCheck,
   ListItem,
   Screen,
   SkeletonCard,
@@ -47,35 +58,111 @@ const SHIFT_CHIP: Record<
 /** 05 · Atividade */
 export default function Atividade() {
   const { client, profile } = useAuth();
-  const [orders, setOrders] = useState<OrderRow[] | null>(null);
   const [filtro, setFiltro] = useState<Filtro>('todas');
-  const [shifts, setShifts] = useState<ShiftRow[]>([]);
-  const [food, setFood] = useState<FoodRow[]>([]);
+  const [err, setErr] = useState<string | null>(null);
+  const sel = useSelection<string>();
+  const me = profile?.id;
+  // Cada lista vem em páginas e sem o que a pessoa tirou do histórico.
+  const ordersP = usePaged<OrderRow>((from, to) =>
+    me
+      ? client
+          .from('orders')
+          .select(ORDER_SELECT)
+          .neq('type', 'food')
+          .filter('hidden_for_me', 'is', false)
+          .order('created_at', { ascending: false })
+          .range(from, to)
+          .then((r) => (r.data as unknown as OrderRow[] | null) ?? [])
+      : Promise.resolve([]),
+  );
+  const shiftsP = usePaged<ShiftRow>((from, to) =>
+    me
+      ? client
+          .from('shifts')
+          .select(SHIFT_SELECT)
+          .filter('hidden_for_me', 'is', false)
+          .order('date', { ascending: false })
+          .range(from, to)
+          .then((r) => (r.data as unknown as ShiftRow[] | null) ?? [])
+      : Promise.resolve([]),
+  );
+  const foodP = usePaged<FoodRow>((from, to) =>
+    me
+      ? client
+          .from('food_orders')
+          .select('id, code, status, total, created_at, items, restaurant:restaurants(name)')
+          .eq('customer_id', me)
+          .filter('hidden_for_me', 'is', false)
+          .order('created_at', { ascending: false })
+          .range(from, to)
+          .then((r) => (r.data as unknown as FoodRow[] | null) ?? [])
+      : Promise.resolve([]),
+  );
+  const orders = ordersP.rows;
+  const shifts = shiftsP.rows ?? [];
+  const food = foodP.rows ?? [];
+  const rO = ordersP.reload;
+  const rS = shiftsP.reload;
+  const rF = foodP.reload;
+  // Recarrega também quando o perfil chega depois de a tela abrir.
+  const reloadAll = useCallback(async () => {
+    if (!me) return;
+    await Promise.all([rO(), rS(), rF()]);
+  }, [me, rO, rS, rF]);
 
   useFocusEffect(
     useCallback(() => {
-      if (!profile) return;
-      client
-        .from('orders')
-        .select(ORDER_SELECT)
-        .order('created_at', { ascending: false })
-        .limit(50)
-        .then(({ data }) => setOrders((data as unknown as OrderRow[]) ?? []));
-      client
-        .from('shifts')
-        .select(SHIFT_SELECT)
-        .order('date', { ascending: false })
-        .limit(30)
-        .then(({ data }) => setShifts((data as unknown as ShiftRow[]) ?? []));
-      client
-        .from('food_orders')
-        .select('id, code, status, total, created_at, items, restaurant:restaurants(name)')
-        .eq('customer_id', profile.id)
-        .order('created_at', { ascending: false })
-        .limit(30)
-        .then(({ data }) => setFood((data as unknown as FoodRow[]) ?? []));
-    }, [client, profile]),
+      void reloadAll();
+    }, [reloadAll]),
   );
+
+  // Só o que já terminou pode sair do histórico.
+  const doneOrder = (o: OrderRow) => o.status === 'entregue' || o.status === 'cancelada';
+  const doneFood = (f: FoodRow) => !FOOD_ACTIVE.includes(f.status);
+  const doneShift = (t: ShiftRow) => ['concluido', 'cancelado', 'recusado'].includes(t.status);
+  const pick = (key: string, done: boolean) =>
+    sel.selecting && done ? (
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: sel.selected.has(key) }}
+        accessibilityLabel="Selecionar"
+        onPress={() => sel.toggle(key)}
+        hitSlop={6}
+      >
+        <SelectCheck on={sel.selected.has(key)} />
+      </Pressable>
+    ) : null;
+  const tap = (key: string, done: boolean, go: () => void) => () =>
+    sel.selecting ? done && sel.toggle(key) : go();
+  const removeSelected = async () => {
+    const by: Record<HistoryKind, string[]> = {
+      pedido: [],
+      food: [],
+      turno: [],
+      carteira: [],
+      pontos: [],
+      conversa: [],
+    };
+    for (const k of sel.selected) {
+      const [kind, id] = k.split(':') as [HistoryKind, string];
+      by[kind].push(id);
+    }
+    const errs = await Promise.all(
+      (['pedido', 'food', 'turno'] as const).map((k) => hideItems(client, k, by[k])),
+    );
+    setErr(errs.find(Boolean) ?? null);
+    ordersP.drop((o) => by.pedido.includes(o.id));
+    foodP.drop((f) => by.food.includes(f.id));
+    shiftsP.drop((t) => by.turno.includes(t.id));
+    sel.stop();
+  };
+  const hasMore = filtro === 'turnos' ? shiftsP.hasMore : ordersP.hasMore || foodP.hasMore;
+  const loadingMore = ordersP.loading || foodP.loading || shiftsP.loading;
+  const loadMore = () => {
+    if (filtro === 'turnos') return void shiftsP.loadMore();
+    if (ordersP.hasMore && filtro !== 'food') void ordersP.loadMore();
+    if (foodP.hasMore) void foodP.loadMore();
+  };
 
   const foodList = food.filter((f) =>
     filtro === 'todas' || filtro === 'food'
@@ -120,6 +207,22 @@ export default function Atividade() {
           <Chip key={k} size="sm" label={l} selected={filtro === k} onPress={() => setFiltro(k)} />
         ))}
       </View>
+      <HistoryBar
+        selecting={sel.selecting}
+        count={sel.count}
+        empty={!(orders ?? []).some(doneOrder) && !food.some(doneFood) && !shifts.some(doneShift)}
+        noun="a atividade"
+        hideOnly
+        onStart={sel.start}
+        onCancel={sel.stop}
+        onDelete={removeSelected}
+        onClear={async () => {
+          setErr(await clearHistory(client, ['pedido', 'food', 'turno']));
+          sel.stop();
+          await reloadAll();
+        }}
+      />
+      <FormError message={err} />
       {filtro === 'turnos' ? (
         shifts.length ? (
           <ListGroup>
@@ -130,9 +233,11 @@ export default function Atividade() {
                 title={`Turno ${formatHourRange(t.start_time, t.end_time)}`}
                 subtitle={`${t.date.split('-').reverse().slice(0, 2).join('/')} · ${formatPoint(t.address)} · ${formatBRL(toCents(Number(t.total)))}`}
                 right={
-                  <Badge label={SHIFT_CHIP[t.status].label} tone={SHIFT_CHIP[t.status].tone} />
+                  pick(`turno:${t.id}`, doneShift(t)) ?? (
+                    <Badge label={SHIFT_CHIP[t.status].label} tone={SHIFT_CHIP[t.status].tone} />
+                  )
                 }
-                onPress={() => router.push(`/turno/${t.id}`)}
+                onPress={tap(`turno:${t.id}`, doneShift(t), () => router.push(`/turno/${t.id}`))}
               />
             ))}
           </ListGroup>
@@ -163,12 +268,16 @@ export default function Atividade() {
                   title={f.restaurant?.name ?? 'Pedido do Food'}
                   subtitle={`${f.items.map((i) => `${i.qty}× ${i.name}`).join(', ')} · ${formatRelativeDay(new Date(f.created_at))} · ${formatBRL(toCents(Number(f.total)))}`}
                   right={
-                    <Badge
-                      label={FOOD_STATUS[f.status]?.label ?? f.status}
-                      tone={FOOD_STATUS[f.status]?.tone ?? 'neutral'}
-                    />
+                    pick(`food:${f.id}`, doneFood(f)) ?? (
+                      <Badge
+                        label={FOOD_STATUS[f.status]?.label ?? f.status}
+                        tone={FOOD_STATUS[f.status]?.tone ?? 'neutral'}
+                      />
+                    )
                   }
-                  onPress={() => router.push(`/food/pedido/${f.id}`)}
+                  onPress={tap(`food:${f.id}`, doneFood(f), () =>
+                    router.push(`/food/pedido/${f.id}`),
+                  )}
                 />
               ),
             })),
@@ -181,9 +290,16 @@ export default function Atividade() {
                   title={`${CATEGORY_LABEL[o.category]} para ${o.recipient_name.split(' ')[0]}`}
                   subtitle={`${formatPoint(o.dropoff)} · ${formatRelativeDay(new Date(o.created_at))} · ${formatBRL(toCents(Number(o.price_total)))}`}
                   right={
-                    <Badge label={STATUS_CHIP[o.status].label} tone={STATUS_CHIP[o.status].tone} />
+                    pick(`pedido:${o.id}`, doneOrder(o)) ?? (
+                      <Badge
+                        label={STATUS_CHIP[o.status].label}
+                        tone={STATUS_CHIP[o.status].tone}
+                      />
+                    )
                   }
-                  onPress={() => router.push(`/pedido/${o.id}`)}
+                  onPress={tap(`pedido:${o.id}`, doneOrder(o), () =>
+                    router.push(`/pedido/${o.id}`),
+                  )}
                 />
               ),
             })),
@@ -200,6 +316,9 @@ export default function Atividade() {
           onAction={() => router.push('/pedido/novo')}
         />
       )}
+      {hasMore && !sel.selecting ? (
+        <LoadMore label="Ver mais antigas" loading={loadingMore} onPress={loadMore} />
+      ) : null}
     </Screen>
   );
 }

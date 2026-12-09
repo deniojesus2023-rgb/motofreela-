@@ -67,3 +67,51 @@ test('Estados no visual novo: endereços, atividade vazia e sem conexão', async
   await context.setOffline(false);
   await expect(page.getByText('Sem conexão com a internet')).toBeHidden();
 });
+
+test('Atividade: selecionar concluída, ocultar e limpar histórico', async ({ context, page }) => {
+  const now = Date.now();
+  const at = (m: number) => new Date(now + m * 60000).toISOString();
+  const order = (id: string, code: string, status: string, m: number) => ({
+    id,
+    code,
+    status,
+    type: 'avulso',
+    category: 'documentos',
+    recipient_name: 'Carla Souza',
+    price_total: 18.5,
+    created_at: at(m),
+    pickup: { street: 'Rua A', number: '1', district: 'Centro', lat: 0, lng: 0 },
+    dropoff: { street: 'Rua das Flores', number: '120', district: 'Centro', lat: 0, lng: 0 },
+  });
+  const calls = await mockSupabase(context, {}, (path) => {
+    if (path === 'orders')
+      return [
+        order('o-ativo', 'MF-1', 'em_transito', -5),
+        order('o-feito', 'MF-2', 'entregue', -60 * 26),
+      ];
+    if (path === 'food_orders' || path === 'shifts') return [];
+    return base(path);
+  });
+  await page.goto('/atividade');
+  await page.waitForTimeout(3200);
+  // Limpar tira tudo que terminou (o que está em andamento continua).
+  await page.getByRole('button', { name: 'Limpar' }).click();
+  await expect(page.getByText('Limpar a atividade?')).toBeVisible();
+  await page.getByRole('button', { name: 'Limpar' }).last().click();
+  await expect
+    .poll(() => calls.find((c) => c.path === 'rpc/clear_history')?.body)
+    .toEqual({ p_kinds: ['pedido', 'food', 'turno'] });
+
+  await page.getByRole('button', { name: 'Selecionar' }).click();
+  // Só o que já terminou pode ser marcado.
+  await expect(page.getByRole('checkbox')).toHaveCount(1);
+  await page.getByRole('checkbox').click();
+  await expect(page.getByText('1 selecionado')).toBeVisible();
+  await page.screenshot({ path: 'test-results/visual/atividade-selecionar.png' });
+  await page.getByRole('button', { name: 'Excluir' }).first().click();
+  await expect(page.getByText('Some só da sua lista.', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Excluir' }).last().click();
+  await expect
+    .poll(() => calls.find((c) => c.path === 'hidden_items')?.body)
+    .toEqual([{ kind: 'pedido', item_id: 'o-feito' }]);
+});
