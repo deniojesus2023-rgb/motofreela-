@@ -50,7 +50,41 @@ export type OfferRow = {
 
 const OFFER_SELECT = `id, response, amount, distance_km, expires_at, created_at, order_id, order:orders(${ORDER_SELECT}), shift_id, shift:shifts(${SHIFT_SELECT})`;
 
-export async function currentPosition(): Promise<{ lat: number; lng: number }> {
+type LatLng = { lat: number; lng: number };
+
+/**
+ * No navegador, o GPS direto do aparelho, com a posição precisa e sem aproveitar posição
+ * velha. (A versão web do expo-location não pede alta precisão, aceita posição antiga e,
+ * em alguns celulares, perde as atualizações do acompanhamento.)
+ */
+function webGeo(): Geolocation | null {
+  return Platform.OS === 'web' && typeof navigator !== 'undefined' && navigator.geolocation
+    ? navigator.geolocation
+    : null;
+}
+const HIGH: PositionOptions = { enableHighAccuracy: true, maximumAge: 0, timeout: 20_000 };
+
+function webCurrent(): Promise<LatLng | null> {
+  const geo = webGeo();
+  if (!geo) return Promise.resolve(null);
+  return new Promise((resolve) =>
+    geo.getCurrentPosition(
+      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      () => resolve(null),
+      HIGH,
+    ),
+  );
+}
+
+export async function currentPosition(): Promise<LatLng> {
+  if (webGeo()) {
+    const here = lastFix ?? (await webCurrent());
+    if (here && haversineKm(here, CITY_CENTER) <= MAX_KM_FROM_CITY) return here;
+    return {
+      lat: CITY_CENTER.lat + (Math.random() - 0.5) * 0.01,
+      lng: CITY_CENTER.lng + (Math.random() - 0.5) * 0.01,
+    };
+  }
   try {
     const perm = await Location.requestForegroundPermissionsAsync();
     if (perm.status === 'granted') {
@@ -102,7 +136,7 @@ export function useOnline() {
   return { online, toggle, busy, error };
 }
 
-let lastFix: { lat: number; lng: number } | null = null;
+let lastFix: LatLng | null = null;
 
 export type LiveStatus = 'buscando' | 'ok' | 'negado' | 'indisponivel';
 
@@ -117,6 +151,21 @@ export function useLivePosition(enabled = true) {
   const [tries, setTries] = useState(0);
   useEffect(() => {
     if (!enabled) return;
+    const onFix = (here: LatLng) => {
+      if (haversineKm(here, CITY_CENTER) <= MAX_KM_FROM_CITY) lastFix = here;
+      setPos(here);
+      setStatus('ok');
+    };
+    const geo = webGeo();
+    if (geo) {
+      // Navegador: acompanha o GPS do aparelho direto.
+      const id = geo.watchPosition(
+        (p) => onFix({ lat: p.coords.latitude, lng: p.coords.longitude }),
+        (e) => setStatus(e.code === e.PERMISSION_DENIED ? 'negado' : 'indisponivel'),
+        HIGH,
+      );
+      return () => geo.clearWatch(id);
+    }
     let sub: Location.LocationSubscription | null = null;
     let stop = false;
     void (async () => {
@@ -133,12 +182,7 @@ export function useLivePosition(enabled = true) {
             distanceInterval: 3,
             timeInterval: 2000,
           },
-          (p) => {
-            const here = { lat: p.coords.latitude, lng: p.coords.longitude };
-            if (haversineKm(here, CITY_CENTER) <= MAX_KM_FROM_CITY) lastFix = here;
-            setPos(here);
-            setStatus('ok');
-          },
+          (p) => onFix({ lat: p.coords.latitude, lng: p.coords.longitude }),
         );
         if (stop) sub.remove();
       } catch {

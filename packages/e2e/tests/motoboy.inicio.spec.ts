@@ -201,6 +201,15 @@ test('Início: com o GPS liberado o mapa usa a posição real e manda ao ficar o
       { timeout: 15_000 },
     )
     .toBe(-44.4312);
+  // Andou: a posição nova chega pelo acompanhamento do GPS e é enviada também.
+  await context.setGeolocation({ latitude: -19.9871, longitude: -44.4288, accuracy: 5 });
+  await expect
+    .poll(
+      () =>
+        calls.find((c) => c.path === 'couriers' && c.body?.last_lat === -19.9871)?.body?.last_lng,
+      { timeout: 15_000 },
+    )
+    .toBe(-44.4288);
 });
 
 test('Início: sem permissão de localização aparece o aviso para permitir', async ({
