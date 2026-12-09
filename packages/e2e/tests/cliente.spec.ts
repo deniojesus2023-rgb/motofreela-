@@ -887,9 +887,22 @@ test('Início: Buscar pra mim inverte os endereços, volta à Início e Chamar m
   await expect(page.getByText('Rua das Flores, 120').last()).toBeVisible();
   await expect(page.getByRole('button', { name: /Procurar motoboy/ })).toBeVisible();
   // Buscar pra mim: "Eu vou receber" já vem ligado.
+  const recibo = page.getByTestId('resumo-recibo').last();
+  await expect(recibo).toContainText('Juliana Silva');
+  await expect(recibo).toContainText('Pix · após o aceite');
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/visual/resumo-recibo.png' });
+  // Quem recebe abre a folha com o nome preenchido.
+  await recibo.getByRole('button', { name: 'Quem recebe' }).click();
   await expect(page.getByLabel('Nome do destinatário').last()).toHaveValue('Juliana Silva');
+  await page.getByRole('button', { name: 'Pronto' }).last().click();
+  // Quando: trocar para Agendar muda o botão.
+  await recibo.getByRole('button', { name: /^Quando/ }).click();
+  await page.getByRole('radio', { name: 'Agendar' }).last().click();
+  await page.getByRole('button', { name: 'Pronto' }).last().click();
+  await expect(page.getByRole('button', { name: /Agendar entrega/ })).toBeVisible();
   // Alterar leva ao tipo e tamanho, com os mesmos endereços.
-  await page.getByRole('button', { name: 'Alterar o que vai e o tamanho' }).click();
+  await page.getByRole('button', { name: 'Alterar pedido' }).click();
   await expect(page).toHaveURL(/\/pedido\/novo/);
   await expect(page.getByText('Rua do Comércio, 50').last()).toBeVisible();
 });

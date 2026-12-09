@@ -168,7 +168,7 @@ export function CallButton({ onPress }: { onPress: () => void }) {
       style={({ pressed }) => [s.call, { opacity: pressed ? 0.9 : 1 }]}
     >
       <Text style={s.callText}>Chamar motoboy</Text>
-      <Icon name="ArrowRight" size={22} color={ui.lime} />
+      <Icon name="ArrowRight" size={22} color={visual.ink} />
     </Pressable>
   );
 }
@@ -326,13 +326,13 @@ const s = StyleSheet.create({
   call: {
     height: 54,
     borderRadius: 16,
-    backgroundColor: ui.ink,
+    backgroundColor: visual.lime,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
   },
-  callText: { fontFamily: fontFamily.bodySemibold, fontSize: 16.5, color: '#FFFFFF' },
+  callText: { fontFamily: fontFamily.bodySemibold, fontSize: 16.5, color: visual.ink },
   active: {
     flexDirection: 'row',
     alignItems: 'center',
