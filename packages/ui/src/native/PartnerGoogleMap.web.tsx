@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import {
   createHtmlMarker,
+  demandZoneHtml,
   headingTracker,
   loadGoogleMaps,
   offerDotHtml,
@@ -28,6 +29,7 @@ export function PartnerGoogleMap({
   pin = 'moto',
   focusY = 0.42,
   interactive = true,
+  zones = [],
 }: PartnerGoogleMapProps) {
   const meHtml = () =>
     pin === 'simbolo' ? partnerPinHtml(variant) : partnerMeHtml(variant, deg.current);
@@ -36,6 +38,7 @@ export function PartnerGoogleMap({
   const map = useRef<any>(null);
   const meMarker = useRef<HtmlMarker | null>(null);
   const dots = useRef<HtmlMarker[]>([]);
+  const areas = useRef<HtmlMarker[]>([]);
   const centered = useRef(false);
   const heading = useRef(headingTracker());
   const deg = useRef(0);
@@ -115,10 +118,24 @@ export function PartnerGoogleMap({
     );
   }, [ready, offersKey]);
 
+  const zonesKey = zones.map((z) => `${z.lat},${z.lng},${z.label}`).join(';');
+  useEffect(() => {
+    if (!ready) return;
+    areas.current.forEach((d) => d.remove());
+    areas.current = zones.map((z) =>
+      createHtmlMarker(g.current, map.current, {
+        position: z,
+        html: demandZoneHtml(z.label, variant),
+        zIndex: 1,
+      }),
+    );
+  }, [ready, zonesKey, variant]);
+
   useEffect(
     () => () => {
       meMarker.current?.remove();
       dots.current.forEach((d) => d.remove());
+      areas.current.forEach((d) => d.remove());
     },
     [],
   );

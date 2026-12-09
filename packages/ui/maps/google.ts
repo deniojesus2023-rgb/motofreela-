@@ -101,6 +101,16 @@ export function offerDotHtml(v: MapVariant): string {
   return `<div style="position:relative;width:18px;height:18px"><span style="position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.12)"></span><span style="position:absolute;left:3.5px;top:3.5px;width:11px;height:11px;border-radius:50%;background:#fff;box-sizing:border-box;${stroke ? `border:1px solid ${stroke}` : ''}"></span></div>`;
 }
 
+/** Área com mais pedidos: mancha verde suave (sem contorno) com a etiqueta no meio. */
+export interface DemandZone extends LatLng {
+  label: string;
+}
+export function demandZoneHtml(label: string, v: MapVariant): string {
+  const a = v === 'dark' ? 0.32 : 0.55;
+  const esc = label.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
+  return `<div style="position:relative;width:220px;height:220px;pointer-events:none"><span style="position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,rgba(203,250,56,${a}),rgba(203,250,56,0))"></span><span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;background:#CBFA38;color:#3B463C;border-radius:12px;padding:5px 10px;font:700 12.5px 'Plus Jakarta Sans',system-ui,sans-serif;box-shadow:0 3px 10px rgba(60,80,0,.25)">${esc}</span></div>`;
+}
+
 /** Opções do mapa: estilo da marca, sem a interface padrão do Google. */
 export function mapOptions(v: MapVariant, interactive: boolean) {
   return {

@@ -30,17 +30,88 @@ import {
 import { supabase } from '../../src/supabase';
 import { EarningsBlock, NewsBlock, PromoBlock, useHidden } from '../../src/HomePanel';
 import { earningsFontSize, onlineTime } from '../../src/HomeHeader';
-import { useCampaigns } from '../../src/campaigns';
+import { useCampaigns, type Campaign } from '../../src/campaigns';
+import { InlineOffer } from '../../src/InlineOffer';
 import {
   brl,
   CITY_CENTER,
   useActiveOrder,
   useDashboard,
+  useDemandZones,
   useOffers,
   useOnline,
 } from '../../src/work';
 
 const MAP_H = 330;
+const BONUS_NAME: Record<string, string> = {
+  chuva: 'Chuva',
+  horario: 'Horário de pico',
+  demanda: 'Alta demanda',
+};
+
+/** Quando o bônus que está valendo agora acaba (fim do horário de pico ou da campanha). */
+function bonusEnd(c: Campaign, now: Date): Date | null {
+  if (c.bonus_now === 'horario') {
+    const tz = 'America/Sao_Paulo';
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(now);
+    const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+    const dow = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
+    const hm = `${get('hour')}:${get('minute')}`;
+    const slot = c.config.triggers?.schedule?.find(
+      (s) => s.days.includes(dow) && s.start <= hm && hm < s.end,
+    );
+    if (slot) {
+      const [h, m] = slot.end.split(':').map(Number);
+      const [ch, cm] = hm.split(':').map(Number);
+      return new Date(
+        now.getTime() + ((h! - ch!) * 60 + (m! - cm!)) * 60_000 - now.getSeconds() * 1000,
+      );
+    }
+  }
+  if (c.ends_at && new Date(c.ends_at).getTime() - now.getTime() < 86_400_000)
+    return new Date(c.ends_at);
+  return null;
+}
+
+const clock = (ms: number) => {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return `${h}:${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+};
+
+/** A1 · Selo pequeno do bônus que está valendo, com o tempo que falta. */
+function BonusChip({ c, top }: { c: Campaign; top: number }) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const end = bonusEnd(c, now);
+  const name = BONUS_NAME[c.bonus_now ?? ''] ?? 'Bônus';
+  return (
+    <View pointerEvents="none" style={[styles.bonusWrap, { top }]}>
+      <View style={styles.bonus} testID="inicio-bonus">
+        <Icon name="Zap" size={13} color={palette.ink} />
+        <Text style={styles.bonusText}>
+          {name} +{brl(c.config.amount ?? 0)}
+        </Text>
+        {end ? (
+          <>
+            <Text style={[styles.bonusText, { opacity: 0.5 }]}>·</Text>
+            <Text style={styles.bonusClock}>{clock(end.getTime() - now.getTime())}</Text>
+          </>
+        ) : null}
+      </View>
+    </View>
+  );
+}
 /** Quanto do painel fica à mostra quando recolhido (alça + título), acima da barra. */
 const PEEK = BOTTOM_TAB_BAR_CLEARANCE + 96;
 const native = Platform.OS !== 'web';
@@ -54,8 +125,18 @@ export default function Inicio() {
   const insets = useSafeAreaInsets();
   const { online, toggle, busy, error } = useOnline();
   const { data, reload } = useDashboard();
-  const { offers } = useOffers();
+  const { offers, reload: reloadOffers } = useOffers();
   const { order } = useActiveOrder();
+  const zones = useDemandZones(online && !order);
+  // F1 · o pedido novo aparece no painel de baixo, sem sair do Início.
+  const [skipped, setSkipped] = useState<string[]>([]);
+  const incoming =
+    online && !order
+      ? ((offers ?? []).find(
+          (f) =>
+            f.order && !skipped.includes(f.id) && new Date(f.expires_at).getTime() > Date.now(),
+        ) ?? null)
+      : null;
   const { list: campaigns, reload: reloadCampaigns } = useCampaigns();
   const { unread } = useInboxContext();
   const [me, setMe] = useState<{ lat: number; lng: number } | null>(null);
@@ -233,6 +314,7 @@ export default function Inicio() {
           pin="simbolo"
           focusY={collapsed ? focusY : 0.5}
           interactive={collapsed}
+          zones={zones}
         />
       </View>
 
@@ -446,6 +528,33 @@ export default function Inicio() {
           {unread ? <View style={[styles.unread, { borderColor: t.bell }]} /> : null}
         </Pressable>
       </View>
+      {promo?.kind === 'bonus_entrega' && promo.bonus_now ? (
+        <BonusChip c={promo} top={insets.top + 90} />
+      ) : null}
+      {incoming ? (
+        <View
+          style={[
+            styles.offerSheet,
+            { backgroundColor: t.bg, paddingBottom: BOTTOM_TAB_BAR_CLEARANCE + 6 },
+            Platform.OS === 'web'
+              ? ({ boxShadow: '0 -8px 30px rgba(19,23,19,.14)' } as object)
+              : styles.nativeShadow,
+          ]}
+        >
+          <View style={[styles.grab, styles.offerGrab, { backgroundColor: t.border }]} />
+          <InlineOffer
+            key={incoming.id}
+            offer={incoming}
+            mode="inicio"
+            onDone={(accepted) => {
+              setSkipped((l) => [...l, incoming.id]);
+              void reloadOffers();
+              if (accepted && incoming.order_id)
+                router.push({ pathname: '/entrega/[id]', params: { id: incoming.order_id } });
+            }}
+          />
+        </View>
+      ) : null}
       <Modal
         visible={sos}
         onClose={() => setSos(false)}
@@ -563,6 +672,40 @@ const styles = StyleSheet.create({
   },
   greenDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: palette.green },
   noticeText: { flexShrink: 1, fontSize: 14, fontWeight: '500' },
+  bonusWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  bonus: {
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: palette.lime,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    paddingHorizontal: 13,
+    boxShadow: '0 3px 10px rgba(60,80,0,.22)',
+  },
+  bonusText: {
+    fontFamily: fontFamily.display,
+    fontSize: 13.5,
+    letterSpacing: -0.2,
+    color: palette.ink,
+  },
+  bonusClock: {
+    fontSize: 13.5,
+    fontWeight: '600',
+    color: palette.ink,
+    fontVariant: ['tabular-nums'],
+  },
+  offerSheet: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    paddingHorizontal: 20,
+    paddingTop: 10,
+  },
+  offerGrab: { alignSelf: 'center', marginBottom: 12 },
   goOnline: {
     height: 60,
     borderRadius: 18,

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import * as Location from 'expo-location';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, usePathname } from 'expo-router';
 import { useAuth } from '@motofreela/auth';
 import { playSound } from '@motofreela/ui/native';
 import { formatBRL, haversineKm, toCents } from '@motofreela/core';
@@ -203,10 +203,16 @@ export function useOffers() {
   return { offers, reload, respond };
 }
 
-/** Abre a tela cheia quando chega uma oferta nova (enquanto o app está aberto). */
+/**
+ * Abre a tela cheia quando chega uma oferta nova (enquanto o app está aberto).
+ * No Início e na entrega em andamento a oferta aparece na própria tela.
+ */
 export function useIncomingOffers(enabled: boolean) {
   const { profile } = useAuth();
   const shown = useRef(new Set<string>());
+  const path = usePathname();
+  const pathRef = useRef(path);
+  pathRef.current = path;
   useEffect(() => {
     if (!enabled || !profile) return;
     const ch = supabase
@@ -223,6 +229,8 @@ export function useIncomingOffers(enabled: boolean) {
           const id = (p.new as { id: string }).id;
           if (shown.current.has(id)) return;
           shown.current.add(id);
+          const here = pathRef.current;
+          if (here === '/' || here.startsWith('/entrega/')) return;
           router.push({ pathname: '/oferta/[id]', params: { id } });
         },
       )
@@ -233,28 +241,68 @@ export function useIncomingOffers(enabled: boolean) {
   }, [enabled, profile]);
 }
 
-/** Entrega em andamento do parceiro, se houver. */
+/** Entregas em andamento: a atual (a mais antiga) e a próxima da fila, se houver. */
+export async function fetchActiveOrders(courierId: string): Promise<OrderRow[]> {
+  const { data } = await supabase
+    .from('orders')
+    .select(ORDER_SELECT)
+    .eq('courier_id', courierId)
+    .in('status', [...ACTIVE_STATUSES])
+    .order('accepted_at', { ascending: true })
+    .limit(2);
+  return (data as unknown as OrderRow[] | null) ?? [];
+}
+
+/** Entrega em andamento do parceiro, se houver (e a próxima da fila). */
 export function useActiveOrder() {
   const { profile } = useAuth();
   const [order, setOrder] = useState<OrderRow | null | undefined>(undefined);
+  const [next, setNext] = useState<OrderRow | null>(null);
   const reload = useCallback(async () => {
     if (!profile) return;
-    const { data } = await supabase
-      .from('orders')
-      .select(ORDER_SELECT)
-      .eq('courier_id', profile.id)
-      .in('status', [...ACTIVE_STATUSES])
-      .order('accepted_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    setOrder((data as unknown as OrderRow) ?? null);
+    const list = await fetchActiveOrders(profile.id);
+    setOrder(list[0] ?? null);
+    setNext(list[1] ?? null);
   }, [profile]);
   useFocusEffect(
     useCallback(() => {
       void reload();
     }, [reload]),
   );
-  return { order, reload };
+  return { order, next, reload };
+}
+
+export interface DemandSpot {
+  lat: number;
+  lng: number;
+  label: string;
+}
+
+/** Áreas com mais pedidos na última hora (atualiza a cada 2 min com o Início aberto). */
+export function useDemandZones(enabled: boolean) {
+  const [zones, setZones] = useState<DemandSpot[]>([]);
+  useFocusEffect(
+    useCallback(() => {
+      if (!enabled) {
+        setZones([]);
+        return;
+      }
+      const load = () =>
+        void supabase.rpc('demand_zones').then(({ data }) =>
+          setZones(
+            (data ?? []).map((z) => ({
+              lat: Number(z.lat),
+              lng: Number(z.lng),
+              label: z.pedidos >= 5 ? 'Muitos pedidos' : 'Movimento',
+            })),
+          ),
+        );
+      load();
+      const id = setInterval(load, 120_000);
+      return () => clearInterval(id);
+    }, [enabled]),
+  );
+  return zones;
 }
 
 export async function fetchOffer(id: string): Promise<OfferRow | null> {
