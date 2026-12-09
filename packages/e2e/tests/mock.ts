@@ -21,6 +21,8 @@ export async function mockSupabase(
 ): Promise<Call[]> {
   const uid = opts.uid ?? '255c874d-c4e2-4466-a38d-36c9d77908dc';
   const calls: Call[] = [];
+  // Os testes não usam o Google Maps de verdade (sem gastar a cota): cai no mapa desenhado.
+  await ctx.route(/maps\.googleapis\.com|maps\.gstatic\.com/, (r) => r.abort());
   const claims = {
     sub: uid,
     role: 'authenticated',
