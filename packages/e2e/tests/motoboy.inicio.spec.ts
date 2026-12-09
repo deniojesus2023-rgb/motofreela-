@@ -181,3 +181,37 @@ for (const theme of ['claro', 'escuro'] as const) {
     await expect(page).toHaveURL(/documentacao/);
   });
 }
+
+test('Início: com o GPS liberado o mapa usa a posição real e manda ao ficar online', async ({
+  context,
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await context.grantPermissions(['geolocation']);
+  await context.setGeolocation({ latitude: -19.9905, longitude: -44.4312, accuracy: 5 });
+  const { calls } = await setup(context, 'claro', { online: true, docsPending: false, promos: [] });
+  await page.goto('/');
+  await expect(page.getByText('Buscando', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('inicio-aviso')).toHaveCount(0);
+  // A posição ao vivo é enviada a cada 10 s enquanto online.
+  await expect
+    .poll(
+      () =>
+        calls.find((c) => c.path === 'couriers' && c.body?.last_lat === -19.9905)?.body?.last_lng,
+      { timeout: 15_000 },
+    )
+    .toBe(-44.4312);
+});
+
+test('Início: sem permissão de localização aparece o aviso para permitir', async ({
+  context,
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await context.clearPermissions();
+  await setup(context, 'claro', { online: true, docsPending: false, promos: [] });
+  await page.goto('/');
+  await expect(page.getByTestId('inicio-aviso')).toHaveText(
+    /Permita a localização para ver onde você está/,
+  );
+});

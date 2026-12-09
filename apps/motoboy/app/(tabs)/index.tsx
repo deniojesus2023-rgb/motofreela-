@@ -248,7 +248,7 @@ export default function Inicio() {
   const { list: campaigns } = useCampaigns();
   const { unread } = useInboxContext();
   const [savedMe, setMe] = useState<{ lat: number; lng: number } | null>(null);
-  const live = useLivePosition();
+  const { pos: live, status: gps, retry: retryGps } = useLivePosition();
   const me = live ?? savedMe;
   const [recenter, setRecenter] = useState(0);
   const [sos, setSos] = useState(false);
@@ -305,6 +305,18 @@ export default function Inicio() {
   const earnings = hide ? '••••••' : brl(Number(data?.hoje ?? 0));
 
   // Aviso acima da barra: entrega em andamento ou pendência real da conta.
+  const gpsNotice =
+    gps === 'negado' || gps === 'indisponivel'
+      ? {
+          alert: true,
+          icon: 'MapPinOff' as IconName,
+          text:
+            gps === 'negado'
+              ? 'Permita a localização para ver onde você está'
+              : 'Não foi possível ler o GPS · toque para tentar',
+          go: retryGps,
+        }
+      : null;
   const notice: { alert: boolean; icon: IconName; text: string; go?: () => void } | null = order
     ? {
         alert: false,
@@ -321,7 +333,7 @@ export default function Inicio() {
         }
       : !online && courierStatus && courierStatus !== 'aprovado'
         ? { alert: true, icon: 'TriangleAlert', text: 'Cadastro em análise' }
-        : null;
+        : gpsNotice;
 
   const shadow =
     Platform.OS === 'web'
