@@ -89,6 +89,8 @@ const clock = (ms: number) => {
   return `${h}:${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 };
 
+const native = Platform.OS !== 'web';
+
 /** A1 · Selo do bônus que está valendo, com o tempo que falta. */
 function BonusChip({ c, top, bg, fg }: { c: Campaign; top: number; bg: string; fg: string }) {
   const [now, setNow] = useState(() => new Date());
@@ -129,6 +131,91 @@ function BonusChip({ c, top, bg, fg }: { c: Campaign; top: number; bg: string; f
   );
 }
 
+/** Online: botão "Buscando" com a faixa correndo; um toque fica offline. */
+function Buscando({
+  busy,
+  dark,
+  onPress,
+  text,
+}: {
+  busy: boolean;
+  dark: boolean;
+  onPress: () => void;
+  text: string;
+}) {
+  const run = useRef(new Animated.Value(0)).current;
+  const pulse = useRef(new Animated.Value(0)).current;
+  const [w, setW] = useState(320);
+  useEffect(() => {
+    const a = Animated.loop(
+      Animated.timing(run, { toValue: 1, duration: 1600, useNativeDriver: native }),
+    );
+    const b = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 700, useNativeDriver: native }),
+        Animated.timing(pulse, { toValue: 0, duration: 700, useNativeDriver: native }),
+      ]),
+    );
+    a.start();
+    b.start();
+    return () => {
+      a.stop();
+      b.stop();
+    };
+  }, [run, pulse]);
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel="Disponível"
+      accessibilityHint="Buscando entregas. Toque para ficar offline"
+      accessibilityState={{ checked: true, busy }}
+      aria-checked
+      disabled={busy}
+      onPress={onPress}
+      testID="disponibilidade"
+      onLayout={(e) => setW(e.nativeEvent.layout.width)}
+      style={({ pressed }) => [
+        styles.searching,
+        { backgroundColor: dark ? '#1E2712' : '#F0FBD2', opacity: busy ? 0.7 : pressed ? 0.88 : 1 },
+      ]}
+    >
+      <View style={styles.searchDotWrap}>
+        <Animated.View
+          style={[
+            styles.searchHalo,
+            {
+              opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.15, 0.45] }),
+              transform: [
+                { scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1.3] }) },
+              ],
+            },
+          ]}
+        />
+        <View style={styles.searchDot} />
+      </View>
+      <Text style={[styles.searchText, { color: text }]}>{busy ? 'Atualizando…' : 'Buscando'}</Text>
+      <View style={styles.flex} />
+      <Text style={[styles.searchStop, { color: text }]}>Ficar offline</Text>
+      <Icon name="Power" size={16} strokeWidth={2} color={text} />
+      <View style={styles.searchTrack} pointerEvents="none">
+        <Animated.View
+          style={[
+            styles.searchBar,
+            {
+              width: w * 0.35,
+              transform: [
+                {
+                  translateX: run.interpolate({ inputRange: [0, 1], outputRange: [-w * 0.35, w] }),
+                },
+              ],
+            },
+          ]}
+        />
+      </View>
+    </Pressable>
+  );
+}
+
 /** Menu do topo: as outras telas (a barra de abas some com o mapa em tela cheia). */
 const MENU: { label: string; icon: IconName; go: string }[] = [
   { label: 'Ofertas', icon: 'Zap', go: '/(tabs)/oportunidades' },
@@ -140,8 +227,6 @@ const MENU: { label: string; icon: IconName; go: string }[] = [
   { label: 'Perfil', icon: 'User', go: '/(tabs)/perfil' },
 ];
 
-const native = Platform.OS !== 'web';
-
 /** 50a–50d · Início do parceiro: mapa no topo, cartão de disponibilidade e painel que rola. */
 export default function Inicio() {
   const { profile } = useAuth();
@@ -150,7 +235,7 @@ export default function Inicio() {
   const t = PARTNER_THEME[variant];
   const insets = useSafeAreaInsets();
   /** Quanto do painel fica à mostra recolhido: alça, título e o botão de ficar online/offline. */
-  const PEEK = 172 + insets.bottom;
+  const PEEK = 156 + insets.bottom;
   const [menu, setMenu] = useState(false);
   const { online, toggle, busy, error } = useOnline();
   const { data, reload } = useDashboard();
@@ -413,60 +498,56 @@ export default function Inicio() {
             >
               <View style={[styles.grab, { backgroundColor: t.border }]} />
             </Pressable>
-            <View style={styles.statusRow}>
-              <View style={[styles.dotHalo, !online && { backgroundColor: t.fill }]}>
-                <View style={[styles.dot, !online && { backgroundColor: t.secondary }]} />
-              </View>
-              <View style={styles.flex}>
-                <Text style={[styles.statusTitle, { color: t.text }]} accessibilityRole="header">
-                  {busy ? 'Atualizando…' : online ? 'Procurando entregas…' : 'Você está offline'}
-                </Text>
-                <Text style={[styles.statusSub, { color: t.secondary }]} numberOfLines={2}>
-                  {online && zones.length
-                    ? 'Vá para a área verde para receber mais'
-                    : online
-                      ? `${region} · ${openOffers} ${openOffers === 1 ? 'oferta' : 'ofertas'} na região`
-                      : 'Fique online para receber entregas perto de você.'}
-                </Text>
-              </View>
-            </View>
             {online ? (
-              <Pressable
-                accessibilityRole="switch"
-                accessibilityLabel="Disponível"
-                accessibilityHint="Toque para ficar offline"
-                accessibilityState={{ checked: true, busy }}
-                aria-checked
-                disabled={busy}
-                onPress={() => void toggle()}
-                testID="disponibilidade"
-                style={({ pressed }) => [
-                  styles.goOffline,
-                  { backgroundColor: t.fill, opacity: busy ? 0.7 : pressed ? 0.85 : 1 },
-                ]}
-              >
-                <Text style={[styles.goOfflineText, { color: t.text }]}>
-                  {busy ? 'Atualizando…' : 'Ficar offline'}
+              <>
+                <Buscando
+                  busy={busy}
+                  dark={variant === 'dark'}
+                  onPress={() => void toggle()}
+                  text={t.text}
+                />
+                <Text style={[styles.searchSub, { color: t.secondary }]} numberOfLines={2}>
+                  {zones.length
+                    ? 'Vá para a área verde para receber mais'
+                    : `${region} · ${openOffers} ${openOffers === 1 ? 'oferta' : 'ofertas'} na região`}
                 </Text>
-              </Pressable>
+              </>
             ) : (
-              <Pressable
-                accessibilityRole="switch"
-                accessibilityLabel="Indisponível"
-                accessibilityHint="Toque para ficar disponível"
-                accessibilityState={{ checked: false, busy }}
-                aria-checked={false}
-                disabled={busy}
-                onPress={() => void toggle()}
-                testID="disponibilidade"
-                style={({ pressed }) => [
-                  styles.goOnline,
-                  { opacity: busy ? 0.7 : pressed ? 0.88 : 1 },
-                ]}
-              >
-                <Text style={styles.goOnlineText}>{busy ? 'Atualizando…' : 'Ficar online'}</Text>
-                <Icon name="Power" size={20} strokeWidth={2} color={palette.ink} />
-              </Pressable>
+              <>
+                <View style={styles.statusRow}>
+                  <View style={[styles.dotHalo, { backgroundColor: t.fill }]}>
+                    <View style={[styles.dot, { backgroundColor: t.secondary }]} />
+                  </View>
+                  <View style={styles.flex}>
+                    <Text
+                      style={[styles.statusTitle, { color: t.text }]}
+                      accessibilityRole="header"
+                    >
+                      {busy ? 'Atualizando…' : 'Você está offline'}
+                    </Text>
+                    <Text style={[styles.statusSub, { color: t.secondary }]} numberOfLines={2}>
+                      Fique online para receber entregas perto de você.
+                    </Text>
+                  </View>
+                </View>
+                <Pressable
+                  accessibilityRole="switch"
+                  accessibilityLabel="Indisponível"
+                  accessibilityHint="Toque para ficar disponível"
+                  accessibilityState={{ checked: false, busy }}
+                  aria-checked={false}
+                  disabled={busy}
+                  onPress={() => void toggle()}
+                  testID="disponibilidade"
+                  style={({ pressed }) => [
+                    styles.goOnline,
+                    { opacity: busy ? 0.7 : pressed ? 0.88 : 1 },
+                  ]}
+                >
+                  <Text style={styles.goOnlineText}>{busy ? 'Atualizando…' : 'Ficar online'}</Text>
+                  <Icon name="Power" size={20} strokeWidth={2} color={palette.ink} />
+                </Pressable>
+              </>
             )}
           </View>
           {notice.tone !== 'neutral' && !(online && !order) ? (
@@ -705,13 +786,29 @@ const styles = StyleSheet.create({
     letterSpacing: -1,
   },
   statusSub: { fontSize: 14.5, lineHeight: 20, marginTop: 1 },
-  goOffline: {
-    height: 58,
+  searching: {
+    height: 60,
     borderRadius: 20,
+    overflow: 'hidden',
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 12,
+    paddingHorizontal: 18,
   },
-  goOfflineText: { fontSize: 17, fontWeight: '600', letterSpacing: -0.2 },
+  searchDotWrap: { width: 22, height: 22, alignItems: 'center', justifyContent: 'center' },
+  searchHalo: {
+    position: 'absolute',
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#7CBF00',
+  },
+  searchDot: { width: 11, height: 11, borderRadius: 6, backgroundColor: '#7CBF00' },
+  searchText: { fontFamily: fontFamily.display, fontSize: 20, letterSpacing: -0.6 },
+  searchStop: { fontSize: 13.5, fontWeight: '600', opacity: 0.7 },
+  searchTrack: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 3 },
+  searchBar: { height: 3, borderRadius: 2, backgroundColor: palette.lime },
+  searchSub: { fontSize: 14, lineHeight: 20, textAlign: 'center', marginTop: -6 },
   side: { position: 'absolute', right: 14, gap: 12 },
   round: {
     width: 52,

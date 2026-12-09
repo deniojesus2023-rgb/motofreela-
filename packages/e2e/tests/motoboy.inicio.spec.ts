@@ -128,7 +128,7 @@ for (const theme of ['claro', 'escuro'] as const) {
 
     const toggle = page.getByRole('switch', { name: 'Disponível' });
     await expect(toggle).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Procurando entregas…' })).toBeVisible();
+    await expect(page.getByText('Buscando', { exact: true })).toBeVisible();
     await expect(page.getByTestId('mapa-parceiro')).toBeVisible();
     await expect(page.getByText('Promoção', { exact: true })).toBeVisible();
     await expect(page.getByText('Ganhe R$ 40')).toBeVisible();
@@ -181,7 +181,7 @@ for (const theme of ['claro', 'escuro'] as const) {
     await expect
       .poll(async () => (await painel.boundingBox())!.y, { timeout: 4000 })
       .toBeGreaterThan(top0 + 200);
-    await expect(page.getByRole('heading', { name: 'Procurando entregas…' })).toBeInViewport();
+    await expect(page.getByText('Buscando', { exact: true })).toBeInViewport();
     await page.waitForTimeout(800);
     await page.screenshot({ path: `test-results/visual/inicio-${id[0]}-recolhido-${theme}.png` });
     await page.getByRole('button', { name: 'Mostrar painel' }).click();

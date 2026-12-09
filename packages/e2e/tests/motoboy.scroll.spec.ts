@@ -55,7 +55,7 @@ test('Início: o painel rola com o dedo e o título puxa o painel para baixo', a
   await swipe(cdp, 200, 400, 700);
   await swipe(cdp, 200, 400, 700);
   await expect.poll(top).toBeGreaterThan(y0 - 5);
-  const title = (await page.getByRole('heading', { name: 'Procurando entregas…' }).boundingBox())!;
+  const title = (await page.getByText('Buscando', { exact: true }).boundingBox())!;
   await swipe(cdp, 120, title.y + 10, title.y + 220);
   await expect(page.getByRole('button', { name: 'Mostrar painel' })).toBeVisible();
   await expect.poll(top).toBeGreaterThan(y0 + 200);
