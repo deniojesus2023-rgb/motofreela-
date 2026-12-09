@@ -38,6 +38,7 @@ import {
   useActiveOrder,
   useDashboard,
   useDemandZones,
+  useLivePosition,
   useOffers,
   useOnline,
 } from '../../src/work';
@@ -139,7 +140,9 @@ export default function Inicio() {
       : null;
   const { list: campaigns, reload: reloadCampaigns } = useCampaigns();
   const { unread } = useInboxContext();
-  const [me, setMe] = useState<{ lat: number; lng: number } | null>(null);
+  const [savedMe, setMe] = useState<{ lat: number; lng: number } | null>(null);
+  const live = useLivePosition();
+  const me = live ?? savedMe;
   const [recenter, setRecenter] = useState(0);
   const [region, setRegion] = useState('Sua cidade');
   const [sos, setSos] = useState(false);

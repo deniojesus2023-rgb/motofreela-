@@ -6,6 +6,7 @@ import {
   demandZoneHtml,
   headingTracker,
   loadGoogleMaps,
+  onMapsAuthFailure,
   offerDotHtml,
   PARTNER_THEME,
   partnerMapOptions,
@@ -47,6 +48,7 @@ export function PartnerGoogleMap({
 
   useEffect(() => {
     let alive = true;
+    const off = onMapsAuthFailure(() => alive && setFailed(true));
     loadGoogleMaps(apiKey)
       .then((google) => {
         if (!alive || !host.current) return;
@@ -57,6 +59,7 @@ export function PartnerGoogleMap({
       .catch(() => alive && setFailed(true));
     return () => {
       alive = false;
+      off();
     };
   }, [apiKey]);
 
@@ -70,6 +73,15 @@ export function PartnerGoogleMap({
     meMarker.current?.setHtml(meHtml());
     dots.current.forEach((d) => d.setHtml(offerDotHtml(variant)));
   }, [ready, variant]);
+
+  // Painel recolhido: arrasta e dá zoom com os dedos. Painel aberto: mapa parado.
+  useEffect(() => {
+    if (!ready) return;
+    map.current.setOptions({
+      gestureHandling: interactive ? 'greedy' : 'none',
+      draggable: interactive,
+    });
+  }, [ready, interactive]);
 
   useEffect(() => {
     if (!ready || !me) return;

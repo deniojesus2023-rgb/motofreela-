@@ -15,6 +15,18 @@ export interface LatLng {
 }
 
 let loading: Promise<any> | null = null;
+let authFailed = false;
+const authListeners = new Set<() => void>();
+
+/**
+ * Avisa quando o Google recusa a chave (sem faturamento, chave restrita, API desligada).
+ * Nesses casos o script carrega, mas o mapa fica com erro: quem ouve volta ao mapa desenhado.
+ */
+export function onMapsAuthFailure(fn: () => void): () => void {
+  if (authFailed) fn();
+  authListeners.add(fn);
+  return () => authListeners.delete(fn);
+}
 
 /** Carrega o SDK uma vez só. Rejeita se a chave faltar ou o script não carregar. */
 export function loadGoogleMaps(key: string): Promise<any> {
@@ -24,6 +36,10 @@ export function loadGoogleMaps(key: string): Promise<any> {
   loading = new Promise((resolve, reject) => {
     if (!key || typeof document === 'undefined') return reject(new Error('Sem chave do mapa'));
     const cb = `__mfMaps${Date.now()}`;
+    w.gm_authFailure = () => {
+      authFailed = true;
+      authListeners.forEach((f) => f());
+    };
     w[cb] = () => resolve(w.google);
     const s = document.createElement('script');
     s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&language=pt-BR&region=BR&loading=async&callback=${cb}`;
