@@ -15,8 +15,11 @@ export const ui = {
   line: '#ECECE8',
 } as const;
 
-/** Proporção (altura/largura) da ilustração do card de boas-vindas, já recortada. */
-const WELCOME_RATIO = 480 / 600;
+/** Arte do banner de saudação (PNG transparente, 1681×935; área visível 1640 de largura). */
+const GREET_ART_RATIO = 935 / 1681;
+const GREET_ART_VISIBLE = 1640 / 1681;
+/** Margem transparente à direita do PNG, em fração da largura do arquivo. */
+const GREET_ART_RIGHT = 20 / 1681;
 
 /** "Bom dia" / "Boa tarde" / "Boa noite" pelo horário do aparelho. */
 export function greetingWord(d = new Date()): string {
@@ -24,32 +27,42 @@ export function greetingWord(d = new Date()): string {
   return h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
 }
 
-/** Card verde-limão de boas-vindas: ilustração à esquerda, saudação à direita. */
+/** Banner de saudação: texto à esquerda, arte da caixa com rota à direita (decorativa). */
 export function WelcomeCard({ name }: { name: string | null }) {
   const [w, setW] = useState(0);
   const first = (name ?? '').trim().split(/\s+/)[0] ?? '';
-  const artH = 170;
-  const artW = Math.round(artH / WELCOME_RATIO);
-  // Telas estreitas: a ilustração vai um pouco mais para a esquerda e o texto encolhe.
-  const narrow = w > 0 && w < 360;
+  const narrow = w > 0 && w < 330;
+  // A parte visível da arte ocupa ~36% da largura (um pouco menos em telas estreitas).
+  const visible = (w || 350) * (narrow ? 0.32 : 0.36);
+  const artW = visible / GREET_ART_VISIBLE;
+  const artH = Math.min(artW * GREET_ART_RATIO, 76);
+  const imgW = artH / GREET_ART_RATIO;
   return (
     <View
       style={s.welcome}
       onLayout={(e) => setW(e.nativeEvent.layout.width)}
       testID="inicio-boas-vindas"
     >
-      <Image
-        source={images.enviar}
-        resizeMode="contain"
-        accessibilityIgnoresInvertColors
-        style={[s.welcomeArt, { width: artW, height: artH, left: narrow ? -70 : -44 }]}
-      />
-      <View style={s.welcomeText}>
-        <Text style={[s.welcomeTitle, narrow && s.welcomeTitleSm]} accessibilityRole="header">
-          {greetingWord()},{'\n'}
-          {first ? `${first}!` : 'tudo bem?'}
-        </Text>
-        <Text style={s.welcomeSub}>O que vamos levar?</Text>
+      <Text
+        style={[s.welcomeTitle, narrow && s.welcomeTitleSm]}
+        accessibilityRole="header"
+        numberOfLines={2}
+      >
+        {greetingWord()}, {first ? `${first}!` : 'tudo bem?'}
+      </Text>
+      <View
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        style={{ marginRight: -imgW * GREET_ART_RIGHT }}
+      >
+        <Image
+          source={images.caixaRota}
+          resizeMode="contain"
+          accessible={false}
+          accessibilityIgnoresInvertColors
+          style={{ width: imgW, height: artH }}
+        />
       </View>
     </View>
   );
@@ -248,26 +261,27 @@ export function ActiveOrderCard({
 
 const s = StyleSheet.create({
   welcome: {
-    height: 170,
-    borderRadius: 26,
-    backgroundColor: ui.lime,
-    overflow: 'hidden',
-    justifyContent: 'center',
-    alignItems: 'flex-end',
-    paddingHorizontal: 20,
+    minHeight: 94,
+    borderRadius: 20,
+    backgroundColor: '#EFF4EC',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingLeft: 14,
+    paddingRight: 14,
+    paddingVertical: 9,
+    marginBottom: 3,
   },
-  welcomeArt: { position: 'absolute', bottom: 0 },
-  welcomeText: { alignItems: 'flex-end', maxWidth: '58%', gap: 6 },
   welcomeTitle: {
+    flex: 1,
+    minWidth: 0,
     fontFamily: fontFamily.display,
-    fontSize: 26,
-    lineHeight: 30,
-    letterSpacing: -0.6,
+    fontSize: 24,
+    lineHeight: 29,
+    letterSpacing: -0.7,
     color: ui.ink,
-    textAlign: 'right',
   },
-  welcomeTitleSm: { fontSize: 22, lineHeight: 26 },
-  welcomeSub: { fontFamily: fontFamily.body, fontSize: 14, color: '#3B463C', textAlign: 'right' },
+  welcomeTitleSm: { fontSize: 21, lineHeight: 25 },
   switch: {
     flexDirection: 'row',
     backgroundColor: ui.fill,
