@@ -113,19 +113,38 @@ export default function Acompanhamento() {
         { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${id}` },
         () => void refresh(),
       )
-      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'couriers' }, (p) => {
-        const row = p.new as { profile_id?: string; last_lat?: number; last_lng?: number };
-        if (row.profile_id && row.profile_id === courierId.current) {
-          setCourier((c) =>
-            c ? { ...c, lat: row.last_lat ?? c.lat, lng: row.last_lng ?? c.lng } : c,
-          );
-        }
-      })
       .subscribe();
     return () => {
       void client.removeChannel(ch);
     };
   }, [client, id, refresh]);
+
+  // Posição ao vivo só do motoboy deste pedido (sem filtro, cada tela recebia o GPS de todos os motoboys).
+  const courierOfOrder = order?.courier_id ?? null;
+  useEffect(() => {
+    if (!id || !courierOfOrder) return;
+    const ch = client
+      .channel(channelName(`pedido-motoboy-${id}`))
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'couriers',
+          filter: `profile_id=eq.${courierOfOrder}`,
+        },
+        (p) => {
+          const row = p.new as { last_lat?: number; last_lng?: number };
+          setCourier((c) =>
+            c ? { ...c, lat: row.last_lat ?? c.lat, lng: row.last_lng ?? c.lng } : c,
+          );
+        },
+      )
+      .subscribe();
+    return () => {
+      void client.removeChannel(ch);
+    };
+  }, [client, id, courierOfOrder]);
 
   // Motoboy simulado (ambiente de testes): avança uma etapa a cada 4 s.
   const status = order?.status;
