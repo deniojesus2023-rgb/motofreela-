@@ -55,7 +55,7 @@ const promo = {
 async function setup(
   context: BrowserContext,
   theme: 'claro' | 'escuro',
-  opts: { online: boolean; docsPending: boolean; promos: unknown[] },
+  opts: { online: boolean; docsPending: boolean; promos: unknown[]; offers?: boolean },
 ) {
   let online = opts.online;
   const calls = await mockSupabase(
@@ -95,8 +95,9 @@ async function setup(
       if (path === 'rpc/courier_campaigns') return opts.promos;
       if (path === 'rpc/my_referral_summary')
         return { rule: { pct: 0.2, months: 12, version: '1', release_days: 30 } };
+      // Com ofertas abertas o pedido aparece no Início (testado em motoboy.fluxo.spec).
       if (path === 'order_offers')
-        return [offer('a', -19.998, -44.429), offer('b', -20.004, -44.422)];
+        return opts.offers ? [offer('a', -19.998, -44.429), offer('b', -20.004, -44.422)] : [];
       return undefined;
     },
   );

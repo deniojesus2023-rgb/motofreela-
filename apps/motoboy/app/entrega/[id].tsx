@@ -37,10 +37,11 @@ import {
   useSoftBg,
 } from '../../src/Exec';
 import { compressPhoto } from '../../src/photo';
-import { arrivalLabel, useRoute } from '@motofreela/auth';
+import { arrivalLabel, useAuth, useRoute } from '@motofreela/auth';
 import { supabase } from '../../src/supabase';
-import { brl, currentPosition, useDashboard } from '../../src/work';
-import { useFoodInfo } from '../../src/food';
+import { brl, currentPosition, fetchActiveOrders, useDashboard, useOffers } from '../../src/work';
+import { InlineOffer } from '../../src/InlineOffer';
+import { foodStore, isFood, useFoodInfo } from '../../src/food';
 import { useOrderCustomer } from '../../src/customer';
 
 type Step = 1 | 2 | 3 | 4 | 5;
@@ -91,6 +92,19 @@ export default function Entrega() {
   const soft = useSoftBg();
   const dark = scheme === 'dark';
   const { data: dash, reload: reloadDash } = useDashboard();
+  const { profile } = useAuth();
+  // F2/F3 · próximo pedido: toca no fim desta entrega e fica na fila depois de aceito.
+  const { offers, reload: reloadOffers } = useOffers();
+  const [queued, setQueued] = useState<OrderRow | null>(null);
+  const [skippedNext, setSkippedNext] = useState<string[]>([]);
+  const loadQueue = useCallback(async () => {
+    if (!profile || !id) return;
+    const list = await fetchActiveOrders(profile.id);
+    setQueued(list.find((x) => x.id !== id) ?? null);
+  }, [profile, id]);
+  useEffect(() => {
+    void loadQueue();
+  }, [loadQueue]);
   const [order, setOrder] = useState<OrderRow | null | undefined>(undefined);
   const [atDoor, setAtDoor] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -289,6 +303,19 @@ export default function Entrega() {
   }
 
   const step = stepOf(order, atDoor);
+  const nextOffer =
+    order.status === 'em_transito' && !queued
+      ? ((offers ?? []).find(
+          (f) =>
+            f.order &&
+            f.order_id !== order.id &&
+            !skippedNext.includes(f.id) &&
+            new Date(f.expires_at).getTime() > Date.now(),
+        ) ?? null)
+      : null;
+  const queuedWho = queued
+    ? ((isFood(queued) ? foodStore(queued) : null) ?? queued.recipient_name ?? 'Próxima entrega')
+    : null;
   const toPickup = step <= 2;
   const target = toPickup ? order.pickup : order.dropoff;
   const etaKm = me && target ? Math.round(haversineKm(me, target) * 1.3 * 10) / 10 : null;
@@ -392,14 +419,27 @@ export default function Entrega() {
               Denunciar
             </Text>
           </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Voltar para ofertas"
-            onPress={() => router.replace('/(tabs)/oportunidades')}
-            style={styles.primary}
-          >
-            <Text style={styles.primaryText}>Voltar para ofertas</Text>
-          </Pressable>
+          {queued ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Ir para o próximo pedido"
+              onPress={() =>
+                router.replace({ pathname: '/entrega/[id]', params: { id: queued.id } })
+              }
+              style={styles.primary}
+            >
+              <Text style={styles.primaryText}>Ir para o próximo pedido</Text>
+            </Pressable>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Voltar para ofertas"
+              onPress={() => router.replace('/(tabs)/oportunidades')}
+              style={styles.primary}
+            >
+              <Text style={styles.primaryText}>Voltar para ofertas</Text>
+            </Pressable>
+          )}
         </View>
       </SafeAreaView>
     );
@@ -453,11 +493,52 @@ export default function Entrega() {
             onSos={() => setSos(true)}
           />
         </View>
+        {queued && !nextOffer ? (
+          <View pointerEvents="none" style={styles.queueWrap}>
+            <View style={[styles.queueChip, { backgroundColor: colors.surface }, shadow]}>
+              <View style={styles.queueCheck}>
+                <Icon name="Check" size={12} strokeWidth={3} color={palette.ink} />
+              </View>
+              <Text style={[styles.queueText, { color: colors.text }]}>
+                Próximo na fila · {brl(queued.courier_amount)}
+              </Text>
+            </View>
+          </View>
+        ) : null}
+        {nextOffer ? (
+          <View style={styles.nextWrap}>
+            <InlineOffer
+              key={nextOffer.id}
+              offer={nextOffer}
+              mode="proximo"
+              onDone={() => {
+                setSkippedNext((l) => [...l, nextOffer.id]);
+                void reloadOffers();
+                void loadQueue();
+              }}
+            />
+          </View>
+        ) : null}
       </View>
       <View style={[styles.sheet, bg]}>
         <View style={[styles.handle, { backgroundColor: colors.border }]} />
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <SheetTitle kicker={kicker} title={STEPS[step]} />
+          {queued ? (
+            <View testID="fila-proximo" style={[styles.queueRow, { borderColor: colors.border }]}>
+              <View style={[styles.queueNum, { backgroundColor: soft }]}>
+                <Text style={[styles.queueNumText, { color: colors.text }]}>2º</Text>
+              </View>
+              <View style={styles.flex}>
+                <Text style={[styles.queueTitle, { color: colors.text }]} numberOfLines={1}>
+                  Depois: {queuedWho}
+                </Text>
+                <Text variant="small" tone="secondary" numberOfLines={1}>
+                  {formatPoint(queued.pickup)} · {brl(queued.courier_amount)}
+                </Text>
+              </View>
+            </View>
+          ) : null}
 
           {step !== 4 ? (
             <RouteTimeline
@@ -755,6 +836,42 @@ const styles = StyleSheet.create({
   pill: { height: 30, borderRadius: 15, paddingHorizontal: 12, justifyContent: 'center' },
   pillText: { fontSize: 13, fontWeight: '500' },
   report: { marginBottom: 12 },
+  queueWrap: { position: 'absolute', bottom: 40, left: 0, right: 0, alignItems: 'center' },
+  queueChip: {
+    height: 38,
+    borderRadius: 19,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 14,
+  },
+  queueCheck: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: palette.lime,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  queueText: { fontSize: 14, fontWeight: '600' },
+  nextWrap: { position: 'absolute', top: 10, left: 12, right: 12, zIndex: 5 },
+  queueRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: 10,
+  },
+  queueNum: {
+    width: 34,
+    height: 34,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  queueNumText: { fontFamily: fontFamily.display, fontSize: 12 },
+  queueTitle: { fontSize: 14, fontWeight: '600' },
   kicker: { fontSize: 12, fontWeight: '700', letterSpacing: 0.7 },
   stats: { flexDirection: 'row', alignSelf: 'stretch', gap: 14, marginTop: 22 },
   statDivider: { width: 1, alignSelf: 'stretch' },

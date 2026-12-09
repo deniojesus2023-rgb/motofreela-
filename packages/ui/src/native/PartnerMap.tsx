@@ -1,11 +1,21 @@
 import { useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import Svg, { Circle, G, Image as SvgImage, Path, Rect } from 'react-native-svg';
-import { PARTNER_THEME, type LatLng, type MapVariant } from '../../maps';
+import Svg, {
+  Circle,
+  Defs,
+  G,
+  Image as SvgImage,
+  Path,
+  RadialGradient,
+  Rect,
+  Stop,
+} from 'react-native-svg';
+import { PARTNER_THEME, type DemandZone, type LatLng, type MapVariant } from '../../maps';
 import { headingTracker, MOTINHA_SIZE, motinhaUri } from '../../maps/motinha';
 import { PartnerGoogleMap } from './PartnerGoogleMap';
 import { getMapsKey } from './Tracking';
 import { LogoSymbol } from './Logo';
+import { Text } from './Text';
 
 export interface PartnerMapProps {
   variant: MapVariant;
@@ -21,6 +31,8 @@ export interface PartnerMapProps {
   focusY?: number;
   /** false = mapa parado (sem gestos). */
   interactive?: boolean;
+  /** Áreas com mais pedidos: mancha verde suave com etiqueta. */
+  zones?: DemandZone[];
 }
 
 /** Mapa em tela cheia do Início do parceiro (41a/41b). Sem chave do Google, mapa desenhado. */
@@ -32,9 +44,17 @@ export function PartnerMap({
   pin = 'moto',
   focusY,
   interactive = true,
+  zones = [],
 }: PartnerMapProps) {
   const drawn = (
-    <DrawnPartnerMap variant={variant} me={me} offers={offers} pin={pin} focusY={focusY ?? 0.45} />
+    <DrawnPartnerMap
+      variant={variant}
+      me={me}
+      offers={offers}
+      pin={pin}
+      focusY={focusY ?? 0.45}
+      zones={zones}
+    />
   );
   const key = getMapsKey();
   if (Platform.OS !== 'web' || !key) return drawn;
@@ -49,6 +69,7 @@ export function PartnerMap({
       pin={pin}
       focusY={focusY ?? 0.42}
       interactive={interactive}
+      zones={zones}
     />
   );
 }
@@ -73,6 +94,7 @@ function DrawnPartnerMap({
   offers,
   pin,
   focusY,
+  zones = [],
 }: Omit<PartnerMapProps, 'recenter' | 'interactive'> & { focusY: number }) {
   const t = PARTNER_THEME[variant];
   const [size, setSize] = useState({ w: VW, h: VH });
@@ -93,16 +115,25 @@ function DrawnPartnerMap({
   }, []);
   const cx = size.w / 2;
   const cy = size.h * focusY;
+  const toScreen = (o: LatLng) => {
+    if (!me) return null;
+    const dx = (o.lng - me.lng) * 111.32 * Math.cos((me.lat * Math.PI) / 180) * PX_PER_KM;
+    const dy = -(o.lat - me.lat) * 110.57 * PX_PER_KM;
+    return { x: cx + dx, y: cy + dy };
+  };
   const dots = (offers ?? [])
-    .map((o) => {
-      if (!me) return null;
-      const dx = (o.lng - me.lng) * 111.32 * Math.cos((me.lat * Math.PI) / 180) * PX_PER_KM;
-      const dy = -(o.lat - me.lat) * 110.57 * PX_PER_KM;
-      const x = cx + dx;
-      const y = cy + dy;
-      return x > 12 && x < size.w - 12 && y > 12 && y < size.h - 12 ? { x, y } : null;
-    })
-    .filter(Boolean) as { x: number; y: number }[];
+    .map(toScreen)
+    .filter(
+      (p): p is { x: number; y: number } =>
+        p != null && p.x > 12 && p.x < size.w - 12 && p.y > 12 && p.y < size.h - 12,
+    );
+  const spots = zones
+    .map((z) => ({ z, p: toScreen(z) }))
+    .filter(
+      (s): s is { z: DemandZone; p: { x: number; y: number } } =>
+        s.p != null && s.p.x > -60 && s.p.x < size.w + 60 && s.p.y > -60 && s.p.y < size.h + 60,
+    );
+  const glow = variant === 'dark' ? 0.32 : 0.55;
 
   return (
     <View
@@ -158,6 +189,15 @@ function DrawnPartnerMap({
       </Svg>
       {/* Pontos e posição em coordenadas da tela (não escalam com o desenho). */}
       <Svg width={size.w} height={size.h} style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Defs>
+          <RadialGradient id="zona" cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor="#CBFA38" stopOpacity={glow} />
+            <Stop offset="1" stopColor="#CBFA38" stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        {spots.map(({ p }, i) => (
+          <Circle key={`z${i}`} cx={p.x} cy={p.y} r={110} fill="url(#zona)" />
+        ))}
         {me && pin === 'simbolo' ? (
           <>
             <Circle cx={cx} cy={cy} r={46} fill="#CBFA38" opacity={t.halo[1]} />
@@ -184,6 +224,18 @@ function DrawnPartnerMap({
           />
         ))}
       </Svg>
+      {spots.map(({ z, p }, i) => (
+        <View
+          key={`zl${i}`}
+          pointerEvents="none"
+          testID="mapa-zona"
+          style={[styles.zone, { left: p.x - 90, top: p.y - 14 }]}
+        >
+          <Text style={styles.zoneText} numberOfLines={1}>
+            {z.label}
+          </Text>
+        </View>
+      ))}
       {me && pin === 'simbolo' ? (
         <View
           testID="mapa-parceiro"
@@ -224,6 +276,17 @@ function DrawnPartnerMap({
 }
 
 const styles = StyleSheet.create({
+  zone: { position: 'absolute', width: 180, alignItems: 'center' },
+  zoneText: {
+    backgroundColor: '#CBFA38',
+    color: '#3B463C',
+    borderRadius: 12,
+    overflow: 'hidden',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    fontSize: 12.5,
+    fontWeight: '700',
+  },
   pin: {
     position: 'absolute',
     width: 50,

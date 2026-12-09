@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { LatLng, MapVariant } from '../../maps';
+import type { DemandZone, LatLng, MapVariant } from '../../maps';
 
 export interface PartnerGoogleMapProps {
   apiKey: string;
@@ -15,6 +15,7 @@ export interface PartnerGoogleMapProps {
   focusY?: number;
   /** false = mapa parado, sem arrastar nem zoom. */
   interactive?: boolean;
+  zones?: DemandZone[];
 }
 
 /** No app nativo o mapa real entra depois; por enquanto, o mapa desenhado. */

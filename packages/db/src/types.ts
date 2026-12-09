@@ -4727,6 +4727,10 @@ export type Database = {
       };
       courier_claim_referral: { Args: { p_code: string }; Returns: Json };
       courier_dashboard: { Args: Record<PropertyKey, never>; Returns: Json };
+      demand_zones: {
+        Args: Record<PropertyKey, never>;
+        Returns: { lat: number; lng: number; pedidos: number }[];
+      };
       courier_next_shift: { Args: Record<PropertyKey, never>; Returns: Json };
       courier_onboarding: { Args: Record<PropertyKey, never>; Returns: Json };
       courier_referral_status: {
