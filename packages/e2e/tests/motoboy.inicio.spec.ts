@@ -106,8 +106,7 @@ async function setup(
 
 for (const theme of ['claro', 'escuro'] as const) {
   const id = theme === 'claro' ? ['50a', '50b'] : ['50c', '50d'];
-
-  test(`Início ${id[0]} (${theme}): disponível com promoção e ganhos`, async ({
+  test(`Início ${id[0]} (${theme}): mapa cheio, Buscando embaixo e sem barra de abas`, async ({
     context,
     page,
   }) => {
@@ -119,32 +118,22 @@ for (const theme of ['claro', 'escuro'] as const) {
       promos: [promo],
     });
     await page.goto('/');
-    // Online: abre com o mapa em tela cheia e o painel recolhido.
-    await expect(page.getByRole('button', { name: 'Mostrar painel' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Postos de combustível perto' })).toBeVisible();
-    await page.waitForTimeout(1500);
-    await page.screenshot({ path: `test-results/visual/inicio-${id[0]}-mapa-${theme}.png` });
-    await page.getByRole('button', { name: 'Mostrar painel' }).click();
-
     const toggle = page.getByRole('switch', { name: 'Disponível' });
     await expect(toggle).toBeVisible();
     await expect(page.getByText('Buscando', { exact: true })).toBeVisible();
     await expect(page.getByTestId('mapa-parceiro')).toBeVisible();
-    await expect(page.getByText('Promoção', { exact: true })).toBeVisible();
-    await expect(page.getByText('Ganhe R$ 40')).toBeVisible();
-    await expect(page.getByText('Conclua')).toBeVisible();
-    await expect(page.getByText('7 de 20')).toBeVisible();
-    await expect(page.getByText('Termina às 18:00')).toBeVisible();
-    await expect(page.getByText('Centro', { exact: true })).toBeVisible();
-    await expect(page.getByText('Novidades')).toHaveCount(0);
     await expect(page.getByTestId('inicio-ganhos')).toHaveText('R$ 148,50');
-    await expect(page.getByTestId('inicio-aceitas')).toHaveText('23');
-    // Barra: Início, Ofertas, Agenda, Ganhos, Perfil.
+    await expect(page.getByRole('button', { name: 'Postos de combustível perto' })).toBeVisible();
+    // Sem barra de abas e sem o painel de baixo: só a barra Buscando.
     for (const t of ['Início', 'Ofertas', 'Agenda', 'Ganhos', 'Perfil'])
-      await expect(page.getByRole('tab', { name: new RegExp(`^${t}`) })).toBeVisible();
+      await expect(page.getByRole('tab', { name: new RegExp(`^${t}`) })).toHaveCount(0);
+    await expect(page.getByText('Ganhe R$ 40')).toHaveCount(0);
+    // A barra fica colada embaixo da tela.
+    const bar = (await toggle.boundingBox())!;
+    expect(bar.y + bar.height).toBeGreaterThan(844 - 60);
     const scrollW = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(scrollW).toBeLessThanOrEqual(390);
-    await page.waitForTimeout(3500);
+    await page.waitForTimeout(1500);
     await page.screenshot({ path: `test-results/visual/inicio-${id[0]}-${theme}.png` });
 
     // Olho esconde e mostra os valores.
@@ -159,58 +148,34 @@ for (const theme of ['claro', 'escuro'] as const) {
     await page.getByRole('button', { name: 'Fechar', exact: true }).last().click();
     await expect(page.getByText('Emergência na rua?')).toHaveCount(0);
 
-    // Um toque troca o estado e a faixa de aviso.
+    // Um toque em Buscando fica offline; outro em Ficar online volta.
     await toggle.click();
     await expect(page.getByRole('switch', { name: 'Indisponível' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Você está offline' })).toBeVisible();
+    await expect(page.getByText('Ficar online')).toBeVisible();
     expect(calls.some((c) => c.path === 'couriers' && c.body?.online === false)).toBe(true);
     await page.getByRole('switch', { name: 'Indisponível' }).click();
     await expect(page.getByRole('switch', { name: 'Disponível' })).toBeVisible();
 
-    // A promoção pode ser ocultada e mostrada de novo.
-    await page.getByRole('button', { name: 'Ocultar promoção' }).click();
-    await expect(page.getByTestId('inicio-promocao')).toHaveCount(0);
-    await expect(page.getByText('oculta', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Mostrar promoção' }).click();
-    await expect(page.getByTestId('inicio-promocao')).toBeVisible();
-
-    // A alça recolhe o painel para mostrar o mapa inteiro e volta com outro toque.
-    const painel = page.getByTestId('inicio-painel');
-    const top0 = (await painel.boundingBox())!.y;
-    await page.getByRole('button', { name: 'Recolher painel e ver o mapa' }).click();
-    await expect
-      .poll(async () => (await painel.boundingBox())!.y, { timeout: 4000 })
-      .toBeGreaterThan(top0 + 200);
-    await expect(page.getByText('Buscando', { exact: true })).toBeInViewport();
-    await page.waitForTimeout(800);
-    await page.screenshot({ path: `test-results/visual/inicio-${id[0]}-recolhido-${theme}.png` });
-    await page.getByRole('button', { name: 'Mostrar painel' }).click();
-    await expect
-      .poll(async () => (await painel.boundingBox())!.y, { timeout: 4000 })
-      .toBeLessThan(top0 + 5);
-
-    // A promoção leva ao detalhe com o regulamento.
-    await page.getByTestId('inicio-promocao').click();
-    await expect(
-      page.getByText('Valem entregas concluídas com o código do cliente.'),
-    ).toBeVisible();
+    // O menu do topo leva às outras telas, e elas voltam ao Início.
+    await page.getByRole('button', { name: 'Abrir menu' }).click();
+    await page.getByRole('button', { name: 'Ganhos', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Voltar ao início' })).toBeVisible();
+    await page.getByRole('button', { name: 'Voltar ao início' }).click();
+    await expect(page.getByText('Buscando', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Abrir menu' }).click();
+    await page.getByRole('button', { name: 'Promoções', exact: true }).click();
+    await expect(page.locator('text=Ganhe R$ 40 >> visible=true').first()).toBeVisible();
   });
 
-  test(`Início ${id[1]} (${theme}): indisponível, pendência e Novidades`, async ({
-    context,
-    page,
-  }) => {
+  test(`Início ${id[1]} (${theme}): offline com pendência na conta`, async ({ context, page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await context.clock.install({ time: BASE });
     await setup(context, theme, { online: false, docsPending: true, promos: [] });
     await page.goto('/');
     await expect(page.getByRole('switch', { name: 'Indisponível' })).toBeVisible();
+    await expect(page.getByText('Ficar online')).toBeVisible();
     await expect(page.getByTestId('inicio-aviso')).toHaveText(/Documentação pendente na sua conta/);
-    await expect(page.getByText('Novidades')).toBeVisible();
-    await expect(page.getByText('INDICA')).toBeVisible();
-    await expect(page.getByText('20%')).toBeVisible();
-    await expect(page.getByText('Promoção', { exact: true })).toHaveCount(0);
-    await page.waitForTimeout(3500);
+    await page.waitForTimeout(1500);
     await page.screenshot({ path: `test-results/visual/inicio-${id[1]}-${theme}.png` });
     await page.getByTestId('inicio-aviso').click();
     await expect(page).toHaveURL(/documentacao/);

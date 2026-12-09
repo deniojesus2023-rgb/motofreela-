@@ -116,12 +116,10 @@ for (const width of [390, 320]) {
       active = true;
       return r.fulfill({ json: round({ activated_at: '2026-12-08T13:00:00Z', counting: true }) });
     });
-    await page.goto('/');
+    await page.goto('/campanhas');
 
-    const card = page.getByTestId('inicio-promocao');
+    const card = page.locator('[data-testid="promocao-rodada"]:visible').first();
     await expect(card.getByText('BÔNUS DE HOJE')).toBeVisible();
-    await expect(card.getByText('Meta de hoje')).toBeVisible();
-    await expect(card.getByText('Hoje até 23h59')).toBeVisible();
     await expect(card.getByText('Ative até 18h00 · 12 vagas')).toBeVisible();
     const ativar = card.getByTestId('promocao-ativar');
     await expect(ativar).toHaveText(/Ativar bônus/);
@@ -162,7 +160,7 @@ test('Bônus de hoje: erro ao ativar aparece na confirmação', async ({ context
       json: { code: 'P0001', message: 'As vagas de hoje acabaram', details: null, hint: null },
     }),
   );
-  await page.goto('/');
+  await page.goto('/campanhas');
   await page.getByTestId('promocao-ativar').click();
   await page.getByTestId('ativar-confirmar').click();
   await expect(page.getByRole('alert').getByText('As vagas de hoje acabaram')).toBeVisible();
@@ -173,7 +171,7 @@ test('Bônus de hoje: vagas esgotadas mostram o motivo sem botão', async ({ con
   await setup(context, () => [
     bonus(round({ can_activate: false, block: 'vagas', slots_left: 0 })),
   ]);
-  await page.goto('/');
+  await page.goto('/campanhas');
   await expect(page.getByTestId('rodada-bloqueio')).toHaveText('As vagas de hoje acabaram.');
   await expect(page.getByTestId('promocao-ativar')).toHaveCount(0);
 });
@@ -192,7 +190,7 @@ test('Bônus de hoje: meta batida mostra a comemoração uma vez só', async ({ 
       }),
     ),
   ]);
-  await page.goto('/');
+  await page.goto('/campanhas');
   const festa = page.getByTestId('comemoracao');
   await expect(festa.getByText('Bateu a meta!')).toBeVisible();
   await expect(festa.getByText('R$ 15,00 já está na sua carteira.')).toBeVisible();
@@ -203,7 +201,9 @@ test('Bônus de hoje: meta batida mostra a comemoração uma vez só', async ({ 
 
   // Na página da promoção, a mesma rodada não comemora de novo.
   await page.getByText('15 entregas hoje = R$ 15').first().click();
-  await expect(page.getByTestId('promocao-rodada')).toBeVisible();
-  await expect(page.getByTestId('promocao-rodada').getByText('Vale até 23h59')).toBeVisible();
+  await expect(page.locator('[data-testid="promocao-rodada"]:visible').first()).toBeVisible();
+  await expect(
+    page.locator('[data-testid="promocao-rodada"]:visible').first().getByText('Vale até 23h59'),
+  ).toBeVisible();
   await expect(page.getByTestId('comemoracao')).toHaveCount(0);
 });
