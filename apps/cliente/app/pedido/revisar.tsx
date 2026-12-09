@@ -156,7 +156,11 @@ export default function Revisar() {
     router.push(d.when === 'agora' ? `/pedido/${data.id}` : `/pedido/agendado/${data.id}`);
   };
 
-  const total = direct ? (dq ? Math.round(Number(dq.total) * 100) : null) : q.total;
+  const total = direct
+    ? dq
+      ? Math.round(Number(d.payment === 'dinheiro' ? dq.courier_amount : dq.total) * 100)
+      : null
+    : q.total;
   const whenTitle =
     d.when === 'agora'
       ? 'Entrega agora'
@@ -287,29 +291,6 @@ export default function Revisar() {
 
           <View style={styles.divider} />
 
-          {direct ? (
-            dq ? (
-              [
-                [`Valor do ${direct.name.split(' ')[0]}`, brlNum(dq.courier_amount)],
-                ['Comissão MotoFreela', brlNum(0)],
-                ['Processamento', brlNum(d.payment === 'dinheiro' ? 0 : dq.processing_fee)],
-              ].map(([l, v]) => (
-                <View key={l} style={styles.line}>
-                  <Text style={styles.lk}>{l}</Text>
-                  <Text style={styles.lv}>{v}</Text>
-                </View>
-              ))
-            ) : (
-              <Skeleton height={60} rounded={10} />
-            )
-          ) : (
-            q.lines.map((l) => (
-              <View key={l.label} style={styles.line}>
-                <Text style={styles.lk}>{l.label}</Text>
-                <Text style={styles.lv}>{formatBRL(l.amount)}</Text>
-              </View>
-            ))
-          )}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Quando · ${whenValue}`}
@@ -521,4 +502,3 @@ interface DirectQuote {
   processing_fee: number;
   total: number;
 }
-const brlNum = (v: number) => formatBRL(Math.round(Number(v) * 100));
