@@ -119,6 +119,12 @@ for (const theme of ['claro', 'escuro'] as const) {
       promos: [promo],
     });
     await page.goto('/');
+    // Online: abre com o mapa em tela cheia e o painel recolhido.
+    await expect(page.getByRole('button', { name: 'Mostrar painel' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Postos de combustível perto' })).toBeVisible();
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `test-results/visual/inicio-${id[0]}-mapa-${theme}.png` });
+    await page.getByRole('button', { name: 'Mostrar painel' }).click();
 
     const toggle = page.getByRole('switch', { name: 'Disponível' });
     await expect(toggle).toBeVisible();

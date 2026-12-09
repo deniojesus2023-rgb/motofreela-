@@ -171,6 +171,15 @@ export default function Inicio() {
     },
     [drop],
   );
+  // Online e sem entrega: começa com o mapa em tela cheia e o painel recolhido (só o título).
+  const autoCollapsed = useRef(false);
+  useEffect(() => {
+    if (autoCollapsed.current || !rootH || !online || order === undefined || order) return;
+    autoCollapsed.current = true;
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+    drop.setValue(distRef.current);
+    setCollapsed(true);
+  }, [rootH, online, order, drop]);
   const pan = useRef(
     PanResponder.create({
       onMoveShouldSetPanResponderCapture: (_e, g) => {
@@ -363,9 +372,11 @@ export default function Inicio() {
                   {busy ? 'Atualizando…' : online ? 'Procurando ofertas' : 'Você está offline'}
                 </Text>
                 <Text style={[styles.statusSub, { color: t.secondary }]} numberOfLines={2}>
-                  {online
-                    ? `${region} · ${openOffers} ${openOffers === 1 ? 'oferta' : 'ofertas'} na região`
-                    : 'Fique online para receber ofertas perto de você.'}
+                  {online && zones.length
+                    ? 'Vá para a área verde para receber mais'
+                    : online
+                      ? `${region} · ${openOffers} ${openOffers === 1 ? 'oferta' : 'ofertas'} na região`
+                      : 'Fique online para receber ofertas perto de você.'}
                 </Text>
               </View>
               {online ? (
@@ -445,7 +456,7 @@ export default function Inicio() {
       {/* Recentralizar e emergência: ficam presos ao painel e sobem junto com ele. */}
       <Animated.View
         pointerEvents="box-none"
-        style={[styles.side, { top: panelTop - 108, transform: [{ translateY: lift }] }]}
+        style={[styles.side, { top: panelTop - 162, transform: [{ translateY: lift }] }]}
       >
         <Pressable
           accessibilityRole="button"
@@ -457,6 +468,19 @@ export default function Inicio() {
           style={round}
         >
           <Icon name="LocateFixed" size={19} strokeWidth={1.8} color={t.text} />
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Postos de combustível perto"
+          onPress={() => {
+            const at = me ? `/@${me.lat},${me.lng},15z` : '';
+            void Linking.openURL(
+              `https://www.google.com/maps/search/posto+de+combust%C3%ADvel${at}`,
+            );
+          }}
+          style={round}
+        >
+          <Icon name="Fuel" size={19} strokeWidth={1.8} color={t.text} />
         </Pressable>
         <Pressable
           accessibilityRole="button"
