@@ -7,6 +7,7 @@ import motoboy from '../assets/images/servico-turno.png';
 import presente from '../assets/images/presente-claro.png';
 import enviar from '../assets/images/inicio-enviar.png';
 import buscar from '../assets/images/inicio-buscar.png';
+import caixaRota from '../assets/images/MotoFreela_Caixa_com_Rota_Transparente.png';
 
 /**
  * Visual "refinado" do app Cliente: branco, verde e cinza claro, sem superfície escura.
@@ -54,4 +55,5 @@ export const images = {
   presente,
   enviar,
   buscar,
+  caixaRota,
 } as const;

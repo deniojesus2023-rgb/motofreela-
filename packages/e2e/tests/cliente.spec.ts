@@ -999,6 +999,48 @@ for (const width of [390, 320]) {
   });
 }
 
+for (const [width, name] of [
+  [390, 'Juliana Silva'],
+  [320, 'Maximiliana Albuquerque'],
+] as const) {
+  test(`Início (${width}): banner de saudação compacto com a arte à direita`, async ({
+    context,
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await mockSupabase(context, {}, (path) => {
+      if (path === 'profiles') return { ...profile, full_name: name };
+      return undefined;
+    });
+    await page.goto('/');
+    const banner = page.getByTestId('inicio-boas-vindas');
+    const first = name.split(' ')[0]!;
+    await expect(banner).toContainText(`${first}!`);
+    await expect(banner).not.toContainText('O que vamos levar?');
+    const box = (await banner.boundingBox())!;
+    expect(Math.round(box.width)).toBe(width - 40);
+    if (width === 390) expect(Math.round(box.height)).toBe(94);
+    // A arte é decorativa (sem foco nem toque) e não encosta no texto.
+    const title = banner.getByRole('heading');
+    const t = (await title.boundingBox())!;
+    const img = banner.locator('img');
+    const i = (await img.boundingBox())!;
+    expect(t.x + t.width).toBeLessThanOrEqual(i.x);
+    expect(t.height).toBeLessThanOrEqual(62);
+    if (width === 390) {
+      expect(i.width / box.width).toBeGreaterThan(0.34);
+      expect(i.width / box.width).toBeLessThan(0.4);
+    }
+    await expect(banner.locator('[tabindex="0"]')).toHaveCount(0);
+    // O seletor Enviar | Buscar fica ~19 px abaixo.
+    const sw = (await page.getByRole('radiogroup').first().boundingBox())!;
+    expect(Math.round(sw.y - (box.y + box.height))).toBeGreaterThanOrEqual(18);
+    expect(Math.round(sw.y - (box.y + box.height))).toBeLessThanOrEqual(20);
+    await page.waitForTimeout(3500);
+    await page.screenshot({ path: `test-results/visual/inicio-saudacao-${width}.png` });
+  });
+}
+
 for (const width of [390, 360]) {
   test(`Início (${width}): boas-vindas, endereços com minha localização e entrega em andamento`, async ({
     context,
@@ -1042,7 +1084,7 @@ for (const width of [390, 360]) {
     await page.goto('/');
     // Card de boas-vindas com a saudação e o primeiro nome.
     await expect(page.getByTestId('inicio-boas-vindas')).toContainText('Juliana!');
-    await expect(page.getByTestId('inicio-boas-vindas')).toContainText('O que vamos levar?');
+    await expect(page.getByTestId('inicio-boas-vindas')).not.toContainText('O que vamos levar?');
     // Com a localização liberada, a retirada já vem preenchida.
     await expect(page.getByTestId('inicio-enderecos')).toContainText('Minha localização atual');
     await expect(page.getByTestId('inicio-enderecos')).toContainText('Para onde vai?');
