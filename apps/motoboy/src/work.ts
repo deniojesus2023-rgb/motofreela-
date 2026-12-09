@@ -102,6 +102,41 @@ export function useOnline() {
   return { online, toggle, busy, error };
 }
 
+let lastFix: { lat: number; lng: number } | null = null;
+
+/** Posição do GPS ao vivo (o ponto do mapa anda junto). Sem permissão, fica `null`. */
+export function useLivePosition(enabled = true) {
+  const [pos, setPos] = useState<{ lat: number; lng: number } | null>(lastFix);
+  useEffect(() => {
+    if (!enabled) return;
+    let sub: Location.LocationSubscription | null = null;
+    let stop = false;
+    void (async () => {
+      try {
+        const perm = await Location.requestForegroundPermissionsAsync();
+        if (stop || perm.status !== 'granted') return;
+        sub = await Location.watchPositionAsync(
+          { accuracy: Location.Accuracy.High, distanceInterval: 5, timeInterval: 3000 },
+          (p) => {
+            const here = { lat: p.coords.latitude, lng: p.coords.longitude };
+            if (haversineKm(here, CITY_CENTER) > MAX_KM_FROM_CITY) return;
+            lastFix = here;
+            setPos(here);
+          },
+        );
+        if (stop) sub.remove();
+      } catch {
+        // Sem GPS: o mapa usa a última posição salva.
+      }
+    })();
+    return () => {
+      stop = true;
+      sub?.remove();
+    };
+  }, [enabled]);
+  return pos;
+}
+
 /** Envia a posição a cada 10 s enquanto o parceiro está online. */
 export function useLocationSender(online: boolean) {
   const { profile } = useAuth();
@@ -109,8 +144,9 @@ export function useLocationSender(online: boolean) {
     if (!online || !profile) return;
     let stop = false;
     const send = async () => {
-      if (Platform.OS === 'web') return; // no navegador a posição fica a do momento em que ficou online
-      const p = await currentPosition();
+      // No navegador, só manda a posição que o GPS ao vivo já pegou (sem pedir de novo).
+      const p = Platform.OS === 'web' ? lastFix : await currentPosition();
+      if (!p) return;
       if (!stop)
         await supabase
           .from('couriers')
@@ -294,6 +330,7 @@ export function useDemandZones(enabled: boolean) {
               lat: Number(z.lat),
               lng: Number(z.lng),
               label: z.pedidos >= 5 ? 'Muitos pedidos' : 'Movimento',
+              strong: z.pedidos >= 5,
             })),
           ),
         );

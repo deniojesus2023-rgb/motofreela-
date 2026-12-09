@@ -1,16 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import Svg, {
-  Circle,
-  Defs,
-  G,
-  Image as SvgImage,
-  Path,
-  RadialGradient,
-  Rect,
-  Stop,
-} from 'react-native-svg';
-import { PARTNER_THEME, type DemandZone, type LatLng, type MapVariant } from '../../maps';
+import Svg, { Circle, G, Image as SvgImage, Path, Rect } from 'react-native-svg';
+import { PARTNER_THEME, zoneSize, type DemandZone, type LatLng, type MapVariant } from '../../maps';
 import { headingTracker, MOTINHA_SIZE, motinhaUri } from '../../maps/motinha';
 import { PartnerGoogleMap } from './PartnerGoogleMap';
 import { getMapsKey } from './Tracking';
@@ -25,13 +16,13 @@ export interface PartnerMapProps {
   offers?: LatLng[];
   /** Muda a cada toque em "recentralizar". */
   recenter?: number;
-  /** 'simbolo' = círculo verde-limão com o símbolo (Início 50); 'moto' = motinha. */
-  pin?: 'moto' | 'simbolo';
+  /** 'seta' = círculo branco com a seta (Início); 'simbolo' = símbolo; 'moto' = motinha. */
+  pin?: 'moto' | 'simbolo' | 'seta';
   /** Altura do ponto do parceiro na tela (0 = topo, 1 = base). */
   focusY?: number;
   /** false = mapa parado (sem gestos). */
   interactive?: boolean;
-  /** Áreas com mais pedidos: mancha verde suave com etiqueta. */
+  /** Áreas com mais pedidos: círculo verde claro com etiqueta. */
   zones?: DemandZone[];
 }
 
@@ -100,18 +91,27 @@ function DrawnPartnerMap({
   const [size, setSize] = useState({ w: VW, h: VH });
   const heading = useRef(headingTracker());
   const deg = me ? heading.current.next('me', me) : 0;
-  const streets = useMemo(() => {
+  // Quarteirões em grade: ruas brancas e quadras um pouco mais escuras que o fundo.
+  const grid = useMemo(() => {
     const r = seeded(41);
-    return Array.from({ length: 48 }, () => {
-      const x = r() * VW;
-      const y = r() * VH;
-      const a = r() * Math.PI;
-      const len = 80 + r() * 180;
-      return {
-        d: `M${x.toFixed(0)} ${y.toFixed(0)} L${(x + Math.cos(a) * len).toFixed(0)} ${(y + Math.sin(a) * len).toFixed(0)}`,
-        w: 2 + r() * 2,
-      };
-    });
+    const xs = [-40, 62, 150, 288, 410];
+    const ys = [-40, 150, 268, 440, 590, 720, 870];
+    const blocks: { x: number; y: number; w: number; h: number }[] = [];
+    for (let i = 0; i < xs.length - 1; i++)
+      for (let j = 0; j < ys.length - 1; j++) {
+        if (r() < 0.12) continue;
+        const pad = 16;
+        const x = xs[i]! + pad;
+        const y = ys[j]! + pad;
+        const w = xs[i + 1]! - xs[i]! - pad * 2;
+        const h = ys[j + 1]! - ys[j]! - pad * 2;
+        if (w > 20 && h > 20) blocks.push({ x, y, w, h });
+      }
+    const streets = [
+      ...xs.slice(1, -1).map((x, i) => `M${x} -20 L${x + (i % 2 ? 6 : -4)} ${VH + 20}`),
+      ...ys.slice(1, -1).map((y, i) => `M-20 ${y} L${VW + 20} ${y + (i % 2 ? -10 : 8)}`),
+    ];
+    return { blocks, streets };
   }, []);
   const cx = size.w / 2;
   const cy = size.h * focusY;
@@ -133,7 +133,7 @@ function DrawnPartnerMap({
       (s): s is { z: DemandZone; p: { x: number; y: number } } =>
         s.p != null && s.p.x > -60 && s.p.x < size.w + 60 && s.p.y > -60 && s.p.y < size.h + 60,
     );
-  const glow = variant === 'dark' ? 0.32 : 0.55;
+  const dark = variant === 'dark';
 
   return (
     <View
@@ -150,55 +150,28 @@ function DrawnPartnerMap({
         style={StyleSheet.absoluteFill}
       >
         <Rect width={VW} height={VH} fill={t.map.terrain} />
-        {[
-          [40, 330, 46, 38],
-          [150, 470, 32, 26],
-          [300, 560, 48, 40],
-          [200, 650, 36, 30],
-          [330, 160, 40, 30],
-          [30, 700, 30, 40],
-        ].map(([x, y, w, h], i) => (
-          <Rect key={i} x={x} y={y} width={w} height={h} rx={6} fill={t.map.park} opacity={0.9} />
+        {grid.blocks.map((k, i) => (
+          <Rect key={i} x={k.x} y={k.y} width={k.w} height={k.h} rx={8} fill={t.map.block} />
         ))}
-        {streets.map((s, i) => (
-          <Path
-            key={i}
-            d={s.d}
-            stroke={t.map.street}
-            strokeWidth={s.w}
-            strokeLinecap="round"
-            fill="none"
-          />
-        ))}
-        {[
-          'M-20 380 C80 360 180 420 400 380',
-          'M100 -10 C120 200 90 500 170 860',
-          'M300 -10 C280 300 200 520 150 860',
-          'M-20 620 C120 580 240 660 400 600',
-          'M-20 160 L400 250',
-        ].map((d) => (
-          <Path
-            key={d}
-            d={d}
-            stroke={t.map.avenue}
-            strokeWidth={7}
-            strokeLinecap="round"
-            fill="none"
-          />
+        {grid.streets.map((d) => (
+          <Path key={d} d={d} stroke={t.map.street} strokeWidth={9} fill="none" />
         ))}
       </Svg>
       {/* Pontos e posição em coordenadas da tela (não escalam com o desenho). */}
       <Svg width={size.w} height={size.h} style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Defs>
-          <RadialGradient id="zona" cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor="#CBFA38" stopOpacity={glow} />
-            <Stop offset="1" stopColor="#CBFA38" stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        {spots.map(({ p }, i) => (
-          <Circle key={`z${i}`} cx={p.x} cy={p.y} r={110} fill="url(#zona)" />
+        {spots.map(({ z, p }, i) => (
+          <Circle
+            key={`z${i}`}
+            cx={p.x}
+            cy={p.y}
+            r={zoneSize(z.strong) / 2 - 1}
+            fill="#CBFA38"
+            fillOpacity={dark ? 0.16 : 0.34}
+            stroke={dark ? 'rgba(203,250,56,0.55)' : 'rgba(150,196,40,0.85)'}
+            strokeWidth={2}
+          />
         ))}
-        {me && pin === 'simbolo' ? (
+        {me && pin === 'seta' ? null : me && pin === 'simbolo' ? (
           <>
             <Circle cx={cx} cy={cy} r={46} fill="#CBFA38" opacity={t.halo[1]} />
             <Circle cx={cx} cy={cy} r={32} fill="#CBFA38" opacity={t.halo[0]} />
@@ -229,14 +202,44 @@ function DrawnPartnerMap({
           key={`zl${i}`}
           pointerEvents="none"
           testID="mapa-zona"
-          style={[styles.zone, { left: p.x - 90, top: p.y - 14 }]}
+          style={[styles.zone, { left: p.x - 90, top: p.y - 15 }]}
         >
-          <Text style={styles.zoneText} numberOfLines={1}>
+          <Text
+            style={[
+              styles.zoneText,
+              !z.strong && {
+                backgroundColor: dark ? '#151915' : '#FFFFFF',
+                color: dark ? '#F4F6F2' : '#3B463C',
+              },
+            ]}
+            numberOfLines={1}
+          >
             {z.label}
           </Text>
         </View>
       ))}
-      {me && pin === 'simbolo' ? (
+      {me && pin === 'seta' ? (
+        <View
+          testID="mapa-parceiro"
+          pointerEvents="none"
+          style={[
+            styles.arrow,
+            { left: cx - 18, top: cy - 18, backgroundColor: dark ? '#151915' : '#FFFFFF' },
+            Platform.OS === 'web'
+              ? ({ boxShadow: '0 4px 14px rgba(19,23,19,.22)' } as object)
+              : styles.arrowShadow,
+          ]}
+        >
+          <Svg
+            width={18}
+            height={18}
+            viewBox="0 0 24 24"
+            style={{ transform: [{ rotate: `${deg}deg` }] }}
+          >
+            <Path d="M12 2 L20 21 L12 16.5 L4 21 Z" fill={dark ? '#F4F6F2' : '#2E3830'} />
+          </Svg>
+        </View>
+      ) : me && pin === 'simbolo' ? (
         <View
           testID="mapa-parceiro"
           pointerEvents="none"
@@ -280,12 +283,27 @@ const styles = StyleSheet.create({
   zoneText: {
     backgroundColor: '#CBFA38',
     color: '#3B463C',
-    borderRadius: 12,
+    borderRadius: 14,
     overflow: 'hidden',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    fontSize: 12.5,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    fontSize: 13,
     fontWeight: '700',
+  },
+  arrow: {
+    position: 'absolute',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  arrowShadow: {
+    shadowColor: '#131713',
+    shadowOpacity: 0.22,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
   },
   pin: {
     position: 'absolute',

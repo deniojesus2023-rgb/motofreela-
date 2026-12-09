@@ -8,6 +8,7 @@ import {
   headingTracker,
   isVisible,
   loadGoogleMaps,
+  onMapsAuthFailure,
   MAP_THEME,
   mapOptions,
   markerHtml,
@@ -77,6 +78,7 @@ export function GoogleMapView({
   // Cria o mapa uma vez.
   useEffect(() => {
     let alive = true;
+    const off = onMapsAuthFailure(() => alive && setFailed(true));
     loadGoogleMaps(apiKey)
       .then((google) => {
         if (!alive || !host.current) return;
@@ -87,6 +89,7 @@ export function GoogleMapView({
       .catch(() => alive && setFailed(true));
     return () => {
       alive = false;
+      off();
     };
   }, [apiKey]);
 
