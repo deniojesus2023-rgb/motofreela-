@@ -166,6 +166,8 @@ begin
     update public.orders set expired_offers = 5 where id = o.id returning * into o;
     o := private.apply_transition(o, 'sem_profissionais', 'sistema', null, null, null);
   elsif p_courier is not null then
+    -- O despacho automático já pode ter oferecido o pedido; o seed escolhe o motoboy.
+    delete from public.order_offers where order_id = o.id and response is null;
     insert into public.order_offers (order_id, courier_id, amount, distance_km, expires_at, created_at)
     values (o.id, p_courier, o.courier_amount, 0.8, case when p_final = 'buscando' then now() + interval '30 seconds' else p_created + interval '90 seconds' end, p_created + interval '40 seconds')
     returning id into offer;
@@ -247,10 +249,13 @@ insert into public.support_tickets (opener_id, order_id, category, subject, prio
 insert into public.support_tickets (opener_id, order_id, category, subject, priority) values ('00000000-0000-4000-a002-000000000001', '00000000-0000-4000-f000-000000000002', 'pagamento', 'Cobrança em duplicidade no cartão', 'alta');
 insert into public.support_tickets (opener_id, order_id, category, subject, priority) values ('00000000-0000-4000-a001-000000000008', null, 'conta', 'Como altero minha chave Pix?', 'media');
 -- Denúncias: 4 abertas
+-- Dados de exemplo sem pedido ligado: pula a trava de denúncia (só no seed).
+set session_replication_role = replica;
 insert into public.reports (reporter_id, target_profile_id, reason) values ('00000000-0000-4000-a002-000000000001', '00000000-0000-4000-a001-000000000008', 'Direção perigosa');
 insert into public.reports (reporter_id, target_profile_id, reason) values ('00000000-0000-4000-a002-000000000003', '00000000-0000-4000-a001-000000000005', 'Atraso sem aviso');
 insert into public.reports (reporter_id, target_profile_id, reason) values ('00000000-0000-4000-a001-000000000001', '00000000-0000-4000-a002-000000000003', 'Endereço falso');
 insert into public.reports (reporter_id, target_profile_id, reason) values ('00000000-0000-4000-a002-000000000004', '00000000-0000-4000-a001-000000000007', 'Comportamento inadequado');
+set session_replication_role = origin;
 -- Mensagens do pedido em andamento e notificações simuladas (MessagingProvider mock)
 insert into public.messages (thread_id, sender_id, body, created_at) select id, '00000000-0000-4000-a001-000000000001', 'Peguei aqui na padaria, chego em 8 minutos.', now() - interval '5 minutes' from public.threads where order_id = '00000000-0000-4000-f000-000000000008';
 insert into public.messages (thread_id, sender_id, body, created_at) select id, '00000000-0000-4000-a002-000000000004', 'Perfeito, obrigado!', now() - interval '4 minutes' from public.threads where order_id = '00000000-0000-4000-f000-000000000008';

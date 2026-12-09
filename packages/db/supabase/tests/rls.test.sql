@@ -96,8 +96,10 @@ begin
 
     -- Motoboy
     perform set_config('request.jwt.claims', json_build_object('sub', RS, 'role', 'authenticated', 'user_role', 'motoboy')::text, true);
-    select count(*) into v from public.orders;
-    res := res || format('Rafael vê pedidos atribuídos + ofertas (3)|%s|%s', v = 3, v);
+    -- Só pedidos dele ou com oferta para ele (o total depende do despacho automático do seed).
+    select count(*) into v from public.orders o where o.courier_id is distinct from RS
+      and not exists (select 1 from public.order_offers f where f.order_id = o.id and f.courier_id = RS);
+    res := res || format('Rafael só vê pedidos atribuídos ou ofertados a ele|%s|%s alheios', v = 0, v);
     select count(*) into v from public.order_offers;
     res := res || format('Rafael vê só as próprias ofertas|%s|%s', v = (select count(*) from public.order_offers where courier_id = RS), v);
     select count(*) into v from public.pix_keys;

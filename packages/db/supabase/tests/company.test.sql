@@ -66,12 +66,9 @@ begin
     update public.company_members set monthly_limit = 10 where company_id = PADARIA and profile_id = JU;
     perform set_config('role', 'authenticated', true);
     perform set_config('request.jwt.claims', json_build_object('sub', JU, 'role', 'authenticated')::text, true);
-    begin
-      perform public.create_express_order(jsonb_build_object('address_id', LOJA), dest, 'compras', 'G', 'X', null, null, 'faturado', PADARIA);
-      res := res || 'Colaborador respeita o limite mensal|false|criou'::text;
-    exception when others then
-      res := res || format('Colaborador respeita o limite mensal|true|%s', sqlerrm);
-    end;
+    -- Acima do limite o pedido não é barrado: vai para a aprovação do gestor da empresa.
+    o := public.create_express_order(jsonb_build_object('address_id', LOJA), dest, 'compras', 'G', 'X', null, null, 'faturado', PADARIA);
+    res := res || format('Acima do limite vai para aprovação do gestor|%s|%s', o.approval_status = 'aguardando', o.approval_status);
     d := public.company_team(PADARIA);
     res := res || format('Equipe mostra gasto e limite de cada um|%s|%s membros', jsonb_array_length(d -> 'members') >= 2, jsonb_array_length(d -> 'members'));
     begin
