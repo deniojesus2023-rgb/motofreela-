@@ -103,6 +103,15 @@ export {
 export { openTicket, TICKET_STATUS, useTickets, type Ticket } from './support';
 export { InboxProvider, useInbox, useInboxContext, type InboxEntry } from './inbox';
 export { arrivalLabel, useRoute } from './maps';
+export {
+  HISTORY_PAGE,
+  clearHistory,
+  fetchHidden,
+  hideItems,
+  usePaged,
+  useSelection,
+  type HistoryKind,
+} from './history';
 export { useCity, type CityInfo } from './city';
 export {
   NC_FILTERS,

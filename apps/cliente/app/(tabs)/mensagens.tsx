@@ -2,12 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useAuth } from '@motofreela/auth';
+import { clearHistory, fetchHidden, hideItems, useAuth, useSelection } from '@motofreela/auth';
 import { channelName, rpcMessage } from '@motofreela/db';
 import { fontFamily } from '@motofreela/ui';
 import {
   Button,
   FormError,
+  HistoryBar,
+  LoadMore,
+  SelectCheck,
   Icon,
   Skeleton,
   Text,
@@ -38,6 +41,9 @@ export interface Conversation {
   read_only: boolean;
   sort_at: string;
 }
+
+/** Conversas encerradas por página. */
+const PAST_PAGE = 20;
 
 type Filter = 'todas' | 'entregas' | 'food' | 'suporte';
 const FILTERS: { key: Filter; label: string }[] = [
@@ -77,11 +83,26 @@ export default function Mensagens() {
   const [q, setQ] = useState('');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const sel = useSelection<string>();
+  const [pastLimit, setPastLimit] = useState(PAST_PAGE);
+
   const load = useCallback(async () => {
-    const { data, error: e } = await client.rpc('my_conversations');
+    const [{ data, error: e }, hidden] = await Promise.all([
+      client.rpc('my_conversations'),
+      fetchHidden(client, 'conversa'),
+    ]);
     if (e) return setError(rpcMessage(e));
     setError(null);
-    setList((data as unknown as Conversation[]) ?? []);
+    // Conversas que a pessoa tirou da lista (as em andamento sempre aparecem).
+    const all = (data as unknown as Conversation[]) ?? [];
+    setList(
+      all.filter(
+        (c) =>
+          c.active ||
+          (!hidden.ids.has(c.thread_id) &&
+            !(hidden.clearedAt && Date.parse(c.sort_at) <= Date.parse(hidden.clearedAt))),
+      ),
+    );
   }, [client]);
 
   useFocusEffect(
@@ -121,7 +142,8 @@ export default function Mensagens() {
     );
   }, [list, filter, q]);
   const active = shown.filter((c) => c.active);
-  const past = shown.filter((c) => !c.active);
+  const pastAll = shown.filter((c) => !c.active);
+  const past = pastAll.slice(0, pastLimit);
 
   return (
     <SafeAreaView edges={['top']} style={styles.screen}>
@@ -172,6 +194,27 @@ export default function Mensagens() {
             );
           })}
         </View>
+
+        <HistoryBar
+          selecting={sel.selecting}
+          count={sel.count}
+          empty={!pastAll.length}
+          noun="as conversas"
+          hideOnly
+          onStart={sel.start}
+          onCancel={sel.stop}
+          onDelete={async () => {
+            const ids = [...sel.selected];
+            setError(await hideItems(client, 'conversa', ids));
+            setList((l) => l?.filter((c) => !ids.includes(c.thread_id)) ?? l);
+            sel.stop();
+          }}
+          onClear={async () => {
+            setError(await clearHistory(client, ['conversa']));
+            sel.stop();
+            await load();
+          }}
+        />
 
         {error ? (
           <View style={styles.card}>
@@ -234,9 +277,21 @@ export default function Mensagens() {
             </Text>
             <View style={styles.card}>
               {past.map((c, i) => (
-                <Row key={c.thread_id} c={c} first={i === 0} />
+                <Row
+                  key={c.thread_id}
+                  c={c}
+                  first={i === 0}
+                  select={sel.selecting ? sel.selected.has(c.thread_id) : undefined}
+                  onSelect={() => sel.toggle(c.thread_id)}
+                />
               ))}
             </View>
+            {pastAll.length > past.length && !sel.selecting ? (
+              <LoadMore
+                label="Ver conversas anteriores"
+                onPress={() => setPastLimit((n) => n + PAST_PAGE)}
+              />
+            ) : null}
           </>
         ) : null}
 
@@ -253,7 +308,18 @@ export default function Mensagens() {
   );
 }
 
-function Row({ c, first }: { c: Conversation; first: boolean }) {
+function Row({
+  c,
+  first,
+  select,
+  onSelect,
+}: {
+  c: Conversation;
+  first: boolean;
+  /** Modo "Selecionar" (só conversas encerradas). */
+  select?: boolean;
+  onSelect?: () => void;
+}) {
   const unread = c.unread > 0;
   const body = c.last_photo ? '📷 Foto' : (c.last_body ?? '');
   const preview = c.last_at
@@ -283,9 +349,11 @@ function Row({ c, first }: { c: Conversation; first: boolean }) {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${c.title}. ${preview}${unread ? `. ${c.unread} não lida${c.unread > 1 ? 's' : ''}` : ''}`}
-      onPress={() => router.push(conversationHref(c))}
+      accessibilityState={select === undefined ? undefined : { selected: select }}
+      onPress={() => (select !== undefined ? onSelect?.() : router.push(conversationHref(c)))}
       style={[styles.row, !first && styles.rowLine]}
     >
+      {select !== undefined ? <SelectCheck on={select} /> : null}
       {avatar}
       <View style={styles.rowText}>
         <View style={styles.nameRow}>

@@ -39,10 +39,15 @@ for (const theme of ['claro', 'escuro'] as const) {
   test(`Ganhos 45 (${theme}): período, saque e extrato por dia`, async ({ context, page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await context.clock.install({ time: BASE });
+    const calls: { path: string; body: unknown }[] = [];
     await mockSupabase(
       context,
       { uid: UID, storage: { 'mf.parceiro.aparencia': theme } },
-      (path) => {
+      (path, body) => {
+        if (path === 'hidden_items' || path === 'rpc/clear_history') {
+          calls.push({ path, body });
+          return null;
+        }
         if (path === 'profiles')
           return {
             id: UID,
@@ -91,7 +96,7 @@ for (const theme of ['claro', 'escuro'] as const) {
     await expect(page.getByText('***.482.117-**')).toBeVisible();
     await expect(page.getByText(/R\$\s?128,40 este mês/)).toBeVisible();
     await expect(page.getByText('312 visitas')).toBeVisible();
-    await expect(page.getByText(/^Hoje · \+ R\$\s?121,30$/)).toBeVisible();
+    await expect(page.getByLabel(/^Hoje · \+ R\$\s?121,30$/)).toBeVisible();
     await expect(page.getByText('Pendente', { exact: true })).toBeVisible();
     await page.waitForTimeout(3500);
     await page.screenshot({ path: `test-results/visual/parceiro-45-topo-${theme}.png` });
@@ -115,5 +120,23 @@ for (const theme of ['claro', 'escuro'] as const) {
     await page.getByText('EXTRATO').scrollIntoViewIfNeeded();
     await page.waitForTimeout(400);
     await page.screenshot({ path: `test-results/visual/parceiro-45-extrato-${theme}.png` });
+
+    // Selecionar e excluir um lançamento: some da lista (só para a pessoa).
+    await page.getByRole('button', { name: 'Selecionar' }).click();
+    await page.getByRole('checkbox', { name: /Entrega MF-48190/ }).click();
+    await expect(page.getByText('1 selecionado')).toBeVisible();
+    await page.screenshot({ path: `test-results/visual/parceiro-45-selecionar-${theme}.png` });
+    await page.getByRole('button', { name: 'Excluir' }).first().click();
+    await expect(page.getByText('Excluir 1 item?')).toBeVisible();
+    await page.getByRole('button', { name: 'Excluir' }).last().click();
+    await expect(page.getByText('Entrega MF-48190')).toHaveCount(0);
+    expect(calls.find((c) => c.path === 'hidden_items')?.body).toEqual([
+      { kind: 'carteira', item_id: 'w2' },
+    ]);
+    // Limpar pede confirmação e chama a limpeza do extrato.
+    await page.getByRole('button', { name: 'Limpar' }).click();
+    await expect(page.getByText('Limpar o extrato?')).toBeVisible();
+    await page.getByRole('button', { name: 'Limpar' }).last().click();
+    await expect.poll(() => calls.some((c) => c.path === 'rpc/clear_history')).toBe(true);
   });
 }

@@ -5,6 +5,7 @@ import { fontFamily, palette } from '../tokens';
 import { Icon, type IconName } from './Icon';
 import { ProgressRing } from './ProgressRing';
 import { Skeleton } from './Feedback';
+import { HistoryBar, LoadMore, SelectCheck } from './History';
 import { Text } from './Text';
 import { useTheme } from './theme';
 
@@ -46,6 +47,15 @@ export interface NotificationCenterProps<T extends NotificationCenterItem> {
   header?: ReactNode;
   /** "Avisos pelo WhatsApp" (cliente e parceiro). */
   footer?: ReactNode;
+  /** Excluir avisos escolhidos (modo "Selecionar"). */
+  onDelete?: (items: T[]) => Promise<void> | void;
+  /** "Limpar": apaga todos os avisos. */
+  onClearAll?: () => Promise<void> | void;
+  /** Só os avisos que têm registro podem ser excluídos (os pendentes de resposta, não). */
+  canDelete?: (item: T) => boolean;
+  /** Paginação: mais avisos antigos. */
+  hasMore?: boolean;
+  onLoadMore?: () => void;
 }
 
 interface Colors {
@@ -122,10 +132,29 @@ export function NotificationCenter<T extends NotificationCenterItem>({
   onMarkAll,
   header,
   footer,
+  onDelete,
+  onClearAll,
+  canDelete = () => true,
+  hasMore,
+  onLoadMore,
 }: NotificationCenterProps<T>) {
   const { scheme } = useTheme();
   const c = scheme === 'dark' ? DARK : LIGHT;
   const [busy, setBusy] = useState<string | null>(null);
+  const [selecting, setSelecting] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const all = sections ? [...sections.pending, ...sections.today, ...sections.earlier] : [];
+  const toggle = (k: string) =>
+    setPicked((s) => {
+      const n = new Set(s);
+      if (n.has(k)) n.delete(k);
+      else n.add(k);
+      return n;
+    });
+  const stopSelecting = () => {
+    setSelecting(false);
+    setPicked(new Set());
+  };
   const empty =
     sections && !sections.pending.length && !sections.today.length && !sections.earlier.length;
 
@@ -150,7 +179,8 @@ export function NotificationCenter<T extends NotificationCenterItem>({
           time={time}
           countdown={countdown}
           busy={busy?.startsWith(`${it.key}:`) ? busy.split(':')[1]! : null}
-          onOpen={() => onOpen(it)}
+          select={selecting && canDelete(it) ? picked.has(it.key) : undefined}
+          onOpen={() => (selecting ? canDelete(it) && toggle(it.key) : onOpen(it))}
           onAction={(a) => void act(it, a)}
         />
       ))}
@@ -198,6 +228,25 @@ export function NotificationCenter<T extends NotificationCenterItem>({
             );
           })}
         </View>
+
+        {onDelete && onClearAll ? (
+          <HistoryBar
+            selecting={selecting}
+            count={picked.size}
+            empty={!all.some(canDelete)}
+            noun="as notificações"
+            onStart={() => setSelecting(true)}
+            onCancel={stopSelecting}
+            onDelete={async () => {
+              await onDelete(all.filter((x) => picked.has(x.key)));
+              stopSelecting();
+            }}
+            onClear={async () => {
+              await onClearAll();
+              stopSelecting();
+            }}
+          />
+        ) : null}
 
         {header}
 
@@ -271,6 +320,10 @@ export function NotificationCenter<T extends NotificationCenterItem>({
           </>
         ) : null}
 
+        {hasMore && onLoadMore && !selecting ? (
+          <LoadMore label="Ver notificações anteriores" onPress={onLoadMore} />
+        ) : null}
+
         {footer}
       </ScrollView>
     </SafeAreaView>
@@ -319,6 +372,7 @@ function Row<T extends NotificationCenterItem>({
   time,
   countdown,
   busy,
+  select,
   onOpen,
   onAction,
 }: {
@@ -329,6 +383,8 @@ function Row<T extends NotificationCenterItem>({
   time: (iso: string) => string;
   countdown: (deadline: string) => string;
   busy: string | null;
+  /** Modo "Selecionar": marcado ou não (undefined = fora do modo). */
+  select?: boolean;
   onOpen: () => void;
   onAction: (a: string) => void;
 }) {
@@ -378,9 +434,11 @@ function Row<T extends NotificationCenterItem>({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${it.unread ? 'Não lida. ' : ''}${it.title}. ${it.body}`}
+      accessibilityState={select === undefined ? undefined : { selected: select }}
       onPress={onOpen}
       style={[styles.row, !first && { borderTopWidth: 1, borderTopColor: c.line }]}
     >
+      {select !== undefined ? <SelectCheck on={select} /> : null}
       {left}
       <View style={styles.mid}>
         <View style={styles.titleRow}>

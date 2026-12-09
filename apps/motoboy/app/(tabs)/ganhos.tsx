@@ -1,13 +1,16 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useAuth } from '@motofreela/auth';
+import { clearHistory, hideItems, useAuth, usePaged, useSelection } from '@motofreela/auth';
 import { formatDateTime } from '@motofreela/core';
 import { rpcMessage } from '@motofreela/db';
 import { palette } from '@motofreela/ui';
 import {
   Chip,
   EmptyState,
+  HistoryBar,
+  LoadMore,
+  SelectCheck,
   FormError,
   Icon,
   Input,
@@ -94,8 +97,29 @@ export default function Ganhos() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // Extrato: paginado e sem o que a pessoa tirou da lista (o saldo usa tudo).
+  const sel = useSelection<string>();
+  const [histErr, setHistErr] = useState<string | null>(null);
+  const extrato = usePaged<Entry>((from, to) =>
+    profile
+      ? supabase
+          .from('wallet_entries')
+          .select(
+            'id, kind, amount, description, created_at, order_id, shift_id, order:orders(type)',
+          )
+          .eq('courier_id', profile.id)
+          .filter('hidden_for_me', 'is', false)
+          .order('created_at', { ascending: false })
+          .order('id', { ascending: false })
+          .range(from, to)
+          .then((r) => (r.data as Entry[] | null) ?? [])
+      : Promise.resolve([]),
+  );
+  const reloadExtrato = extrato.reload;
+
   const load = useCallback(async () => {
     if (!profile) return;
+    void reloadExtrato();
     const since = new Date(Date.now() - 62 * 86_400_000).toISOString();
     void supabase
       .rpc('my_pending_referral_commissions')
@@ -127,7 +151,7 @@ export default function Ganhos() {
     setBalance((b.data ?? []).reduce((s, x) => s + Number(x.amount), 0));
     setPix(k.data ?? null);
     setPaidToday((p.data ?? []).filter((x) => localDay(x.requested_at) === isoDay(0)).length);
-  }, [profile]);
+  }, [profile, reloadExtrato]);
   useFocusEffect(
     useCallback(() => {
       void load();
@@ -185,15 +209,13 @@ export default function Ganhos() {
   }, [entries, periodo]);
 
   const groups = useMemo(() => {
-    const list = (entries ?? [])
-      .filter((x) =>
-        filtro === 'todos'
-          ? true
-          : filtro === 'indicacoes'
-            ? x.kind === 'indicacao'
-            : x.kind !== 'indicacao',
-      )
-      .slice(0, 60);
+    const list = (extrato.rows ?? []).filter((x) =>
+      filtro === 'todos'
+        ? true
+        : filtro === 'indicacoes'
+          ? x.kind === 'indicacao'
+          : x.kind !== 'indicacao',
+    );
     const out: { day: string; items: Entry[] }[] = [];
     for (const x of list) {
       const d = localDay(x.created_at);
@@ -202,7 +224,7 @@ export default function Ganhos() {
       else out.push({ day: d, items: [x] });
     }
     return out;
-  }, [entries, filtro]);
+  }, [extrato.rows, filtro]);
   const dayName = (d: string) =>
     d === isoDay(0) ? 'Hoje' : d === isoDay(-1) ? 'Ontem' : dayLabel(d);
   const pendingTotal = pending.reduce((t, x) => t + Number(x.amount), 0);
@@ -458,11 +480,33 @@ export default function Ganhos() {
         ))}
       </View>
 
-      {entries === null ? (
+      <HistoryBar
+        selecting={sel.selecting}
+        count={sel.count}
+        empty={!extrato.rows?.length}
+        noun="o extrato"
+        hideOnly
+        onStart={sel.start}
+        onCancel={sel.stop}
+        onDelete={async () => {
+          const ids = [...sel.selected];
+          setHistErr(await hideItems(supabase, 'carteira', ids));
+          extrato.drop((x) => ids.includes(x.id));
+          sel.stop();
+        }}
+        onClear={async () => {
+          setHistErr(await clearHistory(supabase, ['carteira']));
+          sel.stop();
+          await extrato.reload();
+        }}
+      />
+      <FormError message={histErr} />
+
+      {extrato.rows === null ? (
         <Skeleton height={200} rounded={24} />
       ) : groups.length || (pending.length && filtro !== 'servicos') ? (
         <>
-          {pending.length && filtro !== 'servicos' ? (
+          {pending.length && filtro !== 'servicos' && !sel.selecting ? (
             <View style={styles.group}>
               <Text variant="caption" tone="secondary">
                 A liberar · {signed(pendingTotal)}
@@ -485,9 +529,16 @@ export default function Ganhos() {
           ) : null}
           {groups.map((g) => (
             <View key={g.day} style={styles.group}>
-              <Text variant="caption" tone="secondary">
-                {dayName(g.day)} · {signed(g.items.reduce((t, x) => t + Number(x.amount), 0))}
-              </Text>
+              <View style={styles.dayHead}>
+                <Text style={[styles.dayName, { color: colors.text }]}>{dayName(g.day)}</Text>
+                <Text
+                  variant="caption"
+                  tone="secondary"
+                  accessibilityLabel={`${dayName(g.day)} · ${signed(g.items.reduce((t, x) => t + Number(x.amount), 0))}`}
+                >
+                  {signed(g.items.reduce((t, x) => t + Number(x.amount), 0))}
+                </Text>
+              </View>
               <SurfaceCard style={styles.list}>
                 {g.items.map((x, i) => (
                   <Row
@@ -498,6 +549,8 @@ export default function Ganhos() {
                     title={x.description ?? x.kind}
                     subtitle={`${hhmm(x.created_at)}${x.kind === 'indicacao' ? ' · liberada' : ''}`}
                     value={signed(Number(x.amount))}
+                    select={sel.selecting ? sel.selected.has(x.id) : undefined}
+                    onPress={sel.selecting ? () => sel.toggle(x.id) : undefined}
                     tag={
                       x.kind === 'indicacao' ? (
                         <Tag label="Indicação" tone="limeSoft" />
@@ -510,6 +563,13 @@ export default function Ganhos() {
               </SurfaceCard>
             </View>
           ))}
+          {extrato.hasMore && !sel.selecting ? (
+            <LoadMore
+              label="Ver lançamentos anteriores"
+              loading={extrato.loading}
+              onPress={() => void extrato.loadMore()}
+            />
+          ) : null}
         </>
       ) : (
         <SurfaceCard>
@@ -561,7 +621,11 @@ function Row({
   value,
   tag,
   first,
+  select,
+  onPress,
 }: {
+  select?: boolean;
+  onPress?: () => void;
   icon: (typeof KIND_ICON)[keyof typeof KIND_ICON];
   tone: 'soft' | 'limeSoft';
   title: string;
@@ -572,11 +636,16 @@ function Row({
 }) {
   const { colors } = useTheme();
   return (
-    <View
+    <Pressable
+      disabled={!onPress}
+      onPress={onPress}
       style={[styles.item, !first && { borderTopWidth: 1, borderTopColor: colors.border }]}
       accessible
+      accessibilityRole={onPress ? 'checkbox' : undefined}
+      accessibilityState={select === undefined ? undefined : { checked: select }}
       accessibilityLabel={`${title}, ${subtitle}, ${value}`}
     >
+      {select !== undefined ? <SelectCheck on={select} /> : null}
       <Tile icon={icon} tone={tone} />
       <View style={styles.flex}>
         <Text style={[styles.itemTitle, { color: colors.text }]} numberOfLines={1}>
@@ -590,7 +659,7 @@ function Row({
         <Text style={[styles.itemValue, { color: colors.text }]}>{value}</Text>
         {tag}
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -632,6 +701,13 @@ const styles = StyleSheet.create({
   shortTitle: { fontSize: 13, fontWeight: '700' },
   chips: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   group: { gap: 8 },
+  dayHead: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    paddingHorizontal: 2,
+  },
+  dayName: { fontSize: 14, fontWeight: '700' },
   list: { padding: 0, overflow: 'hidden' },
   item: {
     flexDirection: 'row',

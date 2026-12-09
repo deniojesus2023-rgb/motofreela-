@@ -22,7 +22,8 @@ import { supabase } from '../src/supabase';
 /** 29a / 29e · Central de notificações do cliente e do modo empresa. */
 export default function Notificacoes() {
   const { client, profile } = useAuth();
-  const { items, markAllRead, markManyRead, reload } = useInboxContext();
+  const { items, markAllRead, markManyRead, reload, remove, clearAll, hasMore, loadMore } =
+    useInboxContext();
   const { company } = useCompanyMode();
   const role = company ? 'empresa' : 'cliente';
   const [filter, setFilter] = useState('todas');
@@ -86,6 +87,11 @@ export default function Notificacoes() {
       onOpen={open}
       onAction={act}
       onMarkAll={() => void markAllRead()}
+      onDelete={(list) => remove(list.flatMap((x) => x.ids))}
+      onClearAll={clearAll}
+      canDelete={(x) => x.ids.length > 0}
+      hasMore={hasMore}
+      onLoadMore={loadMore}
       header={
         <>
           <FormError message={error} />

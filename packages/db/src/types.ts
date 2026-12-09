@@ -1344,6 +1344,63 @@ export type Database = {
           },
         ];
       };
+      hidden_items: {
+        Row: {
+          hidden_at: string;
+          item_id: string;
+          kind: string;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          hidden_at?: string;
+          item_id: string;
+          kind: string;
+          profile_id?: string;
+        };
+        Update: {
+          hidden_at?: string;
+          item_id?: string;
+          kind?: string;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'hidden_items_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      history_clears: {
+        Row: {
+          cleared_at: string;
+          kind: string;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cleared_at?: string;
+          kind: string;
+          profile_id?: string;
+        };
+        Update: {
+          cleared_at?: string;
+          kind?: string;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'history_clears_profile_id_fkey';
+            columns: ['profile_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       home_banners: {
         Row: {
           action: string;
@@ -4549,6 +4606,10 @@ export type Database = {
       };
       campaigns_notice_tick: { Args: Record<PropertyKey, never>; Returns: number };
       campaigns_tick: { Args: Record<PropertyKey, never>; Returns: number };
+      clear_history: {
+        Args: { p_kinds: string[] };
+        Returns: undefined;
+      };
       cancel_shift: {
         Args: { p_reason?: string; p_shift: string };
         Returns: {
