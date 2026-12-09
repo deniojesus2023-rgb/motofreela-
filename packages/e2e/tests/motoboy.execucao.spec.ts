@@ -139,7 +139,9 @@ for (const theme of ['claro', 'escuro'] as const) {
     // 44e/44f · Concluída
     await expect(page.getByText('ENTREGA CONCLUÍDA')).toBeVisible();
     await expect(page.getByTestId('ganho-entrega')).toHaveAccessibleName(/R\$ 18,40/);
-    await expect(page.getByText('MF-48211 · 3,2 km · 14 min')).toBeVisible();
+    for (const t of ['MF-48211', '3,2 km', '14 min'])
+      await expect(page.getByText(t, { exact: true })).toBeVisible();
+    await expect(page.getByText('Você ganhou', { exact: true })).toBeVisible();
     await expect(page.getByText('R$ 166,90')).toBeVisible();
     expect(calls.some((c) => c.path === 'proof_of_delivery')).toBe(true);
     await page.screenshot({ path: `test-results/visual/parceiro-44-concluida-${theme}.png` });

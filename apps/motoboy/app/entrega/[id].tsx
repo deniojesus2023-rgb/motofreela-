@@ -22,7 +22,6 @@ import {
   Input,
   MiniMap,
   Modal,
-  Money,
   Text,
   SwipeAction,
   useCardShadow,
@@ -314,33 +313,61 @@ export default function Entrega() {
     return (
       <SafeAreaView edges={['top', 'bottom']} style={[styles.flex, bg]}>
         <ScrollView contentContainerStyle={styles.doneContent}>
-          <View style={styles.doneIcon}>
-            <Icon name="Check" size={28} strokeWidth={2.4} color={palette.ink} />
+          <View
+            style={[
+              styles.doneRing,
+              { backgroundColor: dark ? 'rgba(205,255,58,0.14)' : '#F0FBD2' },
+            ]}
+          >
+            <View style={styles.doneIcon}>
+              <Icon name="Check" size={34} strokeWidth={2.6} color={palette.ink} />
+            </View>
           </View>
           <Text style={[styles.doneTitle, { color: colors.text }]} accessibilityRole="header">
-            Entrega concluída
+            Entrega concluída!
           </Text>
-          <Money
-            value={order.courier_amount}
-            sign="+"
-            size={40}
-            color={dark ? palette.lime : colors.text}
+          <Text variant="body" tone="secondary" style={styles.doneLead}>
+            Você ganhou
+          </Text>
+          <View
             testID="ganho-entrega"
-          />
-          <Text variant="small" tone="secondary">
-            {order.code} · {String(order.distance_km).replace('.', ',')} km · {minutes} min
-          </Text>
+            accessible
+            accessibilityLabel={`Você ganhou ${brl(order.courier_amount)}`}
+            style={styles.amount}
+          >
+            <Text style={[styles.amountCur, { color: dark ? palette.lime : colors.text }]}>R$</Text>
+            <Text style={[styles.amountValue, { color: dark ? palette.lime : colors.text }]}>
+              {brl(order.courier_amount).replace(/^R\$\s?/, '')}
+            </Text>
+          </View>
+          <View style={styles.pills}>
+            {[
+              order.code,
+              `${String(order.distance_km).replace('.', ',')} km`,
+              `${minutes} min`,
+            ].map((t) => (
+              <View key={t} style={[styles.pill, { backgroundColor: colors.fill }]}>
+                <Text style={[styles.pillText, { color: colors.text }]}>{t}</Text>
+              </View>
+            ))}
+          </View>
           {dash ? (
-            <View style={[card, styles.stats]}>
+            <View
+              style={[
+                styles.card,
+                styles.stats,
+                { backgroundColor: colors.surface, borderColor: colors.border },
+              ]}
+            >
               <View style={styles.flex}>
-                <Text variant="caption" tone="secondary">
-                  Hoje
+                <Text variant="small" tone="secondary">
+                  Ganhos hoje
                 </Text>
                 <Text style={[styles.statValue, { color: colors.text }]}>{brl(dash.hoje)}</Text>
               </View>
               <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
               <View style={styles.flex}>
-                <Text variant="caption" tone="secondary">
+                <Text variant="small" tone="secondary">
                   Entregas hoje
                 </Text>
                 <Text style={[styles.statValue, { color: colors.text }]}>{dash.entregas_hoje}</Text>
@@ -352,7 +379,9 @@ export default function Entrega() {
               Pagamento em dinheiro: {brl(cashAmount)} recebidos do cliente.
             </Text>
           ) : null}
-          <Text variant="small" tone="secondary">
+        </ScrollView>
+        <View style={styles.footer}>
+          <Text variant="small" tone="secondary" align="center" style={styles.report}>
             Problema com o cliente?{' '}
             <Text
               variant="small"
@@ -363,8 +392,6 @@ export default function Entrega() {
               Denunciar
             </Text>
           </Text>
-        </ScrollView>
-        <View style={styles.footer}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Voltar para ofertas"
@@ -685,24 +712,52 @@ const styles = StyleSheet.create({
   },
   doneContent: {
     flexGrow: 1,
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
-    padding: 20,
+    gap: 6,
+    paddingHorizontal: 20,
+    paddingVertical: 24,
+  },
+  doneRing: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 22,
   },
   doneIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 22,
+    width: 84,
+    height: 84,
+    borderRadius: 42,
     backgroundColor: palette.lime,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
   },
-  doneTitle: { fontFamily: fontFamily.display, fontSize: 28, lineHeight: 34, letterSpacing: -1 },
+  doneTitle: {
+    fontFamily: fontFamily.display,
+    fontSize: 28,
+    lineHeight: 34,
+    letterSpacing: -1,
+    textAlign: 'center',
+  },
+  doneLead: { marginTop: 6, textAlign: 'center' },
+  amount: { flexDirection: 'row', alignItems: 'flex-start', gap: 4, marginTop: 4 },
+  amountCur: { fontFamily: fontFamily.display, fontSize: 22, lineHeight: 30, marginTop: 8 },
+  amountValue: { fontFamily: fontFamily.display, fontSize: 56, lineHeight: 64, letterSpacing: -2 },
+  pills: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 8,
+    marginTop: 8,
+  },
+  pill: { height: 30, borderRadius: 15, paddingHorizontal: 12, justifyContent: 'center' },
+  pillText: { fontSize: 13, fontWeight: '500' },
+  report: { marginBottom: 12 },
   kicker: { fontSize: 12, fontWeight: '700', letterSpacing: 0.7 },
-  stats: { flexDirection: 'row', alignSelf: 'stretch', gap: 14, marginTop: 10 },
+  stats: { flexDirection: 'row', alignSelf: 'stretch', gap: 14, marginTop: 22 },
   statDivider: { width: 1, alignSelf: 'stretch' },
-  statValue: { fontSize: 15, fontWeight: '600', marginTop: 2 },
+  statValue: { fontSize: 17, fontWeight: '700', marginTop: 2 },
   link: { fontWeight: '700', textDecorationLine: 'underline' },
 });
