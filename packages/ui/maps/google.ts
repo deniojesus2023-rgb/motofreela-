@@ -117,14 +117,33 @@ export function offerDotHtml(v: MapVariant): string {
   return `<div style="position:relative;width:18px;height:18px"><span style="position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.12)"></span><span style="position:absolute;left:3.5px;top:3.5px;width:11px;height:11px;border-radius:50%;background:#fff;box-sizing:border-box;${stroke ? `border:1px solid ${stroke}` : ''}"></span></div>`;
 }
 
-/** Área com mais pedidos: mancha verde suave (sem contorno) com a etiqueta no meio. */
+/** Área com mais pedidos: círculo verde claro com borda e a etiqueta no meio. */
 export interface DemandZone extends LatLng {
   label: string;
+  /** Muitos pedidos: círculo maior e etiqueta verde. Senão, menor e etiqueta branca. */
+  strong?: boolean;
 }
-export function demandZoneHtml(label: string, v: MapVariant): string {
-  const a = v === 'dark' ? 0.32 : 0.55;
+export const zoneSize = (strong?: boolean) => (strong ? 172 : 124);
+export function demandZoneHtml(label: string, v: MapVariant, strong = false): string {
+  const d = zoneSize(strong);
+  const fill = v === 'dark' ? 'rgba(203,250,56,.16)' : 'rgba(203,250,56,.34)';
+  const line = v === 'dark' ? 'rgba(203,250,56,.55)' : 'rgba(150,196,40,.85)';
+  const tag = strong
+    ? 'background:#CBFA38;color:#3B463C'
+    : `background:${v === 'dark' ? '#151915' : '#FFFFFF'};color:${v === 'dark' ? '#F4F6F2' : '#3B463C'}`;
   const esc = label.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
-  return `<div style="position:relative;width:220px;height:220px;pointer-events:none"><span style="position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,rgba(203,250,56,${a}),rgba(203,250,56,0))"></span><span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;background:#CBFA38;color:#3B463C;border-radius:12px;padding:5px 10px;font:700 12.5px 'Plus Jakarta Sans',system-ui,sans-serif;box-shadow:0 3px 10px rgba(60,80,0,.25)">${esc}</span></div>`;
+  return `<div style="position:relative;width:${d}px;height:${d}px;pointer-events:none"><span style="position:absolute;inset:0;border-radius:50%;background:${fill};border:2px solid ${line};box-sizing:border-box"></span><span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;${tag};border-radius:14px;padding:6px 11px;font:700 13px 'Plus Jakarta Sans',system-ui,sans-serif;box-shadow:0 3px 10px rgba(40,60,0,.16)">${esc}</span></div>`;
+}
+
+/** Posição do parceiro: círculo branco com a seta de navegação virada para onde ele vai. */
+export function partnerArrowHtml(v: MapVariant, deg = 0): string {
+  const bg = v === 'dark' ? '#151915' : '#FFFFFF';
+  const fg = v === 'dark' ? '#F4F6F2' : '#2E3830';
+  return `<div data-testid="mapa-parceiro" style="width:36px;height:36px;border-radius:50%;background:${bg};box-shadow:0 4px 14px rgba(19,23,19,.22);display:flex;align-items:center;justify-content:center"><svg data-seta viewBox="0 0 24 24" width="18" height="18" style="transform:rotate(${deg}deg);transition:transform .4s"><path d="M12 2 L20 21 L12 16.5 L4 21 Z" fill="${fg}"/></svg></div>`;
+}
+export function rotateArrow(el: HTMLElement | null | undefined, deg: number) {
+  const svg = el?.querySelector<SVGElement>('[data-seta]');
+  if (svg) svg.style.transform = `rotate(${deg}deg)`;
 }
 
 /** Opções do mapa: estilo da marca, sem a interface padrão do Google. */

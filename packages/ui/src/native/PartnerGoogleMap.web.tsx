@@ -11,7 +11,9 @@ import {
   PARTNER_THEME,
   partnerMapOptions,
   partnerMeHtml,
+  partnerArrowHtml,
   partnerPinHtml,
+  rotateArrow,
   rotateMotinha,
   type HtmlMarker,
 } from '../../maps';
@@ -33,7 +35,11 @@ export function PartnerGoogleMap({
   zones = [],
 }: PartnerGoogleMapProps) {
   const meHtml = () =>
-    pin === 'simbolo' ? partnerPinHtml(variant) : partnerMeHtml(variant, deg.current);
+    pin === 'seta'
+      ? partnerArrowHtml(variant, deg.current)
+      : pin === 'simbolo'
+        ? partnerPinHtml(variant)
+        : partnerMeHtml(variant, deg.current);
   const host = useRef<any>(null);
   const g = useRef<any>(null);
   const map = useRef<any>(null);
@@ -95,6 +101,7 @@ export function PartnerGoogleMap({
       });
     else {
       if (pin === 'moto') rotateMotinha(meMarker.current.el, deg.current);
+      if (pin === 'seta') rotateArrow(meMarker.current.el, deg.current);
       meMarker.current.setPosition(me);
     }
     if (!centered.current) {
@@ -130,14 +137,14 @@ export function PartnerGoogleMap({
     );
   }, [ready, offersKey]);
 
-  const zonesKey = zones.map((z) => `${z.lat},${z.lng},${z.label}`).join(';');
+  const zonesKey = zones.map((z) => `${z.lat},${z.lng},${z.label},${z.strong}`).join(';');
   useEffect(() => {
     if (!ready) return;
     areas.current.forEach((d) => d.remove());
     areas.current = zones.map((z) =>
       createHtmlMarker(g.current, map.current, {
         position: z,
-        html: demandZoneHtml(z.label, variant),
+        html: demandZoneHtml(z.label, variant, z.strong),
         zIndex: 1,
       }),
     );

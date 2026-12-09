@@ -9,8 +9,8 @@ export interface PartnerGoogleMapProps {
   /** Muda a cada toque em "recentralizar". */
   recenter: number;
   fallback: ReactNode;
-  /** 'simbolo' = círculo com o símbolo (Início 50); 'moto' = motinha virada para a direção. */
-  pin?: 'moto' | 'simbolo';
+  /** 'seta' = círculo branco com a seta (Início); 'simbolo' = círculo com o símbolo; 'moto' = motinha. */
+  pin?: 'moto' | 'simbolo' | 'seta';
   /** Altura do ponto do parceiro na tela (0 = topo, 1 = base). */
   focusY?: number;
   /** false = mapa parado, sem arrastar nem zoom. */

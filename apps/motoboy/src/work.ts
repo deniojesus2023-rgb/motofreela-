@@ -330,6 +330,7 @@ export function useDemandZones(enabled: boolean) {
               lat: Number(z.lat),
               lng: Number(z.lng),
               label: z.pedidos >= 5 ? 'Muitos pedidos' : 'Movimento',
+              strong: z.pedidos >= 5,
             })),
           ),
         );

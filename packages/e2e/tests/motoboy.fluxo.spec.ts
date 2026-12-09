@@ -154,7 +154,7 @@ for (const theme of ['claro', 'escuro'] as const) {
     await page.goto('/');
     await expect(page.getByText('Muitos pedidos')).toBeVisible();
     await expect(page.getByText('Movimento')).toBeVisible();
-    await expect(page.getByTestId('inicio-bonus')).toContainText('Chuva +R$ 3,00');
+    await expect(page.getByTestId('inicio-bonus')).toContainText('Bônus de chuva · termina em');
     await expect(page.getByTestId('inicio-bonus')).toContainText(/1:4[12]:\d\d/);
 
     const sheet = page.getByTestId('oferta-inicio');
