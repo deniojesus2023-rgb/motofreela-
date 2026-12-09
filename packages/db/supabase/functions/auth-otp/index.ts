@@ -3,7 +3,8 @@
 //   POST { action: "send", phone }                    → gera o código (SMS real só com SMS_LIVE=true)
 //   POST { action: "verify", phone, code, role? }     → confere e devolve a sessão do Supabase
 //   POST { action: "delete" } + Authorization Bearer  → LGPD: anonimiza e bloqueia a conta
-// Sem SMS_LIVE, a resposta de "send" traz `dev_code` para a tela mostrar "Teste com 482731".
+// Sem SMS_LIVE, só telefones de teste (private.settings.otp_test_phones) recebem `dev_code` na resposta;
+// os demais são recusados até o SMS real ser ligado.
 import { createClient } from 'npm:@supabase/supabase-js@2.58.0';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
@@ -60,6 +61,19 @@ async function sendSms(to: string, body: string): Promise<void> {
 const randomPassword = () => `${crypto.randomUUID()}${crypto.randomUUID()}`;
 
 async function handleSend(phone: string) {
+  // Sem SMS real, o código só volta na resposta para os telefones de teste (private.settings.otp_test_phones).
+  // Para os demais, recusa: devolver o código deixaria qualquer um entrar na conta de outra pessoa.
+  let testPhone = false;
+  if (!SMS_LIVE) {
+    const { data } = await admin.rpc('otp_test_phone', { p_phone: phone });
+    testPhone = data === true;
+    if (!testPhone)
+      return fail(
+        'O login por SMS ainda não está liberado. Tente mais tarde.',
+        503,
+        'sms_indisponivel',
+      );
+  }
   const { data: code, error } = await admin.rpc('otp_issue', { p_phone: phone });
   if (error) return fail(error.message, 429, 'limite');
   const { data: existing } = await admin.rpc('profile_id_by_phone', { p_phone: phone });
@@ -75,7 +89,7 @@ async function handleSend(phone: string) {
     sent: true,
     channel: SMS_LIVE ? 'sms' : 'teste',
     existing: Boolean(existing),
-    dev_code: SMS_LIVE ? undefined : code,
+    dev_code: !SMS_LIVE && testPhone ? code : undefined,
   });
 }
 
@@ -144,6 +158,10 @@ async function handleDelete(req: Request) {
   });
   const { error: dErr } = await asUser.rpc('delete_my_account');
   if (dErr) return fail(dErr.message, 409, 'em_andamento');
+  // LGPD: a foto de perfil fica num bucket público; apaga os arquivos da pasta da pessoa.
+  const { data: files } = await admin.storage.from('avatars').list(who.user.id);
+  if (files?.length)
+    await admin.storage.from('avatars').remove(files.map((f) => `${who.user.id}/${f.name}`));
   await admin.auth.admin.updateUserById(who.user.id, {
     email: `excluida-${who.user.id}@${SYNTHETIC_DOMAIN}`,
     password: randomPassword(),
