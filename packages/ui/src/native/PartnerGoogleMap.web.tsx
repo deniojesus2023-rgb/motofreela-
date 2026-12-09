@@ -47,6 +47,8 @@ export function PartnerGoogleMap({
   const dots = useRef<HtmlMarker[]>([]);
   const areas = useRef<HtmlMarker[]>([]);
   const centered = useRef(false);
+  /** O mapa acompanha o parceiro enquanto ele não arrasta o mapa. */
+  const following = useRef(true);
   const heading = useRef(headingTracker());
   const deg = useRef(0);
   const [ready, setReady] = useState(false);
@@ -60,6 +62,10 @@ export function PartnerGoogleMap({
         if (!alive || !host.current) return;
         g.current = google;
         map.current = new google.maps.Map(host.current, partnerMapOptions(variant, interactive));
+        // Arrastou o mapa: para de seguir até tocar em centralizar.
+        map.current.addListener('dragstart', () => {
+          following.current = false;
+        });
         setReady(true);
       })
       .catch(() => alive && setFailed(true));
@@ -108,11 +114,15 @@ export function PartnerGoogleMap({
       centered.current = true;
       map.current.setCenter(me);
       lift();
+    } else if (following.current) {
+      map.current.panTo(me);
+      lift();
     }
   }, [ready, me?.lat, me?.lng]);
 
   useEffect(() => {
     if (ready && me && recenter) {
+      following.current = true;
       map.current.panTo(me);
       lift();
     }

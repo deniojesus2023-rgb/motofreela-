@@ -104,9 +104,17 @@ export function useOnline() {
 
 let lastFix: { lat: number; lng: number } | null = null;
 
-/** Posição do GPS ao vivo (o ponto do mapa anda junto). Sem permissão, fica `null`. */
+export type LiveStatus = 'buscando' | 'ok' | 'negado' | 'indisponivel';
+
+/**
+ * Posição do GPS ao vivo: o ponto do mapa anda junto e o mapa acompanha.
+ * Mostra a posição real em qualquer lugar; só a enviada para receber pedidos
+ * fica limitada à região da cidade.
+ */
 export function useLivePosition(enabled = true) {
   const [pos, setPos] = useState<{ lat: number; lng: number } | null>(lastFix);
+  const [status, setStatus] = useState<LiveStatus>(lastFix ? 'ok' : 'buscando');
+  const [tries, setTries] = useState(0);
   useEffect(() => {
     if (!enabled) return;
     let sub: Location.LocationSubscription | null = null;
@@ -114,27 +122,35 @@ export function useLivePosition(enabled = true) {
     void (async () => {
       try {
         const perm = await Location.requestForegroundPermissionsAsync();
-        if (stop || perm.status !== 'granted') return;
+        if (stop) return;
+        if (perm.status !== 'granted') {
+          setStatus('negado');
+          return;
+        }
         sub = await Location.watchPositionAsync(
-          { accuracy: Location.Accuracy.High, distanceInterval: 5, timeInterval: 3000 },
+          {
+            accuracy: Location.Accuracy.BestForNavigation,
+            distanceInterval: 3,
+            timeInterval: 2000,
+          },
           (p) => {
             const here = { lat: p.coords.latitude, lng: p.coords.longitude };
-            if (haversineKm(here, CITY_CENTER) > MAX_KM_FROM_CITY) return;
-            lastFix = here;
+            if (haversineKm(here, CITY_CENTER) <= MAX_KM_FROM_CITY) lastFix = here;
             setPos(here);
+            setStatus('ok');
           },
         );
         if (stop) sub.remove();
       } catch {
-        // Sem GPS: o mapa usa a última posição salva.
+        if (!stop) setStatus('indisponivel');
       }
     })();
     return () => {
       stop = true;
       sub?.remove();
     };
-  }, [enabled]);
-  return pos;
+  }, [enabled, tries]);
+  return { pos, status, retry: () => setTries((n) => n + 1) };
 }
 
 /** Envia a posição a cada 10 s enquanto o parceiro está online. */
