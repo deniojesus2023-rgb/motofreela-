@@ -4,6 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { formatDateTime } from '@motofreela/core';
 import { CATEGORY_LABEL, SIZE_LABEL } from '@motofreela/db';
 import { supabase } from '../../src/supabase';
+import { BackHome } from '../../src/BackHome';
 import { fontFamily, palette } from '@motofreela/ui';
 import {
   Badge,
@@ -15,7 +16,6 @@ import {
   Money,
   Screen,
   SkeletonCard,
-  BOTTOM_TAB_BAR_CLEARANCE,
   Text,
   useTheme,
 } from '@motofreela/ui/native';
@@ -57,7 +57,8 @@ export default function Oportunidades() {
   );
 
   return (
-    <Screen bottomInset={BOTTOM_TAB_BAR_CLEARANCE}>
+    <Screen bottomInset={24}>
+      <BackHome />
       <View style={styles.head}>
         <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
           Ofertas

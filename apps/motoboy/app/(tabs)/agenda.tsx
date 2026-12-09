@@ -19,11 +19,11 @@ import {
   Screen,
   Segmented,
   SectionLabel,
-  BOTTOM_TAB_BAR_CLEARANCE,
   Text,
   useTheme,
 } from '@motofreela/ui/native';
 import { supabase } from '../../src/supabase';
+import { BackHome } from '../../src/BackHome';
 import { brl, dayLabel, isoDay } from '../../src/work';
 
 type Slot = {
@@ -167,7 +167,8 @@ export default function Agenda() {
   const st = PERIODOS.map((p) => statusOf(day, p));
 
   return (
-    <Screen bottomInset={BOTTOM_TAB_BAR_CLEARANCE}>
+    <Screen bottomInset={24}>
+      <BackHome />
       <Text variant="title1" style={{ marginTop: 8 }}>
         Agenda
       </Text>

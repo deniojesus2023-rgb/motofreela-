@@ -21,11 +21,11 @@ import {
   Screen,
   SectionTitle,
   Skeleton,
-  BOTTOM_TAB_BAR_CLEARANCE,
   Text,
   useTheme,
 } from '@motofreela/ui/native';
 import { supabase } from '../../src/supabase';
+import { BackHome } from '../../src/BackHome';
 import { CampaignBanners } from '../../src/CampaignBanner';
 import { useCampaigns } from '../../src/campaigns';
 import { usePageStats } from '../../src/page';
@@ -279,7 +279,8 @@ export default function Ganhos() {
     );
 
   return (
-    <Screen bottomInset={BOTTOM_TAB_BAR_CLEARANCE}>
+    <Screen bottomInset={24}>
+      <BackHome />
       <View style={styles.head}>
         <Text style={[styles.title, { color: colors.text }]} accessibilityRole="header">
           Ganhos

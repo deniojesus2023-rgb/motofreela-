@@ -18,12 +18,12 @@ import {
   Screen,
   Segmented,
   Switch,
-  BOTTOM_TAB_BAR_CLEARANCE,
   Text,
   useInstallState,
   useTheme,
 } from '@motofreela/ui/native';
 import { useSoundPreference } from '../../src/sounds';
+import { BackHome } from '../../src/BackHome';
 import { pickAndUploadAvatar } from '../../src/avatar';
 import { openPublicPage } from '../../src/PageBlock';
 import { useMyPage } from '../../src/page';
@@ -126,7 +126,8 @@ function PerfilScreen() {
   const published = page?.status === 'publicada';
 
   return (
-    <Screen bottomInset={BOTTOM_TAB_BAR_CLEARANCE}>
+    <Screen bottomInset={24}>
+      <BackHome />
       <Text variant="title1" style={styles.pageTitle} accessibilityRole="header">
         Perfil
       </Text>
