@@ -67,3 +67,30 @@ export const inCategory = (storeCategory: string, chosen: string) => {
   const i = FIXED_CATEGORIES.indexOf(chosen);
   return i >= 0 ? match(storeCategory) === i : storeCategory === chosen;
 };
+
+/** Tipo de estabelecimento, pela categoria cadastrada pela loja (abas do Food). */
+export type StoreKind = 'restaurantes' | 'mercados' | 'bebidas';
+const KIND_WORDS: { kind: Exclude<StoreKind, 'restaurantes'>; words: string[] }[] = [
+  {
+    kind: 'mercados',
+    words: ['mercad', 'hortifrut', 'sacolao', 'conveniencia', 'emporio', 'acougue', 'farmac'],
+  },
+  { kind: 'bebidas', words: ['bebida', 'adega', 'distribuidora', 'cervej', 'vinho', 'chopp'] },
+];
+export const storeKind = (category: string): StoreKind =>
+  KIND_WORDS.find((k) => k.words.some((w) => norm(category).includes(w)))?.kind ?? 'restaurantes';
+
+/** Nome da categoria na grade: o nome fixo quando a categoria tem ilustração ("Pizzaria" → Pizza). */
+export const categoryLabel = (category: string) => {
+  const i = match(category);
+  return i >= 0 ? ART[i]!.label : category;
+};
+
+/** Categorias que existem no banco: primeiro as que têm ilustração (na ordem fixa), depois as outras. */
+export const categoriesFromStores = (storeCategories: string[]) => {
+  const labels = [...new Set(storeCategories.map(categoryLabel))];
+  return [
+    ...FIXED_CATEGORIES.filter((l) => labels.includes(l)),
+    ...labels.filter((l) => !FIXED_CATEGORIES.includes(l)).sort((a, b) => a.localeCompare(b)),
+  ];
+};
