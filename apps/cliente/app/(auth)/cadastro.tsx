@@ -96,7 +96,23 @@ export default function Cadastro() {
       />
       <Checkbox checked={terms} onChange={setTerms}>
         <Text variant="small" tone="tertiary">
-          Li e aceito os Termos de Uso e a Política de Privacidade da MotoFreela.
+          Li e aceito os{' '}
+          <Text
+            variant="small"
+            style={{ textDecorationLine: 'underline' }}
+            onPress={() => router.push('/legal/termos')}
+          >
+            Termos de Uso
+          </Text>{' '}
+          e a{' '}
+          <Text
+            variant="small"
+            style={{ textDecorationLine: 'underline' }}
+            onPress={() => router.push('/legal/privacidade')}
+          >
+            Política de Privacidade
+          </Text>{' '}
+          da MotoFreela.
         </Text>
       </Checkbox>
     </AuthLayout>

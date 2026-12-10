@@ -33,3 +33,4 @@ export * from './ErrorScreen';
 export * from './IntroSplash';
 export * from './ProgressRing';
 export * from './History';
+export * from './Legal';

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Suspense } from 'react';
 import { LogoSymbol } from '@/components/ui/logo';
 import { LoginForm } from './login-form';
@@ -36,6 +37,17 @@ export default function LoginPage() {
           <Suspense>
             <LoginForm />
           </Suspense>
+          <p className="mt-6 text-caption text-fg-tertiary">
+            Ao entrar, você concorda com os{' '}
+            <Link href="/legal/termos/" className="underline">
+              Termos de Uso
+            </Link>{' '}
+            e a{' '}
+            <Link href="/legal/privacidade/" className="underline">
+              Política de Privacidade
+            </Link>
+            .
+          </p>
         </section>
       </div>
     </div>
