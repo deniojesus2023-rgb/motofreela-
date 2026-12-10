@@ -438,7 +438,9 @@ export default function Food() {
         ) : !all.length ? (
           <EmptyState
             icon="Store"
-            title="Nenhuma loja por aqui ainda"
+            title={
+              cat ? `Ainda não temos ${cat.toLowerCase()} por aqui` : 'Nenhuma loja por aqui ainda'
+            }
             description="As lojas da sua região entram no Food em breve. Tente outro endereço."
           />
         ) : (

@@ -136,33 +136,35 @@ test('Food no visual novo: lista, cardápio e produto', async ({ context, page }
   });
   await page.goto('/');
   await page.getByRole('tab', { name: 'Food' }).click();
-  // Abre em Restaurantes: abertas primeiro, fechadas no fim com o horário de abertura.
+  // Início: abertas primeiro, fechadas no fim em cinza com o horário de abertura.
   await expect(page.getByRole('button', { name: /^Burger Lab, Lanches/ })).toBeVisible();
-  await expect(page.getByText('Fechados agora')).toBeVisible();
-  await expect(page.getByText('Abre às 18h')).toBeVisible();
-  await expect(page.getByText('Destaques perto de você')).toBeVisible();
+  await expect(page.getByText('Abre às 18h · Agendar')).toBeVisible();
+  await expect(page.getByText('Últimas lojas')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Abrir Açaí da Serra' })).toBeVisible();
   await page.waitForTimeout(800);
   await page.screenshot({ path: 'test-results/visual/food-lista.png' });
-  await page.getByText('Fechados agora').scrollIntoViewIfNeeded();
+  // "Ver mais" mostra o Pedir de novo.
+  await page.getByRole('button', { name: 'Ver mais' }).click();
+  await expect(page.getByRole('button', { name: 'Pedir de novo em Açaí da Serra' })).toBeVisible();
+  await page.getByText('Abre às 18h · Agendar').scrollIntoViewIfNeeded();
   await page.waitForTimeout(500);
   await page.screenshot({ path: 'test-results/visual/food-lojas.png' });
-  // Filtro de entrega grátis e ordenação.
-  await page.getByRole('button', { name: 'Ordenar e filtrar' }).click();
-  await page.getByText('Melhor avaliado').click();
+  // Ordenar abre a folha com as opções.
+  await page.getByRole('button', { name: 'Ordenar' }).click();
+  await page.getByRole('radio', { name: 'Nota' }).click();
+  await expect(page.getByRole('button', { name: 'Nota' })).toBeVisible();
   await page.screenshot({ path: 'test-results/visual/food-filtros.png' });
-  await page.getByRole('button', { name: 'Ordenar e filtrar' }).click();
-  // As 6 categorias aparecem sempre, mesmo sem loja daquele tipo.
-  for (const c of ['Marmita', 'Doces', 'Açaí', 'Lanches', 'Pizza'])
+  // Só as categorias que existem no banco aparecem na grade.
+  for (const c of ['Tudo', 'Açaí', 'Lanches'])
     await expect(page.getByRole('button', { name: c, exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Doces', exact: true })).toHaveCount(0);
   await page.screenshot({ path: 'test-results/visual/food-categorias.png' });
-  await page.getByRole('button', { name: 'Doces', exact: true }).click();
-  await expect(page.getByText('Ainda não temos doces por aqui')).toBeVisible();
-  await page.getByRole('button', { name: 'Doces', exact: true }).click();
   // Categoria Açaí mostra só a loja fechada.
   await page.getByRole('button', { name: 'Açaí', exact: true }).click();
   await expect(page.getByRole('button', { name: /^Burger Lab, Lanches/ })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Todas as categorias' }).click();
-  await page.getByText('Pratos', { exact: true }).click();
+  await page.getByRole('button', { name: 'Tudo', exact: true }).click();
+  // Busca por prato.
+  await page.getByLabel('Buscar em Food').fill('smash');
   await expect(page.getByRole('button', { name: /^Smash Burger, Burger Lab/ })).toBeVisible();
   await page.goto('/food/burger-lab');
   await page.waitForTimeout(3200);
