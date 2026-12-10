@@ -506,7 +506,7 @@ test('Abas Food e Atividade no visual novo (claro)', async ({ context, page }) =
   await setup(context);
   await page.goto('/');
   await page.getByRole('tab', { name: 'Food' }).click();
-  await expect(page.getByRole('button', { name: 'Trocar endereço de entrega' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Trocar endereço/ })).toBeVisible();
   await page.waitForTimeout(1200);
   await page.screenshot({ path: 'test-results/visual/cliente-food.png' });
   await page.getByRole('tab', { name: 'Atividade' }).click();

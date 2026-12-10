@@ -5,7 +5,7 @@
 /** Quem responde pela MotoFreela (controlador dos dados, art. 5º, VI, LGPD; Decreto 7.962/2013). */
 export const LEGAL_OWNER = {
   /** Nome completo do titular. Quando houver CNPJ, trocar por razão social + CNPJ. */
-  name: '',
+  name: 'Dênio Jesus Rodrigues de Souza',
   brand: 'MotoFreela',
   document: 'CPF 142.945.896-80',
   address: 'Rua Jesus Marino Vieira da Silva, 300, Vale Verde, Mateus Leme/MG',

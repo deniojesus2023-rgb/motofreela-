@@ -1136,6 +1136,12 @@ export type Database = {
           },
         ];
       };
+      food_favorites: {
+        Row: { created_at: string; profile_id: string; restaurant_id: string };
+        Insert: { created_at?: string; profile_id: string; restaurant_id: string };
+        Update: { created_at?: string; profile_id?: string; restaurant_id?: string };
+        Relationships: [];
+      };
       food_order_events: {
         Row: {
           actor_id: string | null;
@@ -5087,6 +5093,7 @@ export type Database = {
       food_accept_timeout: { Args: Record<PropertyKey, never>; Returns: number };
       food_for_delivery: { Args: { p_order: string }; Returns: Json };
       food_last_orders: { Args: { p_limit?: number }; Returns: Json };
+      food_store_coupons: { Args: Record<PropertyKey, never>; Returns: Json };
       food_order_cancel: {
         Args: { p_order: string; p_reason?: string };
         Returns: {

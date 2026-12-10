@@ -120,19 +120,27 @@ export function BannerCarousel({
   testID,
   banners,
   onPress,
+  maxCardWidth,
+  bleed = 0,
 }: {
-  title: string;
+  /** Título acima do carrossel (o Food não usa). */
+  title?: string;
   testID: string;
   banners: HomeBanner[];
   onPress: (b: HomeBanner) => void;
+  /** Largura máxima do card (o Food usa ~300, mostrando um pedaço do próximo). */
+  maxCardWidth?: number;
+  /** Margem lateral da tela: a rolagem vai até a borda e o primeiro card fica alinhado. */
+  bleed?: number;
 }) {
   const [w, setW] = useState(0);
   const [index, setIndex] = useState(0);
   if (!banners.length) return null;
   const single = banners.length === 1;
-  const cardW = single ? w : Math.max(0, w - PEEK);
+  const cardW = Math.min(single ? w : Math.max(0, w - PEEK), maxCardWidth ?? Infinity);
+  const food = maxCardWidth != null;
   const compact = cardW > 0 && cardW < 280;
-  const artW = Math.round(Math.min(132, cardW * (compact ? 0.3 : 0.36)));
+  const artW = Math.round(Math.min(food ? 104 : 132, cardW * (compact ? 0.3 : 0.36)));
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const i = Math.round(e.nativeEvent.contentOffset.x / (cardW + GAP));
@@ -141,9 +149,11 @@ export function BannerCarousel({
 
   return (
     <View style={s.wrap} testID={testID} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-      <Text style={s.sectionTitle} accessibilityRole="header">
-        {title}
-      </Text>
+      {title ? (
+        <Text style={s.sectionTitle} accessibilityRole="header">
+          {title}
+        </Text>
+      ) : null}
       {w ? (
         <ScrollView
           horizontal
@@ -153,8 +163,12 @@ export function BannerCarousel({
           disableIntervalMomentum
           onScroll={onScroll}
           scrollEventThrottle={32}
-          style={s.scroller}
-          contentContainerStyle={s.row}
+          style={[
+            s.scroller,
+            bleed ? { marginHorizontal: -bleed } : null,
+            bleed && Platform.OS === 'web' ? ({ scrollPaddingInline: bleed } as object) : null,
+          ]}
+          contentContainerStyle={[s.row, bleed ? { paddingHorizontal: bleed } : null]}
         >
           {banners.map((b) => {
             const photo = foodPhoto(b.image);
@@ -166,6 +180,7 @@ export function BannerCarousel({
                 onPress={() => onPress(b)}
                 style={[
                   s.card,
+                  food && s.cardFood,
                   { width: cardW, backgroundColor: BANNER_BG[b.bg] ?? BANNER_BG.cinza },
                 ]}
               >
@@ -181,7 +196,7 @@ export function BannerCarousel({
                     <Text
                       style={[s.body, compact && s.bodySmall]}
                       color={visual.sub}
-                      numberOfLines={3}
+                      numberOfLines={food ? 2 : 3}
                     >
                       {b.body}
                     </Text>
@@ -240,6 +255,7 @@ const s = StyleSheet.create({
     gap: 8,
     ...(Platform.OS === 'web' ? ({ scrollSnapAlign: 'start' } as object) : {}),
   },
+  cardFood: { minHeight: 140, borderRadius: 20, paddingVertical: 14 },
   text: { flex: 1, minWidth: 0, gap: 6, justifyContent: 'center' },
   title: {
     fontFamily: fontFamily.display,
