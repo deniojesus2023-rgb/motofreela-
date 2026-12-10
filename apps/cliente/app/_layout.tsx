@@ -43,7 +43,8 @@ function useAuthGate() {
     if (status === 'carregando') return;
     const group = segments[0];
     const screen = segments[1];
-    if (group === 'preview') return;
+    // Termos e privacidade abrem para qualquer pessoa, logada ou não (lojas de apps exigem link público).
+    if (group === 'preview' || group === 'legal') return;
 
     if (status === 'deslogado') {
       // Cardápio online: vitrine, cardápio, produto e sacola abrem sem login.

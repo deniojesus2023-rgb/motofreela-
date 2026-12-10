@@ -125,7 +125,7 @@ export async function fetchMyProfile(client: MotoFreelaClient): Promise<Profile 
 export const isProfileComplete = (p: Profile | null): boolean =>
   Boolean(p && p.full_name.trim().length >= 3);
 
-export const TERMS_VERSION = '2026-11';
+export const TERMS_VERSION = '2026-12';
 
 /** Converte erros do PostgREST/RPC em mensagem legível. */
 export function rpcMessage(

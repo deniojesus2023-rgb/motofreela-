@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { formatPhone } from '@motofreela/core';
+import { formatPhone, LEGAL_VERSION } from '@motofreela/core';
 import { radius } from '../tokens';
 import { Avatar } from './Avatar';
 import { Badge } from './Chip';
@@ -96,7 +96,7 @@ export function AccountScreen({
         <ListItem
           icon="FileText"
           title="Termos de Uso e Privacidade"
-          subtitle="Aceitos na versão 2026-11"
+          subtitle={`Versão ${LEGAL_VERSION}`}
         />
         <ListItem icon="LogOut" title="Sair" onPress={() => void onSignOut()} />
         <ListItem

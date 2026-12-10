@@ -10,3 +10,4 @@ export * from './types';
 export * from './referral';
 export * from './foodPricing';
 export * from './rewards';
+export * from './legal';

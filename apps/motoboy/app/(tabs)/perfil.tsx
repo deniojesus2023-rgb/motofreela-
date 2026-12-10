@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '@motofreela/auth';
-import { formatPhone } from '@motofreela/core';
+import { formatPhone, LEGAL_VERSION } from '@motofreela/core';
 import { deleteAccount, signOut } from '@motofreela/db';
 import { palette } from '@motofreela/ui';
 import {
@@ -333,8 +333,17 @@ function PerfilScreen() {
             <ListItem
               compact
               icon="FileText"
-              title="Termos de Uso e Privacidade"
-              subtitle="Aceitos na versão 2026-11"
+              title="Termos de Uso"
+              subtitle={`Versão ${LEGAL_VERSION}`}
+              chevron
+              onPress={() => router.push('/legal/termos-entregador')}
+            />
+            <ListItem
+              compact
+              icon="ShieldCheck"
+              title="Política de Privacidade"
+              chevron
+              onPress={() => router.push('/legal/privacidade')}
             />
             <ListItem compact icon="LogOut" title="Sair" onPress={() => setConfirmOut(true)} />
             <ListItem

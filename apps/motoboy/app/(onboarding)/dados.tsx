@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { useAuth } from '@motofreela/auth';
 import { isValidCPF, maskCPFInput } from '@motofreela/core';
@@ -88,7 +89,23 @@ export default function Dados() {
       />
       <Checkbox checked={terms} onChange={setTerms}>
         <Text variant="small" tone="tertiary">
-          Li e aceito os Termos de Uso do Entregador e a Política de Privacidade da MotoFreela.
+          Li e aceito os{' '}
+          <Text
+            variant="small"
+            style={{ textDecorationLine: 'underline' }}
+            onPress={() => router.push('/legal/termos-entregador')}
+          >
+            Termos de Uso do Entregador
+          </Text>{' '}
+          e a{' '}
+          <Text
+            variant="small"
+            style={{ textDecorationLine: 'underline' }}
+            onPress={() => router.push('/legal/privacidade')}
+          >
+            Política de Privacidade
+          </Text>{' '}
+          da MotoFreela.
         </Text>
       </Checkbox>
     </AuthLayout>
